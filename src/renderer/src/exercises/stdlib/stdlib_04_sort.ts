@@ -47,10 +47,10 @@ func SortByName(people []Person) {
 	// TODO
 }
 
-// TopN returns the top N largest numbers from nums.
-// Returns them in descending order.
+// TopN returns the top N largest numbers from nums in descending order.
+// If n > len(nums), returns all elements sorted descending.
 func TopN(nums []int, n int) []int {
-	// TODO: Sort descending, take first n
+	// TODO: Sort descending, cap n at len(nums), take first n
 	return nil
 }
 
@@ -206,7 +206,7 @@ func Rank(nums []int, target int) int {
 var _ = sort.Ints`,
   hints: [
     'SortByAge: sort.Slice(people, func(i, j int) bool { return people[i].Age < people[j].Age })',
-    'TopN: copy the slice, sort descending with sort.Reverse(sort.IntSlice(s)), take first n.',
+    'TopN: copy the slice, sort descending with sort.Reverse(sort.IntSlice(s)), then take first n. Guard against n > len(s) by clamping: if n > len(s) { n = len(s) }.',
     'Rank: sort a copy, use sort.SearchInts to find the index. Verify the element at that index actually matches.'
   ],
 }
