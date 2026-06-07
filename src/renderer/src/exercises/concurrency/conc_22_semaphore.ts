@@ -6,30 +6,29 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Patterns',
   difficulty: 'advanced',
-  order: 22,
-  description: `A **semaphore** limits how many goroutines can access a resource simultaneously. In Go, a buffered channel makes an elegant semaphore:
+  order: 27,
+  description: `A parking garage has 50 spots. Cars enter (acquire), park, leave (release). If full, new cars wait at the entrance. A **semaphore** is exactly this: it limits how many goroutines can do something simultaneously.
 
-\`\`\`
-sem := make(chan struct{}, 3) // max 3 concurrent
+Go doesn't have a built-in semaphore, but a buffered channel IS one. The buffer capacity = max concurrent access. Send to acquire (blocks when full), receive to release.
 
-for _, job := range jobs {
-    sem <- struct{}{}  // acquire (blocks if 3 are running)
-    go func(j Job) {
-        defer func() { <-sem }()  // release
-        process(j)
-    }(job)
-}
+\`\`\`go
+sem := make(chan struct{}{}, maxConcurrent)
+sem <- struct{}{}  // acquire (blocks if full)
+// ... do work ...
+<-sem              // release
 \`\`\`
 
-- Channel capacity = max concurrent goroutines
-- Send = acquire (blocks when at capacity)
-- Receive = release (makes room for another)
-- \`struct{}\` uses zero bytes — pure signaling
+Why \`struct{}\` instead of \`bool\`? It's zero-size — pure signaling with zero memory overhead per slot. This is an idiomatic Go pattern you'll see everywhere.
 
-Your task: implement semaphore-based concurrency limiting.`,
+The semaphore pattern is perfect when you want to launch many goroutines but limit how many run at once — like controlling concurrent HTTP requests, database connections, or file handles.
+
+**Your task:** Build a \`Semaphore\` struct with Acquire/Release/Available methods, then use it in \`LimitedProcess\` to process items with bounded concurrency while preserving input order.`,
   code: `package main
 
-import "sync"
+import (
+	"sync"
+	"sync/atomic"
+)
 
 // Semaphore limits concurrent access using a buffered channel.
 type Semaphore struct {
@@ -44,30 +43,30 @@ func NewSemaphore(max int) *Semaphore {
 
 // Acquire blocks until a slot is available.
 func (s *Semaphore) Acquire() {
-	// TODO
+	// TODO: send to the channel (blocks when at capacity)
 }
 
 // Release frees a slot.
 func (s *Semaphore) Release() {
-	// TODO
+	// TODO: receive from the channel
+}
+
+// Available returns the number of free slots.
+func (s *Semaphore) Available() int {
+	// TODO: cap - len of the channel
+	return 0
 }
 
 // LimitedProcess processes all items with at most maxConcurrent goroutines.
-// Applies fn to each item and returns results (order doesn't matter).
+// Applies fn to each item. PRESERVES input order.
+// Use semaphore + WaitGroup.
 func LimitedProcess(items []int, maxConcurrent int, fn func(int) int) []int {
-	// TODO: Use semaphore to limit goroutines
+	// TODO: Use indexed results slice so order is preserved
 	return nil
 }
 
-// MaxConcurrent returns the maximum number of concurrent goroutines
-// that were running during the execution of LimitedProcess.
-// This is a testing helper.
-func RunWithTracking(items []int, maxConcurrent int, fn func(int) int) (results []int, maxObserved int) {
-	// TODO: Like LimitedProcess but also tracks peak concurrency
-	return nil, 0
-}
-
-var _ = sync.WaitGroup{}`,
+var _ = sync.WaitGroup{}
+var _ = atomic.AddInt64`,
   testCode: `package main
 
 import (
@@ -79,13 +78,24 @@ import (
 
 func TestSemaphoreBasic(t *testing.T) {
 	sem := NewSemaphore(2)
-	sem.Acquire()
-	sem.Acquire()
-	// Should be at capacity now
+	if sem.Available() != 2 {
+		t.Errorf("Available() = %d, want 2", sem.Available())
+	}
 
+	sem.Acquire()
+	if sem.Available() != 1 {
+		t.Errorf("Available() = %d, want 1", sem.Available())
+	}
+
+	sem.Acquire()
+	if sem.Available() != 0 {
+		t.Errorf("Available() = %d, want 0", sem.Available())
+	}
+
+	// Should block now
 	done := make(chan bool, 1)
 	go func() {
-		sem.Acquire() // should block
+		sem.Acquire()
 		done <- true
 	}()
 
@@ -93,36 +103,46 @@ func TestSemaphoreBasic(t *testing.T) {
 	case <-done:
 		t.Error("Acquire should block when semaphore is full")
 	case <-time.After(50 * time.Millisecond):
-		// Expected — blocked
+		// Expected
 	}
 
-	sem.Release() // free one slot
+	sem.Release()
 	select {
 	case <-done:
-		// Expected — unblocked
+		// Expected
 	case <-time.After(time.Second):
 		t.Error("Acquire should unblock after Release")
 	}
 }
 
-func TestLimitedProcess(t *testing.T) {
-	items := []int{1, 2, 3, 4, 5}
-	got := LimitedProcess(items, 2, func(x int) int { return x * x })
-	if len(got) != 5 {
-		t.Fatalf("got %d results, want 5", len(got))
+func TestSemaphoreRelease(t *testing.T) {
+	sem := NewSemaphore(3)
+	sem.Acquire()
+	sem.Acquire()
+	if sem.Available() != 1 {
+		t.Errorf("Available() = %d, want 1", sem.Available())
 	}
-	// Check all expected values are present
-	sum := 0
-	for _, v := range got {
-		sum += v
-	}
-	// 1+4+9+16+25 = 55
-	if sum != 55 {
-		t.Errorf("sum = %d, want 55", sum)
+	sem.Release()
+	if sem.Available() != 2 {
+		t.Errorf("Available() after Release = %d, want 2", sem.Available())
 	}
 }
 
-func TestRunWithTrackingLimits(t *testing.T) {
+func TestLimitedProcessPreservesOrder(t *testing.T) {
+	items := []int{5, 4, 3, 2, 1}
+	got := LimitedProcess(items, 2, func(x int) int { return x * x })
+	want := []int{25, 16, 9, 4, 1}
+	if len(got) != len(want) {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("got[%d] = %d, want %d", i, got[i], want[i])
+		}
+	}
+}
+
+func TestLimitedProcessRespectsLimit(t *testing.T) {
 	var current int64
 	var peak int64
 
@@ -139,7 +159,7 @@ func TestRunWithTrackingLimits(t *testing.T) {
 				break
 			}
 		}
-		time.Sleep(10 * time.Millisecond)
+		time.Sleep(5 * time.Millisecond)
 		atomic.AddInt64(&current, -1)
 		return x
 	})
@@ -160,19 +180,21 @@ func TestLimitedProcessEmpty(t *testing.T) {
 func TestLimitedProcessSingleWorker(t *testing.T) {
 	items := []int{10, 20, 30}
 	got := LimitedProcess(items, 1, func(x int) int { return x + 1 })
-	sum := 0
-	for _, v := range got {
-		sum += v
-	}
-	if sum != 63 { // 11+21+31
-		t.Errorf("sum = %d, want 63", sum)
+	want := []int{11, 21, 31}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("got[%d] = %d, want %d", i, got[i], want[i])
+		}
 	}
 }
 
 var _ = sync.Mutex{}`,
   solution: `package main
 
-import "sync"
+import (
+	"sync"
+	"sync/atomic"
+)
 
 type Semaphore struct {
 	ch chan struct{}
@@ -190,41 +212,38 @@ func (s *Semaphore) Release() {
 	<-s.ch
 }
 
+func (s *Semaphore) Available() int {
+	return cap(s.ch) - len(s.ch)
+}
+
 func LimitedProcess(items []int, maxConcurrent int, fn func(int) int) []int {
 	if len(items) == 0 {
 		return nil
 	}
 
 	sem := NewSemaphore(maxConcurrent)
-	var mu sync.Mutex
 	var wg sync.WaitGroup
-	var results []int
+	results := make([]int, len(items))
 
-	for _, item := range items {
+	for i, item := range items {
 		wg.Add(1)
 		sem.Acquire()
-		go func(v int) {
+		go func(idx, val int) {
 			defer wg.Done()
 			defer sem.Release()
-			result := fn(v)
-			mu.Lock()
-			results = append(results, result)
-			mu.Unlock()
-		}(item)
+			results[idx] = fn(val)
+		}(i, item)
 	}
 
 	wg.Wait()
 	return results
 }
 
-func RunWithTracking(items []int, maxConcurrent int, fn func(int) int) (results []int, maxObserved int) {
-	// Tracking version — not part of the exercise solution
-	return LimitedProcess(items, maxConcurrent, fn), 0
-}`,
+var _ = atomic.AddInt64`,
   hints: [
-    'Semaphore: use make(chan struct{}, max). Acquire sends into the channel (blocks at capacity). Release reads from it.',
-    'LimitedProcess: Acquire before launching each goroutine, Release (via defer) inside the goroutine. Use WaitGroup + Mutex for collection.',
-    'struct{}{} is the zero-size value — ideal for signaling channels where you don\'t need to pass data.'
+    'Semaphore: use make(chan struct{}, max). Acquire sends into the channel (blocks at capacity). Release reads from it. Available = cap - len.',
+    'LimitedProcess: pre-allocate results slice of len(items). Acquire before launching each goroutine, Release (via defer) inside. Write to results[index] to preserve order.',
+    'struct{}{} is the zero-size value -- ideal for signaling channels where you don\'t need to pass data.',
   ],
 }
 

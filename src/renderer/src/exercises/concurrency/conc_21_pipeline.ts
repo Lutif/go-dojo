@@ -6,56 +6,58 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Patterns',
   difficulty: 'advanced',
-  order: 21,
-  description: `A **pipeline** is a series of stages connected by channels. Each stage is a goroutine that:
+  order: 26,
+  description: `Think of an assembly line in a factory. Station 1 stamps the metal, station 2 bends it, station 3 paints it. Each station works concurrently — station 2 starts bending the first piece while station 1 stamps the second. **Pipelines** in Go work the same way: each stage is a goroutine connected by channels. Data flows through, each stage transforming it.
+
+\`\`\`go
+source -> double -> filter(>5) -> sum
+\`\`\`
+
+The beauty of pipelines is that stages are **composable**. You can mix, match, and reorder them like LEGO bricks. Each stage:
 1. Receives values from an input channel
 2. Processes them
 3. Sends results to an output channel
+4. Closes its output when the input is exhausted
 
-\`\`\`
-source → double → addOne → collect
-  [1,2,3] → [2,4,6] → [3,5,7] → [3,5,7]
-\`\`\`
+And because each stage runs in its own goroutine, a slow stage naturally throttles upstream — free backpressure!
 
-Benefits:
-- Each stage runs concurrently
-- Stages are composable and reusable
-- Natural backpressure — a slow stage automatically throttles upstream
-
-Your task: build composable pipeline stages.`,
+**Your task:** Build composable pipeline stages (\`Source\`, \`Map\`, \`Filter\`, \`Reduce\`) and wire them together in a \`Chain\` function.`,
   code: `package main
 
 // Stage is a pipeline stage: reads from in, processes, writes to out.
 type Stage func(in <-chan int) <-chan int
 
-// Source creates a stage that emits the given values.
+// Source creates a channel that emits the given values, then closes.
 func Source(values ...int) <-chan int {
 	// TODO: Send values on channel, close it
 	return nil
 }
 
-// Map creates a stage that applies fn to each value.
+// Map transforms each value from in by applying fn.
+// Returns a new channel with transformed values.
 func Map(in <-chan int, fn func(int) int) <-chan int {
-	// TODO
+	// TODO: Launch goroutine that reads, transforms, sends
 	return nil
 }
 
-// Filter creates a stage that only passes values where fn returns true.
+// Filter passes through only values where fn returns true.
 func Filter(in <-chan int, fn func(int) bool) <-chan int {
 	// TODO
 	return nil
 }
 
-// Reduce consumes all values and returns a single result.
+// Reduce consumes all values from in and returns a single result.
+// Starts with initial, applies fn(accumulator, value) for each value.
 func Reduce(in <-chan int, initial int, fn func(acc, val int) int) int {
 	// TODO
 	return 0
 }
 
-// Chain connects Source → Map → Filter → Reduce into a pipeline.
-// Given values, double each, keep only those > threshold, sum them.
+// Chain wires it all together:
+// Source(values) -> Map(double) -> Filter(> threshold) -> Reduce(sum)
+// Returns the final sum.
 func Chain(values []int, threshold int) int {
-	// TODO: Wire the stages together
+	// TODO: Connect the stages
 	return 0
 }`,
   testCode: `package main
@@ -70,6 +72,17 @@ func TestSource(t *testing.T) {
 	}
 	if len(got) != 3 || got[0] != 1 || got[1] != 2 || got[2] != 3 {
 		t.Errorf("got %v, want [1 2 3]", got)
+	}
+}
+
+func TestSourceEmpty(t *testing.T) {
+	ch := Source()
+	var got []int
+	for v := range ch {
+		got = append(got, v)
+	}
+	if len(got) != 0 {
+		t.Errorf("got %v, want empty", got)
 	}
 }
 
@@ -189,9 +202,9 @@ func Chain(values []int, threshold int) int {
 	return Reduce(filtered, 0, func(acc, val int) int { return acc + val })
 }`,
   hints: [
-    'Source: create a buffered channel, send all values, close it. No goroutine needed since values fit in buffer.',
-    'Map and Filter: launch a goroutine that ranges over in, processes, sends to out, then closes out.',
-    'Chain: compose them — Source(values...) → Map(double) → Filter(> threshold) → Reduce(sum). Each stage starts processing as data flows through.'
+    'Source: create a buffered channel with capacity len(values), send all values, close it. No goroutine needed since values fit in the buffer.',
+    'Map and Filter: launch a goroutine that ranges over in, processes, sends to out, then closes out with defer.',
+    'Chain: compose them -- Source(values...) -> Map(double) -> Filter(> threshold) -> Reduce(sum). Each stage starts processing as data flows through.',
   ],
 }
 

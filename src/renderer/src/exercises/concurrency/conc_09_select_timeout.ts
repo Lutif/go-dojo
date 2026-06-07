@@ -6,33 +6,23 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Select',
   difficulty: 'intermediate',
-  order: 9,
-  description: `\`time.After\` returns a channel that sends after a duration, perfect for timeouts:
+  order: 12,
+  description: `Waiting forever is a bug. If you're calling an API that might never respond, or reading from a channel that might never receive data, you need a deadline. \`time.After(duration)\` returns a channel that receives a value after the specified duration. Combine it with \`select\` and you get a timeout:
 
-\`\`\`
+\`\`\`go
 select {
-case result := <-work:
-    fmt.Println("got result:", result)
+case result := <-ch:
+    // got the result in time!
 case <-time.After(3 * time.Second):
-    fmt.Println("timed out!")
+    // gave up waiting
 }
 \`\`\`
 
-For repeated operations, use \`time.NewTicker\`:
-\`\`\`
-ticker := time.NewTicker(500 * time.Millisecond)
-defer ticker.Stop()
-for {
-    select {
-    case <-ticker.C:
-        fmt.Println("tick")
-    case <-done:
-        return
-    }
-}
-\`\`\`
+This is one of Go's most elegant patterns. The timeout is just another channel competing in the \`select\` -- no special timeout API needed. Channels compose beautifully.
 
-Your task: implement timeout and ticker patterns.`,
+You can also build more sophisticated timing patterns. A debounce waits for a "quiet period" before acting -- like a search box that waits for you to stop typing before firing the query. And batching collects values over a time window before processing them all at once.
+
+**Your task:** implement a timeout wrapper, a debounce filter, and a time-based batch collector.`,
   code: `package main
 
 import (
@@ -41,27 +31,30 @@ import (
 )
 
 // WithTimeout waits for a value from ch for at most the given duration.
-// Returns the value and nil on success, or (zero, error) on timeout.
+// Returns the value and nil on success, or ("", error) if timeout fires.
+// The error message should be "timeout".
 func WithTimeout(ch <-chan string, timeout time.Duration) (string, error) {
 	// TODO: Use select with time.After
 	return "", nil
 }
 
-// Debounce returns a function that, when called, waits for 'delay'
-// before sending the latest value. If called again within the delay,
-// the timer resets. Sends values on the returned channel.
-// For simplicity: return channel and a send function.
-func Debounce(delay time.Duration) (chan string, func(string)) {
-	// TODO: This is a simplified version
-	// Return a channel and a function that sends the value after delay
-	return nil, nil
+// Debounce forwards values from in to the output channel, but only after
+// no new values arrive for 'delay' duration. If a new value arrives before
+// the delay expires, the timer resets. Closes output when in closes.
+func Debounce(in <-chan int, delay time.Duration) <-chan int {
+	// TODO: Launch a goroutine that:
+	// 1. Reads from in
+	// 2. Resets a timer on each new value
+	// 3. When the timer fires, sends the latest value to output
+	// 4. Closes output when in closes
+	return nil
 }
 
-// TickCollect collects values from ch, batching them by interval.
-// Every 'interval' duration, it sends the batch (as a slice) on the output channel.
-// Stops when ch is closed, sending any remaining batch.
-func TickCollect(ch <-chan int, interval time.Duration) <-chan []int {
-	// TODO
+// TickCollect collects values from in and emits batches every 'interval'.
+// When in closes, emit any remaining values and close output.
+// Use time.NewTicker for the interval.
+func TickCollect(in <-chan int, interval time.Duration) <-chan []int {
+	// TODO: Launch a goroutine with a ticker
 	return nil
 }
 
@@ -78,31 +71,69 @@ func TestWithTimeoutSuccess(t *testing.T) {
 	ch := make(chan string, 1)
 	ch <- "hello"
 	val, err := WithTimeout(ch, time.Second)
-	if err != nil || val != "hello" {
-		t.Errorf("got (%q, %v), want (hello, nil)", val, err)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if val != "hello" {
+		t.Errorf("got %q, want %q", val, "hello")
 	}
 }
 
 func TestWithTimeoutExpired(t *testing.T) {
 	ch := make(chan string)
-	_, err := WithTimeout(ch, 50*time.Millisecond)
+	_, err := WithTimeout(ch, 30*time.Millisecond)
 	if err == nil {
-		t.Error("expected timeout error")
+		t.Fatal("expected timeout error, got nil")
+	}
+	if err.Error() != "timeout" {
+		t.Errorf("got error %q, want %q", err.Error(), "timeout")
 	}
 }
 
 func TestDebounce(t *testing.T) {
-	ch, send := Debounce(100 * time.Millisecond)
-	send("first")
-	send("second")
-	send("third") // only this should arrive
+	in := make(chan int, 10)
+	out := Debounce(in, 50*time.Millisecond)
+
+	// Send several values rapidly -- only the last should be emitted
+	in <- 1
+	in <- 2
+	in <- 3
+	// Wait a bit for the values to be read
+	time.Sleep(10 * time.Millisecond)
+	// Now wait for debounce to fire
 	select {
-	case got := <-ch:
-		if got != "third" {
-			t.Errorf("got %q, want third", got)
+	case got := <-out:
+		if got != 3 {
+			t.Errorf("got %d, want 3 (last value sent)", got)
 		}
-	case <-time.After(time.Second):
+	case <-time.After(500 * time.Millisecond):
 		t.Fatal("timed out waiting for debounced value")
+	}
+
+	close(in)
+}
+
+func TestDebounceClosesOutput(t *testing.T) {
+	in := make(chan int)
+	out := Debounce(in, 20*time.Millisecond)
+	close(in)
+
+	// Output should eventually close
+	select {
+	case _, ok := <-out:
+		if ok {
+			// Got a value, that's fine, but channel should close after
+			select {
+			case _, ok2 := <-out:
+				if ok2 {
+					t.Error("output channel should be closed")
+				}
+			case <-time.After(200 * time.Millisecond):
+				t.Fatal("timed out waiting for output to close")
+			}
+		}
+	case <-time.After(200 * time.Millisecond):
+		t.Fatal("timed out waiting for output to close")
 	}
 }
 
@@ -115,17 +146,26 @@ func TestTickCollect(t *testing.T) {
 
 	out := TickCollect(in, 50*time.Millisecond)
 	var batches [][]int
-	for batch := range out {
-		batches = append(batches, batch)
+	timeout := time.After(2 * time.Second)
+	for {
+		select {
+		case batch, ok := <-out:
+			if !ok {
+				goto done
+			}
+			batches = append(batches, batch)
+		case <-timeout:
+			t.Fatal("timed out waiting for batches")
+		}
 	}
-
+done:
 	// All 5 values should appear across batches
 	total := 0
 	for _, batch := range batches {
 		total += len(batch)
 	}
 	if total != 5 {
-		t.Errorf("got %d total values, want 5", total)
+		t.Errorf("got %d total values across %d batches, want 5", total, len(batches))
 	}
 }`,
   solution: `package main
@@ -144,23 +184,45 @@ func WithTimeout(ch <-chan string, timeout time.Duration) (string, error) {
 	}
 }
 
-func Debounce(delay time.Duration) (chan string, func(string)) {
-	ch := make(chan string, 1)
-	var timer *time.Timer
+func Debounce(in <-chan int, delay time.Duration) <-chan int {
+	out := make(chan int)
+	go func() {
+		defer close(out)
+		var latest int
+		var hasValue bool
+		var timer *time.Timer
+		var timerCh <-chan time.Time
 
-	send := func(val string) {
-		if timer != nil {
-			timer.Stop()
+		for {
+			select {
+			case v, ok := <-in:
+				if !ok {
+					// Input closed. If we have a pending value, send it.
+					if hasValue {
+						out <- latest
+					}
+					return
+				}
+				latest = v
+				hasValue = true
+				if timer != nil {
+					timer.Stop()
+				}
+				timer = time.NewTimer(delay)
+				timerCh = timer.C
+			case <-timerCh:
+				if hasValue {
+					out <- latest
+					hasValue = false
+					timerCh = nil
+				}
+			}
 		}
-		timer = time.AfterFunc(delay, func() {
-			ch <- val
-		})
-	}
-
-	return ch, send
+	}()
+	return out
 }
 
-func TickCollect(ch <-chan int, interval time.Duration) <-chan []int {
+func TickCollect(in <-chan int, interval time.Duration) <-chan []int {
 	out := make(chan []int)
 	go func() {
 		defer close(out)
@@ -169,7 +231,7 @@ func TickCollect(ch <-chan int, interval time.Duration) <-chan []int {
 		var batch []int
 		for {
 			select {
-			case v, ok := <-ch:
+			case v, ok := <-in:
 				if !ok {
 					if len(batch) > 0 {
 						out <- batch
@@ -191,8 +253,8 @@ func TickCollect(ch <-chan int, interval time.Duration) <-chan []int {
 var _ = time.After`,
   hints: [
     'WithTimeout: select { case val := <-ch: return val, nil; case <-time.After(timeout): return "", errors.New("timeout") }',
-    'Debounce: use time.AfterFunc(delay, func() { ch <- val }). Stop the previous timer each time send is called.',
-    'TickCollect: use select with ticker.C and ch. Accumulate values in a batch slice, flush on tick. Flush remaining when ch closes.'
+    'Debounce: read from in, store the latest value, and reset a timer on each new value. When the timer fires, send the latest value to output.',
+    'TickCollect: use select with ticker.C and in. Accumulate values in a batch slice, flush on tick. Flush remaining when in closes.',
   ],
 }
 

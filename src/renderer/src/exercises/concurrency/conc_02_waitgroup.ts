@@ -2,201 +2,222 @@ import { Exercise } from '../../types'
 
 const exercise: Exercise = {
   id: 'conc_02_waitgroup',
-  title: 'WaitGroup',
+  title: 'WaitGroup Patterns',
   category: 'Concurrency',
-  subcategory: 'Goroutines',
+  subcategory: 'Goroutines & WaitGroup',
   difficulty: 'beginner',
-  order: 4,
-  description: `\`sync.WaitGroup\` waits for a collection of goroutines to finish:
+  order: 2,
+  description: `Think of \`sync.WaitGroup\` as a bouncer counting people entering and leaving a nightclub. Every time someone goes in (\`Add(1)\`), the count goes up. Every time someone leaves (\`Done()\`), it goes down. And you can stand at the door waiting until the place is empty (\`Wait()\`).
 
-\`\`\`
+This simple counting mechanism unlocks three powerful concurrent patterns:
+
+**Parallel Map** -- apply a function to every element of a collection concurrently, preserving order. Since each goroutine writes to its own index in the result slice, no locks are needed:
+
+\`\`\`go
 var wg sync.WaitGroup
-for i := 0; i < 5; i++ {
+result := make([]int, len(items))
+for i, item := range items {
     wg.Add(1)
-    go func(id int) {
+    go func(idx, val int) {
         defer wg.Done()
-        fmt.Println("worker", id)
-    }(i)
+        result[idx] = transform(val)
+    }(i, item)
 }
-wg.Wait() // blocks until all goroutines call Done()
+wg.Wait()
 \`\`\`
 
-Rules:
-- Call \`Add(n)\` **before** launching the goroutine
-- Call \`Done()\` when the goroutine finishes (use \`defer\`)
-- Call \`Wait()\` to block until all are done
-- Never copy a WaitGroup after first use (pass by pointer)
+**ForEach** -- fire-and-forget concurrent execution. You don't need results, just confirmation that all work finished. Think logging, notifications, or cleanup tasks.
 
-Your task: use WaitGroup to coordinate concurrent work.`,
+**Batched Processing** -- sometimes you want concurrency within bounds. Process items in sequential batches, but within each batch, everything runs concurrently. This limits how many goroutines are alive at once.
+
+**Your task:** Implement three functions: \`ParallelMap\` applies a transformation concurrently while preserving order, \`ForEach\` runs a function on every item concurrently, and \`ProcessBatches\` processes items in concurrent batches of a given size.`,
   code: `package main
 
-import "sync"
+import (
+	"sync"
+)
 
-// ConcurrentSum adds all numbers concurrently, one goroutine per number.
-// Have each goroutine write its value into a unique slot of a partials slice
-// (so no synchronization is needed), then sum the slice after Wait returns.
-// Use WaitGroup to wait for all goroutines.
-func ConcurrentSum(nums []int) int {
-	// TODO
-	return 0
-}
-
-// ParallelMap applies fn to each element concurrently.
-// Returns results in the same order as input.
-// Use WaitGroup to wait for all goroutines.
-func ParallelMap(items []string, fn func(string) string) []string {
-	// TODO
+// ParallelMap applies fn to each item concurrently, returning results
+// in the same order as the input.
+func ParallelMap(items []int, fn func(int) int) []int {
+	// TODO: Pre-allocate result slice
+	// Launch one goroutine per item
+	// Each writes fn(item) to its index
+	// Wait for all to finish
+	var _ = sync.WaitGroup{}
 	return nil
 }
 
-// Barrier waits for n goroutines to all reach a point,
-// then returns. Sends true on the returned channel when all arrive.
-func Barrier(n int) <-chan bool {
-	// TODO: Launch n goroutines, use WaitGroup, signal when all done
-	return nil
+// ForEach runs fn on each item concurrently and waits for all to complete.
+func ForEach(items []string, fn func(string)) {
+	// TODO: Launch goroutines with WaitGroup
+	var _ = sync.WaitGroup{}
 }
 
-var _ = sync.WaitGroup{}`,
+// ProcessBatches processes items in sequential batches.
+// Within each batch, all items are processed concurrently using fn.
+// Results are returned in the original order.
+func ProcessBatches(items []int, batchSize int, fn func(int) int) []int {
+	// TODO: Loop through items in chunks of batchSize
+	// For each batch, process all items concurrently
+	// Collect results in order
+	var _ = sync.WaitGroup{}
+	return nil
+}
+`,
   testCode: `package main
 
 import (
-	"fmt"
-	"strings"
+	"sync"
 	"testing"
-	"time"
 )
 
-func TestConcurrentSum(t *testing.T) {
-	got := ConcurrentSum([]int{1, 2, 3, 4, 5})
-	if got != 15 {
-		t.Errorf("ConcurrentSum = %d, want 15", got)
-	}
-}
-
-func TestConcurrentSumEmpty(t *testing.T) {
-	got := ConcurrentSum([]int{})
-	if got != 0 {
-		t.Errorf("ConcurrentSum([]) = %d, want 0", got)
-	}
-}
-
-func TestConcurrentSumSingle(t *testing.T) {
-	got := ConcurrentSum([]int{42})
-	if got != 42 {
-		t.Errorf("ConcurrentSum([42]) = %d, want 42", got)
-	}
-}
-
 func TestParallelMap(t *testing.T) {
-	got := ParallelMap(
-		[]string{"hello", "world"},
-		strings.ToUpper,
-	)
-	want := []string{"HELLO", "WORLD"}
+	got := ParallelMap([]int{1, 2, 3}, func(x int) int { return x * 2 })
+	want := []int{2, 4, 6}
 	if len(got) != len(want) {
-		t.Fatalf("got %v, want %v", got, want)
+		t.Fatalf("ParallelMap = %v, want %v", got, want)
 	}
 	for i := range want {
 		if got[i] != want[i] {
-			t.Errorf("got[%d] = %q, want %q", i, got[i], want[i])
+			t.Errorf("got[%d] = %d, want %d", i, got[i], want[i])
+		}
+	}
+}
+
+func TestParallelMapLarge(t *testing.T) {
+	items := make([]int, 100)
+	for i := range items {
+		items[i] = i
+	}
+	got := ParallelMap(items, func(x int) int { return x * x })
+	if len(got) != 100 {
+		t.Fatalf("ParallelMap(100 items) returned %d items", len(got))
+	}
+	for i := range got {
+		if got[i] != i*i {
+			t.Errorf("got[%d] = %d, want %d", i, got[i], i*i)
 		}
 	}
 }
 
 func TestParallelMapEmpty(t *testing.T) {
-	got := ParallelMap([]string{}, strings.ToUpper)
+	got := ParallelMap([]int{}, func(x int) int { return x })
 	if len(got) != 0 {
-		t.Errorf("got %v, want empty", got)
+		t.Errorf("ParallelMap([]) = %v, want empty", got)
 	}
 }
 
-func TestParallelMapPreservesOrder(t *testing.T) {
-	items := []string{"a", "b", "c", "d", "e"}
-	got := ParallelMap(items, func(s string) string {
-		return fmt.Sprintf("[%s]", s)
+func TestForEach(t *testing.T) {
+	items := []string{"a", "b", "c", "d"}
+	var mu sync.Mutex
+	collected := make(map[string]bool)
+	ForEach(items, func(s string) {
+		mu.Lock()
+		collected[s] = true
+		mu.Unlock()
 	})
-	for i, item := range items {
-		want := fmt.Sprintf("[%s]", item)
-		if got[i] != want {
-			t.Errorf("got[%d] = %q, want %q", i, got[i], want)
+	for _, item := range items {
+		if !collected[item] {
+			t.Errorf("ForEach: item %q was not processed", item)
 		}
 	}
 }
 
-func TestBarrier(t *testing.T) {
-	ch := Barrier(5)
-	select {
-	case v := <-ch:
-		if !v {
-			t.Error("expected true")
-		}
-	case <-time.After(2 * time.Second):
-		t.Fatal("Barrier timed out")
+func TestForEachEmpty(t *testing.T) {
+	called := false
+	ForEach([]string{}, func(s string) {
+		called = true
+	})
+	if called {
+		t.Error("ForEach([]): fn should not be called")
 	}
-}`,
+}
+
+func TestProcessBatches(t *testing.T) {
+	items := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+	got := ProcessBatches(items, 3, func(x int) int { return x * 2 })
+	want := []int{2, 4, 6, 8, 10, 12, 14, 16, 18, 20}
+	if len(got) != len(want) {
+		t.Fatalf("ProcessBatches = %v, want %v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("got[%d] = %d, want %d", i, got[i], want[i])
+		}
+	}
+}
+
+func TestProcessBatchesSingleItem(t *testing.T) {
+	got := ProcessBatches([]int{42}, 5, func(x int) int { return x + 1 })
+	if len(got) != 1 || got[0] != 43 {
+		t.Errorf("ProcessBatches([42]) = %v, want [43]", got)
+	}
+}
+
+func TestProcessBatchesEmpty(t *testing.T) {
+	got := ProcessBatches([]int{}, 3, func(x int) int { return x })
+	if len(got) != 0 {
+		t.Errorf("ProcessBatches([]) = %v, want empty", got)
+	}
+}
+`,
   solution: `package main
 
-import "sync"
+import (
+	"sync"
+)
 
-func ConcurrentSum(nums []int) int {
-	partials := make([]int, len(nums))
+func ParallelMap(items []int, fn func(int) int) []int {
+	result := make([]int, len(items))
 	var wg sync.WaitGroup
-
-	for i, n := range nums {
+	for i, item := range items {
 		wg.Add(1)
 		go func(idx, val int) {
 			defer wg.Done()
-			partials[idx] = val
-		}(i, n)
-	}
-
-	wg.Wait()
-
-	sum := 0
-	for _, p := range partials {
-		sum += p
-	}
-	return sum
-}
-
-func ParallelMap(items []string, fn func(string) string) []string {
-	results := make([]string, len(items))
-	var wg sync.WaitGroup
-
-	for i, item := range items {
-		wg.Add(1)
-		go func(idx int, val string) {
-			defer wg.Done()
-			results[idx] = fn(val)
+			result[idx] = fn(val)
 		}(i, item)
 	}
-
 	wg.Wait()
-	return results
+	return result
 }
 
-func Barrier(n int) <-chan bool {
-	done := make(chan bool, 1)
+func ForEach(items []string, fn func(string)) {
 	var wg sync.WaitGroup
-	wg.Add(n)
-
-	for i := 0; i < n; i++ {
-		go func() {
+	for _, item := range items {
+		wg.Add(1)
+		go func(s string) {
 			defer wg.Done()
-		}()
+			fn(s)
+		}(item)
 	}
+	wg.Wait()
+}
 
-	go func() {
+func ProcessBatches(items []int, batchSize int, fn func(int) int) []int {
+	result := make([]int, len(items))
+	for start := 0; start < len(items); start += batchSize {
+		end := start + batchSize
+		if end > len(items) {
+			end = len(items)
+		}
+		var wg sync.WaitGroup
+		for i := start; i < end; i++ {
+			wg.Add(1)
+			go func(idx int) {
+				defer wg.Done()
+				result[idx] = fn(items[idx])
+			}(i)
+		}
 		wg.Wait()
-		done <- true
-	}()
-
-	return done
-}`,
+	}
+	return result
+}
+`,
   hints: [
-    'ConcurrentSum: pre-allocate a partials slice the same length as nums. Each goroutine writes its value to partials[i] — different indices, so no synchronization is needed. After Wait, fold the slice into a sum.',
-    'ParallelMap: pre-allocate the results slice, write to results[idx] in each goroutine — no mutex needed since each writes to a different index.',
-    'Barrier: create n goroutines with wg.Add(n), launch another goroutine that calls wg.Wait() then sends on the channel.'
+    'ParallelMap: allocate result := make([]int, len(items)), then for each item launch a goroutine that writes fn(val) to result[idx]. Use wg.Add(1) before go, defer wg.Done() inside, wg.Wait() after the loop.',
+    'ForEach: same WaitGroup pattern, but you don\'t need a result slice. Just launch goroutines that call fn(item). Remember to pass the loop variable as a parameter to avoid the closure trap.',
+    'ProcessBatches: use an outer for loop stepping by batchSize. For each batch, create a new WaitGroup (or reuse one), launch goroutines for items[start:end], then Wait before moving to the next batch.',
   ],
 }
 

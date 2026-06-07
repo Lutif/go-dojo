@@ -6,33 +6,21 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Sync Primitives',
   difficulty: 'intermediate',
-  order: 13,
-  description: `The \`sync/atomic\` package provides low-level atomic operations — faster than mutexes for simple values:
+  order: 17,
+  description: `Mutexes work, but they're like stopping all traffic at an intersection with a traffic light. For simple operations like incrementing a counter, there's a faster way: **atomic operations**. These use special CPU instructions to modify values in a single, uninterruptible step. No locks, no waiting, no context switching — just a direct atomic read-modify-write.
 
-\`\`\`
-var counter int64
+Go's \`sync/atomic\` package provides typed atomics that are clean and hard to misuse: \`atomic.Int64\`, \`atomic.Bool\`, \`atomic.Value\`, and more. They're perfect for counters, flags, and simple shared state where a full mutex would be overkill.
 
-atomic.AddInt64(&counter, 1)        // atomic increment
-val := atomic.LoadInt64(&counter)    // atomic read
-atomic.StoreInt64(&counter, 0)       // atomic write
-\`\`\`
-
-Go 1.19+ introduced typed atomics:
-\`\`\`
+\`\`\`go
 var counter atomic.Int64
-counter.Add(1)
-val := counter.Load()
-counter.Store(0)
+counter.Add(1)        // atomic increment
+val := counter.Load() // atomic read
+counter.Store(0)      // atomic write
 \`\`\`
 
-Use atomics for:
-- Simple counters and flags
-- Statistics collection
-- Lock-free algorithms
+The tricky part is \`CompareAndSwap\` (CAS) — it atomically checks "is the value still X?" and only updates it to Y if yes. This is the building block for lock-free algorithms. You'll use it to implement a toggle that's safe under concurrent access.
 
-Use mutexes when you need to protect **multiple values** or **complex operations**.
-
-Your task: use atomic operations for thread-safe counters and flags.`,
+**Your task:** Build an atomic counter and a boolean flag with a lock-free toggle.`,
   code: `package main
 
 import "sync/atomic"
@@ -42,14 +30,14 @@ type AtomicCounter struct {
 	// TODO: Use atomic.Int64
 }
 
-func NewAtomicCounter() *AtomicCounter {
-	return &AtomicCounter{}
+// Inc adds 1 to the counter.
+func (c *AtomicCounter) Inc() {
+	// TODO
 }
 
-// Add increments the counter by delta and returns the new value.
-func (c *AtomicCounter) Add(delta int64) int64 {
+// Dec subtracts 1 from the counter.
+func (c *AtomicCounter) Dec() {
 	// TODO
-	return 0
 }
 
 // Value returns the current count.
@@ -58,28 +46,36 @@ func (c *AtomicCounter) Value() int64 {
 	return 0
 }
 
-// Reset sets the counter to 0 and returns the old value.
-func (c *AtomicCounter) Reset() int64 {
-	// TODO: Use Swap
-	return 0
+// Reset sets the counter to 0.
+func (c *AtomicCounter) Reset() {
+	// TODO
 }
 
-// Flag is an atomic boolean (thread-safe on/off switch).
+// Flag is an atomic boolean — a thread-safe on/off switch.
 type Flag struct {
 	// TODO: Use atomic.Bool
 }
 
-func NewFlag() *Flag {
-	return &Flag{}
+// Set sets the flag to true.
+func (f *Flag) Set() {
+	// TODO
 }
 
-func (f *Flag) Set()        { /* TODO */ }
-func (f *Flag) Clear()      { /* TODO */ }
-func (f *Flag) IsSet() bool { /* TODO */ return false }
+// Clear sets the flag to false.
+func (f *Flag) Clear() {
+	// TODO
+}
+
+// IsSet returns the current flag value.
+func (f *Flag) IsSet() bool {
+	// TODO
+	return false
+}
 
 // Toggle flips the flag and returns the NEW value.
+// Use CompareAndSwap in a loop for lock-free safety.
 func (f *Flag) Toggle() bool {
-	// TODO: Use CompareAndSwap in a loop
+	// TODO
 	return false
 }
 
@@ -92,49 +88,37 @@ import (
 )
 
 func TestAtomicCounterBasic(t *testing.T) {
-	c := NewAtomicCounter()
+	var c AtomicCounter
 	if v := c.Value(); v != 0 {
 		t.Errorf("initial = %d, want 0", v)
 	}
-	c.Add(5)
-	c.Add(3)
-	if v := c.Value(); v != 8 {
-		t.Errorf("after adds = %d, want 8", v)
-	}
-}
-
-func TestAtomicCounterAddReturns(t *testing.T) {
-	c := NewAtomicCounter()
-	got := c.Add(10)
-	if got != 10 {
-		t.Errorf("Add(10) returned %d, want 10", got)
-	}
-	got = c.Add(5)
-	if got != 15 {
-		t.Errorf("Add(5) returned %d, want 15", got)
+	c.Inc()
+	c.Inc()
+	c.Inc()
+	c.Dec()
+	if v := c.Value(); v != 2 {
+		t.Errorf("after 3 Inc + 1 Dec = %d, want 2", v)
 	}
 }
 
 func TestAtomicCounterReset(t *testing.T) {
-	c := NewAtomicCounter()
-	c.Add(42)
-	old := c.Reset()
-	if old != 42 {
-		t.Errorf("Reset returned %d, want 42", old)
-	}
+	var c AtomicCounter
+	c.Inc()
+	c.Inc()
+	c.Reset()
 	if v := c.Value(); v != 0 {
 		t.Errorf("after reset = %d, want 0", v)
 	}
 }
 
 func TestAtomicCounterConcurrent(t *testing.T) {
-	c := NewAtomicCounter()
+	var c AtomicCounter
 	var wg sync.WaitGroup
 	for i := 0; i < 1000; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			c.Add(1)
+			c.Inc()
 		}()
 	}
 	wg.Wait()
@@ -144,7 +128,7 @@ func TestAtomicCounterConcurrent(t *testing.T) {
 }
 
 func TestFlagBasic(t *testing.T) {
-	f := NewFlag()
+	var f Flag
 	if f.IsSet() {
 		t.Error("new flag should not be set")
 	}
@@ -159,19 +143,25 @@ func TestFlagBasic(t *testing.T) {
 }
 
 func TestFlagToggle(t *testing.T) {
-	f := NewFlag()
-	got := f.Toggle() // false → true
+	var f Flag
+	got := f.Toggle() // false -> true
 	if !got {
-		t.Error("Toggle should return true (new value)")
+		t.Error("Toggle from false should return true")
 	}
-	got = f.Toggle() // true → false
+	if !f.IsSet() {
+		t.Error("flag should be true after toggling from false")
+	}
+	got = f.Toggle() // true -> false
 	if got {
-		t.Error("Toggle should return false (new value)")
+		t.Error("Toggle from true should return false")
+	}
+	if f.IsSet() {
+		t.Error("flag should be false after toggling from true")
 	}
 }
 
-func TestFlagConcurrent(t *testing.T) {
-	f := NewFlag()
+func TestFlagConcurrentToggles(t *testing.T) {
+	var f Flag
 	var wg sync.WaitGroup
 	for i := 0; i < 1000; i++ {
 		wg.Add(1)
@@ -181,9 +171,9 @@ func TestFlagConcurrent(t *testing.T) {
 		}()
 	}
 	wg.Wait()
-	// 1000 toggles (even) should return to original state
+	// 1000 toggles (even number) should return to original state (false)
 	if f.IsSet() {
-		t.Error("1000 toggles should return to original (false)")
+		t.Error("1000 toggles (even) should return to false")
 	}
 }`,
   solution: `package main
@@ -194,28 +184,24 @@ type AtomicCounter struct {
 	val atomic.Int64
 }
 
-func NewAtomicCounter() *AtomicCounter {
-	return &AtomicCounter{}
+func (c *AtomicCounter) Inc() {
+	c.val.Add(1)
 }
 
-func (c *AtomicCounter) Add(delta int64) int64 {
-	return c.val.Add(delta)
+func (c *AtomicCounter) Dec() {
+	c.val.Add(-1)
 }
 
 func (c *AtomicCounter) Value() int64 {
 	return c.val.Load()
 }
 
-func (c *AtomicCounter) Reset() int64 {
-	return c.val.Swap(0)
+func (c *AtomicCounter) Reset() {
+	c.val.Store(0)
 }
 
 type Flag struct {
 	val atomic.Bool
-}
-
-func NewFlag() *Flag {
-	return &Flag{}
 }
 
 func (f *Flag) Set()        { f.val.Store(true) }
@@ -233,9 +219,9 @@ func (f *Flag) Toggle() bool {
 
 var _ = atomic.Int64{}`,
   hints: [
-    'AtomicCounter: use atomic.Int64. Add returns the new value, Swap returns the old value and sets the new one.',
-    'Flag: use atomic.Bool. Set/Clear use Store(true)/Store(false), IsSet uses Load().',
-    'Toggle: use a CAS loop: load current, try CompareAndSwap(old, !old), retry if it fails (another goroutine changed it).'
+    'AtomicCounter: use an atomic.Int64 field. Inc calls Add(1), Dec calls Add(-1), Value calls Load(), Reset calls Store(0).',
+    'Flag: use an atomic.Bool field. Set/Clear use Store(true)/Store(false), IsSet uses Load().',
+    'Toggle: use a CAS loop — load the current value, try CompareAndSwap(old, !old). If another goroutine changed it between Load and CAS, the CAS fails and you retry.',
   ],
 }
 

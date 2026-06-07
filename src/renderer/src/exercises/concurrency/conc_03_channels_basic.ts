@@ -6,83 +6,151 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Channels',
   difficulty: 'beginner',
-  order: 1,
-  description: `Channels are typed conduits for passing values around. Create one with \`make\`:
+  order: 4,
+  description: `Channels are Go's way of letting goroutines talk to each other. Think of an unbuffered channel as a face-to-face handoff -- the sender stands there with the package until someone takes it, and the receiver stands there until someone hands them something. Neither can continue until the handoff happens.
+
+This forced synchronization is what makes channels so powerful -- they communicate AND synchronize in one operation. No locks, no shared memory, just a clean handshake between two goroutines.
+
+Creating and using a channel looks like this:
 
 \`\`\`go
-ch := make(chan int)      // unbuffered (blocks on send until a receiver is ready)
-ch := make(chan int, 3)   // buffered with capacity 3
+ch := make(chan int)    // unbuffered channel
+ch <- 42               // send (blocks until someone receives)
+value := <-ch          // receive (blocks until someone sends)
 \`\`\`
 
-With a **buffered** channel, sends don't block until the buffer is full, and receives don't block as long as there's data:
+Because both sides block on unbuffered channels, you always need at least one goroutine involved -- otherwise your program deadlocks waiting for the other side that will never come!
 
 \`\`\`go
-ch := make(chan string, 2)
-ch <- "hello"    // send a value
-ch <- "world"    // buffer has room, no block
-msg := <-ch      // receive: "hello"
+ch := make(chan string)
+go func() { ch <- "hello" }()  // goroutine sends
+msg := <-ch                     // main receives
 \`\`\`
 
-You can also **close** a channel to signal no more values will be sent:
-
-\`\`\`go
-close(ch)
-val, ok := <-ch  // ok is false when channel is closed and empty
-\`\`\`
-
-Your task: practice creating, sending, receiving, and closing channels.`,
+**Your task:** Build three functions that use channels to pass data between goroutines. You'll create channels, send values through them, and wire goroutines together using channel-based communication.`,
   code: `package main
 
-// MakeMailbox creates a buffered string channel with the given capacity,
-// sends all messages into it, then returns the channel.
-func MakeMailbox(messages []string, capacity int) chan string {
-	// TODO: create a buffered channel, send each message, return the channel
+// Ping creates a channel, launches a goroutine that sends message on it,
+// and returns the channel. The returned channel is receive-only.
+func Ping(message string) <-chan string {
+	// TODO: create an unbuffered string channel
+	// Launch a goroutine that sends message on it
+	// Return the channel
 	return nil
 }
 
-// Drain receives all values from ch until it is closed and returns them as a slice.
-func Drain(ch chan int) []int {
-	// TODO: use "for v := range ch" to collect values
-	return nil
+// Swap uses channels to swap two values between goroutines.
+// One goroutine sends a, another sends b, and they receive
+// each other's values. Return (b, a).
+func Swap(a, b int) (int, int) {
+	// TODO: create a channel, use goroutines to exchange values
+	return 0, 0
 }
 
-// Sum reads exactly count values from ch and returns their sum.
-func Sum(ch chan int, count int) int {
-	// TODO: receive count values from ch, add them up
-	return 0
+// Relay reads all values from input, adds 'add' to each, and sends
+// the results on a new output channel. Close output when input is exhausted.
+func Relay(input <-chan int, add int) <-chan int {
+	// TODO: create output channel, goroutine reads input, adds 'add', sends on output
+	return nil
 }`,
   testCode: `package main
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
-func TestMakeMailbox(t *testing.T) {
-	ch := MakeMailbox([]string{"a", "b", "c"}, 5)
-	if got := <-ch; got != "a" {
-		t.Errorf("first = %q, want %q", got, "a")
-	}
-	if got := <-ch; got != "b" {
-		t.Errorf("second = %q, want %q", got, "b")
-	}
-	if got := <-ch; got != "c" {
-		t.Errorf("third = %q, want %q", got, "c")
+func TestPing(t *testing.T) {
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		ch := Ping("hello")
+		if ch == nil {
+			t.Error("Ping returned nil channel")
+			return
+		}
+		got := <-ch
+		if got != "hello" {
+			t.Errorf("got %q, want %q", got, "hello")
+		}
+	}()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Ping timed out")
 	}
 }
 
-func TestMakeMailboxEmpty(t *testing.T) {
-	ch := MakeMailbox([]string{}, 1)
-	if ch == nil {
-		t.Fatal("returned nil channel")
+func TestPingEmpty(t *testing.T) {
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		ch := Ping("")
+		if ch == nil {
+			t.Error("Ping returned nil channel")
+			return
+		}
+		got := <-ch
+		if got != "" {
+			t.Errorf("got %q, want empty string", got)
+		}
+	}()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Ping timed out")
 	}
 }
 
-func TestDrain(t *testing.T) {
-	ch := make(chan int, 3)
-	ch <- 10
-	ch <- 20
-	ch <- 30
-	close(ch)
-	got := Drain(ch)
-	want := []int{10, 20, 30}
+func TestSwap(t *testing.T) {
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		x, y := Swap(3, 7)
+		if x != 7 || y != 3 {
+			t.Errorf("Swap(3,7) = (%d,%d), want (7,3)", x, y)
+		}
+	}()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Swap timed out")
+	}
+}
+
+func TestSwapSame(t *testing.T) {
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		x, y := Swap(5, 5)
+		if x != 5 || y != 5 {
+			t.Errorf("Swap(5,5) = (%d,%d), want (5,5)", x, y)
+		}
+	}()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Swap timed out")
+	}
+}
+
+func TestRelay(t *testing.T) {
+	in := make(chan int, 3)
+	in <- 1
+	in <- 2
+	in <- 3
+	close(in)
+
+	out := Relay(in, 10)
+	if out == nil {
+		t.Fatal("Relay returned nil channel")
+	}
+
+	var got []int
+	for v := range out {
+		got = append(got, v)
+	}
+	want := []int{11, 12, 13}
 	if len(got) != len(want) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
@@ -93,64 +161,74 @@ func TestDrain(t *testing.T) {
 	}
 }
 
-func TestDrainEmpty(t *testing.T) {
-	ch := make(chan int)
-	close(ch)
-	got := Drain(ch)
+func TestRelayChain(t *testing.T) {
+	in := make(chan int, 2)
+	in <- 0
+	in <- 0
+	close(in)
+
+	mid := Relay(in, 5)
+	out := Relay(mid, 3)
+
+	var got []int
+	for v := range out {
+		got = append(got, v)
+	}
+	want := []int{8, 8}
+	if len(got) != len(want) {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("got[%d] = %d, want %d", i, got[i], want[i])
+		}
+	}
+}
+
+func TestRelayEmpty(t *testing.T) {
+	in := make(chan int)
+	close(in)
+	out := Relay(in, 100)
+	var got []int
+	for v := range out {
+		got = append(got, v)
+	}
 	if len(got) != 0 {
 		t.Errorf("got %v, want empty", got)
-	}
-}
-
-func TestSum(t *testing.T) {
-	ch := make(chan int, 4)
-	ch <- 1
-	ch <- 2
-	ch <- 3
-	ch <- 4
-	got := Sum(ch, 4)
-	if got != 10 {
-		t.Errorf("Sum = %d, want 10", got)
-	}
-}
-
-func TestSumSingle(t *testing.T) {
-	ch := make(chan int, 1)
-	ch <- 42
-	got := Sum(ch, 1)
-	if got != 42 {
-		t.Errorf("Sum = %d, want 42", got)
 	}
 }`,
   solution: `package main
 
-func MakeMailbox(messages []string, capacity int) chan string {
-	ch := make(chan string, capacity)
-	for _, msg := range messages {
-		ch <- msg
-	}
+func Ping(message string) <-chan string {
+	ch := make(chan string)
+	go func() {
+		ch <- message
+	}()
 	return ch
 }
 
-func Drain(ch chan int) []int {
-	var result []int
-	for v := range ch {
-		result = append(result, v)
-	}
-	return result
+func Swap(a, b int) (int, int) {
+	chA := make(chan int, 1)
+	chB := make(chan int, 1)
+	go func() { chA <- a }()
+	go func() { chB <- b }()
+	return <-chB, <-chA
 }
 
-func Sum(ch chan int, count int) int {
-	total := 0
-	for i := 0; i < count; i++ {
-		total += <-ch
-	}
-	return total
+func Relay(input <-chan int, add int) <-chan int {
+	out := make(chan int)
+	go func() {
+		for v := range input {
+			out <- v + add
+		}
+		close(out)
+	}()
+	return out
 }`,
   hints: [
-    'MakeMailbox: make(chan string, capacity) creates the channel. Loop over messages and send each with ch <- msg.',
-    'Drain: "for v := range ch" loops until the channel is closed. Append each v to a slice.',
-    'Sum: use a for loop with count iterations. Each iteration receives from ch with <-ch and adds to a running total.',
+    'Ping: create a channel with make(chan string), launch a goroutine that sends the message on it, and return the channel immediately.',
+    'Swap: create two buffered channels (capacity 1). Launch goroutines to send a and b on separate channels, then receive from them in swapped order.',
+    'Relay: create an output channel, launch a goroutine that ranges over input, adds the value, and sends on output. Close output when the range loop ends.',
   ],
 }
 

@@ -6,80 +6,89 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Patterns',
   difficulty: 'advanced',
-  order: 23,
-  description: `A **rate limiter** controls how often an operation can occur. The simplest approach uses \`time.Ticker\`:
+  order: 28,
+  description: `APIs don't let you hammer them with 10,000 requests per second — they enforce rate limits. And when YOU'RE the one building the API, you need to protect your servers from being overwhelmed. A rate limiter controls the frequency of operations: "max 10 requests per second" or "one operation every 100ms."
 
-\`\`\`
+Two common patterns in Go:
+
+**1. Fixed rate** with \`time.Ticker\` — one operation per tick, steady and predictable:
+\`\`\`go
 limiter := time.NewTicker(100 * time.Millisecond)
 defer limiter.Stop()
 for _, req := range requests {
-    <-limiter.C  // wait for next tick
-    process(req)
+    <-limiter.C   // block until next tick
+    process(req)  // one request per 100ms
 }
 \`\`\`
 
-A **token bucket** allows bursts: tokens accumulate up to a max, each operation consumes one:
-\`\`\`
-bucket := make(chan struct{}, burstSize)
-// Fill bucket initially
-// Refill at a steady rate with a ticker
-// Operations: <-bucket to consume a token
+**2. Token bucket** for bursty traffic — allow short bursts, then enforce a steady rate. Picture a bucket that holds N tokens. Each operation takes one token. A background goroutine refills the bucket at a fixed rate. If the bucket is empty, you wait. If it's full, excess tokens are discarded:
+\`\`\`go
+tokens := make(chan struct{}, burstSize)
+// Pre-fill the bucket for initial burst capacity
+// Background goroutine refills at steady rate
 \`\`\`
 
-Your task: implement rate limiting patterns.`,
+The token bucket is what real systems like Nginx, Redis, and AWS API Gateway use under the hood. It's more forgiving than fixed rate because it allows legitimate traffic spikes while still preventing sustained overload.
+
+**Your task:** Build both a fixed-rate \`RateLimiter\` and a burst-capable \`BurstLimiter\`, then use the fixed-rate limiter to process items at a controlled pace.`,
   code: `package main
 
 import "time"
 
-// RateLimiter controls the rate of operations.
+// RateLimiter enforces a fixed rate: one operation per interval.
 type RateLimiter struct {
-	// TODO: ticker, interval, or token bucket fields
+	// TODO: store a *time.Ticker
 }
 
 // NewRateLimiter creates a limiter allowing one operation per interval.
 func NewRateLimiter(interval time.Duration) *RateLimiter {
-	// TODO
+	// TODO: create and store a ticker
 	return nil
 }
 
 // Wait blocks until the next operation is allowed.
 func (r *RateLimiter) Wait() {
-	// TODO
+	// TODO: read from ticker.C
 }
 
-// Stop cleans up the rate limiter.
+// Stop cleans up the rate limiter's resources.
 func (r *RateLimiter) Stop() {
-	// TODO
+	// TODO: stop the ticker
 }
 
-// RateLimitedProcess processes items with at most one per interval.
-// Returns the results.
+// RateLimitedProcess applies fn to each item, rate-limited to one per interval.
+// Returns results in the same order as input.
 func RateLimitedProcess(items []int, interval time.Duration, fn func(int) int) []int {
-	// TODO: Create limiter, process each item after waiting
+	// TODO: create a rate limiter, process each item after waiting
 	return nil
 }
 
-// BurstLimiter allows burst operations up to burstSize,
-// then rate-limits at one per interval.
+// BurstLimiter allows an initial burst of operations,
+// then rate-limits at one per interval. Uses a token bucket pattern.
 type BurstLimiter struct {
-	// TODO
+	// TODO: tokens channel, ticker, stop channel
 }
 
 // NewBurstLimiter creates a limiter with burst capacity.
+// burstSize tokens are available immediately. After that, one token
+// is added per interval (up to burstSize max).
 func NewBurstLimiter(burstSize int, interval time.Duration) *BurstLimiter {
-	// TODO
+	// TODO: create token channel (buffered to burstSize)
+	// Pre-fill with burstSize tokens
+	// Launch background goroutine to refill at interval
 	return nil
 }
 
-// Allow returns true if an operation is allowed (non-blocking).
+// Allow returns true if an operation is allowed right now (non-blocking).
+// Consumes one token. Returns false if no tokens available.
 func (b *BurstLimiter) Allow() bool {
-	// TODO
+	// TODO: non-blocking read from tokens channel
 	return false
 }
 
-// Stop cleans up the burst limiter.
+// Stop cleans up the burst limiter's resources.
 func (b *BurstLimiter) Stop() {
-	// TODO
+	// TODO: stop ticker, signal background goroutine to exit
 }
 
 var _ = time.NewTicker`,
@@ -99,7 +108,6 @@ func TestRateLimiter(t *testing.T) {
 		rl.Wait()
 	}
 	elapsed := time.Since(start)
-	// 3 waits at 50ms each = ~150ms minimum
 	if elapsed < 100*time.Millisecond {
 		t.Errorf("3 waits took %v, expected >= 100ms", elapsed)
 	}
@@ -107,7 +115,7 @@ func TestRateLimiter(t *testing.T) {
 
 func TestRateLimitedProcess(t *testing.T) {
 	items := []int{1, 2, 3}
-	got := RateLimitedProcess(items, 20*time.Millisecond, func(x int) int {
+	got := RateLimitedProcess(items, 10*time.Millisecond, func(x int) int {
 		return x * 2
 	})
 	want := []int{2, 4, 6}
@@ -121,17 +129,22 @@ func TestRateLimitedProcess(t *testing.T) {
 	}
 }
 
+func TestRateLimitedProcessEmpty(t *testing.T) {
+	got := RateLimitedProcess([]int{}, 10*time.Millisecond, func(x int) int { return x })
+	if len(got) != 0 {
+		t.Errorf("got %v, want empty", got)
+	}
+}
+
 func TestBurstLimiterInitialBurst(t *testing.T) {
 	bl := NewBurstLimiter(3, 100*time.Millisecond)
 	defer bl.Stop()
 
-	// First 3 should be allowed (burst)
 	for i := 0; i < 3; i++ {
 		if !bl.Allow() {
 			t.Errorf("burst request %d should be allowed", i)
 		}
 	}
-	// Next should be denied (burst exhausted, no refill yet)
 	if bl.Allow() {
 		t.Error("should be denied after burst exhausted")
 	}
@@ -141,16 +154,14 @@ func TestBurstLimiterRefill(t *testing.T) {
 	bl := NewBurstLimiter(1, 50*time.Millisecond)
 	defer bl.Stop()
 
-	// Use the initial token
 	if !bl.Allow() {
 		t.Error("first should be allowed")
 	}
 	if bl.Allow() {
-		t.Error("second should be denied")
+		t.Error("second should be denied immediately")
 	}
 
-	// Wait for refill
-	time.Sleep(70 * time.Millisecond)
+	time.Sleep(80 * time.Millisecond)
 	if !bl.Allow() {
 		t.Error("should be allowed after refill")
 	}
@@ -178,6 +189,9 @@ func (r *RateLimiter) Stop() {
 }
 
 func RateLimitedProcess(items []int, interval time.Duration, fn func(int) int) []int {
+	if len(items) == 0 {
+		return nil
+	}
 	rl := NewRateLimiter(interval)
 	defer rl.Stop()
 
@@ -202,19 +216,17 @@ func NewBurstLimiter(burstSize int, interval time.Duration) *BurstLimiter {
 		stop:   make(chan struct{}),
 	}
 
-	// Fill initial burst
 	for i := 0; i < burstSize; i++ {
 		bl.tokens <- struct{}{}
 	}
 
-	// Refill tokens at interval
 	go func() {
 		for {
 			select {
 			case <-bl.ticker.C:
 				select {
 				case bl.tokens <- struct{}{}:
-				default: // bucket full
+				default:
 				}
 			case <-bl.stop:
 				return
@@ -237,13 +249,11 @@ func (b *BurstLimiter) Allow() bool {
 func (b *BurstLimiter) Stop() {
 	b.ticker.Stop()
 	close(b.stop)
-}
-
-var _ = time.NewTicker`,
+}`,
   hints: [
-    'RateLimiter: use time.NewTicker(interval). Wait() simply reads from ticker.C — it blocks until the next tick.',
-    'BurstLimiter: use a buffered channel as a token bucket. Pre-fill with burstSize tokens. A background goroutine adds tokens at the refill rate.',
-    'Allow(): non-blocking read from the token channel — select { case <-tokens: return true; default: return false }.'
+    'RateLimiter: wrap a time.NewTicker. Wait() just reads from ticker.C — the ticker blocks until the next interval passes. Simple and elegant.',
+    'BurstLimiter: use a buffered channel of struct{} as the token bucket. Pre-fill it with burstSize tokens. Launch a goroutine that adds one token per interval (non-blocking send — discard if bucket is full).',
+    'Allow() uses select with default for a non-blocking receive: case <-b.tokens: return true; default: return false. The default case means "no token available right now."',
   ],
 }
 

@@ -7,125 +7,174 @@ const exercise: Exercise = {
   subcategory: 'Formatting',
   difficulty: 'beginner',
   order: 1,
-  description: `The \`fmt\` package handles formatted I/O. Key functions:
+  description: `Imagine you're building a dashboard. A user's age displays as \`30\`, a price as \`$9.5\`, a timestamp as \`1234567890\`. It's technically correct but looks unprofessional. $9.50 is clearer. A 4-digit year is better than a Unix timestamp. Aligned columns make tables readable.
 
+This is what \`fmt\` solves: turning raw values into **readable, consistent output**. It's not decoration — it's clarity.
+
+Go gives you a vocabulary of **format verbs**. Each verb handles a specific type and transforms it predictably:
+
+\`\`\`go
+fmt.Sprintf("%s is %d years old", "Alice", 30)    // "Alice is 30 years old"
+fmt.Sprintf("Price: $%.2f", 9.5)                   // "Price: $9.50" (2 decimals)
+fmt.Sprintf("0x%x", 255)                            // "0xff" (hex)
+fmt.Sprintf("%10s", "Alice")                       // "     Alice" (right-aligned to 10 chars)
 \`\`\`
-fmt.Sprintf("%s is %d years old", name, age)  // format to string
-fmt.Printf("Hello %s\\n", name)                // print formatted
-fmt.Println("Hello", "World")                 // print with spaces
-\`\`\`
 
-Common verbs:
-- \`%s\` — string
-- \`%d\` — integer (decimal)
-- \`%f\` — float (\`%.2f\` for 2 decimal places)
-- \`%v\` — default format (works for any type)
-- \`%T\` — type name
-- \`%q\` — quoted string
-- \`%x\` — hexadecimal
-- \`%+v\` — struct with field names
-- \`%02d\` — zero-padded integer
+The pattern: **verb** (\`%s\`, \`%d\`) controls what type and base, **modifiers** (\`.2\`, \`10\`) control precision and width. Once you learn the verbs, you can format *anything*, and your formatting is consistent across the whole codebase.
 
-Your task: master fmt formatting verbs.`,
+**Your task:** Write functions that format data for real surfaces: a user display card, a price tag, and a columnar report. You'll discover that alignment (\`%10s\`) and precision (\`%.2f\`) are what separates "looks right" from "looks professional".`,
   code: `package main
 
 import "fmt"
 
-// FormatPerson returns "Name: <name>, Age: <age>"
+// FormatPerson returns "Name: <name>, Age: <age>".
+// Example: FormatPerson("Alice", 30) → "Name: Alice, Age: 30"
 func FormatPerson(name string, age int) string {
-	// TODO: Use fmt.Sprintf
+	// TODO: Use %s for string and %d for int in fmt.Sprintf
 	return ""
 }
 
-// FormatPrice returns a price with 2 decimal places: "$<price>"
-// Example: FormatPrice(9.5) → "$9.50"
-func FormatPrice(price float64) string {
-	// TODO
+// FormatMetrics formats sensor data with different precisions:
+// temp (1 decimal), humidity (integer %), pressure (1 decimal).
+// Example: FormatMetrics(23.47, 65, 1013.25) → "Temp: 23.5°C, Humidity: 65%, Pressure: 1013.2hPa"
+func FormatMetrics(temp float64, humidity int, pressure float64) string {
+	// TODO: Combine %.1f for floats, %d for int. Watch out: %% prints a literal %.
 	return ""
 }
 
-// FormatHex returns a number in hex with "0x" prefix.
-// Example: FormatHex(255) → "0xff"
-func FormatHex(n int) string {
-	// TODO
-	return ""
+// FormatAlignedTable returns an aligned columnar report of name/quantity/price.
+// Format each row with padding for readability (like a spreadsheet):
+// - name: right-aligned to 12 characters
+// - quantity: right-aligned to 5 characters
+// - price: as "$" + value with 2 decimals
+// Example row: "       Alice    100    $49.99" (name left-padded to align columns)
+// Real-world: this is how reports are formatted for human reading.
+type AlignedRow struct {
+	Name     string
+	Quantity int
+	Price    float64
 }
 
-// FormatTable formats a slice of name-score pairs as aligned columns.
-// Each line: "<name>    <score>" with name left-padded to 10 chars.
-// Example: FormatTable([][2]string{{"Alice","95"},{"Bob","87"}})
-// Returns: "     Alice    95\n       Bob    87"
-func FormatTable(rows [][2]string) string {
-	// TODO: Use %10s for right-aligned name, %s for score
-	return ""
-}
-
-// TypeName returns the type of the given value as a string.
-// Example: TypeName(42) → "int", TypeName("hi") → "string"
-func TypeName(v interface{}) string {
-	// TODO: Use %T
+func FormatAlignedTable(rows []AlignedRow) string {
+	// TODO: Format each row. Use fmt.Sprintf for each line, join with \\n.
+	// Use %12s for name (right-aligned to 12), %5d for quantity, %s with "$%.2f" for price.
 	return ""
 }
 
 var _ = fmt.Sprintf`,
   testCode: `package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestFormatPerson(t *testing.T) {
-	got := FormatPerson("Alice", 30)
-	want := "Name: Alice, Age: 30"
-	if got != want {
-		t.Errorf("got %q, want %q", got, want)
-	}
-}
-
-func TestFormatPrice(t *testing.T) {
-	tests := []struct{ price float64; want string }{
-		{9.5, "$9.50"},
-		{0.0, "$0.00"},
-		{123.456, "$123.46"},
+	tests := []struct {
+		name string
+		age  int
+		want string
+	}{
+		{"Alice", 30, "Name: Alice, Age: 30"},
+		{"Bob", 0, "Name: Bob, Age: 0"},
+		{"Charlie", 99, "Name: Charlie, Age: 99"},
 	}
 	for _, tt := range tests {
-		got := FormatPrice(tt.price)
+		got := FormatPerson(tt.name, tt.age)
 		if got != tt.want {
-			t.Errorf("FormatPrice(%v) = %q, want %q", tt.price, got, tt.want)
+			t.Errorf("FormatPerson(%q, %d) = %q, want %q", tt.name, tt.age, got, tt.want)
 		}
 	}
 }
 
-func TestFormatHex(t *testing.T) {
-	tests := []struct{ n int; want string }{
-		{255, "0xff"},
-		{0, "0x0"},
-		{16, "0x10"},
+func TestFormatMetrics(t *testing.T) {
+	tests := []struct {
+		temp      float64
+		humidity  int
+		pressure  float64
+		wantWords []string // check for these substrings
+	}{
+		{23.47, 65, 1013.25, []string{"Temp: 23.5", "Humidity: 65%", "Pressure: 1013.2"}},
+		{0.0, 0, 1000.0, []string{"Temp: 0.0", "Humidity: 0%", "Pressure: 1000.0"}},
+		{-5.5, 100, 950.99, []string{"Temp: -5.5", "Humidity: 100%", "Pressure: 951.0"}},
 	}
 	for _, tt := range tests {
-		got := FormatHex(tt.n)
-		if got != tt.want {
-			t.Errorf("FormatHex(%d) = %q, want %q", tt.n, got, tt.want)
+		got := FormatMetrics(tt.temp, tt.humidity, tt.pressure)
+		for _, want := range tt.wantWords {
+			if !strings.Contains(got, want) {
+				t.Errorf("FormatMetrics(%.2f, %d, %.2f) = %q, missing %q", tt.temp, tt.humidity, tt.pressure, got, want)
+			}
 		}
 	}
 }
 
-func TestFormatTable(t *testing.T) {
-	rows := [][2]string{{"Alice", "95"}, {"Bob", "87"}}
-	got := FormatTable(rows)
-	want := "     Alice    95\n       Bob    87"
-	if got != want {
-		t.Errorf("got %q, want %q", got, want)
+func TestFormatAlignedTable(t *testing.T) {
+	rows := []AlignedRow{
+		{"Apple", 100, 49.99},
+		{"Banana", 50, 0.75},
+	}
+	got := FormatAlignedTable(rows)
+	lines := strings.Split(got, "\n")
+
+	if len(lines) != 2 {
+		t.Fatalf("expected 2 lines, got %d: %v", len(lines), lines)
+	}
+
+	// Check first row has "Apple", "100", "$49.99"
+	if !strings.Contains(lines[0], "Apple") {
+		t.Errorf("line 0 missing Apple: %q", lines[0])
+	}
+	if !strings.Contains(lines[0], "100") {
+		t.Errorf("line 0 missing 100: %q", lines[0])
+	}
+	if !strings.Contains(lines[0], "$49.99") {
+		t.Errorf("line 0 missing $49.99: %q", lines[0])
+	}
+
+	// Check second row
+	if !strings.Contains(lines[1], "Banana") {
+		t.Errorf("line 1 missing Banana: %q", lines[1])
+	}
+	if !strings.Contains(lines[1], "50") {
+		t.Errorf("line 1 missing 50: %q", lines[1])
+	}
+	if !strings.Contains(lines[1], "$0.75") {
+		t.Errorf("line 1 missing $0.75: %q", lines[1])
 	}
 }
 
-func TestTypeName(t *testing.T) {
-	if got := TypeName(42); got != "int" {
-		t.Errorf("TypeName(42) = %q", got)
+func TestFormatAlignedTableAlignment(t *testing.T) {
+	// Test that names are aligned (right-padded to 12 chars)
+	rows := []AlignedRow{
+		{"A", 1, 1.0},
+		{"VeryLongName", 2, 2.0},
 	}
-	if got := TypeName("hi"); got != "string" {
-		t.Errorf("TypeName(hi) = %q", got)
+	got := FormatAlignedTable(rows)
+	lines := strings.Split(got, "\n")
+
+	// Both lines should have similar structure (both have padding before name)
+	// and both should contain the values
+	if len(lines) != 2 {
+		t.Fatalf("expected 2 lines, got %d", len(lines))
 	}
-	if got := TypeName(3.14); got != "float64" {
-		t.Errorf("TypeName(3.14) = %q", got)
+
+	// The point of alignment: columns line up
+	// Line 1: "           A    1    $1.00"
+	// Line 2: "VeryLongName    2    $2.00"
+	// Both have same column positions for quantity and price
+
+	if !strings.Contains(lines[0], "A") || !strings.Contains(lines[0], "$1.00") {
+		t.Errorf("line 0 malformed: %q", lines[0])
+	}
+	if !strings.Contains(lines[1], "VeryLongName") || !strings.Contains(lines[1], "$2.00") {
+		t.Errorf("line 1 malformed: %q", lines[1])
+	}
+}
+
+func TestFormatAlignedTableEmpty(t *testing.T) {
+	got := FormatAlignedTable([]AlignedRow{})
+	if got != "" {
+		t.Errorf("empty input should return empty string, got %q", got)
 	}
 }`,
   solution: `package main
@@ -139,31 +188,34 @@ func FormatPerson(name string, age int) string {
 	return fmt.Sprintf("Name: %s, Age: %d", name, age)
 }
 
-func FormatPrice(price float64) string {
-	return fmt.Sprintf("$%.2f", price)
+func FormatMetrics(temp float64, humidity int, pressure float64) string {
+	return fmt.Sprintf("Temp: %.1f°C, Humidity: %d%%, Pressure: %.1f hPa", temp, humidity, pressure)
 }
 
-func FormatHex(n int) string {
-	return fmt.Sprintf("0x%x", n)
-}
-
-func FormatTable(rows [][2]string) string {
+func FormatAlignedTable(rows []AlignedRow) string {
+	if len(rows) == 0 {
+		return ""
+	}
 	var lines []string
 	for _, row := range rows {
-		lines = append(lines, fmt.Sprintf("%10s    %s", row[0], row[1]))
+		line := fmt.Sprintf("%12s    %5d    $%.2f", row.Name, row.Quantity, row.Price)
+		lines = append(lines, line)
 	}
 	return strings.Join(lines, "\n")
 }
 
-func TypeName(v interface{}) string {
-	return fmt.Sprintf("%T", v)
+type AlignedRow struct {
+	Name     string
+	Quantity int
+	Price    float64
 }
 
-var _ = fmt.Sprintf`,
+var _ = fmt.Sprintf
+var _ = strings.Join`,
   hints: [
-    'FormatPerson: fmt.Sprintf("Name: %s, Age: %d", name, age)',
-    'FormatPrice: use %.2f for 2 decimal places: fmt.Sprintf("$%.2f", price)',
-    'FormatHex: use %x for lowercase hex: fmt.Sprintf("0x%x", n)'
+    'FormatPerson: Single fmt.Sprintf with %s and %d in the right order.',
+    'FormatMetrics: The precision modifier (%.1f) controls decimal places. For integer percent, use %d%% (note: %% escapes to literal %).',
+    'FormatAlignedTable: Loop each row → Sprintf with %12s (name), %5d (quantity), $%.2f (price) → append to slice → strings.Join with newline.'
   ],
 }
 

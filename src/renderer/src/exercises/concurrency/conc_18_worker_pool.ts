@@ -6,32 +6,29 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Patterns',
   difficulty: 'advanced',
-  order: 18,
-  description: `A worker pool limits concurrency by using a fixed number of goroutines to process jobs:
+  order: 23,
+  description: `A restaurant doesn't hire 10,000 waiters for 10,000 customers — it has a fixed staff that serves everyone in turn. A **worker pool** is the same idea: you spawn N goroutines (workers) that pull jobs from a shared channel.
 
-\`\`\`
-func workerPool(numWorkers int, jobs <-chan Job, results chan<- Result) {
-    var wg sync.WaitGroup
-    for i := 0; i < numWorkers; i++ {
-        wg.Add(1)
-        go func() {
-            defer wg.Done()
-            for job := range jobs {
-                results <- process(job)
-            }
-        }()
-    }
-    wg.Wait()
-    close(results)
+Why is this powerful?
+- **Bounded memory/CPU** — you control exactly how many goroutines run
+- **Natural backpressure** — if workers are busy, the job channel blocks the sender
+- **Graceful shutdown** — close the jobs channel and workers exit their range loop
+
+Here's the skeleton:
+
+\`\`\`go
+for i := 0; i < numWorkers; i++ {
+    go func() {
+        for job := range jobs {
+            results <- process(job)
+        }
+    }()
 }
 \`\`\`
 
-Benefits:
-- **Limits resource usage** (memory, CPU, connections)
-- **Backpressure** — if workers are busy, job senders block
-- **Graceful shutdown** — close the jobs channel to stop workers
+The \`range jobs\` loop is the magic — each worker blocks waiting for the next job, and exits automatically when the channel closes. Multiple goroutines reading from the same channel get Go's built-in load balancing for free.
 
-Your task: implement a worker pool pattern.`,
+**Your task:** Build a worker pool that processes jobs concurrently, and a \`MapPool\` that preserves input order using indexed jobs.`,
   code: `package main
 
 import "sync"
@@ -53,14 +50,15 @@ type Result struct {
 // Returns all results (order doesn't matter).
 func WorkerPool(numWorkers int, jobs []Job) []Result {
 	// TODO: Create job and result channels
-	// Launch numWorkers goroutines
-	// Send all jobs
+	// Launch numWorkers goroutines that range over jobs channel
+	// Send all jobs, close the channel
 	// Collect all results
 	return nil
 }
 
 // MapPool applies fn to each item using numWorkers goroutines.
-// Returns results in the same order as input.
+// IMPORTANT: Returns results in the SAME order as input.
+// Hint: use indexed jobs so workers write to results[index].
 func MapPool(numWorkers int, items []int, fn func(int) int) []int {
 	// TODO
 	return nil
@@ -71,6 +69,7 @@ var _ = sync.WaitGroup{}`,
 
 import (
 	"sort"
+	"sync"
 	"testing"
 )
 
@@ -86,7 +85,6 @@ func TestWorkerPool(t *testing.T) {
 		t.Fatalf("got %d results, want 4", len(results))
 	}
 
-	// Sort by JobID for deterministic checking
 	sort.Slice(results, func(i, j int) bool {
 		return results[i].JobID < results[j].JobID
 	})
@@ -144,7 +142,10 @@ func TestMapPoolEmpty(t *testing.T) {
 	if len(got) != 0 {
 		t.Errorf("got %v, want empty", got)
 	}
-}`,
+}
+
+var _ = sort.Ints
+var _ = sync.WaitGroup{}`,
   solution: `package main
 
 import "sync"
@@ -167,7 +168,6 @@ func WorkerPool(numWorkers int, jobs []Job) []Result {
 	jobsCh := make(chan Job, len(jobs))
 	resultsCh := make(chan Result, len(jobs))
 
-	// Start workers
 	var wg sync.WaitGroup
 	for i := 0; i < numWorkers; i++ {
 		wg.Add(1)
@@ -182,19 +182,16 @@ func WorkerPool(numWorkers int, jobs []Job) []Result {
 		}()
 	}
 
-	// Send jobs
 	for _, job := range jobs {
 		jobsCh <- job
 	}
 	close(jobsCh)
 
-	// Wait and close results
 	go func() {
 		wg.Wait()
 		close(resultsCh)
 	}()
 
-	// Collect results
 	var results []Result
 	for r := range resultsCh {
 		results = append(results, r)
@@ -237,7 +234,7 @@ func MapPool(numWorkers int, items []int, fn func(int) int) []int {
   hints: [
     'WorkerPool: create a jobs channel and results channel. Launch workers that range over jobs. Send all jobs, close the channel, wait for workers, close results.',
     'MapPool: use an indexed job struct {index, value} so workers write to results[index]. This preserves input order without sorting.',
-    'Key pattern: send jobs → close jobs channel → workers exit range loop → WaitGroup signals → close results channel.'
+    'Key pattern: send jobs -> close jobs channel -> workers exit range loop -> WaitGroup signals -> close results channel.',
   ],
 }
 

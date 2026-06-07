@@ -1,0 +1,328 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr" class="">
+
+
+    
+
+
+
+    
+
+
+<head>
+    <meta charset="utf-8"/>
+    <meta name="robots" content="noindex">
+    <link rel="shortcut icon" href="https://appleid.cdn-apple.com/daw/IDMSWebAuth/static/30Jul2025/images/favicon.ico" type="image/X-icon"/>
+    <title>Sign In - Apple</title>
+    <meta name="viewport" content="initial-scale=1.0">
+    <meta name="Author" content="Apple Inc.">
+    <meta name="Description" content="Sign in to your Apple Account">
+    <meta name="Title" content="Sign in to your Apple Account">
+    
+
+
+
+
+
+
+
+
+    
+    
+      <link rel="stylesheet" type="text/css"
+<link rel="stylesheet" type="text/css"
+            href="https://www.apple.com/ac/globalfooter/7/en_US/styles/ac-globalfooter.built.css"/>
+    
+
+
+    
+    
+
+
+    <script type="text/javascript" src="https://appleid.cdn-apple.com/appleauth/static/jsapi/authService.latest.min.js"></script>
+    <script src="https://appleid.cdn-apple.com/daw/IDMSWebAuth/static/30Jul2025/views/static/js/retina.js" type="text/javascript"
+            charset="utf-8"></script>
+    <link rel="stylesheet" type="text/css"
+          href="https://appleid.cdn-apple.com/daw/IDMSWebAuth/static/30Jul2025/views/static/css/login/embedLogin.css"/>
+    
+    <link rel="alternate" hreflang='x-default' href=''/>
+    
+    
+</head>
+<body data-theme="gray" class="" style="background-color: #FFFFFF"  >
+
+<noscript>
+    <div class="noscript ltr">
+        <h1>Please enable JavaScript.</h1>
+        <p>Please turn on JavaScript to properly view this page.</p>
+    </div>
+</noscript>
+<main class="widget-v2  wrapper window " style="background-color: #FFFFFF" >
+    <div id="auth-container" class="si-frame">
+    </div>
+    
+    
+        
+    
+
+    
+
+    
+        
+
+    
+    
+
+    
+        
+
+    
+    
+        
+        
+            
+        
+        
+            
+        
+        
+    
+
+    <!-- If app team needs to set ap name and signin string(description) separatly, please refer widget.1879.* configuration -->
+    
+    
+    
+        
+    
+    
+    
+    
+        
+    
+
+    
+    
+
+
+
+	
+	
+
+    
+    <script type="application/json" id="embed_login_boot_args">
+        {"direct":{"signInRequestUrl":"https%3A%2F%2Fidmsa.apple.com%2Fsignin%3Flanguage%3DUS-EN%26rv%3D1%26path%3D%252Fservices-account%252Fdownload%253Fpath%253D%252FDeveloper_Tools%252FXcode_26.5%252FXcode_26.5_Apple_silicon.xip%26appIdKey%3D891bd3417a7776362562d2197f89480a8547b108fd934911bcbea0110d07f757","showGlobalFooter":true,"createLinkText":"","writeAlternateCookieForOAuth":"false","signInVersion":"2","appReturnUrl":"https%3A%2F%2Fdeveloper.apple.com%2Fservices-account%2Fdownload%3Fpath%3D%2FDeveloper_Tools%2FXcode_26.5%2FXcode_26.5_Apple_silicon.xip","locale":"US-EN","authWidgetConfig":{"authWidgetURL":"https://idmsa.apple.com/appleauth","widgetKey":"92f19b477c5c9be6ab17f3ec2b1b2b7db4d00a9a8c973e3d6c90dac08b91de71","authServiceUrl":"https://appleid.cdn-apple.com/appleauth/static/jsapi/authService.latest.min.js","widgetBackgroundColor":{"defaultBackgroundColorForOAuthStandardLogin":"FFFFFF","defaultBackgroundColorForStandardLogin":"FFFFFF"},"skVersion":"7","oauthlogoUrlDomains":["https://is5-ssl.mzstatic.com","https://is2-ssl.mzstatic.com","https://is1-ssl.mzstatic.com"]},"appId":632,"appNameString":" ","dawAppData":"{\"appId\":632,\"appCustomAttributes\":{\"showAppleIDLogo\":false,\"widgetMode\":\"inline\",\"showRememberMe\":true,\"enableKeepMeSignedIn\":false,\"showCreateLink\":true,\"logoWidth\":\"auto\",\"showGlobalNav\":false,\"showGlobalFooter\":true,\"hideContrySelector\":true,\"openAppleIDLinksInNewWindow\":true,\"prePopulateAppleId\":false,\"myAccessCreateLink\":false,\"disableiForgotReturnUrl\":false,\"rememberMeChecked\":false,\"enableEyebrowTextbox\":true,\"showIForgotLink\":true,\"autoThemeAdjust\":false,\"autoFillAccountName\":true}}","hostUrl":"https://idmsa.apple.com","authUIMode":"window","signInString":"Sign in to Apple Developer","app":{"appIdKey":"891bd3417a7776362562d2197f89480a8547b108fd934911bcbea0110d07f757","returnUrlVersion":"1","subPath":"/services-account/download?path=/Developer_Tools/Xcode_26.5/Xcode_26.5_Apple_silicon.xip","language":"US-EN","accNameLocked":false,"requestUri":"/signin","backgroundColor":"FFFFFF","authResponseType":"COOKIE","accountInd":0,"oauthRequest":false},"signInStringDescription":"","signInDetailedDescription":"","iframeId":"daw-7147ed18-3613-4149-98c8-bd1e460f233e"}}
+    </script>
+    <script type="text/javascript" src="https://appleid.cdn-apple.com/daw/IDMSWebAuth/static/30Jul2025/views/static/js/boot/embedLoginBoot.js"></script>
+</main>
+
+<form id="callBackForm" name="form1" style="display:none" action="signin" method="post">
+    <input type="hidden" id="rememberMe" name="rememberMe" value="false"/>
+    <input type="hidden" id="grantCode" name="grantCode" value=""/>
+    <input type="hidden" id="iframeId" name="iframeId" value=""/>
+    
+        <input type="hidden" id="requestUri" name="requestUri" value="/signin"/>
+    
+    
+
+
+
+
+	<input type="hidden" id="appIdKey" name="appIdKey"
+		value="891bd3417a7776362562d2197f89480a8547b108fd934911bcbea0110d07f757" />
+
+
+<input type="hidden" id="language" name="language"
+	value="US-EN" />
+
+
+	<input type="hidden" id="path" name="path" value="/services-account/download?path=/Developer_Tools/Xcode_26.5/Xcode_26.5_Apple_silicon.xip" />
+
+
+
+	<input type="hidden" id="rv" name="rv" value="1" />
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
+<input type="hidden" id="scnt" name="scnt" value="AAAA-jE3ODRGNENBQkY5Qzc5REM2Q0ZGMDU4M0NERDM4NkI1RTJCMUIwMjlDODE1MjkxMTdENEQzRTAyREZBQzcwNERDODE2QUQ4NTdFRjNGMTIxQjk0RTY2OENDQjI1NUY0MEZCMUQ0MDI5Q0UzRkE2NDFGRDhDRjc5MTM0NEY5Qjg2RTBDRDg3NkMzNEUxRDYyOTI0MTlDOThBODk3MTQ5NUMyMDBFOUYzMUJERUU0M0NGRkJEM0Y3RDgwREIzODZDMjc5N0M0MTU3NjJDOTk1Njc1RTUwOUMzRThFMkI4Q0ZFQjFBRTQyOTY3NUI2MEEyN3wxAAABnjrhEVE19bmRd5lmmeQ1IegvE1jduBaPzfNdBMwfu4-0GigAoYoxIck7Ae-qAAEBMmcX_Y2zNfWy8BOUum7jxFDCSDTM0fxVzKuyIKlwZP-7BHMvEA" />
+</form>
+
+</body>
+
+
+    <style>
+        @media only screen and (min-device-width: 481px) {
+            .wrapper {
+                margin-bottom: -70px;
+                padding-bottom: 70px;
+            }
+        }
+
+        @media only screen and (max-device-width: 480px) {
+            .wrapper {
+                margin-bottom: -122px;
+                padding-bottom: 122px;
+            }
+        }
+    </style>
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+    
+
+
+
+
+    
+
+
+
+    
+
+
+
+
+
+
+
+    
+
+
+
+    
+
+
+
+    
+
+
+<!-- Support link - start -->
+
+
+
+    
+
+
+
+    
+
+
+
+    
+
+
+
+    
+
+
+
+
+
+
+
+    
+
+
+
+    
+
+
+
+    
+
+<!-- Support link - end -->
+
+
+
+
+    
+
+
+
+
+<footer lang="en-US" aria-labelledby="ac-gf-label" role="contentinfo" data-analytics-region="global footer"
+        class="js no-touch svg no-oldie no-ie standard-footer " id="ac-globalfooter">
+    <div class="ac-gf-content">
+        <section class="ac-gf-footer">
+            <h2 id="ac-gf-label" class="ac-gf-label">Apple Footer</h2>
+            <div class="ac-gf-footer-locale">
+                
+
+
+
+
+            </div>
+            <div class="ac-gf-footer-legal">
+                <div class="ac-gf-footer-legal-copyright">
+                    Copyright © 2026 Apple Inc. All rights reserved.
+                </div>
+                <div class="ac-gf-footer-legal-links">
+                    <a class="ac-gf-footer-legal-link"
+                       href="https://www.apple.com/privacy/privacy-policy/ "
+                       target="_blank">
+                        Privacy Policy
+                    </a>
+                    <a class="ac-gf-footer-legal-link" href="https://www.apple.com/legal/internet-services/terms/site.html" target="_blank">
+                        Terms of Use
+                    </a>
+                    
+                    
+                </div>
+            </div>
+        </section>
+    </div>
+</footer>
+
+
+
+
+</html>

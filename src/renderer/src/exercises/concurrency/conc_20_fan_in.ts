@@ -6,34 +6,26 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Patterns',
   difficulty: 'advanced',
-  order: 20,
-  description: `**Fan-in** merges multiple channels into one:
+  order: 25,
+  description: `Multiple news agencies send stories on their own channels. You want ONE feed that shows stories from ALL agencies as they arrive. That's **fan-in** — merging multiple input channels into a single output channel. Order doesn't matter; you get whichever value arrives first from any source.
 
-\`\`\`
-func FanIn(channels ...<-chan int) <-chan int {
-    out := make(chan int)
-    var wg sync.WaitGroup
-    for _, ch := range channels {
-        wg.Add(1)
-        go func(c <-chan int) {
-            defer wg.Done()
-            for v := range c {
-                out <- v
-            }
-        }(ch)
-    }
-    go func() {
-        wg.Wait()
-        close(out)
-    }()
-    return out
+Fan-in is the mirror image of fan-out. Together they form the backbone of concurrent data processing:
+\`source -> fan-out -> workers -> fan-in -> result\`
+
+The pattern: launch one goroutine per input channel, all sending to the same output. Use a WaitGroup to close output when ALL inputs are exhausted.
+
+\`\`\`go
+for _, ch := range channels {
+    go func(c <-chan int) {
+        for v := range c { out <- v }
+        wg.Done()
+    }(ch)
 }
 \`\`\`
 
-Fan-in is the complement of fan-out. Together they form a powerful pattern:
-\`source → fan-out → workers → fan-in → result\`
+You'll also build \`FanInOrdered\` (round-robin reading) and \`Tee\` (splitting one channel into two — every value goes to BOTH outputs).
 
-Your task: implement fan-in merging patterns.`,
+**Your task:** Merge channels, read them in round-robin order, and split a channel into two mirrors.`,
   code: `package main
 
 import "sync"
@@ -41,19 +33,23 @@ import "sync"
 // FanIn merges multiple input channels into a single output channel.
 // Closes the output when ALL inputs are closed.
 func FanIn(channels ...<-chan int) <-chan int {
-	// TODO
+	// TODO: Launch one goroutine per channel, all send to shared output
+	// Use WaitGroup to close output when all inputs are done
 	return nil
 }
 
-// FanInOrdered reads one value from each channel in round-robin order.
-// Returns results as a slice. Stops when any channel is closed.
-func FanInOrdered(channels ...<-chan int) []int {
-	// TODO: Read from channels[0], channels[1], ..., channels[0], ...
+// FanInOrdered reads from channels in round-robin order:
+// ch[0], ch[1], ch[2], ch[0], ch[1], ch[2], ...
+// Stops when ANY channel is closed. Returns collected values.
+func FanInOrdered(channels []<-chan int) <-chan int {
+	// TODO: Read one value from each channel in sequence, repeat
+	// When any channel closes, close output and stop
 	return nil
 }
 
 // Tee splits one input channel into two output channels.
 // Every value from in is sent to BOTH outputs.
+// Close both when in closes.
 func Tee(in <-chan int) (<-chan int, <-chan int) {
 	// TODO
 	return nil, nil
@@ -93,6 +89,27 @@ func TestFanIn(t *testing.T) {
 	}
 }
 
+func TestFanInSumAndCount(t *testing.T) {
+	ch1 := make(chan int, 3)
+	ch2 := make(chan int, 3)
+	ch1 <- 10; ch1 <- 20; ch1 <- 30; close(ch1)
+	ch2 <- 1; ch2 <- 2; ch2 <- 3; close(ch2)
+
+	out := FanIn(ch1, ch2)
+	sum := 0
+	count := 0
+	for v := range out {
+		sum += v
+		count++
+	}
+	if count != 6 {
+		t.Errorf("count = %d, want 6", count)
+	}
+	if sum != 66 {
+		t.Errorf("sum = %d, want 66", sum)
+	}
+}
+
 func TestFanInEmpty(t *testing.T) {
 	ch := make(chan int)
 	close(ch)
@@ -109,10 +126,15 @@ func TestFanInEmpty(t *testing.T) {
 func TestFanInOrdered(t *testing.T) {
 	ch1 := make(chan int, 3)
 	ch2 := make(chan int, 3)
-	ch1 <- 1; ch1 <- 3; ch1 <- 5
-	ch2 <- 2; ch2 <- 4; ch2 <- 6
+	ch1 <- 1; ch1 <- 3; ch1 <- 5; close(ch1)
+	ch2 <- 2; ch2 <- 4; ch2 <- 6; close(ch2)
 
-	got := FanInOrdered(ch1, ch2)
+	chs := []<-chan int{ch1, ch2}
+	out := FanInOrdered(chs)
+	var got []int
+	for v := range out {
+		got = append(got, v)
+	}
 	// Round robin: ch1=1, ch2=2, ch1=3, ch2=4, ch1=5, ch2=6
 	want := []int{1, 2, 3, 4, 5, 6}
 	if len(got) != len(want) {
@@ -134,7 +156,7 @@ func TestTee(t *testing.T) {
 
 	out1, out2 := Tee(in)
 
-	done := make(chan bool)
+	done := make(chan bool, 2)
 	var got1, got2 []int
 	go func() {
 		for v := range out1 {
@@ -149,15 +171,12 @@ func TestTee(t *testing.T) {
 		done <- true
 	}()
 
-	select {
-	case <-done:
-	case <-time.After(2 * time.Second):
-		t.Fatal("timed out")
-	}
-	select {
-	case <-done:
-	case <-time.After(2 * time.Second):
-		t.Fatal("timed out")
+	for i := 0; i < 2; i++ {
+		select {
+		case <-done:
+		case <-time.After(2 * time.Second):
+			t.Fatal("timed out waiting for Tee output")
+		}
 	}
 
 	want := []int{10, 20, 30}
@@ -172,7 +191,9 @@ func TestTee(t *testing.T) {
 			t.Errorf("out2[%d] = %d, want %d", i, got2[i], want[i])
 		}
 	}
-}`,
+}
+
+var _ = sort.Ints`,
   solution: `package main
 
 import "sync"
@@ -199,23 +220,23 @@ func FanIn(channels ...<-chan int) <-chan int {
 	return out
 }
 
-func FanInOrdered(channels ...<-chan int) []int {
-	var result []int
-	for {
-		allDone := true
-		for _, ch := range channels {
-			v, ok := <-ch
-			if !ok {
-				return result
+func FanInOrdered(channels []<-chan int) <-chan int {
+	out := make(chan int)
+
+	go func() {
+		defer close(out)
+		for {
+			for _, ch := range channels {
+				v, ok := <-ch
+				if !ok {
+					return
+				}
+				out <- v
 			}
-			allDone = false
-			result = append(result, v)
 		}
-		if allDone {
-			break
-		}
-	}
-	return result
+	}()
+
+	return out
 }
 
 func Tee(in <-chan int) (<-chan int, <-chan int) {
@@ -234,9 +255,9 @@ func Tee(in <-chan int) (<-chan int, <-chan int) {
 	return out1, out2
 }`,
   hints: [
-    'FanIn: launch one goroutine per input channel that forwards to the shared output. Use WaitGroup to close output when all inputs are done.',
-    'FanInOrdered: loop through channels in order, reading one value from each. Stop when any channel is closed.',
-    'Tee: read from in, send the same value to both out1 and out2. Both consumers must read before the next value can be sent.'
+    'FanIn: launch one goroutine per input channel that forwards values to the shared output. Use WaitGroup to close output when all inputs are done.',
+    'FanInOrdered: loop through channels in order, reading one value from each. When any channel closes (ok == false), stop and close output.',
+    'Tee: read from in, send the same value to both out1 and out2. Both consumers must read before the next value can be sent (unbuffered channels enforce this).',
   ],
 }
 
