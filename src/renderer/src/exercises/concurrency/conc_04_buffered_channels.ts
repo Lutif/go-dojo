@@ -6,163 +6,161 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Channels',
   difficulty: 'beginner',
-  order: 3,
-  description: `Buffered channels have capacity — sends don't block until the buffer is full:
+  order: 5,
+  description: `If an unbuffered channel is a face-to-face handoff, a buffered channel is a conveyor belt with limited space. The sender can drop items on the belt and keep going -- until the belt is full. The receiver can pick items off whenever they're ready.
 
-\`\`\`
-ch := make(chan int, 3) // buffer of 3
-ch <- 1  // doesn't block
-ch <- 2  // doesn't block
-ch <- 3  // doesn't block
-ch <- 4  // BLOCKS — buffer is full
+\`\`\`go
+ch := make(chan int, 5)  // belt with room for 5 items
+ch <- 1  // drop it on, keep going
+ch <- 2  // still room, no blocking
 \`\`\`
 
-Useful functions:
-- \`len(ch)\` — number of elements currently buffered
-- \`cap(ch)\` — total buffer capacity
+You can inspect the belt at any time: \`len(ch)\` tells you how many items are currently on it, and \`cap(ch)\` tells you the total capacity.
 
-Buffered channels decouple sender and receiver timing. Use them when:
-- You know how many values will be sent
-- You want to avoid goroutine leaks (a sender won't block forever)
-- You want a "mailbox" pattern
+The key insight is that buffered channels decouple producers from consumers *up to the buffer size*. A fast producer can race ahead of a slow consumer -- but only so far. Once the belt is full, backpressure kicks in and the sender blocks until the consumer catches up. This natural flow control prevents runaway memory growth without any explicit coordination.
 
-Your task: work with buffered channels.`,
+When do you reach for a buffered channel? When you know how many values will be sent (so nobody blocks), when you want a simple "mailbox" that collects results, or when you want to absorb short bursts of activity without stalling the sender.
+
+**Your task:** Build functions that use buffered channels as temporary holding areas. You'll batch items onto a channel, collect them back, and wire up a simple producer-consumer flow.`,
   code: `package main
 
-// BatchSend sends all values into a buffered channel sized to fit them all,
-// then closes the channel. No goroutine needed!
-func BatchSend(values []int) <-chan int {
-	// TODO: Create a buffered channel with capacity len(values)
-	// Send all values (won't block), close, return
+// Batch creates a buffered channel with the given capacity (size),
+// sends all items onto it, and returns the channel WITHOUT closing it.
+// Assumes len(items) <= size so sends won't block.
+func Batch(items []string, size int) chan string {
+	// TODO: create buffered channel, send all items, return it
 	return nil
 }
 
-// Collect reads all values from a channel into a slice.
-func Collect(ch <-chan int) []int {
-	// TODO: Range over ch, append to slice
+// Collect receives exactly count values from ch and returns them as a slice.
+func Collect(ch <-chan string, count int) []string {
+	// TODO: receive count values, append to slice
 	return nil
 }
 
-// ProducerConsumer: producer sends n items (0 to n-1) on a buffered channel
-// of the given bufSize. Returns the channel.
-func ProducerConsumer(n, bufSize int) <-chan int {
-	// TODO: Create buffered channel, send 0..n-1 in a goroutine, close
+// ProducerConsumer sends all items on a buffered channel (capacity = len(items)),
+// then receives them all back. Returns the received items in order.
+func ProducerConsumer(items []int) []int {
+	// TODO: create buffered channel, send all, receive all, return
 	return nil
 }`,
   testCode: `package main
 
-import (
-	"testing"
-	"time"
-)
+import "testing"
 
-func TestBatchSend(t *testing.T) {
-	ch := BatchSend([]int{10, 20, 30})
-	var got []int
-	for v := range ch {
-		got = append(got, v)
+func TestBatchAndCollect(t *testing.T) {
+	ch := Batch([]string{"a", "b", "c"}, 5)
+	if ch == nil {
+		t.Fatal("Batch returned nil channel")
 	}
-	want := []int{10, 20, 30}
+	got := Collect(ch, 3)
+	want := []string{"a", "b", "c"}
 	if len(got) != len(want) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
 	for i := range want {
 		if got[i] != want[i] {
-			t.Errorf("got[%d] = %d, want %d", i, got[i], want[i])
+			t.Errorf("got[%d] = %q, want %q", i, got[i], want[i])
 		}
 	}
 }
 
-func TestBatchSendEmpty(t *testing.T) {
-	ch := BatchSend([]int{})
-	var got []int
-	for v := range ch {
-		got = append(got, v)
-	}
-	if len(got) != 0 {
-		t.Errorf("got %v, want empty", got)
+func TestBatchSingle(t *testing.T) {
+	ch := Batch([]string{"only"}, 1)
+	got := Collect(ch, 1)
+	if len(got) != 1 || got[0] != "only" {
+		t.Errorf("got %v, want [only]", got)
 	}
 }
 
-func TestCollect(t *testing.T) {
-	ch := make(chan int, 3)
-	ch <- 1
-	ch <- 2
-	ch <- 3
-	close(ch)
-	got := Collect(ch)
-	if len(got) != 3 || got[0] != 1 || got[1] != 2 || got[2] != 3 {
-		t.Errorf("got %v, want [1 2 3]", got)
+func TestBatchCapacity(t *testing.T) {
+	ch := Batch([]string{"x", "y"}, 10)
+	if cap(ch) != 10 {
+		t.Errorf("cap = %d, want 10", cap(ch))
 	}
+	if len(ch) != 2 {
+		t.Errorf("len = %d, want 2", len(ch))
+	}
+	// drain so channel doesn't leak
+	<-ch
+	<-ch
 }
 
-func TestCollectEmpty(t *testing.T) {
-	ch := make(chan int)
-	close(ch)
-	got := Collect(ch)
-	if len(got) != 0 {
-		t.Errorf("got %v, want empty", got)
+func TestCollectExact(t *testing.T) {
+	ch := make(chan string, 5)
+	ch <- "first"
+	ch <- "second"
+	ch <- "third"
+	ch <- "fourth"
+	ch <- "fifth"
+	got := Collect(ch, 3)
+	if len(got) != 3 {
+		t.Fatalf("got %d values, want 3", len(got))
+	}
+	if got[0] != "first" || got[1] != "second" || got[2] != "third" {
+		t.Errorf("got %v, want [first second third]", got)
 	}
 }
 
 func TestProducerConsumer(t *testing.T) {
-	ch := ProducerConsumer(5, 3)
-	var got []int
-	done := make(chan bool)
-	go func() {
-		for v := range ch {
-			got = append(got, v)
-		}
-		done <- true
-	}()
-	select {
-	case <-done:
-	case <-time.After(2 * time.Second):
-		t.Fatal("timed out")
+	items := []int{10, 20, 30, 40, 50}
+	got := ProducerConsumer(items)
+	if len(got) != len(items) {
+		t.Fatalf("got %v, want %v", got, items)
 	}
-	want := []int{0, 1, 2, 3, 4}
-	if len(got) != len(want) {
-		t.Fatalf("got %v, want %v", got, want)
-	}
-	for i := range want {
-		if got[i] != want[i] {
-			t.Errorf("got[%d] = %d, want %d", i, got[i], want[i])
+	for i := range items {
+		if got[i] != items[i] {
+			t.Errorf("got[%d] = %d, want %d", i, got[i], items[i])
 		}
+	}
+}
+
+func TestProducerConsumerEmpty(t *testing.T) {
+	got := ProducerConsumer([]int{})
+	if len(got) != 0 {
+		t.Errorf("got %v, want empty", got)
+	}
+}
+
+func TestProducerConsumerSingle(t *testing.T) {
+	got := ProducerConsumer([]int{99})
+	if len(got) != 1 || got[0] != 99 {
+		t.Errorf("got %v, want [99]", got)
 	}
 }`,
   solution: `package main
 
-func BatchSend(values []int) <-chan int {
-	ch := make(chan int, len(values))
-	for _, v := range values {
-		ch <- v
+func Batch(items []string, size int) chan string {
+	ch := make(chan string, size)
+	for _, item := range items {
+		ch <- item
 	}
-	close(ch)
 	return ch
 }
 
-func Collect(ch <-chan int) []int {
-	var result []int
-	for v := range ch {
-		result = append(result, v)
+func Collect(ch <-chan string, count int) []string {
+	result := make([]string, 0, count)
+	for i := 0; i < count; i++ {
+		result = append(result, <-ch)
 	}
 	return result
 }
 
-func ProducerConsumer(n, bufSize int) <-chan int {
-	ch := make(chan int, bufSize)
-	go func() {
-		for i := 0; i < n; i++ {
-			ch <- i
-		}
-		close(ch)
-	}()
-	return ch
+func ProducerConsumer(items []int) []int {
+	ch := make(chan int, len(items))
+	for _, item := range items {
+		ch <- item
+	}
+	result := make([]int, 0, len(items))
+	for i := 0; i < len(items); i++ {
+		result = append(result, <-ch)
+	}
+	return result
 }`,
   hints: [
-    'BatchSend: make(chan int, len(values)) gives you enough buffer for all values. Send them all in a loop — no goroutine needed since they won\'t block.',
-    'Collect: use for v := range ch to read until the channel is closed.',
-    'ProducerConsumer: you need a goroutine because n may exceed bufSize. The goroutine blocks on send when the buffer is full, resuming when the consumer reads.'
+    'Batch: make(chan string, size) creates the buffered channel. Loop over items and send each one. Since len(items) <= size, sends won\'t block.',
+    'Collect: use a for loop with count iterations, receiving from ch each time with <-ch and appending to a slice.',
+    'ProducerConsumer: create a buffered channel with capacity len(items). Send all items (won\'t block), then receive them all back in a second loop.',
   ],
 }
 

@@ -6,54 +6,50 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Select',
   difficulty: 'intermediate',
-  order: 8,
-  description: `A \`default\` case in select makes it **non-blocking**:
+  order: 11,
+  description: `Sometimes you want to check if a channel has data WITHOUT getting stuck waiting. Adding a \`default\` case to \`select\` makes it non-blocking: if no channel is ready RIGHT NOW, \`default\` fires immediately and you move on with your life. This turns \`select\` from "wait for something" into "check if something is available."
 
-\`\`\`
+This is how you build polling, try-send, and try-receive patterns. It's the difference between blocking on the phone waiting for a call, versus quickly checking your voicemail and moving on.
+
+\`\`\`go
 select {
 case msg := <-ch:
-    fmt.Println("received:", msg)
+    // got a message!
 default:
-    fmt.Println("no message ready")
+    // nothing available right now
 }
 \`\`\`
 
-Without \`default\`, select blocks until a case is ready.
-With \`default\`, it runs the default case immediately if no channel is ready.
+You can use \`default\` with send operations too -- try to push a value, and if the channel is full, skip it instead of blocking forever.
 
-Common uses:
-- **Non-blocking send**: try to send, skip if channel is full
-- **Non-blocking receive**: check for a message without waiting
-- **Polling loop**: check channels in a busy loop with work between checks
-
-Your task: implement non-blocking channel operations.`,
+**Your task:** build a toolkit of non-blocking channel operations -- try-send, try-receive, fill a channel until it's full, and drain everything currently available.`,
   code: `package main
 
 // TrySend attempts to send val on ch without blocking.
-// Returns true if sent, false if channel was full.
+// Returns true if sent, false if the channel is full or not ready.
 func TrySend(ch chan<- int, val int) bool {
 	// TODO: Use select with default
 	return false
 }
 
 // TryReceive attempts to read from ch without blocking.
-// Returns (value, true) if a value was available, (0, false) otherwise.
+// Returns (value, true) if available, (0, false) if not.
 func TryReceive(ch <-chan int) (int, bool) {
 	// TODO: Use select with default
 	return 0, false
 }
 
-// FillChannel sends values 0, 1, 2, ... into ch until it's full.
-// Returns how many values were sent.
-func FillChannel(ch chan int) int {
-	// TODO: Keep sending until TrySend returns false
+// FillChannel tries to send each value from values onto ch without blocking.
+// Returns how many were successfully sent. Stops at the first failure.
+func FillChannel(ch chan<- int, values []int) int {
+	// TODO: Loop through values, use TrySend, stop on first failure
 	return 0
 }
 
-// DrainAvailable reads all immediately available values from ch.
-// Returns them as a slice. Does NOT wait for new values.
+// DrainAvailable reads all currently available values from ch without blocking.
+// Returns what you got (could be empty).
 func DrainAvailable(ch <-chan int) []int {
-	// TODO: Keep reading with TryReceive until nothing available
+	// TODO: Keep calling TryReceive until nothing is available
 	return nil
 }`,
   testCode: `package main
@@ -96,22 +92,29 @@ func TestTryReceiveEmpty(t *testing.T) {
 }
 
 func TestFillChannel(t *testing.T) {
-	ch := make(chan int, 5)
-	n := FillChannel(ch)
-	if n != 5 {
-		t.Errorf("filled %d, want 5", n)
+	ch := make(chan int, 3)
+	values := []int{10, 20, 30, 40, 50}
+	n := FillChannel(ch, values)
+	if n != 3 {
+		t.Errorf("filled %d, want 3", n)
 	}
-	if len(ch) != 5 {
-		t.Errorf("channel has %d items, want 5", len(ch))
+	if len(ch) != 3 {
+		t.Errorf("channel has %d items, want 3", len(ch))
+	}
+	// Verify the correct values were sent
+	for i := 0; i < 3; i++ {
+		v := <-ch
+		if v != values[i] {
+			t.Errorf("got %d at position %d, want %d", v, i, values[i])
+		}
 	}
 }
 
-func TestFillChannelZero(t *testing.T) {
-	ch := make(chan int, 3)
+func TestFillChannelAlreadyFull(t *testing.T) {
+	ch := make(chan int, 2)
 	ch <- 1
 	ch <- 2
-	ch <- 3
-	n := FillChannel(ch)
+	n := FillChannel(ch, []int{3, 4})
 	if n != 0 {
 		t.Errorf("filled %d, want 0 (already full)", n)
 	}
@@ -161,15 +164,13 @@ func TryReceive(ch <-chan int) (int, bool) {
 	}
 }
 
-func FillChannel(ch chan int) int {
-	count := 0
-	for i := 0; ; i++ {
-		if !TrySend(ch, i) {
-			break
+func FillChannel(ch chan<- int, values []int) int {
+	for i, v := range values {
+		if !TrySend(ch, v) {
+			return i
 		}
-		count++
 	}
-	return count
+	return len(values)
 }
 
 func DrainAvailable(ch <-chan int) []int {
@@ -186,7 +187,7 @@ func DrainAvailable(ch <-chan int) []int {
   hints: [
     'TrySend: select { case ch <- val: return true; default: return false }',
     'TryReceive: select { case v := <-ch: return v, true; default: return 0, false }',
-    'FillChannel: loop calling TrySend(ch, i) until it returns false. Count successes.'
+    'FillChannel: loop through values, call TrySend for each. Return the index when the first send fails.',
   ],
 }
 

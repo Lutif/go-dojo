@@ -6,66 +6,74 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Patterns',
   difficulty: 'advanced',
-  order: 25,
-  description: `Graceful shutdown lets in-progress work complete while rejecting new work. The pattern:
+  order: 30,
+  description: `When you restart a web server, you don't just \`kill -9\` it — that would drop in-flight requests mid-response. Users see broken pages, database transactions hang open, and data gets corrupted. Graceful shutdown means:
 
-\`\`\`
-ctx, cancel := context.WithCancel(context.Background())
+1. **Stop accepting new work** — close the front door
+2. **Finish in-progress work** — let current requests complete
+3. **Clean up resources** — close connections, flush buffers
+4. **Exit cleanly** — everything is tidy
 
-// On shutdown signal:
-cancel()              // 1. Signal workers to stop
-wg.Wait()             // 2. Wait for in-progress work
-close(results)        // 3. Clean up resources
+This is the **capstone pattern** of Go concurrency. It combines everything you've learned: channels for signaling, mutexes for state protection, WaitGroups for tracking in-progress work, and atomic flags for shutdown state.
+
+The core idea: a \`shutdownCh\` (or context cancellation) signals "stop accepting," while a WaitGroup tracks in-flight work. \`Shutdown()\` closes the signal, then calls \`wg.Wait()\` — it blocks until every in-progress job finishes, guaranteeing no work is lost.
+
+\`\`\`go
+func (s *Service) Shutdown() {
+    close(s.quit)      // signal: stop accepting
+    s.wg.Wait()        // wait for in-flight work
+    close(s.results)   // clean up
+}
 \`\`\`
 
-In real servers, you'd listen for OS signals:
-\`\`\`
-sig := make(chan os.Signal, 1)
-signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
-<-sig  // block until signal received
-\`\`\`
-
-Your task: implement a service with graceful shutdown.`,
+**Your task:** Build a \`Service\` that accepts jobs via \`Submit()\`, processes them in a worker pool, supports graceful shutdown, and never loses an accepted job.`,
   code: `package main
 
-import (
-	"context"
-	"sync"
-)
+import "sync"
 
-// Service processes jobs with graceful shutdown support.
+// Service processes jobs using a pool of workers.
+// Supports graceful shutdown: stop accepting new jobs,
+// finish in-progress work, then clean up.
 type Service struct {
-	// TODO: Add fields for context, cancel, WaitGroup, jobs channel
+	// TODO: jobs channel, results slice, quit channel,
+	// WaitGroup for workers, mutex for results, shutdown flag
 }
 
-// NewService creates a service with numWorkers workers.
-func NewService(numWorkers int) *Service {
-	// TODO: Create context, launch workers
+// NewService creates a service with the given number of workers.
+// Workers read from the jobs channel and process each job (job * 2).
+func NewService(workers int) *Service {
+	// TODO: create channels, launch workers, return service
 	return nil
 }
 
-// Submit sends a job to the service. Returns false if service is shut down.
+// Submit sends a job to the service. Returns false if the
+// service is shutting down (no longer accepting work).
 func (s *Service) Submit(job int) bool {
-	// TODO: Try to send job, return false if context is cancelled
+	// TODO: check shutdown state, send job if still running
 	return false
 }
 
-// Shutdown signals workers to stop and waits for in-progress jobs.
-// Returns all completed results.
-func (s *Service) Shutdown() []int {
-	// TODO: Cancel context, wait for workers, return results
+// Shutdown stops accepting new jobs, waits for all in-progress
+// work to finish, then cleans up resources.
+func (s *Service) Shutdown() {
+	// TODO: signal shutdown, close jobs channel,
+	// wait for workers, protect against double-shutdown
+}
+
+// Results returns all completed results.
+func (s *Service) Results() []int {
+	// TODO: return copy of results slice (thread-safe)
 	return nil
 }
 
-// ProcessWithShutdown runs a batch of jobs through a service.
-// Shuts down after submitting all jobs.
-func ProcessWithShutdown(jobs []int, workers int) []int {
-	// TODO: Create service, submit all jobs, shutdown
+// ProcessWithShutdown creates a service, submits items, shuts down
+// after submitting stopAfter items, and returns whatever was processed.
+func ProcessWithShutdown(items []int, workers int, stopAfter int) []int {
+	// TODO
 	return nil
 }
 
-var _ = context.Background
-var _ = sync.WaitGroup{}`,
+var _ = sync.Mutex{}`,
   testCode: `package main
 
 import (
@@ -74,117 +82,141 @@ import (
 	"time"
 )
 
-func TestServiceBasic(t *testing.T) {
+func TestServiceProcessesAll(t *testing.T) {
 	svc := NewService(2)
 	for i := 1; i <= 5; i++ {
-		ok := svc.Submit(i)
-		if !ok {
-			t.Errorf("Submit(%d) returned false", i)
+		if !svc.Submit(i) {
+			t.Fatalf("Submit(%d) returned false before shutdown", i)
 		}
 	}
-	// Give workers time to process
-	time.Sleep(50 * time.Millisecond)
-	results := svc.Shutdown()
-	sort.Ints(results)
-
-	if len(results) < 1 {
-		t.Fatal("expected at least some results")
-	}
-}
-
-func TestServiceShutdownRejectsNew(t *testing.T) {
-	svc := NewService(1)
-	svc.Submit(1)
 	svc.Shutdown()
-	ok := svc.Submit(2)
-	if ok {
-		t.Error("Submit after Shutdown should return false")
-	}
-}
 
-func TestProcessWithShutdown(t *testing.T) {
-	jobs := []int{1, 2, 3, 4, 5}
-	results := ProcessWithShutdown(jobs, 3)
-	sort.Ints(results)
-
-	// All jobs should be processed (each squared)
+	results := svc.Results()
 	if len(results) != 5 {
 		t.Fatalf("got %d results, want 5: %v", len(results), results)
 	}
-	want := []int{1, 4, 9, 16, 25}
-	for i := range want {
-		if results[i] != want[i] {
-			t.Errorf("results[%d] = %d, want %d", i, results[i], want[i])
+
+	sort.Ints(results)
+	want := []int{2, 4, 6, 8, 10}
+	for i, v := range want {
+		if results[i] != v {
+			t.Errorf("results[%d] = %d, want %d", i, results[i], v)
 		}
 	}
 }
 
-func TestProcessWithShutdownEmpty(t *testing.T) {
-	results := ProcessWithShutdown([]int{}, 2)
+func TestServiceRejectsAfterShutdown(t *testing.T) {
+	svc := NewService(1)
+	svc.Submit(1)
+	svc.Shutdown()
+
+	if svc.Submit(99) {
+		t.Error("Submit should return false after shutdown")
+	}
+}
+
+func TestServiceDoubleShutdown(t *testing.T) {
+	svc := NewService(1)
+	svc.Submit(1)
+	svc.Shutdown()
+
+	// Second shutdown should not panic
+	done := make(chan bool, 1)
+	go func() {
+		defer func() {
+			if r := recover(); r != nil {
+				done <- false
+				return
+			}
+			done <- true
+		}()
+		svc.Shutdown()
+	}()
+
+	select {
+	case ok := <-done:
+		if !ok {
+			t.Error("double shutdown panicked")
+		}
+	case <-time.After(time.Second):
+		t.Error("double shutdown hung")
+	}
+}
+
+func TestServiceEmpty(t *testing.T) {
+	svc := NewService(2)
+	svc.Shutdown()
+	results := svc.Results()
 	if len(results) != 0 {
 		t.Errorf("got %v, want empty", results)
 	}
 }
 
-func TestServiceMultipleWorkers(t *testing.T) {
-	svc := NewService(4)
-	for i := 0; i < 20; i++ {
-		svc.Submit(i)
-	}
-	time.Sleep(50 * time.Millisecond)
-	results := svc.Shutdown()
+func TestProcessWithShutdown(t *testing.T) {
+	items := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+	results := ProcessWithShutdown(items, 2, 5)
+
+	// Should have at least the first 5 items processed (5*2=10, 4*2=8, etc.)
+	// but exact count depends on timing
 	if len(results) < 1 {
 		t.Error("expected at least some results")
+	}
+	if len(results) > 10 {
+		t.Errorf("got %d results, expected at most 10", len(results))
+	}
+
+	// All results should be even (job * 2)
+	for _, r := range results {
+		if r%2 != 0 {
+			t.Errorf("result %d is not even (expected job*2)", r)
+		}
+	}
+}
+
+func TestProcessWithShutdownAll(t *testing.T) {
+	items := []int{1, 2, 3}
+	results := ProcessWithShutdown(items, 2, 10) // stopAfter > len(items)
+
+	sort.Ints(results)
+	want := []int{2, 4, 6}
+	if len(results) != len(want) {
+		t.Fatalf("got %v, want %v", results, want)
+	}
+	for i := range want {
+		if results[i] != want[i] {
+			t.Errorf("results[%d] = %d, want %d", i, results[i], want[i])
+		}
 	}
 }`,
   solution: `package main
 
-import (
-	"context"
-	"sync"
-)
+import "sync"
 
 type Service struct {
-	ctx     context.Context
-	cancel  context.CancelFunc
-	wg      sync.WaitGroup
-	jobs    chan int
-	mu      sync.Mutex
-	results []int
+	jobs     chan int
+	results  []int
+	quit     chan struct{}
+	wg       sync.WaitGroup
+	mu       sync.Mutex
+	shutdown bool
+	once     sync.Once
 }
 
-func NewService(numWorkers int) *Service {
-	ctx, cancel := context.WithCancel(context.Background())
+func NewService(workers int) *Service {
 	s := &Service{
-		ctx:    ctx,
-		cancel: cancel,
-		jobs:   make(chan int, 100),
+		jobs: make(chan int, 100),
+		quit: make(chan struct{}),
 	}
 
-	for i := 0; i < numWorkers; i++ {
+	for i := 0; i < workers; i++ {
 		s.wg.Add(1)
 		go func() {
 			defer s.wg.Done()
-			for {
-				select {
-				case job, ok := <-s.jobs:
-					if !ok {
-						return
-					}
-					result := job * job
-					s.mu.Lock()
-					s.results = append(s.results, result)
-					s.mu.Unlock()
-				case <-ctx.Done():
-					// Drain remaining jobs
-					for job := range s.jobs {
-						result := job * job
-						s.mu.Lock()
-						s.results = append(s.results, result)
-						s.mu.Unlock()
-					}
-					return
-				}
+			for job := range s.jobs {
+				result := job * 2
+				s.mu.Lock()
+				s.results = append(s.results, result)
+				s.mu.Unlock()
 			}
 		}()
 	}
@@ -193,42 +225,56 @@ func NewService(numWorkers int) *Service {
 }
 
 func (s *Service) Submit(job int) bool {
-	select {
-	case <-s.ctx.Done():
+	s.mu.Lock()
+	if s.shutdown {
+		s.mu.Unlock()
 		return false
-	default:
 	}
+	s.mu.Unlock()
+
 	select {
 	case s.jobs <- job:
 		return true
-	case <-s.ctx.Done():
+	case <-s.quit:
 		return false
 	}
 }
 
-func (s *Service) Shutdown() []int {
-	s.cancel()
-	close(s.jobs)
-	s.wg.Wait()
+func (s *Service) Shutdown() {
+	s.once.Do(func() {
+		s.mu.Lock()
+		s.shutdown = true
+		s.mu.Unlock()
+		close(s.jobs)
+		s.wg.Wait()
+	})
+}
+
+func (s *Service) Results() []int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.results
+	cp := make([]int, len(s.results))
+	copy(cp, s.results)
+	return cp
 }
 
-func ProcessWithShutdown(jobs []int, workers int) []int {
+func ProcessWithShutdown(items []int, workers int, stopAfter int) []int {
 	svc := NewService(workers)
-	for _, job := range jobs {
-		svc.Submit(job)
-	}
-	return svc.Shutdown()
-}
 
-var _ = context.Background
-var _ = sync.WaitGroup{}`,
+	for i, item := range items {
+		if i >= stopAfter {
+			break
+		}
+		svc.Submit(item)
+	}
+
+	svc.Shutdown()
+	return svc.Results()
+}`,
   hints: [
-    'Service: use context.WithCancel for shutdown signaling, a buffered jobs channel, WaitGroup for workers, Mutex for results.',
-    'Submit: check ctx.Done() first (non-blocking), then try to send on jobs channel. Return false if cancelled.',
-    'Shutdown: cancel the context, close the jobs channel, wg.Wait(). Workers should drain remaining jobs from the channel before exiting.'
+    'Service needs: a jobs channel (buffered), a results slice protected by mutex, a quit channel, a WaitGroup for workers, and a shutdown flag. Workers range over the jobs channel — when it closes, they exit.',
+    'Submit: check the shutdown flag under mutex. If not shutting down, send the job on the channel. Shutdown: set the flag, close the jobs channel (workers will drain remaining jobs and exit), then wg.Wait().',
+    'Use sync.Once for Shutdown to make it safe to call multiple times. Results() should return a copy of the slice (not the original) for thread safety.',
   ],
 }
 

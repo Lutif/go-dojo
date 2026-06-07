@@ -2,85 +2,112 @@ import { Exercise } from '../../types'
 
 const exercise: Exercise = {
   id: 'conc_01_goroutines',
-  title: 'Goroutines Basic',
+  title: 'Your First Goroutines',
   category: 'Concurrency',
-  subcategory: 'Goroutines',
+  subcategory: 'Goroutines & WaitGroup',
   difficulty: 'beginner',
-  order: 2,
-  description: `A goroutine is a lightweight thread managed by the Go runtime. Launch one with the \`go\` keyword:
+  order: 1,
+  description: `Imagine you're a construction foreman who can instantly clone workers. Need ten holes dug? Snap your fingers and ten diggers appear, each working simultaneously. That's what goroutines give you -- lightweight concurrent functions that cost almost nothing to create (~2KB of stack memory each).
 
+You launch a goroutine with the \`go\` keyword. But there's a catch: when \`main\` returns, all goroutines die immediately -- even if they're mid-task. You need a way to say "wait until everyone finishes." Enter \`sync.WaitGroup\`:
+
+\`\`\`go
+var wg sync.WaitGroup
+for i := 0; i < 5; i++ {
+    wg.Add(1)
+    go func(id int) {
+        defer wg.Done()
+        fmt.Println("worker", id)
+    }(i)
+}
+wg.Wait() // blocks until all 5 call Done()
 \`\`\`
-go doWork()           // launch a goroutine
-go func() {           // launch an anonymous goroutine
-    fmt.Println("hi")
-}()
-\`\`\`
 
-Key facts:
-- Goroutines are **cheap** — thousands can run simultaneously
-- They share the same address space (be careful with shared data!)
-- The program exits when \`main()\` returns, even if goroutines are still running
-- You need **synchronization** (channels, WaitGroup) to coordinate them
+The pattern is simple: \`Add(1)\` before launching, \`defer Done()\` inside the goroutine, \`Wait()\` to block until the counter hits zero. Always call \`Add\` before \`go\` -- if \`Wait\` runs before \`Add\`, it might return too early.
 
-Your task: launch goroutines and collect their results via channels.`,
+One powerful trick: when goroutines write to distinct indices of a pre-allocated slice, no synchronization is needed. Each goroutine owns its own slot.
+
+**Your task:** Write three functions that use goroutines and WaitGroup. \`Scatter\` launches n goroutines calling a work function. \`ParallelSquares\` computes squares concurrently with each goroutine writing to its own index. \`SumParts\` splits work across multiple goroutines and combines their results.`,
   code: `package main
 
-// Compute launches a goroutine that sends n*2 on the returned channel.
-func Compute(n int) <-chan int {
-	// TODO: Create a channel, launch a goroutine to send n*2, return channel
+import (
+	"sync"
+)
+
+// Scatter launches n goroutines, each calling work(id) for id 0..n-1.
+// It waits for all goroutines to finish before returning.
+func Scatter(n int, work func(id int)) {
+	// TODO: Use sync.WaitGroup to launch n goroutines
+	// Each goroutine calls work(id)
+	var _ = sync.WaitGroup{}
+}
+
+// ParallelSquares returns a slice where result[i] = nums[i]*nums[i],
+// computed concurrently. Each goroutine writes to its own index.
+func ParallelSquares(nums []int) []int {
+	// TODO: Pre-allocate result slice
+	// Launch one goroutine per element
+	// Each writes nums[i]*nums[i] to result[i]
+	// Wait for all to finish
 	return nil
 }
 
-// ParallelDouble doubles each number concurrently using goroutines.
-// Returns the results in the same order as the input.
-func ParallelDouble(nums []int) []int {
-	// TODO: Launch one goroutine per number
-	// Collect results preserving order
-	// Hint: use a slice of channels, one per goroutine
-	return nil
+// SumParts splits nums into 'workers' roughly-equal chunks,
+// sums each chunk in a goroutine, then combines partial sums.
+func SumParts(nums []int, workers int) int {
+	// TODO: Handle edge cases (empty, workers > len)
+	// Split nums into chunks
+	// Launch goroutines to sum each chunk
+	// Combine partial sums
+	return 0
 }
-
-// CountTo sends numbers 1 through n on the returned channel, then closes it.
-func CountTo(n int) <-chan int {
-	// TODO: Create channel, launch goroutine that sends 1..n, close channel
-	return nil
-}`,
+`,
   testCode: `package main
 
 import (
+	"sync/atomic"
 	"testing"
-	"time"
 )
 
-func TestCompute(t *testing.T) {
-	ch := Compute(21)
-	select {
-	case val := <-ch:
-		if val != 42 {
-			t.Errorf("Compute(21) = %d, want 42", val)
-		}
-	case <-time.After(time.Second):
-		t.Fatal("Compute timed out")
+func TestScatter(t *testing.T) {
+	var count int64
+	Scatter(10, func(id int) {
+		atomic.AddInt64(&count, 1)
+	})
+	if count != 10 {
+		t.Errorf("Scatter(10): got count %d, want 10", count)
 	}
 }
 
-func TestComputeZero(t *testing.T) {
-	ch := Compute(0)
-	select {
-	case val := <-ch:
-		if val != 0 {
-			t.Errorf("Compute(0) = %d, want 0", val)
+func TestScatterIndices(t *testing.T) {
+	seen := make([]bool, 5)
+	Scatter(5, func(id int) {
+		if id >= 0 && id < 5 {
+			seen[id] = true
 		}
-	case <-time.After(time.Second):
-		t.Fatal("timed out")
+	})
+	for i, s := range seen {
+		if !s {
+			t.Errorf("Scatter(5): id %d was never called", i)
+		}
 	}
 }
 
-func TestParallelDouble(t *testing.T) {
-	got := ParallelDouble([]int{1, 2, 3, 4, 5})
-	want := []int{2, 4, 6, 8, 10}
+func TestScatterZero(t *testing.T) {
+	var count int64
+	Scatter(0, func(id int) {
+		atomic.AddInt64(&count, 1)
+	})
+	if count != 0 {
+		t.Errorf("Scatter(0): got count %d, want 0", count)
+	}
+}
+
+func TestParallelSquares(t *testing.T) {
+	got := ParallelSquares([]int{1, 2, 3, 4, 5})
+	want := []int{1, 4, 9, 16, 25}
 	if len(got) != len(want) {
-		t.Fatalf("got %v, want %v", got, want)
+		t.Fatalf("ParallelSquares([1..5]) = %v, want %v", got, want)
 	}
 	for i := range want {
 		if got[i] != want[i] {
@@ -89,76 +116,117 @@ func TestParallelDouble(t *testing.T) {
 	}
 }
 
-func TestParallelDoubleEmpty(t *testing.T) {
-	got := ParallelDouble([]int{})
+func TestParallelSquaresEmpty(t *testing.T) {
+	got := ParallelSquares([]int{})
 	if len(got) != 0 {
-		t.Errorf("got %v, want empty", got)
+		t.Errorf("ParallelSquares([]) = %v, want empty", got)
 	}
 }
 
-func TestCountTo(t *testing.T) {
-	ch := CountTo(5)
-	var got []int
-	for v := range ch {
-		got = append(got, v)
+func TestSumParts(t *testing.T) {
+	nums := make([]int, 10)
+	for i := range nums {
+		nums[i] = i + 1
 	}
-	want := []int{1, 2, 3, 4, 5}
-	if len(got) != len(want) {
-		t.Fatalf("got %v, want %v", got, want)
-	}
-	for i := range want {
-		if got[i] != want[i] {
-			t.Errorf("got[%d] = %d, want %d", i, got[i], want[i])
-		}
+	got := SumParts(nums, 3)
+	if got != 55 {
+		t.Errorf("SumParts([1..10], 3) = %d, want 55", got)
 	}
 }
 
-func TestCountToZero(t *testing.T) {
-	ch := CountTo(0)
-	var got []int
-	for v := range ch {
-		got = append(got, v)
+func TestSumPartsOneWorker(t *testing.T) {
+	nums := make([]int, 10)
+	for i := range nums {
+		nums[i] = i + 1
 	}
-	if len(got) != 0 {
-		t.Errorf("got %v, want empty", got)
+	got := SumParts(nums, 1)
+	if got != 55 {
+		t.Errorf("SumParts([1..10], 1) = %d, want 55", got)
 	}
-}`,
+}
+
+func TestSumPartsEmpty(t *testing.T) {
+	got := SumParts([]int{}, 3)
+	if got != 0 {
+		t.Errorf("SumParts([], 3) = %d, want 0", got)
+	}
+}
+`,
   solution: `package main
 
-func Compute(n int) <-chan int {
-	ch := make(chan int, 1)
-	go func() {
-		ch <- n * 2
-	}()
-	return ch
+import (
+	"sync"
+)
+
+func Scatter(n int, work func(id int)) {
+	var wg sync.WaitGroup
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			work(id)
+		}(i)
+	}
+	wg.Wait()
 }
 
-func ParallelDouble(nums []int) []int {
-	channels := make([]<-chan int, len(nums))
+func ParallelSquares(nums []int) []int {
+	result := make([]int, len(nums))
+	var wg sync.WaitGroup
 	for i, n := range nums {
-		channels[i] = Compute(n)
+		wg.Add(1)
+		go func(idx, val int) {
+			defer wg.Done()
+			result[idx] = val * val
+		}(i, n)
 	}
-	results := make([]int, len(nums))
-	for i, ch := range channels {
-		results[i] = <-ch
-	}
-	return results
+	wg.Wait()
+	return result
 }
 
-func CountTo(n int) <-chan int {
-	ch := make(chan int)
-	go func() {
-		for i := 1; i <= n; i++ {
-			ch <- i
+func SumParts(nums []int, workers int) int {
+	if len(nums) == 0 {
+		return 0
+	}
+	if workers > len(nums) {
+		workers = len(nums)
+	}
+
+	partials := make([]int, workers)
+	chunkSize := len(nums) / workers
+	remainder := len(nums) % workers
+
+	var wg sync.WaitGroup
+	start := 0
+	for w := 0; w < workers; w++ {
+		end := start + chunkSize
+		if w < remainder {
+			end++
 		}
-		close(ch)
-	}()
-	return ch
-}`,
+		wg.Add(1)
+		go func(idx, s, e int) {
+			defer wg.Done()
+			sum := 0
+			for _, v := range nums[s:e] {
+				sum += v
+			}
+			partials[idx] = sum
+		}(w, start, end)
+		start = end
+	}
+	wg.Wait()
+
+	total := 0
+	for _, p := range partials {
+		total += p
+	}
+	return total
+}
+`,
   hints: [
-    'Compute: create a buffered channel (make(chan int, 1)), launch go func() { ch <- n*2 }(), return the channel.',
-    'ParallelDouble: launch all goroutines first (store their channels), then collect results in order. This ensures concurrency.',
-    'CountTo: create an unbuffered channel, launch a goroutine that loops 1..n sending each value, then close(ch) when done.'
+    'Scatter: create a sync.WaitGroup, call wg.Add(1) before each goroutine, use defer wg.Done() inside, and wg.Wait() at the end. Pass the loop variable as a parameter: go func(id int) { ... }(i).',
+    'ParallelSquares: pre-allocate result := make([]int, len(nums)), then each goroutine writes result[idx] = val*val. Since each goroutine writes to a distinct index, no mutex is needed.',
+    'SumParts: divide len(nums) by workers to get chunk sizes. Use nums[start:end] slicing for each chunk. Handle the remainder by giving the first few workers one extra element.',
   ],
 }
 

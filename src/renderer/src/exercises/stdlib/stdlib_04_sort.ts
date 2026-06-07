@@ -7,207 +7,202 @@ const exercise: Exercise = {
   subcategory: 'Collections',
   difficulty: 'beginner',
   order: 4,
-  description: `The \`sort\` package provides sorting for slices and custom types:
+  description: `You have a list of students with scores. You need to rank them (highest first), find the top 10, and answer "what's Alice's rank?" Sorting is the foundation for all of this.
 
-\`\`\`
-// Built-in sorts
-sort.Ints(nums)           // sort []int in place
-sort.Strings(words)       // sort []string in place
-sort.Float64s(vals)       // sort []float64
+Go's \`sort\` package is powerful because it works on **any** type. For built-in types, it's simple; for custom types, you define the comparison function once and sort handles the rest.
 
-// Custom sort with sort.Slice
+Key insight: **sort.Slice** takes your data and a comparison function. The function answers one question: "is a[i] < a[j]?" That's it. Reverse the comparison for descending order.
+
+\`\`\`go
+// Sort ascending by age
 sort.Slice(people, func(i, j int) bool {
     return people[i].Age < people[j].Age
 })
 
-// Check if sorted
-sort.IntsAreSorted(nums)  // true if sorted
+// Sort descending by score (reverse: >)
+sort.Slice(scores, func(i, j int) bool {
+    return scores[i] > scores[j]
+})
 
-// Search (binary search on sorted data)
-i := sort.SearchInts(nums, target)
+// After sorting, binary search is free
+idx := sort.SearchInts(nums, target)  // O(log n) lookup
 \`\`\`
 
-Your task: sort slices with built-in and custom comparators.`,
+**Your task:** Sort a leaderboard by score, extract top performers, and rank individual players. You'll see why sorting unlocks efficient data queries.`,
   code: `package main
 
-import "sort"
+import (
+	"sort"
+)
 
-type Person struct {
-	Name string
-	Age  int
+type Player struct {
+	Name  string
+	Score int
 }
 
-// SortByAge sorts people by age (ascending).
-func SortByAge(people []Person) {
-	// TODO: Use sort.Slice
+// SortByScore sorts players by score in descending order (highest first).
+// Modifies the slice in place.
+// Example: SortByScore(players) makes players[0] the highest scorer.
+func SortByScore(players []Player) {
+	// TODO: Use sort.Slice with > comparison (descending)
 }
 
-// SortByName sorts people by name (alphabetical).
-func SortByName(people []Person) {
-	// TODO
-}
-
-// TopN returns the top N largest numbers from nums in descending order.
-// If n > len(nums), returns all elements sorted descending.
-func TopN(nums []int, n int) []int {
-	// TODO: Sort descending, cap n at len(nums), take first n
+// TopPlayers returns the top N players by score.
+// First sorts by score (descending), then returns first N players.
+// If N > len(players), returns all players.
+// Example: TopPlayers(players, 3) returns the 3 highest scorers.
+func TopPlayers(players []Player, n int) []Player {
+	// TODO: Make a copy, sort by score descending, return first n
 	return nil
 }
 
-// Unique returns sorted unique elements from nums.
-func Unique(nums []int) []int {
-	// TODO: Sort, then deduplicate
-	return nil
-}
-
-// Rank returns the 1-based rank of target in sorted nums.
-// Returns -1 if not found.
-func Rank(nums []int, target int) int {
-	// TODO: Sort, use sort.SearchInts
+// FindRank returns the 1-based rank of target score in sorted scores.
+// Must handle duplicates: if score appears 3 times, return the first occurrence's rank.
+// Returns -1 if target not found.
+// Example: FindRank([]int{100, 90, 90, 80}, 90) → 2 (tied for 2nd, returns 2)
+func FindRank(scores []int, target int) int {
+	// TODO: First sort, then use sort.SearchInts to find position
 	return -1
 }
 
-var _ = sort.Ints`,
+var _ = sort.Slice`,
   testCode: `package main
 
 import (
+	"sort"
 	"testing"
 )
 
-func TestSortByAge(t *testing.T) {
-	people := []Person{{"Charlie", 30}, {"Alice", 25}, {"Bob", 35}}
-	SortByAge(people)
-	if people[0].Name != "Alice" || people[1].Name != "Charlie" || people[2].Name != "Bob" {
-		t.Errorf("got %v", people)
+func TestSortByScore(t *testing.T) {
+	players := []Player{
+		{"Alice", 100},
+		{"Bob", 150},
+		{"Charlie", 120},
 	}
-}
-
-func TestSortByName(t *testing.T) {
-	people := []Person{{"Charlie", 30}, {"Alice", 25}, {"Bob", 35}}
-	SortByName(people)
-	if people[0].Name != "Alice" || people[1].Name != "Bob" || people[2].Name != "Charlie" {
-		t.Errorf("got %v", people)
-	}
-}
-
-func TestTopN(t *testing.T) {
-	got := TopN([]int{3, 1, 4, 1, 5, 9, 2, 6}, 3)
-	want := []int{9, 6, 5}
-	if len(got) != 3 {
-		t.Fatalf("got %v, want %v", got, want)
-	}
-	for i := range want {
-		if got[i] != want[i] {
-			t.Errorf("got[%d] = %d, want %d", i, got[i], want[i])
+	SortByScore(players)
+	want := []string{"Bob", "Charlie", "Alice"}
+	for i, name := range want {
+		if players[i].Name != name {
+			t.Errorf("players[%d].Name = %q, want %q", i, players[i].Name, name)
 		}
 	}
 }
 
-func TestTopNMoreThanLength(t *testing.T) {
-	got := TopN([]int{3, 1}, 5)
+func TestSortByScoreOrder(t *testing.T) {
+	// Verify descending order
+	players := []Player{
+		{"A", 50},
+		{"B", 200},
+		{"C", 100},
+		{"D", 75},
+	}
+	SortByScore(players)
+	for i := 0; i < len(players)-1; i++ {
+		if players[i].Score < players[i+1].Score {
+			t.Errorf("not descending: players[%d].Score=%d > players[%d].Score=%d", i, players[i].Score, i+1, players[i+1].Score)
+		}
+	}
+}
+
+func TestTopPlayers(t *testing.T) {
+	players := []Player{
+		{"Alice", 100},
+		{"Bob", 150},
+		{"Charlie", 120},
+		{"Diana", 90},
+	}
+	got := TopPlayers(players, 2)
+
 	if len(got) != 2 {
-		t.Errorf("got %d elements, want 2", len(got))
+		t.Fatalf("got %d players, want 2", len(got))
+	}
+	if got[0].Score != 150 || got[1].Score != 120 {
+		t.Errorf("got scores %d, %d, want 150, 120", got[0].Score, got[1].Score)
 	}
 }
 
-func TestUnique(t *testing.T) {
-	got := Unique([]int{3, 1, 4, 1, 5, 3, 2})
-	want := []int{1, 2, 3, 4, 5}
-	if len(got) != len(want) {
-		t.Fatalf("got %v, want %v", got, want)
+func TestTopPlayersMoreThanAvailable(t *testing.T) {
+	players := []Player{
+		{"Alice", 100},
+		{"Bob", 150},
 	}
-	for i := range want {
-		if got[i] != want[i] {
-			t.Errorf("got[%d] = %d, want %d", i, got[i], want[i])
+	got := TopPlayers(players, 5)
+	if len(got) != 2 {
+		t.Errorf("got %d players, want 2 (all available)", len(got))
+	}
+}
+
+func TestFindRank(t *testing.T) {
+	tests := []struct {
+		scores []int
+		target int
+		want   int
+	}{
+		{[]int{100, 90, 80, 70}, 90, 2},         // 2nd highest
+		{[]int{100, 90, 80, 70}, 100, 1},        // 1st highest
+		{[]int{100, 90, 80, 70}, 70, 4},         // 4th highest
+		{[]int{100, 90, 80, 70}, 50, -1},        // not found
+		{[]int{100, 100, 90, 80}, 100, 1},       // tied at top
+		{[]int{100, 100, 90, 80}, 90, 3},        // after tie
+		{[]int{}, 50, -1},                       // empty
+	}
+
+	for _, tt := range tests {
+		got := FindRank(tt.scores, tt.target)
+		if got != tt.want {
+			t.Errorf("FindRank(%v, %d) = %d, want %d", tt.scores, tt.target, got, tt.want)
 		}
-	}
-}
-
-func TestUniqueEmpty(t *testing.T) {
-	got := Unique([]int{})
-	if len(got) != 0 {
-		t.Errorf("got %v", got)
-	}
-}
-
-func TestRank(t *testing.T) {
-	nums := []int{50, 10, 30, 20, 40}
-	got := Rank(nums, 30)
-	if got != 3 {
-		t.Errorf("Rank(30) = %d, want 3", got)
-	}
-}
-
-func TestRankNotFound(t *testing.T) {
-	nums := []int{10, 20, 30}
-	got := Rank(nums, 25)
-	if got != -1 {
-		t.Errorf("Rank(25) = %d, want -1", got)
 	}
 }`,
   solution: `package main
 
-import "sort"
+import (
+	"sort"
+)
 
-type Person struct {
-	Name string
-	Age  int
-}
-
-func SortByAge(people []Person) {
-	sort.Slice(people, func(i, j int) bool {
-		return people[i].Age < people[j].Age
+func SortByScore(players []Player) {
+	sort.Slice(players, func(i, j int) bool {
+		return players[i].Score > players[j].Score
 	})
 }
 
-func SortByName(people []Person) {
-	sort.Slice(people, func(i, j int) bool {
-		return people[i].Name < people[j].Name
-	})
+func TopPlayers(players []Player, n int) []Player {
+	// Make a copy to avoid modifying original
+	copy := make([]Player, len(players))
+	for i := range players {
+		copy[i] = players[i]
+	}
+	SortByScore(copy)
+
+	if n > len(copy) {
+		n = len(copy)
+	}
+	return copy[:n]
 }
 
-func TopN(nums []int, n int) []int {
-	sorted := make([]int, len(nums))
-	copy(sorted, nums)
-	sort.Sort(sort.Reverse(sort.IntSlice(sorted)))
-	if n > len(sorted) {
-		n = len(sorted)
-	}
-	return sorted[:n]
-}
-
-func Unique(nums []int) []int {
-	if len(nums) == 0 {
-		return nil
-	}
-	sorted := make([]int, len(nums))
-	copy(sorted, nums)
+func FindRank(scores []int, target int) int {
+	// First sort the scores
+	sorted := make([]int, len(scores))
+	copy(sorted, scores)
 	sort.Ints(sorted)
-	result := []int{sorted[0]}
-	for i := 1; i < len(sorted); i++ {
-		if sorted[i] != sorted[i-1] {
-			result = append(result, sorted[i])
-		}
-	}
-	return result
-}
 
-func Rank(nums []int, target int) int {
-	sorted := make([]int, len(nums))
-	copy(sorted, nums)
-	sort.Ints(sorted)
+	// Binary search to find the target
+	// Note: SearchInts finds insertion position, so we need to check if found
 	idx := sort.SearchInts(sorted, target)
+
+	// SearchInts returns the position where target would be inserted
+	// Check if we actually found it
 	if idx < len(sorted) && sorted[idx] == target {
-		return idx + 1
+		return idx + 1  // Convert to 1-based rank
 	}
 	return -1
 }
 
-var _ = sort.Ints`,
+var _ = sort.Slice`,
   hints: [
-    'SortByAge: sort.Slice(people, func(i, j int) bool { return people[i].Age < people[j].Age })',
-    'TopN: copy the slice, sort descending with sort.Reverse(sort.IntSlice(s)), then take first n. Guard against n > len(s) by clamping: if n > len(s) { n = len(s) }.',
-    'Rank: sort a copy, use sort.SearchInts to find the index. Verify the element at that index actually matches.'
+    'SortByScore: sort.Slice takes players and a comparison. Use > for descending (highest first).',
+    'TopPlayers: Make a copy of the slice (to avoid modifying original), sort it, then return the first n elements (use slice notation [:n]).',
+    'FindRank: sort.SearchInts expects sorted input. After sorting, SearchInts returns the insertion position. Check if sorted[idx] == target to verify it was found. Remember ranks are 1-based.'
   ],
 }
 

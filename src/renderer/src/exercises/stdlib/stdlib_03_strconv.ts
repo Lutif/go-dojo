@@ -4,156 +4,140 @@ const exercise: Exercise = {
   id: 'stdlib_03_strconv',
   title: 'strconv Conversions',
   category: 'Standard Library',
-  subcategory: 'Formatting',
+  subcategory: 'Type Conversion',
   difficulty: 'beginner',
   order: 3,
-  description: `The \`strconv\` package converts between strings and basic types:
+  description: `You're processing user input: "8080", "true", "3.14". Strings from the web, config files, or command-line arguments. But your code needs real numbers and booleans, not strings. That's where \`strconv\` comes in — it bridges the gap between strings and types.
 
-\`\`\`
-// String ↔ Int
-i, err := strconv.Atoi("42")      // string → int
-s := strconv.Itoa(42)              // int → string
+The key challenge: **strings can fail to convert**. "8080" parses fine, but "not-a-number" doesn't. So every conversion returns an error you must handle.
 
-// String ↔ Float
-f, err := strconv.ParseFloat("3.14", 64)
-s := strconv.FormatFloat(3.14, 'f', 2, 64)
+\`strconv\` gives you a converter for each type:
+- \`strconv.Atoi(s)\` — string to int (or error)
+- \`strconv.Itoa(i)\` — int to string
+- \`strconv.ParseInt(s, base, bits)\` — string to int with control (hex, binary, etc.)
+- \`strconv.FormatInt(i, base)\` — int to string in any base
+- \`strconv.ParseFloat(s, bits)\` — string to float
+- \`strconv.ParseBool(s)\` — string to bool
 
-// String ↔ Bool
-b, err := strconv.ParseBool("true")
-s := strconv.FormatBool(true)
-
-// Other bases
-i, err := strconv.ParseInt("ff", 16, 64)  // hex → int
-s := strconv.FormatInt(255, 16)            // int → hex
-\`\`\`
-
-Your task: convert between strings and other types.`,
+**Your task:** Build a configuration parser that reads mixed-type values ("port=8080", "debug=true", "timeout=3.5"), auto-detects their type, and validates them. You'll learn error handling and type detection through parsing.`,
   code: `package main
 
 import (
-	"fmt"
 	"strconv"
+	"strings"
 )
 
-// ParseInts parses a slice of strings to ints.
-// Returns error with the invalid value if any string fails.
-func ParseInts(strs []string) ([]int, error) {
-	// TODO
-	return nil, nil
-}
-
-// FormatList converts a slice of ints to comma-separated string.
-// [1, 2, 3] → "1,2,3"
-func FormatList(nums []int) string {
-	// TODO
-	return ""
-}
-
-// ParseConfig parses "key=value" config lines.
-// Values can be int, float, or bool. Returns a map of parsed values.
-// Example: "port=8080" → {"port": 8080}
-func ParseConfig(lines []string) map[string]interface{} {
-	// TODO: Try ParseInt, then ParseFloat, then ParseBool, else keep as string
-	return nil
-}
-
-// ToBinary returns the binary representation of n.
-// Example: ToBinary(10) → "1010"
-func ToBinary(n int) string {
-	// TODO
-	return ""
-}
-
-// FromBinary parses a binary string to int.
-// Example: FromBinary("1010") → 10
-func FromBinary(s string) (int, error) {
-	// TODO
+// ParsePort parses a port string to int and validates it's in range 1-65535.
+// Returns error if parsing fails or port is out of range.
+// Example: ParsePort("8080") → 8080, nil
+func ParsePort(s string) (int, error) {
+	// TODO: Use strconv.Atoi, check if 1 <= port <= 65535
 	return 0, nil
 }
 
-var _ = fmt.Sprintf
-var _ = strconv.Atoi`,
+// ParseMixedConfig parses "key=value" lines where value can be int, float, bool, or string.
+// Auto-detects type: tries int first, then float, then bool, else keeps as string.
+// Returns map of key → interface{} (could be int, float, bool, or string).
+// Example: ParseMixedConfig([]string{"port=8080", "debug=true", "rate=3.5"})
+//   → map[string]interface{}{"port": 8080, "debug": true, "rate": 3.5}
+func ParseMixedConfig(lines []string) map[string]interface{} {
+	// TODO: Split each line by "=", try ParseInt, then ParseFloat, then ParseBool
+	return nil
+}
+
+// NumberToBase converts an int to a string in the given base (2-36).
+// Bases: 2=binary, 8=octal, 10=decimal, 16=hex
+// Example: NumberToBase(255, 16) → "ff"
+func NumberToBase(n int, base int) string {
+	// TODO: Use strconv.FormatInt with int64(n)
+	return ""
+}
+
+var _ = strconv.Atoi
+var _ = strconv.ParseInt`,
   testCode: `package main
 
-import "testing"
+import (
+	"testing"
+)
 
-func TestParseInts(t *testing.T) {
-	got, err := ParseInts([]string{"1", "2", "3"})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	want := []int{1, 2, 3}
-	for i := range want {
-		if got[i] != want[i] {
-			t.Errorf("got[%d] = %d, want %d", i, got[i], want[i])
-		}
-	}
-}
-
-func TestParseIntsError(t *testing.T) {
-	_, err := ParseInts([]string{"1", "abc", "3"})
-	if err == nil {
-		t.Error("expected error for invalid input")
-	}
-}
-
-func TestFormatList(t *testing.T) {
-	got := FormatList([]int{1, 2, 3})
-	if got != "1,2,3" {
-		t.Errorf("got %q, want 1,2,3", got)
-	}
-}
-
-func TestFormatListEmpty(t *testing.T) {
-	got := FormatList([]int{})
-	if got != "" {
-		t.Errorf("got %q, want empty", got)
-	}
-}
-
-func TestParseConfig(t *testing.T) {
-	lines := []string{"port=8080", "debug=true", "rate=3.14", "name=myapp"}
-	cfg := ParseConfig(lines)
-
-	if v, ok := cfg["port"].(int64); !ok || v != 8080 {
-		t.Errorf("port = %v", cfg["port"])
-	}
-	if v, ok := cfg["debug"].(bool); !ok || v != true {
-		t.Errorf("debug = %v", cfg["debug"])
-	}
-	if v, ok := cfg["rate"].(float64); !ok || v != 3.14 {
-		t.Errorf("rate = %v", cfg["rate"])
-	}
-	if v, ok := cfg["name"].(string); !ok || v != "myapp" {
-		t.Errorf("name = %v", cfg["name"])
-	}
-}
-
-func TestToBinary(t *testing.T) {
-	tests := []struct{ n int; want string }{
-		{10, "1010"},
-		{0, "0"},
-		{255, "11111111"},
+func TestParsePort(t *testing.T) {
+	tests := []struct {
+		input string
+		want  int
+		err   bool
+	}{
+		{"8080", 8080, false},
+		{"1", 1, false},
+		{"65535", 65535, false},
+		{"0", 0, true},           // too low
+		{"65536", 65536, true},   // too high
+		{"not-a-number", 0, true}, // invalid
+		{"-1", -1, true},          // negative
 	}
 	for _, tt := range tests {
-		got := ToBinary(tt.n)
-		if got != tt.want {
-			t.Errorf("ToBinary(%d) = %q, want %q", tt.n, got, tt.want)
+		got, err := ParsePort(tt.input)
+		if (err != nil) != tt.err {
+			t.Errorf("ParsePort(%q) error = %v, want err = %v", tt.input, err, tt.err)
+		}
+		if err == nil && got != tt.want {
+			t.Errorf("ParsePort(%q) = %d, want %d", tt.input, got, tt.want)
 		}
 	}
 }
 
-func TestFromBinary(t *testing.T) {
-	got, err := FromBinary("1010")
-	if err != nil || got != 10 {
-		t.Errorf("FromBinary(1010) = (%d, %v), want (10, nil)", got, err)
+func TestParseMixedConfig(t *testing.T) {
+	lines := []string{
+		"port=8080",
+		"debug=true",
+		"timeout=3.5",
+		"name=myservice",
+	}
+	cfg := ParseMixedConfig(lines)
+
+	// Check port is int64
+	portVal, ok := cfg["port"].(int64)
+	if !ok || portVal != 8080 {
+		t.Errorf("port: got %v (type %T), want int64(8080)", cfg["port"], cfg["port"])
+	}
+
+	// Check debug is bool
+	debugVal, ok := cfg["debug"].(bool)
+	if !ok || debugVal != true {
+		t.Errorf("debug: got %v (type %T), want bool(true)", cfg["debug"], cfg["debug"])
+	}
+
+	// Check timeout is float64
+	timeoutVal, ok := cfg["timeout"].(float64)
+	if !ok || timeoutVal != 3.5 {
+		t.Errorf("timeout: got %v (type %T), want float64(3.5)", cfg["timeout"], cfg["timeout"])
+	}
+
+	// Check name is string
+	nameVal, ok := cfg["name"].(string)
+	if !ok || nameVal != "myservice" {
+		t.Errorf("name: got %v (type %T), want string(myservice)", cfg["name"], cfg["name"])
 	}
 }
 
-func TestFromBinaryError(t *testing.T) {
-	_, err := FromBinary("12345")
-	if err == nil {
-		t.Error("expected error for invalid binary")
+func TestNumberToBase(t *testing.T) {
+	tests := []struct {
+		n    int
+		base int
+		want string
+	}{
+		{10, 2, "1010"},       // binary
+		{255, 16, "ff"},       // hex
+		{100, 10, "100"},      // decimal
+		{8, 8, "10"},          // octal
+		{0, 10, "0"},          // zero
+		{255, 2, "11111111"},  // binary large
+	}
+	for _, tt := range tests {
+		got := NumberToBase(tt.n, tt.base)
+		if got != tt.want {
+			t.Errorf("NumberToBase(%d, %d) = %q, want %q", tt.n, tt.base, got, tt.want)
+		}
 	}
 }`,
   solution: `package main
@@ -164,67 +148,61 @@ import (
 	"strings"
 )
 
-func ParseInts(strs []string) ([]int, error) {
-	result := make([]int, len(strs))
-	for i, s := range strs {
-		n, err := strconv.Atoi(s)
-		if err != nil {
-			return nil, fmt.Errorf("invalid value %q: %w", s, err)
-		}
-		result[i] = n
+func ParsePort(s string) (int, error) {
+	port, err := strconv.Atoi(s)
+	if err != nil {
+		return 0, err
 	}
-	return result, nil
+	if port < 1 || port > 65535 {
+		return 0, fmt.Errorf("port out of range: %d", port)
+	}
+	return port, nil
 }
 
-func FormatList(nums []int) string {
-	parts := make([]string, len(nums))
-	for i, n := range nums {
-		parts[i] = strconv.Itoa(n)
-	}
-	return strings.Join(parts, ",")
-}
-
-func ParseConfig(lines []string) map[string]interface{} {
-	cfg := make(map[string]interface{})
+func ParseMixedConfig(lines []string) map[string]interface{} {
+	result := make(map[string]interface{})
 	for _, line := range lines {
-		parts := strings.SplitN(line, "=", 2)
+		parts := strings.Split(line, "=")
 		if len(parts) != 2 {
 			continue
 		}
-		key, val := parts[0], parts[1]
+		key := strings.TrimSpace(parts[0])
+		val := strings.TrimSpace(parts[1])
 
+		// Try int
 		if i, err := strconv.ParseInt(val, 10, 64); err == nil {
-			cfg[key] = i
+			result[key] = i
 			continue
 		}
+
+		// Try float
 		if f, err := strconv.ParseFloat(val, 64); err == nil {
-			cfg[key] = f
+			result[key] = f
 			continue
 		}
+
+		// Try bool
 		if b, err := strconv.ParseBool(val); err == nil {
-			cfg[key] = b
+			result[key] = b
 			continue
 		}
-		cfg[key] = val
+
+		// Keep as string
+		result[key] = val
 	}
-	return cfg
+	return result
 }
 
-func ToBinary(n int) string {
-	return strconv.FormatInt(int64(n), 2)
+func NumberToBase(n int, base int) string {
+	return strconv.FormatInt(int64(n), base)
 }
 
-func FromBinary(s string) (int, error) {
-	i, err := strconv.ParseInt(s, 2, 64)
-	return int(i), err
-}
-
-var _ = fmt.Sprintf
-var _ = strconv.Atoi`,
+var _ = strconv.Atoi
+var _ = strconv.ParseInt`,
   hints: [
-    'ParseInts: loop through strings, use strconv.Atoi for each. Return error with context if any fails.',
-    'ParseConfig: split on "=", then try ParseInt → ParseFloat → ParseBool → fallback to string.',
-    'ToBinary: strconv.FormatInt(int64(n), 2) formats in base 2. FromBinary: strconv.ParseInt(s, 2, 64) parses base 2.'
+    'ParsePort: Use strconv.Atoi to parse, then check if port >= 1 && port <= 65535. Return error if out of range.',
+    'ParseMixedConfig: Split by "=", try ParseInt first (base 10, 64-bit), then ParseFloat, then ParseBool. If all fail, keep as string.',
+    'NumberToBase: strconv.FormatInt(int64(n), base) converts to any base. Base 2 = binary, 16 = hex, 10 = decimal.'
   ],
 }
 

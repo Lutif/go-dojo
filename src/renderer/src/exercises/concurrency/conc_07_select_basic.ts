@@ -6,37 +6,27 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Select',
   difficulty: 'intermediate',
-  order: 7,
-  description: `\`select\` lets you wait on multiple channel operations simultaneously:
+  order: 10,
+  description: `Imagine you ordered food from two different delivery apps -- you'll eat whichever arrives first. That's \`select\`. It listens on multiple channels simultaneously and runs whichever case becomes ready first. If both arrive at the same time? Go picks one at random (fair coin flip).
 
-\`\`\`
+\`select\` is like a \`switch\` for channels. Without it, you'd be stuck reading from one channel at a time, unable to respond to whichever event happens first. It's the key to building responsive concurrent programs.
+
+\`\`\`go
 select {
 case msg := <-ch1:
-    fmt.Println("from ch1:", msg)
+    // ch1 was ready first
 case msg := <-ch2:
-    fmt.Println("from ch2:", msg)
+    // ch2 was ready first
 }
 \`\`\`
 
-Key behaviors:
-- Blocks until **one** case is ready
-- If **multiple** cases are ready, one is chosen **at random**
-- Great for multiplexing multiple channels
+Notice there's no condition on the \`select\` keyword itself -- the "condition" is which channel has data. Each \`case\` is a channel operation (send or receive), and Go evaluates all of them, blocking until at least one can proceed.
 
-Common pattern — first result wins:
-\`\`\`
-func fastest(a, b <-chan string) string {
-    select {
-    case v := <-a: return v
-    case v := <-b: return v
-    }
-}
-\`\`\`
-
-Your task: use select to coordinate multiple channels.`,
+**Your task:** use \`select\` to coordinate multiple channels -- pick the first arrival, merge two streams into one, and send to whichever consumer is ready.`,
   code: `package main
 
 // First returns whichever channel produces a value first.
+// Use select with two receive cases.
 func First(a, b <-chan string) string {
 	// TODO: Use select to return the first available value
 	return ""
@@ -44,16 +34,18 @@ func First(a, b <-chan string) string {
 
 // Merge reads from two channels and sends all values on the returned channel.
 // Closes the output when BOTH inputs are closed.
+// Key trick: set a channel to nil when it closes -- select skips nil channels.
 func Merge(a, b <-chan int) <-chan int {
 	// TODO: Use select in a goroutine to read from both channels
-	// Track when each is closed, close output when both are done
+	// When a channel closes (ok == false), set it to nil
+	// Exit the loop and close output when both are nil
 	return nil
 }
 
-// Either sends val on whichever channel (a or b) is ready first.
-// Returns "a" or "b" indicating which channel accepted the value.
+// Either sends val on whichever channel is ready to receive.
+// Returns "a" or "b" to indicate which accepted it.
 func Either(a, b chan<- int, val int) string {
-	// TODO: Use select to send on whichever is ready
+	// TODO: Use select with two send cases
 	return ""
 }`,
   testCode: `package main
@@ -69,7 +61,7 @@ func TestFirstA(t *testing.T) {
 	a <- "alpha"
 	got := First(a, b)
 	if got != "alpha" {
-		t.Errorf("got %q, want alpha", got)
+		t.Errorf("got %q, want %q", got, "alpha")
 	}
 }
 
@@ -79,7 +71,7 @@ func TestFirstB(t *testing.T) {
 	b <- "beta"
 	got := First(a, b)
 	if got != "beta" {
-		t.Errorf("got %q, want beta", got)
+		t.Errorf("got %q, want %q", got, "beta")
 	}
 }
 
@@ -126,9 +118,8 @@ func TestEither(t *testing.T) {
 	b := make(chan int, 1)
 	which := Either(a, b, 42)
 	if which != "a" && which != "b" {
-		t.Errorf("got %q, want a or b", which)
+		t.Errorf("got %q, want %q or %q", which, "a", "b")
 	}
-	// Verify the value was actually sent
 	if which == "a" {
 		if v := <-a; v != 42 {
 			t.Errorf("a received %d, want 42", v)
@@ -183,9 +174,9 @@ func Either(a, b chan<- int, val int) string {
 	}
 }`,
   hints: [
-    'First: select { case v := <-a: return v; case v := <-b: return v } — whichever is ready first wins.',
-    'Merge: use select in a loop. When a channel is closed (ok == false), set it to nil — select skips nil channels. Exit when both are nil.',
-    'Either: select on send operations: case a <- val: return "a"; case b <- val: return "b"'
+    'First: select { case v := <-a: return v; case v := <-b: return v } -- whichever is ready first wins.',
+    'Merge: use select in a loop. When a channel is closed (ok == false), set it to nil -- select skips nil channels. Exit when both are nil.',
+    'Either: select on send operations: case a <- val: return "a"; case b <- val: return "b"',
   ],
 }
 

@@ -1,17 +1,23 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
-import { Exercise, Category, ProgressData, RunResult, ExerciseStatus, ExerciseUi } from './types'
-import { getAllExercises, getCategories } from './exercises'
+import { Exercise, Category, ProgressData, RunResult, ExerciseStatus, ExerciseUi, WorkspaceProject, ProjectStep } from './types'
+import { getAllExercises, getCategories, getAllWorkspaceProjects } from './exercises'
 import { computeStatus, REQUIRES, PREREQ_HINTS } from './data/dependencies'
 import Sidebar from './components/Sidebar'
 import EditorPanel from './components/EditorPanel'
+import WorkspaceEditor from './components/WorkspaceEditor'
 import OutputPanel from './components/OutputPanel'
 import ExerciseInfo from './components/ExerciseInfo'
+import StepPanel from './components/StepPanel'
 import ProgressDashboard from './components/ProgressDashboard'
+import { useWorkspace } from './hooks/useWorkspace'
 
 export default function App() {
   const [rawExercises] = useState<Exercise[]>(getAllExercises())
+  const [wsProjects] = useState<WorkspaceProject[]>(getAllWorkspaceProjects())
   const [categories] = useState<{ name: Category; count: number }[]>(getCategories())
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null)
+  const [activeProject, setActiveProject] = useState<WorkspaceProject | null>(null)
+  const [activeStep, setActiveStep] = useState<ProjectStep | null>(null)
   const [currentCode, setCurrentCode] = useState('')
   const [output, setOutput] = useState<RunResult | null>(null)
   const [running, setRunning] = useState(false)
@@ -35,6 +41,30 @@ export default function App() {
   const [dyslexicFont, setDyslexicFont] = useState<boolean>(() =>
     localStorage.getItem('go-dojo-font-dyslexic') === '1'
   )
+
+  const wsExerciseShim = useMemo<Exercise | null>(() => {
+    if (!activeProject || !activeStep) return null
+    return {
+      id: activeStep.id,
+      title: activeStep.title,
+      category: activeProject.category,
+      subcategory: activeProject.subcategory,
+      difficulty: activeStep.difficulty,
+      order: activeProject.order,
+      description: activeStep.description,
+      code: '',
+      testCode: '',
+      solution: activeStep.solution,
+      hints: activeStep.hints,
+      workspaceId: activeProject.projectId,
+      workspaceScaffold: {
+        ...activeProject.workspaceScaffold,
+        testFiles: activeStep.testFiles,
+      },
+      testRunPattern: activeStep.testRunPattern,
+    }
+  }, [activeProject, activeStep])
+  const ws = useWorkspace(wsExerciseShim)
 
   useEffect(() => {
     document.body.classList.toggle('theme-paper', theme === 'paper')
@@ -142,6 +172,8 @@ export default function App() {
       }
 
       setSelectedExercise(exercise)
+      setActiveProject(null)
+      setActiveStep(null)
       setOutput(null)
       setShowHints(false)
       setHintIndex(0)
@@ -158,6 +190,25 @@ export default function App() {
     [status, exercises, selectedExercise, testMode]
   )
 
+  const selectProject = useCallback((project: WorkspaceProject) => {
+    setSelectedExercise(null)
+    setActiveProject(project)
+    const first = project.steps.find((s) => s.requires.length === 0) ?? project.steps[0]
+    setActiveStep(first)
+    setOutput(null)
+    setShowHints(false)
+    setHintIndex(0)
+    setShowSolution(false)
+  }, [])
+
+  const selectStep = useCallback((step: ProjectStep) => {
+    setActiveStep(step)
+    setOutput(null)
+    setShowHints(false)
+    setHintIndex(0)
+    setShowSolution(false)
+  }, [])
+
   const goToDashboard = useCallback(() => {
     if (selectedExercise && !testMode) {
       const prev = progressRef.current
@@ -171,6 +222,8 @@ export default function App() {
     }
     if (testMode) setTestMode(false)
     setSelectedExercise(null)
+    setActiveProject(null)
+    setActiveStep(null)
   }, [selectedExercise, testMode])
 
   // Autosave draft while editing (debounced) — skipped in test mode so the
@@ -194,15 +247,30 @@ export default function App() {
   }, [currentCode, selectedExercise, testMode])
 
   const runCode = useCallback(async () => {
+    if (activeProject && activeStep) {
+      if (ws.running) return
+      const result = await ws.runTests()
+      if (result.passed) {
+        const prev = progressRef.current
+        const next: ProgressData = {
+          ...prev,
+          completed: { ...prev.completed, [activeStep.id]: true },
+        }
+        setProgress(next)
+        progressRef.current = next
+        await window.api.saveProgress(next)
+      }
+      return
+    }
+
     if (!selectedExercise || running) return
+
     setRunning(true)
     setOutput(null)
     const id = selectedExercise.id
 
     try {
       const prev = progressRef.current
-      // In test mode, don't persist the run code to drafts — it would overwrite
-      // the user's saved solution with the comment-stripped starter / test answer.
       const withDraft: ProgressData = testMode
         ? prev
         : { ...prev, drafts: { ...prev.drafts, [id]: currentCode } }
@@ -231,8 +299,6 @@ export default function App() {
         progressRef.current = next
         await window.api.saveProgress(next)
       } else if (result.passed && testMode) {
-        // Mark complete (user proved they can still solve it) but keep the
-        // existing submitted solution intact.
         const next: ProgressData = {
           ...prev,
           completed: { ...prev.completed, [id]: true },
@@ -246,7 +312,7 @@ export default function App() {
     } finally {
       setRunning(false)
     }
-  }, [selectedExercise, currentCode, running, testMode])
+  }, [selectedExercise, currentCode, running, testMode, activeProject, activeStep, ws])
 
   const resetExercise = useCallback(async () => {
     if (!selectedExercise) return
@@ -411,8 +477,10 @@ export default function App() {
   }
 
   const filteredExercises = getFilteredExercises()
-  const completedCount = Object.keys(progress.completed).filter((k) => progress.completed[k]).length
-  const totalCount = exercises.length
+  const wsStepIds = useMemo(() => wsProjects.flatMap((p) => p.steps.map((s) => s.id)), [wsProjects])
+  const allTrackableIds = useMemo(() => [...exercises.map((e) => e.id), ...wsStepIds], [exercises, wsStepIds])
+  const completedCount = allTrackableIds.filter((id) => progress.completed[id]).length
+  const totalCount = allTrackableIds.length
 
   const solutionMatchesSubmitted = useMemo(() => {
     if (!selectedExercise) return false
@@ -524,8 +592,10 @@ export default function App() {
       {/* Sidebar */}
       <Sidebar
         exercises={filteredExercises}
+        workspaceProjects={wsProjects}
         categories={categories}
         selectedExercise={selectedExercise}
+        activeProjectId={activeProject?.projectId ?? null}
         progress={progress}
         status={status}
         filterCategory={filterCategory}
@@ -534,6 +604,7 @@ export default function App() {
         completedCount={completedCount}
         totalCount={totalCount}
         onSelectExercise={selectExercise}
+        onSelectProject={selectProject}
         onFilterCategory={setFilterCategory}
         onSearchQuery={setSearchQuery}
         onToggleCollapse={() => toggleExerciseUi('sidebarCollapsed')}
@@ -544,7 +615,138 @@ export default function App() {
 
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
-        {selectedExercise ? (
+        {activeProject && activeStep ? (
+          <>
+            {/* Workspace project top bar */}
+            <div className="h-12 border-b border-go-border flex items-center px-4 justify-between bg-go-darker shrink-0">
+              <div className="flex items-center gap-3">
+                <span className={`inline-block w-2 h-2 rounded-full ${
+                  progress.completed[activeStep.id] ? 'bg-go-success' : 'bg-go-muted'
+                }`} />
+                <span className="font-semibold text-go-text text-sm">
+                  {activeProject.title}
+                </span>
+                <span className="text-go-muted text-xs">/</span>
+                <span className="text-go-text/80 text-sm">{activeStep.title}</span>
+                <span className={`text-xs px-2 py-0.5 rounded-full ${
+                  activeStep.difficulty === 'beginner' ? 'bg-green-900/50 text-green-400' :
+                  activeStep.difficulty === 'intermediate' ? 'bg-yellow-900/50 text-yellow-400' :
+                  activeStep.difficulty === 'advanced' ? 'bg-orange-900/50 text-orange-400' :
+                  'bg-red-900/50 text-red-400'
+                }`}>
+                  {activeStep.difficulty}
+                </span>
+                <span
+                  className="text-[10px] px-1.5 py-0.5 rounded bg-go-blue/15 text-go-blue/80 border border-go-blue/25"
+                  title="Multi-file workspace — files saved to disk automatically"
+                >
+                  Workspace
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setTheme(theme === 'dark' ? 'paper' : 'dark')}
+                  className="px-2 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                  title={theme === 'dark' ? 'Switch to paper theme' : 'Switch to dark theme'}
+                >
+                  {theme === 'dark' ? '☽' : '☼'}
+                </button>
+                <button
+                  onClick={() => setDyslexicFont(!dyslexicFont)}
+                  className={`px-2 py-1.5 text-xs border rounded-md transition-all ${
+                    dyslexicFont
+                      ? 'bg-go-blue/20 border-go-blue/40 text-go-blue'
+                      : 'bg-go-surface hover:bg-go-surface2 border-go-border text-go-muted hover:text-go-text'
+                  }`}
+                  title={dyslexicFont ? 'Use default font' : 'Use dyslexia-friendly font (Lexend)'}
+                >
+                  Aa
+                </button>
+                <button
+                  onClick={() => { setShowHints(!showHints); setShowSolution(false) }}
+                  className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                >
+                  {showHints ? 'Hide Hints' : 'Hints'}
+                </button>
+                <button
+                  onClick={() => { setShowSolution(!showSolution); setShowHints(false) }}
+                  className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                >
+                  {showSolution ? 'Hide Solution' : 'Solution'}
+                </button>
+                <button
+                  onClick={() => ws.runBuild()}
+                  disabled={ws.running}
+                  className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                  title="Build (go build)"
+                >
+                  Build
+                </button>
+                <button
+                  onClick={ws.openInFinder}
+                  className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                  title="Open workspace folder"
+                >
+                  Folder
+                </button>
+                <button
+                  onClick={runCode}
+                  disabled={ws.running}
+                  className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-all ${
+                    ws.running
+                      ? 'bg-go-surface text-go-muted cursor-not-allowed'
+                      : 'bg-go-blue hover:bg-go-cyan text-white pulse-glow'
+                  }`}
+                  title="Run (Cmd+Enter)"
+                >
+                  {ws.running ? 'Running...' : '▶ Run Tests'}
+                </button>
+              </div>
+            </div>
+
+            {/* Workspace content area */}
+            <div className="flex-1 flex min-h-0 w-full overflow-hidden">
+              {/* Tutorial guide */}
+              <StepPanel
+                steps={activeProject.steps}
+                activeStepId={activeStep.id}
+                progress={progress}
+                output={ws.output ? { passed: ws.output.passed, output: ws.output.output, error: ws.output.error } : null}
+                running={ws.running}
+                showHints={showHints}
+                hintIndex={hintIndex}
+                showSolution={showSolution}
+                onSelectStep={selectStep}
+                onNextHint={() => setHintIndex(Math.min(hintIndex + 1, activeStep.hints.length - 1))}
+              />
+
+              {/* Workspace editor */}
+              <div className="flex-1 min-w-0 h-full overflow-hidden">
+                {ws.loading ? (
+                  <div className="h-full flex items-center justify-center text-go-muted">
+                    <div className="text-center space-y-2">
+                      <div className="inline-block w-4 h-4 border-2 border-go-blue border-t-transparent rounded-full animate-spin" />
+                      <div className="text-xs">Initializing workspace...</div>
+                    </div>
+                  </div>
+                ) : ws.workspace ? (
+                  <WorkspaceEditor
+                    files={ws.workspace.files}
+                    activeFile={ws.activeFile}
+                    onSelectFile={ws.setActiveFile}
+                    getFileContent={ws.getFileContent}
+                    onFileChange={ws.updateFileContent}
+                    onCreateFile={ws.createFile}
+                    onDeleteFile={ws.deleteFile}
+                    onRenameFile={ws.renameFile}
+                    onOpenInFinder={ws.openInFinder}
+                    editorRef={editorRef}
+                  />
+                ) : null}
+              </div>
+            </div>
+          </>
+        ) : selectedExercise ? (
           <>
             {/* Top bar */}
             <div className="h-12 border-b border-go-border flex items-center px-4 justify-between bg-go-darker shrink-0">

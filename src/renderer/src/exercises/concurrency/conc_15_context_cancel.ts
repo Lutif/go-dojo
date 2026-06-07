@@ -6,61 +6,55 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Context',
   difficulty: 'intermediate',
-  order: 15,
-  description: `\`context.WithCancel\` creates a context that can be explicitly cancelled:
+  order: 20,
+  description: `\`context.WithCancel\` gives you a big red button. Press it (call \`cancel()\`) and every goroutine watching that context wakes up and knows to stop. Even better, cancellation **cascades**: if a parent context is cancelled, ALL child contexts are cancelled too. It's a tree of cancellation.
 
-\`\`\`
-ctx, cancel := context.WithCancel(context.Background())
-defer cancel() // always call cancel to release resources!
+The critical rule: **ALWAYS \`defer cancel()\`** even if you think the context will be cancelled some other way. This prevents resource leaks. The cancel function is idempotent — calling it multiple times is harmless, but forgetting to call it leaks goroutines.
 
-go func(ctx context.Context) {
-    for {
-        select {
-        case <-ctx.Done():
-            fmt.Println("stopped:", ctx.Err())
-            return
-        default:
-            doWork()
-        }
-    }
-}(ctx)
-
-// Later...
-cancel() // signals all goroutines using this context
+\`\`\`go
+ctx, cancel := context.WithCancel(parentCtx)
+defer cancel() // ALWAYS do this
 \`\`\`
 
-Important: **always call cancel()**, even if the context expires naturally. This prevents resource leaks.
+This pattern shows up constantly: you spin up goroutines that produce values on a channel, and you use cancellation to tell them "I've got what I need, you can stop now." Without cancellation, those goroutines would run forever — a goroutine leak.
 
-Cancellation is **propagated**: cancelling a parent cancels all children.
-
-Your task: use context cancellation to control goroutine lifecycles.`,
+**Your task:** Build a generator that produces infinite integers until cancelled, a function that takes exactly N values then stops the generator, and a concurrent search that returns the first result.`,
   code: `package main
 
 import (
 	"context"
+	"math/rand"
+	"time"
 )
 
-// Generate sends sequential numbers (0, 1, 2, ...) on the returned channel
-// until the context is cancelled. Closes the channel on exit.
+// Generate sends integers 0, 1, 2, ... on the returned channel
+// until ctx is cancelled. Closes the channel when stopping.
 func Generate(ctx context.Context) <-chan int {
+	// TODO: Create channel, launch goroutine, send incrementing ints
+	// Stop and close channel when ctx.Done() fires
+	return nil
+}
+
+// TakeUntilCancel reads values from in. After collecting n values,
+// it returns them. Create a derived context with cancel to stop
+// the source.
+func TakeUntilCancel(ctx context.Context, in <-chan int, n int) []int {
 	// TODO
 	return nil
 }
 
-// TakeUntilCancel reads from ch until ctx is cancelled.
-// Returns all values read.
-func TakeUntilCancel(ctx context.Context, ch <-chan int) []int {
-	// TODO
-	return nil
+// SearchAll launches one goroutine per query. Each goroutine
+// "searches" by sleeping a random 1-5ms then sends its query
+// string on a result channel. Return the first result.
+// Cancel remaining goroutines using context.
+func SearchAll(queries []string) string {
+	// TODO: Use context.WithCancel(context.Background())
+	return ""
 }
 
-// CancelAfterN creates a context that auto-cancels after reading n values.
-// Returns the cancel function and a channel that receives the values.
-func CancelAfterN(parent context.Context, source <-chan int, n int) ([]int, context.CancelFunc) {
-	// TODO: Create context with cancel
-	// Read n values from source, cancel, return values and cancel func
-	return nil, nil
-}`,
+var _ = context.Background
+var _ = rand.Intn
+var _ = time.Millisecond`,
   testCode: `package main
 
 import (
@@ -69,11 +63,11 @@ import (
 	"time"
 )
 
-func TestGenerate(t *testing.T) {
+func TestGenerateProducesSequence(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
-	ch := Generate(ctx)
+	defer cancel()
 
-	// Read a few values
+	ch := Generate(ctx)
 	for i := 0; i < 5; i++ {
 		select {
 		case v := <-ch:
@@ -81,69 +75,87 @@ func TestGenerate(t *testing.T) {
 				t.Errorf("got %d, want %d", v, i)
 			}
 		case <-time.After(time.Second):
-			t.Fatalf("timed out at value %d", i)
+			t.Fatalf("timed out waiting for value %d", i)
 		}
 	}
+}
+
+func TestGenerateStopsOnCancel(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	ch := Generate(ctx)
+
+	// Read a few values
+	<-ch
+	<-ch
 	cancel()
 
-	// Channel should eventually close
+	// Channel should close eventually
 	time.Sleep(10 * time.Millisecond)
-	_, ok := <-ch
-	// After cancel, channel may have one more value buffered or be closed
-	// Just verify it doesn't hang forever
-	if ok {
-		// drain one more
-		select {
-		case <-ch:
-		case <-time.After(100 * time.Millisecond):
+	drained := 0
+	for range ch {
+		drained++
+		if drained > 5 {
+			t.Fatal("channel should have closed after cancel")
 		}
 	}
 }
 
 func TestTakeUntilCancel(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	ch := make(chan int, 10)
-	for i := 0; i < 10; i++ {
-		ch <- i
-	}
+	ctx := context.Background()
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 
-	go func() {
-		time.Sleep(50 * time.Millisecond)
-		cancel()
-	}()
-
-	got := TakeUntilCancel(ctx, ch)
-	if len(got) == 0 {
-		t.Error("should have read some values before cancel")
+	ch := Generate(ctx)
+	got := TakeUntilCancel(ctx, ch, 10)
+	if len(got) != 10 {
+		t.Fatalf("got %d values, want 10", len(got))
 	}
-	if len(got) > 10 {
-		t.Errorf("got %d values, max expected 10", len(got))
+	for i, v := range got {
+		if v != i {
+			t.Errorf("got[%d] = %d, want %d", i, v, i)
+		}
 	}
 }
 
-func TestCancelAfterN(t *testing.T) {
-	ctx := context.Background()
-	src := make(chan int, 20)
-	for i := 0; i < 20; i++ {
-		src <- i
-	}
-
-	values, cancel := CancelAfterN(ctx, src, 5)
+func TestTakeUntilCancelSmall(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	if len(values) != 5 {
-		t.Fatalf("got %d values, want 5", len(values))
+	ch := Generate(ctx)
+	got := TakeUntilCancel(ctx, ch, 1)
+	if len(got) != 1 || got[0] != 0 {
+		t.Errorf("got %v, want [0]", got)
 	}
-	for i := 0; i < 5; i++ {
-		if values[i] != i {
-			t.Errorf("values[%d] = %d, want %d", i, values[i], i)
+}
+
+func TestSearchAllReturnsOneQuery(t *testing.T) {
+	queries := []string{"alpha", "beta", "gamma", "delta"}
+	got := SearchAll(queries)
+
+	found := false
+	for _, q := range queries {
+		if got == q {
+			found = true
+			break
 		}
+	}
+	if !found {
+		t.Errorf("SearchAll = %q, want one of %v", got, queries)
+	}
+}
+
+func TestSearchAllSingle(t *testing.T) {
+	got := SearchAll([]string{"only"})
+	if got != "only" {
+		t.Errorf("got %q, want only", got)
 	}
 }`,
   solution: `package main
 
 import (
 	"context"
+	"math/rand"
+	"time"
 )
 
 func Generate(ctx context.Context) <-chan int {
@@ -163,39 +175,46 @@ func Generate(ctx context.Context) <-chan int {
 	return ch
 }
 
-func TakeUntilCancel(ctx context.Context, ch <-chan int) []int {
-	var result []int
-	for {
+func TakeUntilCancel(ctx context.Context, in <-chan int, n int) []int {
+	result := make([]int, 0, n)
+	for i := 0; i < n; i++ {
 		select {
-		case <-ctx.Done():
-			return result
-		case v, ok := <-ch:
+		case v, ok := <-in:
 			if !ok {
 				return result
 			}
 			result = append(result, v)
+		case <-ctx.Done():
+			return result
 		}
 	}
+	return result
 }
 
-func CancelAfterN(parent context.Context, source <-chan int, n int) ([]int, context.CancelFunc) {
-	ctx, cancel := context.WithCancel(parent)
-	_ = ctx
-	values := make([]int, 0, n)
-	for i := 0; i < n; i++ {
-		v, ok := <-source
-		if !ok {
-			break
-		}
-		values = append(values, v)
+func SearchAll(queries []string) string {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	ch := make(chan string, len(queries))
+	for _, q := range queries {
+		go func(query string) {
+			time.Sleep(time.Duration(1+rand.Intn(5)) * time.Millisecond)
+			select {
+			case ch <- query:
+			case <-ctx.Done():
+			}
+		}(q)
 	}
-	cancel()
-	return values, cancel
-}`,
+	return <-ch
+}
+
+var _ = context.Background
+var _ = rand.Intn
+var _ = time.Millisecond`,
   hints: [
-    'Generate: use select with case ch <- i and case <-ctx.Done(). This sends values or stops when cancelled.',
-    'TakeUntilCancel: select on ctx.Done() and ch. Return accumulated values when either the context is cancelled or the channel closes.',
-    'CancelAfterN: create a child context with cancel, read n values, then call cancel() to signal completion.'
+    'Generate: create an unbuffered channel, launch a goroutine that selects between ctx.Done() (return) and ch <- i (send and increment). Defer close(ch).',
+    'TakeUntilCancel: loop n times, each time selecting between <-in and <-ctx.Done(). Collect values into a slice.',
+    'SearchAll: use context.WithCancel(context.Background()). Launch goroutines that sleep a random 1-5ms then send. Read one result, defer cancel() to stop the rest.',
   ],
 }
 

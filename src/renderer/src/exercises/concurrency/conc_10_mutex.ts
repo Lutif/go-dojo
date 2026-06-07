@@ -6,88 +6,71 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Sync Primitives',
   difficulty: 'intermediate',
-  order: 10,
-  description: `\`sync.Mutex\` protects shared state from concurrent access:
+  order: 15,
+  description: `Imagine a bathroom with one key hanging by the door. You take the key to go in (\`Lock()\`), and hang it back when you leave (\`Unlock()\`). While you have the key, nobody else can enter. That's a mutex.
 
-\`\`\`
+\`sync.Mutex\` is Go's mutual exclusion lock. Only one goroutine can hold it at a time. Every other goroutine calling \`Lock()\` will block until the holder calls \`Unlock()\`.
+
+The golden rule: **always use \`defer mu.Unlock()\` right after \`Lock()\`**. This guarantees the lock is released even if your code panics. And keep the critical section (code between Lock and Unlock) as small as possible — holding a lock too long creates a bottleneck where goroutines pile up waiting.
+
+\`\`\`go
 var mu sync.Mutex
-var count int
-
 mu.Lock()
-count++         // safe — only one goroutine at a time
-mu.Unlock()
+defer mu.Unlock()
+// safe to modify shared state here
 \`\`\`
 
-Best practices:
-- Always \`defer mu.Unlock()\` right after \`Lock()\` to prevent deadlocks
-- Keep the critical section (code between Lock/Unlock) as small as possible
-- Never copy a mutex after first use
-- Embed mutex in the struct it protects:
+One subtle trap: when transferring between two locked resources (like two bank accounts), you must always lock them in a **consistent order** — otherwise two goroutines could each hold one lock and wait for the other, creating a **deadlock**.
 
-\`\`\`
-type SafeMap struct {
-    mu   sync.Mutex
-    data map[string]int
-}
-\`\`\`
-
-Your task: build thread-safe data structures with Mutex.`,
+**Your task:** Build a \`BankAccount\` with thread-safe deposits, withdrawals, and transfers.`,
   code: `package main
 
-import "sync"
+import (
+	"sync"
+	"unsafe"
+)
 
-// SafeCounter is a thread-safe counter.
-type SafeCounter struct {
-	// TODO: Add mutex and value field
+// BankAccount holds a balance protected by a mutex.
+type BankAccount struct {
+	// TODO: Add mu sync.Mutex and balance int
 }
 
-// NewSafeCounter creates a new SafeCounter starting at 0.
-func NewSafeCounter() *SafeCounter {
+// NewBankAccount creates an account with the given initial balance.
+func NewBankAccount(initial int) *BankAccount {
 	// TODO
 	return nil
 }
 
-// Inc increments the counter by 1 and returns the new value.
-func (c *SafeCounter) Inc() int {
-	// TODO: Lock, increment, return
+// Deposit adds amount to the balance. Ignores non-positive amounts.
+func (a *BankAccount) Deposit(amount int) {
+	// TODO
+}
+
+// Withdraw subtracts amount from balance if sufficient funds exist.
+// Returns true if successful, false if insufficient funds.
+func (a *BankAccount) Withdraw(amount int) bool {
+	// TODO
+	return false
+}
+
+// Balance returns the current balance.
+func (a *BankAccount) Balance() int {
+	// TODO
 	return 0
 }
 
-// Value returns the current count.
-func (c *SafeCounter) Value() int {
+// Transfer moves amount from this account to the other account.
+// Must be atomic — both accounts update or neither does.
+// To avoid deadlock, always lock the account with the lower
+// memory address first.
+// Returns true if successful, false if insufficient funds.
+func (a *BankAccount) Transfer(to *BankAccount, amount int) bool {
 	// TODO
-	return 0
+	return false
 }
 
-// SafeMap is a thread-safe string→int map.
-type SafeMap struct {
-	// TODO: Add mutex and data map
-}
-
-// NewSafeMap creates a new SafeMap.
-func NewSafeMap() *SafeMap {
-	// TODO
-	return nil
-}
-
-// Set stores a key-value pair.
-func (m *SafeMap) Set(key string, val int) {
-	// TODO
-}
-
-// Get retrieves a value. Returns (0, false) if not found.
-func (m *SafeMap) Get(key string) (int, bool) {
-	// TODO
-	return 0, false
-}
-
-// Keys returns all keys in the map.
-func (m *SafeMap) Keys() []string {
-	// TODO
-	return nil
-}
-
-var _ = sync.Mutex{}`,
+var _ = sync.Mutex{}
+var _ = unsafe.Pointer(nil)`,
   testCode: `package main
 
 import (
@@ -95,147 +78,198 @@ import (
 	"testing"
 )
 
-func TestSafeCounterBasic(t *testing.T) {
-	c := NewSafeCounter()
-	if v := c.Value(); v != 0 {
-		t.Errorf("initial = %d, want 0", v)
+func TestBankAccountBasic(t *testing.T) {
+	a := NewBankAccount(100)
+	if b := a.Balance(); b != 100 {
+		t.Errorf("initial balance = %d, want 100", b)
 	}
-	c.Inc()
-	c.Inc()
-	c.Inc()
-	if v := c.Value(); v != 3 {
-		t.Errorf("after 3 Inc = %d, want 3", v)
+	a.Deposit(50)
+	if b := a.Balance(); b != 150 {
+		t.Errorf("after deposit = %d, want 150", b)
 	}
 }
 
-func TestSafeCounterConcurrent(t *testing.T) {
-	c := NewSafeCounter()
-	var wg sync.WaitGroup
-	for i := 0; i < 1000; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			c.Inc()
-		}()
+func TestBankAccountWithdraw(t *testing.T) {
+	a := NewBankAccount(100)
+	if ok := a.Withdraw(60); !ok {
+		t.Error("withdraw 60 from 100 should succeed")
 	}
-	wg.Wait()
-	if v := c.Value(); v != 1000 {
-		t.Errorf("after 1000 concurrent Inc = %d, want 1000", v)
+	if b := a.Balance(); b != 40 {
+		t.Errorf("balance after withdraw = %d, want 40", b)
 	}
-}
-
-func TestSafeCounterIncReturns(t *testing.T) {
-	c := NewSafeCounter()
-	if got := c.Inc(); got != 1 {
-		t.Errorf("first Inc returned %d, want 1", got)
+	if ok := a.Withdraw(50); ok {
+		t.Error("withdraw 50 from 40 should fail")
 	}
-	if got := c.Inc(); got != 2 {
-		t.Errorf("second Inc returned %d, want 2", got)
+	if b := a.Balance(); b != 40 {
+		t.Errorf("balance after failed withdraw = %d, want 40", b)
 	}
 }
 
-func TestSafeMapBasic(t *testing.T) {
-	m := NewSafeMap()
-	m.Set("a", 1)
-	m.Set("b", 2)
-
-	val, ok := m.Get("a")
-	if !ok || val != 1 {
-		t.Errorf("Get(a) = (%d, %v), want (1, true)", val, ok)
-	}
-
-	_, ok = m.Get("missing")
-	if ok {
-		t.Error("Get(missing) should return false")
+func TestBankAccountIgnoresBadDeposit(t *testing.T) {
+	a := NewBankAccount(100)
+	a.Deposit(0)
+	a.Deposit(-10)
+	if b := a.Balance(); b != 100 {
+		t.Errorf("balance = %d, want 100 (bad deposits ignored)", b)
 	}
 }
 
-func TestSafeMapConcurrent(t *testing.T) {
-	m := NewSafeMap()
+func TestBankAccountConcurrentDeposits(t *testing.T) {
+	a := NewBankAccount(0)
 	var wg sync.WaitGroup
 	for i := 0; i < 100; i++ {
 		wg.Add(1)
-		go func(i int) {
+		go func() {
 			defer wg.Done()
-			key := string(rune('a' + i%26))
-			m.Set(key, i)
-			m.Get(key)
-		}(i)
+			a.Deposit(1)
+		}()
 	}
 	wg.Wait()
+	if b := a.Balance(); b != 100 {
+		t.Errorf("after 100 deposits of 1 = %d, want 100", b)
+	}
 }
 
-func TestSafeMapKeys(t *testing.T) {
-	m := NewSafeMap()
-	m.Set("x", 1)
-	m.Set("y", 2)
-	m.Set("z", 3)
-	keys := m.Keys()
-	if len(keys) != 3 {
-		t.Errorf("got %d keys, want 3", len(keys))
+func TestBankAccountConcurrentWithdrawals(t *testing.T) {
+	a := NewBankAccount(50)
+	var wg sync.WaitGroup
+	var successes int64
+	var mu sync.Mutex
+	for i := 0; i < 100; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if a.Withdraw(1) {
+				mu.Lock()
+				successes++
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Wait()
+	if successes != 50 {
+		t.Errorf("successful withdrawals = %d, want 50", successes)
+	}
+	if b := a.Balance(); b != 0 {
+		t.Errorf("final balance = %d, want 0", b)
+	}
+}
+
+func TestBankAccountTransfer(t *testing.T) {
+	a := NewBankAccount(100)
+	b := NewBankAccount(50)
+	if ok := a.Transfer(b, 30); !ok {
+		t.Error("transfer should succeed")
+	}
+	if ab := a.Balance(); ab != 70 {
+		t.Errorf("a balance = %d, want 70", ab)
+	}
+	if bb := b.Balance(); bb != 80 {
+		t.Errorf("b balance = %d, want 80", bb)
+	}
+}
+
+func TestBankAccountTransferInsufficientFunds(t *testing.T) {
+	a := NewBankAccount(10)
+	b := NewBankAccount(50)
+	if ok := a.Transfer(b, 20); ok {
+		t.Error("transfer should fail with insufficient funds")
+	}
+	if ab := a.Balance(); ab != 10 {
+		t.Errorf("a balance = %d, want 10 (unchanged)", ab)
+	}
+	if bb := b.Balance(); bb != 50 {
+		t.Errorf("b balance = %d, want 50 (unchanged)", bb)
+	}
+}
+
+func TestBankAccountConcurrentTransfers(t *testing.T) {
+	a := NewBankAccount(1000)
+	b := NewBankAccount(1000)
+	var wg sync.WaitGroup
+	for i := 0; i < 100; i++ {
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			a.Transfer(b, 1)
+		}()
+		go func() {
+			defer wg.Done()
+			b.Transfer(a, 1)
+		}()
+	}
+	wg.Wait()
+	total := a.Balance() + b.Balance()
+	if total != 2000 {
+		t.Errorf("total = %d, want 2000 (money created or destroyed!)", total)
 	}
 }`,
   solution: `package main
 
-import "sync"
+import (
+	"sync"
+	"unsafe"
+)
 
-type SafeCounter struct {
-	mu    sync.Mutex
-	value int
+type BankAccount struct {
+	mu      sync.Mutex
+	balance int
 }
 
-func NewSafeCounter() *SafeCounter {
-	return &SafeCounter{}
+func NewBankAccount(initial int) *BankAccount {
+	return &BankAccount{balance: initial}
 }
 
-func (c *SafeCounter) Inc() int {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.value++
-	return c.value
-}
-
-func (c *SafeCounter) Value() int {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.value
-}
-
-type SafeMap struct {
-	mu   sync.Mutex
-	data map[string]int
-}
-
-func NewSafeMap() *SafeMap {
-	return &SafeMap{data: make(map[string]int)}
-}
-
-func (m *SafeMap) Set(key string, val int) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.data[key] = val
-}
-
-func (m *SafeMap) Get(key string) (int, bool) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	v, ok := m.data[key]
-	return v, ok
-}
-
-func (m *SafeMap) Keys() []string {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	keys := make([]string, 0, len(m.data))
-	for k := range m.data {
-		keys = append(keys, k)
+func (a *BankAccount) Deposit(amount int) {
+	if amount <= 0 {
+		return
 	}
-	return keys
-}`,
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.balance += amount
+}
+
+func (a *BankAccount) Withdraw(amount int) bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.balance < amount {
+		return false
+	}
+	a.balance -= amount
+	return true
+}
+
+func (a *BankAccount) Balance() int {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.balance
+}
+
+func (a *BankAccount) Transfer(to *BankAccount, amount int) bool {
+	// Lock in consistent order by pointer address to avoid deadlock
+	first, second := a, to
+	if uintptr(unsafe.Pointer(a)) > uintptr(unsafe.Pointer(to)) {
+		first, second = to, a
+	}
+	first.mu.Lock()
+	defer first.mu.Unlock()
+	second.mu.Lock()
+	defer second.mu.Unlock()
+
+	if a.balance < amount {
+		return false
+	}
+	a.balance -= amount
+	to.balance += amount
+	return true
+}
+
+var _ = sync.Mutex{}
+var _ = unsafe.Pointer(nil)`,
   hints: [
-    'SafeCounter: embed sync.Mutex in the struct. Inc: lock, increment, store the new value, unlock, return it.',
-    'SafeMap: use sync.Mutex + map[string]int. Every method (Set, Get, Keys) must Lock/Unlock.',
-    'Always use defer mu.Unlock() immediately after mu.Lock() to prevent forgetting to unlock.'
+    'BankAccount: embed sync.Mutex and an int balance. Every method should Lock(), defer Unlock(), then operate on balance.',
+    'Withdraw: lock first, check if balance >= amount, subtract only if true, return the result.',
+    'Transfer: to avoid deadlock, compare pointer addresses with unsafe.Pointer and always lock the lower address first. Then check balance, subtract from source, add to destination.',
   ],
 }
 
