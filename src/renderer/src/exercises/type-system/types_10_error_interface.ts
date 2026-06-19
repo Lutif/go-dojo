@@ -7,16 +7,45 @@ const exercise: Exercise = {
   subcategory: 'Types',
   difficulty: 'intermediate',
   order: 10,
-  description: `Go's built-in \`error\` interface has a single method:
+  description: `### Errors are just interfaces
+
+Go's built-in \`error\` type is an interface with one method:
+
 \`\`\`
 type error interface {
     Error() string
 }
 \`\`\`
 
-Any type with an \`Error() string\` method is an error. Custom error types can carry extra context (error codes, field names, etc.) beyond a simple message.
+Any type with \`Error() string\` is an error. Functions return \`error\` as their last value; callers check with \`if err != nil\`.
 
-Your task: create custom error types that carry structured error information.`,
+### Simple errors
+
+\`\`\`
+return fmt.Errorf("something went wrong")
+\`\`\`
+
+### Custom error types — carry extra context
+
+A struct can implement \`error\` and hold structured data beyond a message:
+
+\`\`\`
+type ValidationError struct {
+    Field   string
+    Message string
+}
+
+func (e ValidationError) Error() string {
+    return e.Field + ": " + e.Message
+}
+
+// Callers can type-assert to get the field name:
+if ve, ok := err.(ValidationError); ok {
+    fmt.Println("bad field:", ve.Field)
+}
+\`\`\`
+
+**Your task:** create custom error types that carry structured error information.`,
   code: `package main
 
 import "fmt"

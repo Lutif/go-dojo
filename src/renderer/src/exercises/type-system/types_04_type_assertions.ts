@@ -7,17 +7,37 @@ const exercise: Exercise = {
   subcategory: 'Interfaces',
   difficulty: 'intermediate',
   order: 4,
-  description: `Type assertions extract the concrete type from an interface value:
+  description: `### The problem
+
+An interface value holds a **concrete type** inside, but you only see the interface methods. To use the original type, you need a **type assertion**.
 
 \`\`\`
-var i interface{} = "hello"
-s := i.(string)     // panics if i is not a string
-s, ok := i.(string) // safe: ok is false if wrong type
+var i any = "hello"
+
+s := i.(string)       // extract string — panics if wrong type
+s, ok := i.(string)   // safe form — ok is false if wrong type
 \`\`\`
 
-**Always use the comma-ok form** unless you're certain of the type. A failed assertion without the ok variable causes a runtime panic.
+### Safe vs unsafe
 
-Your task: use type assertions to work with interface values safely.`,
+\`\`\`
+// Unsafe — panics at runtime if i is not a string
+name := i.(string)
+
+// Safe — check ok before using the value
+name, ok := i.(string)
+if !ok {
+    // i was not a string
+}
+\`\`\`
+
+**Rule of thumb:** always use the comma-ok form unless you are certain of the type.
+
+### When you need this
+
+Type assertions appear whenever you store values as \`any\` or a broad interface and later need the concrete type — parsing JSON, reading from a generic container, etc.
+
+**Your task:** use type assertions to work with interface values safely.`,
   code: `package main
 
 import "fmt"

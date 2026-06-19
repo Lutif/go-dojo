@@ -7,20 +7,39 @@ const exercise: Exercise = {
   subcategory: 'Embedding',
   difficulty: 'intermediate',
   order: 16,
-  description: `Just as structs can embed other structs, interfaces can embed other interfaces to compose larger contracts:
+  description: `### Compose interfaces like structs
+
+Just as structs embed other structs, **interfaces embed other interfaces** to build larger contracts:
 
 \`\`\`
 type Sizer interface { Size() int }
 type Namer interface { Name() string }
+
 type SizedNamer interface {
-    Sizer
-    Namer
+    Sizer    // requires Size()
+    Namer    // requires Name()
 }
 \`\`\`
 
-The standard library uses this extensively: \`io.ReadWriter\` embeds \`io.Reader\` and \`io.Writer\`.
+Any type that implements both \`Size()\` and \`Name()\` automatically satisfies \`SizedNamer\`.
 
-Your task: compose interfaces through embedding and implement them.`,
+### Standard library pattern
+
+This is how \`io\` builds its interfaces:
+
+\`\`\`
+type Reader interface { Read(p []byte) (n int, err error) }
+type Writer interface { Write(p []byte) (n int, err error) }
+
+type ReadWriter interface {
+    Reader
+    Writer
+}
+\`\`\`
+
+Small, focused interfaces composed into larger ones — implement only what you need, depend on the combination when required.
+
+**Your task:** compose interfaces through embedding and implement them on a concrete type.`,
   code: `package main
 
 import "fmt"

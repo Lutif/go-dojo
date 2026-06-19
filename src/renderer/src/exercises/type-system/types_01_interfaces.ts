@@ -7,7 +7,9 @@ const exercise: Exercise = {
   subcategory: 'Interfaces',
   difficulty: 'beginner',
   order: 1,
-  description: `An interface defines a set of method signatures. Any type that implements all those methods automatically satisfies the interface — no \`implements\` keyword needed.
+  description: `### What is an interface?
+
+An interface is a **contract** — a list of method signatures. It says "any type with these methods can be used here."
 
 \`\`\`
 type Shape interface {
@@ -15,9 +17,33 @@ type Shape interface {
 }
 \`\`\`
 
-Any type with an \`Area() float64\` method satisfies \`Shape\`. This is Go's way of achieving polymorphism.
+### No \`implements\` keyword
 
-Your task: define the \`Shape\` interface and two types that implement it.`,
+In Go, a type **automatically** satisfies an interface if it has all the required methods. You don't declare it — the compiler checks at compile time.
+
+\`\`\`
+type Circle struct { Radius float64 }
+
+func (c Circle) Area() float64 {
+    return math.Pi * c.Radius * c.Radius
+}
+// Circle satisfies Shape — no extra declaration needed
+\`\`\`
+
+### Why interfaces matter
+
+Functions can accept **any** type that satisfies the interface:
+
+\`\`\`
+func PrintArea(s Shape) {
+    fmt.Println(s.Area())
+}
+// Works with Circle, Rectangle, or any future Shape
+\`\`\`
+
+This is Go's way of writing flexible, reusable code without inheritance.
+
+**Your task:** define the \`Shape\` interface and two types (\`Circle\`, \`Rectangle\`) that implement it.`,
   code: `package main
 
 import "math"

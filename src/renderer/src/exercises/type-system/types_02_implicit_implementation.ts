@@ -7,14 +7,34 @@ const exercise: Exercise = {
   subcategory: 'Interfaces',
   difficulty: 'beginner',
   order: 2,
-  description: `Go uses **structural typing** (duck typing) — if a type has the right methods, it satisfies an interface automatically. There's no \`implements\` keyword.
+  description: `### Duck typing in Go
 
-This means:
-- You can define an interface *after* creating the types
-- Types from other packages can satisfy your interface without knowing about it
-- Small interfaces (1-2 methods) are preferred because they're easier to satisfy
+Go uses **structural typing**: if it walks like a duck and quacks like a duck, it's a duck. If your type has the right methods, it satisfies the interface — no \`implements\` line required.
 
-Your task: create types that implicitly satisfy the provided interfaces.`,
+\`\`\`
+type Greeter interface {
+    Greet() string
+}
+
+type Person struct { Name string }
+
+func (p Person) Greet() string {
+    return "Hello, " + p.Name
+}
+// Person satisfies Greeter automatically
+\`\`\`
+
+### What this enables
+
+- Define the interface **after** the types — order doesn't matter
+- Types from other packages can satisfy your interface without importing yours
+- Small interfaces (1–2 methods) are easier to satisfy and compose
+
+### Contrast with other languages
+
+Java/C# require \`class Dog implements Animal\`. Go just checks: does \`Dog\` have all of \`Animal\`'s methods? If yes, it works.
+
+**Your task:** create types that implicitly satisfy the \`Greeter\` and \`Farewell\` interfaces provided in the starter code.`,
   code: `package main
 
 import "fmt"

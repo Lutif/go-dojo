@@ -7,22 +7,41 @@ const exercise: Exercise = {
   subcategory: 'Interfaces',
   difficulty: 'intermediate',
   order: 5,
-  description: `A type switch is like a regular switch but tests types instead of values:
+  description: `### Switch on type, not value
+
+A **type switch** inspects the concrete type inside an interface value — like a regular \`switch\`, but each \`case\` is a type:
 
 \`\`\`
 switch v := x.(type) {
 case int:
-    fmt.Println("int:", v)
+    fmt.Println("integer:", v)    // v is int here
 case string:
-    fmt.Println("string:", v)
+    fmt.Println("string:", v)     // v is string here
 default:
-    fmt.Println("unknown")
+    fmt.Println("something else")
 }
 \`\`\`
 
-Inside each case, \`v\` is automatically the matched concrete type — no extra assertion needed.
+### Why it's useful
 
-Your task: use type switches to handle multiple types.`,
+Inside each \`case\`, Go gives you \`v\` already typed — no extra assertion needed. This is cleaner than a chain of \`if _, ok := x.(int); ok { ... }\` checks.
+
+### Example: format anything
+
+\`\`\`
+func Describe(x any) string {
+    switch v := x.(type) {
+    case int:
+        return fmt.Sprintf("int: %d", v)
+    case bool:
+        return fmt.Sprintf("bool: %t", v)
+    default:
+        return "unknown type"
+    }
+}
+\`\`\`
+
+**Your task:** use type switches to handle multiple concrete types.`,
   code: `package main
 
 import "fmt"

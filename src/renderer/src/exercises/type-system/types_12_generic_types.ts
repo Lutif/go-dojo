@@ -7,7 +7,9 @@ const exercise: Exercise = {
   subcategory: 'Generics',
   difficulty: 'intermediate',
   order: 12,
-  description: `Structs can also have type parameters, creating reusable data structures:
+  description: `### Generic data structures
+
+Functions aren't the only thing that can be generic — **structs** can have type parameters too:
 
 \`\`\`
 type Pair[T any] struct {
@@ -15,16 +17,37 @@ type Pair[T any] struct {
 }
 
 p := Pair[int]{First: 1, Second: 2}
+p2 := Pair[string]{First: "hello", Second: "world"}
 \`\`\`
 
-Methods on generic types repeat the type parameter:
+One definition, reusable for any element type.
+
+### Methods on generic types
+
+Methods must repeat the type parameter in their receiver:
+
 \`\`\`
 func (p Pair[T]) Swap() Pair[T] {
     return Pair[T]{First: p.Second, Second: p.First}
 }
 \`\`\`
 
-Your task: build generic container types.`,
+You can't write \`func (p Pair) Swap()\` — the compiler needs to know what \`T\` is.
+
+### Example: generic stack
+
+\`\`\`
+type Stack[T any] struct {
+    items []T
+}
+
+func (s *Stack[T]) Push(val T) {
+    s.items = append(s.items, val)
+}
+// Stack[int], Stack[string], Stack[MyStruct] — all from one definition
+\`\`\`
+
+**Your task:** build generic container types (\`Stack\`, etc.) with methods.`,
   code: `package main
 
 // Stack is a generic LIFO stack.

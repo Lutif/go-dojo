@@ -7,18 +7,39 @@ const exercise: Exercise = {
   subcategory: 'Types',
   difficulty: 'beginner',
   order: 9,
-  description: `The \`fmt.Stringer\` interface has a single method:
+  description: `### Control how your types print
+
+The \`fmt\` package checks if a value implements \`Stringer\` before printing it:
+
 \`\`\`
 type Stringer interface {
     String() string
 }
 \`\`\`
 
-When you pass a value to \`fmt.Println\`, \`fmt.Sprintf("%v")\`, etc., Go checks if it implements \`Stringer\` and calls \`String()\` to format it.
+If your type has a \`String() string\` method, \`fmt.Println\`, \`fmt.Printf("%v")\`, and \`fmt.Sprintf\` will call it automatically.
 
-This is how you control how your types are printed.
+### Without Stringer
 
-Your task: implement \`String()\` methods for custom types.`,
+\`\`\`
+type Point struct { X, Y int }
+fmt.Println(Point{3, 4})
+// Output: {3 4}   — default struct formatting
+\`\`\`
+
+### With Stringer
+
+\`\`\`
+func (p Point) String() string {
+    return fmt.Sprintf("(%d, %d)", p.X, p.Y)
+}
+fmt.Println(Point{3, 4})
+// Output: (3, 4)   — your custom format
+\`\`\`
+
+This is the standard way to make custom types readable in logs, errors, and debug output.
+
+**Your task:** implement \`String()\` methods for the custom types in the starter code.`,
   code: `package main
 
 import "fmt"

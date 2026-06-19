@@ -7,21 +7,42 @@ const exercise: Exercise = {
   subcategory: 'Generics',
   difficulty: 'advanced',
   order: 19,
-  description: `Advanced generic patterns:
+  description: `### Multiple type parameters
 
-**Multiple type parameters**:
+Generic functions and types can declare **more than one** type parameter:
+
 \`\`\`
-func Zip[T, U any](a []T, b []U) []Pair[T, U] { ... }
+func Zip[T, U any](a []T, b []U) []Pair[T, U] {
+    // pair up elements from two different-type slices
+}
+
+Zip([]int{1, 2}, []string{"a", "b"})
+// T=int, U=string — inferred from arguments
 \`\`\`
 
-**Type inference**: The compiler can often infer type parameters from arguments:
+Each parameter is independent — \`T\` and \`U\` can be completely different types.
+
+### Type inference
+
+You usually don't write the type arguments explicitly. The compiler infers them from the function call:
+
 \`\`\`
-Zip([]int{1,2}, []string{"a","b"})  // T=int, U=string inferred
+Zip([]int{1, 2}, []string{"a", "b"})
+// same as Zip[int, string](...)
 \`\`\`
 
-**Generic methods** cannot introduce new type parameters — only the struct's parameters are available.
+### Limitation: methods can't add type parameters
 
-Your task: write functions with multiple type parameters.`,
+A method on a struct can only use the struct's existing type parameters — it cannot introduce new ones:
+
+\`\`\`
+type Box[T any] struct { val T }
+
+func (b Box[T]) Get() T { return b.val }       // ok — uses T from Box
+func (b Box[T]) Pair[U](other U) ...           // NOT allowed
+\`\`\`
+
+**Your task:** write functions with multiple type parameters.`,
   code: `package main
 
 type Pair[T, U any] struct {

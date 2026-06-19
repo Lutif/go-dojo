@@ -7,20 +7,34 @@ const exercise: Exercise = {
   subcategory: 'Generics',
   difficulty: 'intermediate',
   order: 11,
-  description: `Go 1.18+ supports generics via type parameters in square brackets:
+  description: `### Write one function, many types
+
+Before generics, you'd copy-paste the same logic for \`[]int\`, \`[]string\`, etc. **Generic functions** (Go 1.18+) solve this with type parameters in square brackets:
 
 \`\`\`
 func First[T any](items []T) T {
     return items[0]
 }
 
-First([]int{1, 2, 3})       // returns 1
-First([]string{"a", "b"})   // returns "a"
+First([]int{1, 2, 3})      // T is int, returns 1
+First([]string{"a", "b"})  // T is string, returns "a"
 \`\`\`
 
-\`any\` is an alias for \`interface{}\` — it allows any type. Constraints like \`comparable\` restrict which types are accepted.
+### Key pieces
 
-Your task: write generic functions that work with any type.`,
+- \`[T any]\` — declare a type parameter \`T\` that accepts any type
+- \`any\` — alias for \`interface{}\`, means "no restriction"
+- The compiler **infers** \`T\` from the arguments — you rarely write it explicitly
+
+### When \`any\` isn't enough
+
+Some operations need restrictions. Use constraints like \`comparable\` (supports \`==\`) when searching or comparing:
+
+\`\`\`
+func Contains[T comparable](items []T, target T) bool { ... }
+\`\`\`
+
+**Your task:** write generic functions that work with any (or comparable) types.`,
   code: `package main
 
 // Contains checks if a slice contains a specific element.

@@ -7,20 +7,35 @@ const exercise: Exercise = {
   subcategory: 'Interfaces',
   difficulty: 'intermediate',
   order: 3,
-  description: `Interfaces can embed other interfaces to compose larger ones:
+  description: `### Build big interfaces from small ones
+
+Instead of one huge interface with many methods, Go prefers **composing** small interfaces by embedding them:
 
 \`\`\`
 type Reader interface { Read() string }
 type Writer interface { Write(s string) }
+
 type ReadWriter interface {
-    Reader
-    Writer
+    Reader   // embeds Read()
+    Writer   // embeds Write()
 }
 \`\`\`
 
-A type satisfying \`ReadWriter\` must implement both \`Read()\` and \`Write()\`. This is how Go builds rich interfaces from small, focused ones — the standard library's \`io.ReadWriter\` works exactly this way.
+A type that satisfies \`ReadWriter\` must implement **both** \`Read()\` and \`Write()\`.
 
-Your task: define composed interfaces and a type that satisfies them.`,
+### Real-world example
+
+The standard library's \`io.ReadWriter\` works exactly this way — it combines \`io.Reader\` and \`io.Writer\`. Libraries depend on the small interfaces; your type implements the combined one when needed.
+
+\`\`\`
+type Buffer struct { data string }
+
+func (b *Buffer) Read() string  { return b.data }
+func (b *Buffer) Write(s string) { b.data += s }
+// *Buffer satisfies ReadWriter
+\`\`\`
+
+**Your task:** define composed interfaces and a type that satisfies them.`,
   code: `package main
 
 // Reader can read data
