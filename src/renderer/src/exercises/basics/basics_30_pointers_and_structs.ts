@@ -7,15 +7,46 @@ const exercise: Exercise = {
   subcategory: 'Structs & Pointers',
   difficulty: 'beginner',
   order: 30,
-  description: `When the receiver of a method is a **value**, the call passes a **copy** of the struct, so a field change inside the method is lost unless you return a new struct. When the receiver is a **pointer** (\`func (c *Counter) ...\`), the call passes the address, so the method can update the same \`Counter\` the variable refers to. Go is forgiving at call time: you may write \`c.Increment()\` even if \`c\` is a \`Counter\` value, not a pointer — the compiler will pass \`&c\` when a pointer receiver is needed. A wide rule: use pointer receivers for methods that **mutate** the receiver, or when the type is large—consistency in a type helps readers.
+  description: `### Value receiver = copy
+
+When the receiver is a **value** (\`func (c Counter) ...\`), Go passes a **copy** of the struct. Changes inside the method do **not** affect the original:
 
 \`\`\`
-type Counter struct { N int }
-
-func (c *Counter) Increment() {
-    c.N++
+func (c Counter) Increment() {
+    c.N++   // only changes the copy — original is unchanged
 }
 \`\`\`
+
+### Pointer receiver = same struct
+
+When the receiver is a **pointer** (\`func (c *Counter) ...\`), the method works on the **original** struct:
+
+\`\`\`
+func (c *Counter) Increment() {
+    c.N++   // updates the caller's Counter
+}
+\`\`\`
+
+### Side-by-side
+
+\`\`\`
+c := Counter{N: 0}
+
+// Value receiver — c.N stays 0
+func (c Counter) Broken() { c.N++ }
+
+// Pointer receiver — c.N becomes 1
+func (c *Counter) Fixed() { c.N++ }
+\`\`\`
+
+### When to use which
+
+- **Pointer receiver** (\`*Stack\`, \`*Player\`) — method **mutates** the struct (push, pop, add points, reset)
+- **Value receiver** (\`Stack\`) — method only **reads** data (\`Len\` does not change the stack)
+
+### Go is forgiving at call time
+
+You can write \`s.Push(10)\` even when \`s\` is a \`Stack\` value (not a pointer). If the method needs \`*Stack\`, the compiler automatically passes \`&s\`.
 
 **Your task:** implement the pointer-receiver methods for \`Stack\` and \`Player\` in the file so the tests pass.`,
   code: `package main

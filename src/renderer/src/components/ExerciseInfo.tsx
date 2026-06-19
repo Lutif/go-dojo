@@ -178,12 +178,18 @@ export default function ExerciseInfo({
 }
 
 function formatDescription(desc: string): string {
-  // Simple markdown-like formatting
+  const placeholders: string[] = []
+  const ph = (html: string) => {
+    const i = placeholders.length
+    placeholders.push(html)
+    return `\x00CODE${i}\x00`
+  }
+
   let html = desc
-    // Code blocks
-    .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
-    // Inline code
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    // Code blocks and inline code first — placeholders keep * and ** inside code
+    // from being eaten by the emphasis regexes below.
+    .replace(/```(\w*)\n([\s\S]*?)```/g, (_, _lang, code) => ph(`<pre><code>${code}</code></pre>`))
+    .replace(/`([^`]+)`/g, (_, code) => ph(`<code>${code}</code>`))
     // Bold
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     // Italic
@@ -198,6 +204,8 @@ function formatDescription(desc: string): string {
     .replace(/\n\n/g, '</p><p>')
     // Single newlines within paragraphs
     .replace(/\n/g, '<br/>')
+
+  html = html.replace(/\x00CODE(\d+)\x00/g, (_, i) => placeholders[Number(i)])
 
   // Wrap list items
   html = html.replace(/(<li>.*?<\/li>)+/g, '<ul>$&</ul>')
