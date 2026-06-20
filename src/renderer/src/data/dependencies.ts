@@ -177,6 +177,16 @@ export const REQUIRES: Record<string, string[]> = {
   'patterns_23_state_machine':       ['basics_28_struct_methods', 'errors_01_basics', 'basics_24_maps'],
   'patterns_24_pool':                ['conc_11_rwmutex', 'basics_23_slices', 'errors_01_basics'],
   'patterns_25_registry':            ['basics_24_maps', 'types_01_interfaces', 'errors_01_basics', 'stdlib_04_sort'],
+  'patterns_26_chain_of_responsibility': ['types_01_interfaces', 'errors_01_basics'],
+  'patterns_27_adapter':                 ['types_01_interfaces'],
+  'patterns_28_composite':               ['types_01_interfaces', 'basics_23_slices'],
+  'patterns_29_facade':                  ['types_01_interfaces'],
+  'patterns_30_prototype':               ['types_01_interfaces'],
+  'patterns_31_bridge':                  ['types_01_interfaces'],
+  'patterns_32_visitor':                 ['types_01_interfaces', 'basics_23_slices'],
+  'patterns_33_memento':                 ['types_01_interfaces', 'basics_23_slices'],
+  'patterns_34_proxy':                   ['types_01_interfaces'],
+  'patterns_35_mediator':                ['types_01_interfaces', 'basics_27_structs'],
 
   // ── Internals ─────────────────────────────────────────────────────────────
   // Actual order in 07-internals.ts:

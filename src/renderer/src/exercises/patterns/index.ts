@@ -23,6 +23,16 @@ import _patterns_22_command from './patterns_22_command'
 import _patterns_23_state_machine from './patterns_23_state_machine'
 import _patterns_24_pool from './patterns_24_pool'
 import _patterns_25_registry from './patterns_25_registry'
+import _patterns_26_chain_of_responsibility from './patterns_26_chain_of_responsibility'
+import _patterns_27_adapter from './patterns_27_adapter'
+import _patterns_28_composite from './patterns_28_composite'
+import _patterns_29_facade from './patterns_29_facade'
+import _patterns_30_prototype from './patterns_30_prototype'
+import _patterns_31_bridge from './patterns_31_bridge'
+import _patterns_32_visitor from './patterns_32_visitor'
+import _patterns_33_memento from './patterns_33_memento'
+import _patterns_34_proxy from './patterns_34_proxy'
+import _patterns_35_mediator from './patterns_35_mediator'
 
 export const exercises = [
   _patterns_01_functional_options,
@@ -50,4 +60,14 @@ export const exercises = [
   _patterns_23_state_machine,
   _patterns_24_pool,
   _patterns_25_registry,
+  _patterns_26_chain_of_responsibility,
+  _patterns_27_adapter,
+  _patterns_28_composite,
+  _patterns_29_facade,
+  _patterns_30_prototype,
+  _patterns_31_bridge,
+  _patterns_32_visitor,
+  _patterns_33_memento,
+  _patterns_34_proxy,
+  _patterns_35_mediator,
 ]

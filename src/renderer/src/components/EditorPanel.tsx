@@ -20,9 +20,10 @@ export default function EditorPanel({ code, onChange, editorRef }: Props) {
   const monacoRef = useRef<any>(null)
   const [themeName, setThemeName] = useState(currentTheme())
   const [fontFamily, setFontFamily] = useState(currentFont())
+  const [editorFocused, setEditorFocused] = useState(false)
+  const lineCount = code.split('\n').length
 
   useEffect(() => {
-    // Configure Monaco environment for Electron
     if (typeof window !== 'undefined') {
       (window as any).MonacoEnvironment = {
         getWorkerUrl: function(moduleId: string, label: string) {
@@ -32,7 +33,6 @@ export default function EditorPanel({ code, onChange, editorRef }: Props) {
     }
   }, [])
 
-  // Watch body class changes to refresh editor theme/font
   useEffect(() => {
     const obs = new MutationObserver(() => {
       setThemeName(currentTheme())
@@ -51,12 +51,14 @@ export default function EditorPanel({ code, onChange, editorRef }: Props) {
     editorRef.current = editor
     monacoRef.current = monaco
 
-    // Dark theme
+    editor.onDidFocusEditorText(() => setEditorFocused(true))
+    editor.onDidBlurEditorText(() => setEditorFocused(false))
+
     monaco.editor.defineTheme('go-dojo', {
       base: 'vs-dark',
       inherit: true,
       rules: [
-        { token: 'comment', foreground: '546E7A', fontStyle: 'italic' },
+        { token: 'comment', foreground: '4a6070', fontStyle: 'italic' },
         { token: 'keyword', foreground: '00ADD8', fontStyle: 'bold' },
         { token: 'string', foreground: 'CE9178' },
         { token: 'number', foreground: 'B5CEA8' },
@@ -66,19 +68,19 @@ export default function EditorPanel({ code, onChange, editorRef }: Props) {
         { token: 'operator', foreground: 'D4D4D4' },
       ],
       colors: {
-        'editor.background': '#0d1117',
-        'editor.foreground': '#e2e8f0',
-        'editor.lineHighlightBackground': '#1a2332',
-        'editor.selectionBackground': '#264f78',
-        'editorLineNumber.foreground': '#3d5a6e',
+        'editor.background': '#080c14',
+        'editor.foreground': '#e8e4dc',
+        'editor.lineHighlightBackground': '#0e1524',
+        'editor.selectionBackground': '#1a3050',
+        'editorLineNumber.foreground': '#2a3a50',
         'editorLineNumber.activeForeground': '#5DC9E2',
-        'editor.inactiveSelectionBackground': '#1a2332',
-        'editorIndentGuide.background': '#1e2d3d',
+        'editor.inactiveSelectionBackground': '#0e1524',
+        'editorIndentGuide.background': '#141e30',
         'editorCursor.foreground': '#00ADD8',
-        'editorWhitespace.foreground': '#1e2d3d',
+        'editorWhitespace.foreground': '#141e30',
       }
     })
-    // Paper theme — warm off-white, low-glare
+
     monaco.editor.defineTheme('go-dojo-paper', {
       base: 'vs',
       inherit: true,
@@ -107,7 +109,6 @@ export default function EditorPanel({ code, onChange, editorRef }: Props) {
     })
     monaco.editor.setTheme(themeName)
 
-    // Focus and layout
     setTimeout(() => {
       editor.focus()
       editor.layout()
@@ -115,13 +116,26 @@ export default function EditorPanel({ code, onChange, editorRef }: Props) {
   }
 
   return (
-    <div className="h-full w-full flex flex-col bg-go-dark">
-      <div className="h-8 flex items-center px-4 bg-go-surface/50 border-b border-go-border text-xs text-go-muted shrink-0">
-        <span className="text-go-blue font-mono mr-2">&#9679;</span>
-        exercise.go
-        <span className="ml-auto opacity-50">Cmd+Enter to run &middot; Cmd+R to reset</span>
+    <div className="h-full w-full flex flex-col bg-go-darker">
+      <div className="h-9 flex items-center px-4 bg-go-surface/30 border-b border-go-border/60 text-xs shrink-0">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-go-blue/80 animate-breathe" />
+          <span className="font-mono text-go-text/80 tracking-wide">exercise.go</span>
+        </div>
+        <div className="ml-auto flex items-center gap-3 text-go-muted/40">
+          <span className="tabular-nums">{lineCount} lines</span>
+          <span className="topbar-divider" />
+          <span>
+            <kbd>Cmd+Enter</kbd> run
+          </span>
+          <span>
+            <kbd>Cmd+R</kbd> reset
+          </span>
+        </div>
       </div>
-      <div className="flex-1 min-h-0">
+      <div className={`flex-1 min-h-0 transition-all duration-300 ${editorFocused ? 'editor-focused' : ''}`}
+        style={editorFocused ? { boxShadow: 'inset 0 0 24px rgba(0, 173, 216, 0.04)' } : {}}
+      >
         <Editor
           height="100%"
           width="100%"
@@ -140,7 +154,7 @@ export default function EditorPanel({ code, onChange, editorRef }: Props) {
             cursorBlinking: 'smooth',
             cursorSmoothCaretAnimation: 'on',
             smoothScrolling: true,
-            padding: { top: 12, bottom: 12 },
+            padding: { top: 16, bottom: 16 },
             wordWrap: 'on',
             tabSize: 4,
             insertSpaces: false,
@@ -153,7 +167,14 @@ export default function EditorPanel({ code, onChange, editorRef }: Props) {
             readOnly: false,
           }}
           theme={themeName}
-          loading={<div className="text-go-muted">Loading...</div>}
+          loading={
+            <div className="h-full flex items-center justify-center">
+              <div className="flex items-center gap-2 text-go-muted/50 text-xs">
+                <div className="w-3 h-3 border-[1.5px] border-go-blue/50 border-t-transparent rounded-full animate-spin" />
+                Loading editor...
+              </div>
+            </div>
+          }
         />
       </div>
     </div>

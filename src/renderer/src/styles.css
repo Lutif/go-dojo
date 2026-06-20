@@ -1,59 +1,65 @@
-/* Accessible font options — Lexend (dyslexia-friendly) and Atkinson Hyperlegible */
-@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;500;600;700&family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ── Theme tokens ─────────────────────────────────────────── */
-/* Default: dark */
 :root {
   --color-go-blue:    0 173 216;
   --color-go-cyan:    93 201 226;
-  --color-go-dark:    10 14 23;
-  --color-go-darker:  6 10 18;
-  --color-go-surface: 17 24 39;
-  --color-go-surface2:26 35 50;
-  --color-go-border:  30 45 61;
-  --color-go-text:    226 232 240;
-  --color-go-muted:   148 163 184;
-  --color-go-success: 34 197 94;
+  --color-go-dark:    8 11 20;
+  --color-go-darker:  5 7 15;
+  --color-go-surface: 16 22 36;
+  --color-go-surface2: 24 34 54;
+  --color-go-border:  38 52 72;
+  --color-go-text:    232 228 220;
+  --color-go-muted:   140 150 168;
+  --color-go-success: 45 212 160;
   --color-go-error:   239 68 68;
-  --color-go-warning: 245 158 11;
+  --color-go-warning: 245 170 50;
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-gold: 212 168 83;
+
+  --font-sans: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
 
-  --code-bg: #1a2332;
-  --code-block-bg: #111827;
-  --code-block-border: #1e2d3d;
-  --scrollbar-thumb: #1e2d3d;
-  --scrollbar-thumb-hover: #2a3f55;
+  --code-bg: #141c2b;
+  --code-block-bg: #0e1320;
+  --code-block-border: #1c2840;
+  --scrollbar-thumb: #1c2840;
+  --scrollbar-thumb-hover: #2a3f60;
+
+  --noise-opacity: 0.022;
+  --glow-blue: rgba(0, 173, 216, 0.12);
+  --glow-cyan: rgba(93, 201, 226, 0.08);
 }
 
-/* Paper: warm off-white, readable, low-glare */
 body.theme-paper {
-  --color-go-blue:    12 123 161;     /* deeper teal for contrast on cream */
+  --color-go-blue:    12 123 161;
   --color-go-cyan:    23 150 187;
-  --color-go-dark:    244 238 224;    /* cream paper */
-  --color-go-darker:  237 229 210;    /* slightly darker paper */
+  --color-go-dark:    244 238 224;
+  --color-go-darker:  237 229 210;
   --color-go-surface: 249 244 231;
   --color-go-surface2:231 222 200;
   --color-go-border:  201 188 156;
-  --color-go-text:    46 40 28;       /* warm near-black */
+  --color-go-text:    46 40 28;
   --color-go-muted:   107 95 68;
   --color-go-success: 30 120 60;
   --color-go-error:   185 40 40;
   --color-go-warning: 180 110 20;
+
+  --color-gold: 160 120 40;
 
   --code-bg: #ede3c6;
   --code-block-bg: #f5ecd1;
   --code-block-border: #c9bc9c;
   --scrollbar-thumb: #c9bc9c;
   --scrollbar-thumb-hover: #a8986c;
+
+  --noise-opacity: 0.015;
 }
 
-/* Dyslexia-friendly font — Lexend (clinically shown to improve reading fluency) */
 body.font-dyslexic {
   --font-sans: 'Lexend', 'Atkinson Hyperlegible', -apple-system, sans-serif;
 }
@@ -76,10 +82,11 @@ body {
   background: rgb(var(--color-go-darker));
   color: rgb(var(--color-go-text));
   -webkit-app-region: drag;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Dyslexic body: relax tracking + leading for readability */
 body.font-dyslexic {
   letter-spacing: 0.015em;
   line-height: 1.55;
@@ -99,17 +106,31 @@ button, input, select, textarea, a {
   -webkit-app-region: no-drag;
 }
 
+/* ── Noise Texture Overlay ──────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: var(--noise-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
 /* ── Scrollbar ───────────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
-  border-radius: 4px;
+  border-radius: 3px;
+  transition: background 0.2s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
@@ -127,14 +148,15 @@ button, input, select, textarea, a {
 .exercise-description h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; color: rgb(var(--color-go-blue)); }
 .exercise-description h2 { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; color: rgb(var(--color-go-cyan)); }
 .exercise-description h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem; color: rgb(var(--color-go-text)); }
-.exercise-description p  { margin-bottom: 0.75rem; line-height: 1.6; }
+.exercise-description p  { margin-bottom: 0.75rem; line-height: 1.7; }
 .exercise-description code {
   background: var(--code-bg);
-  padding: 0.125rem 0.375rem;
-  border-radius: 4px;
+  padding: 0.15rem 0.4rem;
+  border-radius: 5px;
   font-family: var(--font-mono);
-  font-size: 0.85em;
+  font-size: 0.84em;
   color: rgb(var(--color-go-cyan));
+  border: 1px solid rgba(var(--color-go-border), 0.5);
 }
 .exercise-description pre {
   background: var(--code-block-bg);
@@ -147,6 +169,7 @@ button, input, select, textarea, a {
 .exercise-description pre code {
   background: none;
   padding: 0;
+  border: none;
   color: rgb(var(--color-go-text));
 }
 .exercise-description ul, .exercise-description ol {
@@ -155,22 +178,300 @@ button, input, select, textarea, a {
 }
 .exercise-description li {
   margin-bottom: 0.25rem;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 /* ── Animations ──────────────────────────────────────────── */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
+  from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 .animate-fade-in {
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up {
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-left {
+  animation: slideInLeft 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.animate-scale-in {
+  animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(var(--color-go-blue), 0.06) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 3s ease-in-out infinite;
 }
 
 @keyframes pulse-glow {
   0%, 100% { box-shadow: 0 0 0 0 rgba(0, 173, 216, 0); }
-  50%      { box-shadow: 0 0 20px 4px rgba(0, 173, 216, 0.15); }
+  50%      { box-shadow: 0 0 24px 6px rgba(0, 173, 216, 0.12); }
 }
 .pulse-glow {
-  animation: pulse-glow 2s infinite;
+  animation: pulse-glow 2.5s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.4; }
+  50%      { opacity: 0.8; }
+}
+.animate-breathe {
+  animation: breathe 4s ease-in-out infinite;
+}
+
+/* Stagger delays for grid children */
+.stagger-grid > *:nth-child(1)  { animation-delay: 0ms; }
+.stagger-grid > *:nth-child(2)  { animation-delay: 40ms; }
+.stagger-grid > *:nth-child(3)  { animation-delay: 80ms; }
+.stagger-grid > *:nth-child(4)  { animation-delay: 120ms; }
+.stagger-grid > *:nth-child(5)  { animation-delay: 160ms; }
+.stagger-grid > *:nth-child(6)  { animation-delay: 200ms; }
+.stagger-grid > *:nth-child(7)  { animation-delay: 240ms; }
+.stagger-grid > *:nth-child(8)  { animation-delay: 280ms; }
+.stagger-grid > *:nth-child(9)  { animation-delay: 320ms; }
+.stagger-grid > *:nth-child(10) { animation-delay: 360ms; }
+.stagger-grid > * {
+  animation-fill-mode: backwards;
+}
+
+/* ── Belt System Colors ──────────────────────────────────── */
+.belt-white  { --belt-color: #e8e4dc; --belt-glow: rgba(232,228,220,0.15); }
+.belt-yellow { --belt-color: #f5c542; --belt-glow: rgba(245,197,66,0.15); }
+.belt-green  { --belt-color: #2dd4a0; --belt-glow: rgba(45,212,160,0.15); }
+.belt-blue   { --belt-color: #00ADD8; --belt-glow: rgba(0,173,216,0.15); }
+.belt-purple { --belt-color: #a855f7; --belt-glow: rgba(168,85,247,0.15); }
+.belt-brown  { --belt-color: #b87333; --belt-glow: rgba(184,115,51,0.15); }
+.belt-black  { --belt-color: #c0b8a8; --belt-glow: rgba(192,184,168,0.08); }
+
+.belt-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--belt-color);
+  background: linear-gradient(135deg, rgba(0,0,0,0.3), rgba(0,0,0,0.1));
+  box-shadow: 0 0 20px var(--belt-glow), inset 0 1px 0 rgba(255,255,255,0.05);
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--belt-color);
+  transition: all 0.3s ease;
+}
+.belt-badge:hover {
+  box-shadow: 0 0 30px var(--belt-glow), inset 0 1px 0 rgba(255,255,255,0.08);
+  transform: translateY(-1px);
+}
+.belt-badge .belt-kanji {
+  font-size: 0.85rem;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+body.theme-paper .belt-badge {
+  background: linear-gradient(135deg, rgba(255,255,255,0.5), rgba(255,255,255,0.2));
+}
+
+/* ── Glass/Frosted card style ────────────────────────────── */
+.glass-card {
+  background: rgb(var(--color-go-surface2));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(var(--color-go-border), 0.8);
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-card:hover {
+  border-color: rgba(var(--color-go-border), 1);
+  background: rgb(var(--color-go-border));
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+body.theme-paper .glass-card {
+  background: rgba(var(--color-go-surface), 0.7);
+  border-color: rgba(var(--color-go-border), 0.5);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+body.theme-paper .glass-card:hover {
+  background: rgba(var(--color-go-surface), 0.9);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Glow button ─────────────────────────────────────────── */
+.glow-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s ease;
+}
+.glow-btn::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(var(--color-go-blue), 0.2), rgba(var(--color-go-cyan), 0.1));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  z-index: -1;
+}
+.glow-btn:hover::before {
+  opacity: 1;
+}
+
+/* ── Sidebar active indicator ────────────────────────────── */
+.sidebar-item-active {
+  position: relative;
+}
+.sidebar-item-active::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 25%;
+  bottom: 25%;
+  width: 2px;
+  background: rgb(var(--color-go-blue));
+  border-radius: 1px;
+  box-shadow: 0 0 8px rgba(var(--color-go-blue), 0.4);
+}
+
+/* ── Top bar divider ─────────────────────────────────────── */
+.topbar-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(var(--color-go-border), 0.5);
+  margin: 0 4px;
+}
+
+/* ── Category card inner glow ────────────────────────────── */
+.cat-card {
+  position: relative;
+  overflow: hidden;
+}
+.cat-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 30% 30%, rgba(var(--color-go-blue), 0.06), transparent 70%);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  opacity: 0.5;
+}
+.cat-card:hover::before {
+  opacity: 1;
+}
+body.theme-paper .cat-card::before {
+  opacity: 0;
+}
+
+/* ── Progress ring animation ─────────────────────────────── */
+@keyframes ringDraw {
+  from { stroke-dashoffset: var(--ring-circumference); }
+}
+.ring-animated circle:last-child {
+  animation: ringDraw 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ── Kbd styling ─────────────────────────────────────────── */
+kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  background: rgba(var(--color-go-surface2), 0.8);
+  border: 1px solid rgba(var(--color-go-border), 0.6);
+  border-radius: 4px;
+  box-shadow: 0 1px 0 rgba(var(--color-go-border), 0.3);
+  color: rgb(var(--color-go-muted));
+}
+
+/* ── Success Celebration Animations ──────────────────────── */
+@keyframes successShimmer {
+  0% {
+    background-position: -1000px 0;
+    box-shadow: 0 0 0 0 rgba(45, 212, 160, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 32px 8px rgba(45, 212, 160, 0.2);
+  }
+  100% {
+    background-position: 1000px 0;
+    box-shadow: 0 0 0 0 rgba(45, 212, 160, 0);
+  }
+}
+.animate-success-shimmer {
+  animation: successShimmer 1.2s ease-out forwards;
+}
+
+@keyframes pulseSuccess {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(45, 212, 160, 0.7); }
+  50% { box-shadow: 0 0 0 12px rgba(45, 212, 160, 0); }
+}
+.animate-pulse-success {
+  animation: pulseSuccess 1s ease-out;
+}
+
+/* ── Belt Unlock Toast Animation ────────────────────────── */
+@keyframes beltUnlock {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) translateY(20px);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes beltPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+.animate-belt-unlock {
+  animation: beltUnlock 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-belt-pulse {
+  animation: beltPulse 0.8s ease-out;
+}
+
+/* ── Editor Focus Glow ──────────────────────────────────── */
+@keyframes editorGlow {
+  0% { box-shadow: 0 0 0 0 rgba(0, 173, 216, 0); }
+  100% { box-shadow: 0 0 0 8px rgba(0, 173, 216, 0), inset 0 0 16px rgba(0, 173, 216, 0.06); }
+}
+.editor-focused {
+  box-shadow: inset 0 0 20px rgba(0, 173, 216, 0.06) !important;
 }

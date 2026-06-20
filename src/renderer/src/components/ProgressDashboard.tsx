@@ -9,11 +9,9 @@ interface Props {
   prereqHints: Record<string, Array<{ text: string; exerciseId: string; exerciseTitle: string }>>
   onSelectExercise: (e: Exercise) => void
   onFilterCategory: (cat: Category) => void
-  /** Focus the sidebar list on bookmarked exercises */
   onShowBookmarks?: () => void
 }
 
-// Category color config
 const CAT_COLORS: Record<string, { node: string; ring: string; text: string; bg: string; border: string; glow: string }> = {
   'Basics':          { node: '#22c55e', ring: '#22c55e', text: 'text-green-400',   bg: 'bg-green-500/10',   border: 'border-green-500/30',  glow: 'shadow-green-500/20' },
   'Type System':     { node: '#00ADD8', ring: '#00ADD8', text: 'text-go-blue',     bg: 'bg-go-blue/10',     border: 'border-go-blue/30',    glow: 'shadow-go-blue/20' },
@@ -38,33 +36,58 @@ const CAT_NUMS: Record<string, string> = {
   'Data & Storage': '09', 'Projects': '10',
 }
 
-// ─── Circular Progress Ring ─────────────────────────────────────────────────
+type BeltRank = {
+  name: string
+  kanji: string
+  cssClass: string
+  color: string
+  next: string | null
+  minPct: number
+}
+
+const BELTS: BeltRank[] = [
+  { name: 'White Belt',  kanji: '白帯', cssClass: 'belt-white',  color: '#e8e4dc', minPct: 0,  next: 'Yellow Belt' },
+  { name: 'Yellow Belt', kanji: '黄帯', cssClass: 'belt-yellow', color: '#f5c542', minPct: 11, next: 'Green Belt' },
+  { name: 'Green Belt',  kanji: '緑帯', cssClass: 'belt-green',  color: '#2dd4a0', minPct: 26, next: 'Blue Belt' },
+  { name: 'Blue Belt',   kanji: '青帯', cssClass: 'belt-blue',   color: '#00ADD8', minPct: 41, next: 'Purple Belt' },
+  { name: 'Purple Belt',  kanji: '紫帯', cssClass: 'belt-purple', color: '#a855f7', minPct: 56, next: 'Brown Belt' },
+  { name: 'Brown Belt',  kanji: '茶帯', cssClass: 'belt-brown',  color: '#b87333', minPct: 71, next: 'Black Belt' },
+  { name: 'Black Belt',  kanji: '黒帯', cssClass: 'belt-black',  color: '#c0b8a8', minPct: 86, next: null },
+]
+
+function getBelt(pct: number): BeltRank {
+  for (let i = BELTS.length - 1; i >= 0; i--) {
+    if (pct >= BELTS[i].minPct) return BELTS[i]
+  }
+  return BELTS[0]
+}
+
 function ProgressRing({ pct, color, size = 52 }: { pct: number; color: string; size?: number }) {
   const r = (size - 8) / 2
   const circ = 2 * Math.PI * r
   const offset = circ - (pct / 100) * circ
   return (
     <svg width={size} height={size} className="rotate-[-90deg]">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#1e2d3d" strokeWidth={5} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(var(--color-go-border), 0.4)" strokeWidth={5} />
       <circle
         cx={size / 2} cy={size / 2} r={r}
         fill="none" stroke={color} strokeWidth={5}
         strokeDasharray={circ} strokeDashoffset={offset}
         strokeLinecap="round"
-        style={{ transition: 'stroke-dashoffset 0.7s ease' }}
+        style={{ transition: 'stroke-dashoffset 0.8s cubic-bezier(0.16, 1, 0.3, 1)' }}
       />
     </svg>
   )
 }
 
-// ─── Category Card ──────────────────────────────────────────────────────────
 function CategoryCard({
-  cat, exercises, status, onClick,
+  cat, exercises, status, onClick, index,
 }: {
   cat: Category
   exercises: Exercise[]
   status: Record<string, ExerciseStatus>
   onClick: () => void
+  index: number
 }) {
   const colors = CAT_COLORS[cat]
   const total = exercises.length
@@ -77,53 +100,52 @@ function CategoryCard({
   return (
     <button
       onClick={onClick}
-      className={`relative text-left p-4 rounded-xl border transition-all hover:scale-[1.02] group ${
-        allDone
-          ? 'bg-gradient-to-br from-go-success/15 to-go-success/5 border-go-success/40 shadow-lg shadow-go-success/10'
-          : `${colors.bg} ${colors.border} hover:${colors.border}`
+      className={`cat-card glass-card text-left p-4 animate-slide-up group ${
+        allDone ? 'ring-1 ring-go-success/30' : ''
       }`}
+      style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'backwards' }}
     >
       {allDone && (
-        <div className="absolute top-2 right-2 text-go-success text-xs font-bold">MASTERED</div>
+        <div className="absolute top-3 right-3 text-[10px] font-bold tracking-widest text-go-success uppercase">
+          Mastered
+        </div>
       )}
       <div className="flex items-center gap-3 mb-3">
-        {/* Ring */}
         <div className="relative shrink-0">
-          <ProgressRing pct={pct} color={allDone ? '#22c55e' : colors.node} size={52} />
+          <ProgressRing pct={pct} color={allDone ? '#2dd4a0' : colors.node} size={52} />
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className={`text-[11px] font-bold ${allDone ? 'text-go-success' : colors.text}`}>
+            <span className={`text-[11px] font-bold tabular-nums ${allDone ? 'text-go-success' : colors.text}`}>
               {pct}%
             </span>
           </div>
         </div>
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 mb-0.5">
-            <span className="text-[10px] font-mono text-go-muted">{CAT_NUMS[cat]}</span>
-            <span className={`text-sm font-semibold truncate ${allDone ? 'text-go-success' : 'text-go-text group-hover:' + colors.text}`}>
+          <div className="flex items-center gap-2 mb-0.5">
+            <span className="text-[10px] font-mono font-semibold text-go-muted/60">{CAT_NUMS[cat]}</span>
+            <span className={`text-sm font-semibold truncate text-go-text group-hover:${colors.text} transition-colors`}>
               {cat}
             </span>
           </div>
-          <div className="text-[11px] text-go-muted">{completed}/{total} completed</div>
+          <div className="text-[11px] text-go-muted tabular-nums">{completed}/{total} completed</div>
         </div>
       </div>
 
-      {/* Segmented status bar */}
-      <div className="h-1.5 flex rounded-full overflow-hidden gap-px">
+      <div className="h-1.5 flex rounded-full overflow-hidden gap-[1px]">
         {completed > 0 && (
           <div
-            className="bg-go-success rounded-l-full transition-all duration-500"
+            className="bg-go-success rounded-l-full transition-all duration-700"
             style={{ width: `${(completed / total) * 100}%` }}
           />
         )}
         {available > 0 && (
           <div
-            className="bg-go-blue/70 transition-all duration-500"
+            className="bg-go-blue/60 transition-all duration-700"
             style={{ width: `${(available / total) * 100}%` }}
           />
         )}
         {locked > 0 && (
           <div
-            className="bg-go-surface2 rounded-r-full transition-all duration-500"
+            className="bg-go-surface2 rounded-r-full transition-all duration-700"
             style={{ width: `${(locked / total) * 100}%` }}
           />
         )}
@@ -132,25 +154,22 @@ function CategoryCard({
   )
 }
 
-// ─── "Ready to Learn" Card ───────────────────────────────────────────────────
 function ReadyCard({
   exercise,
-  status,
   exercises,
   requires,
   progress,
   onSelect,
+  index,
 }: {
   exercise: Exercise
-  status: Record<string, ExerciseStatus>
   exercises: Exercise[]
   requires: string[]
   progress: ProgressData
   onSelect: () => void
+  index: number
 }) {
   const colors = CAT_COLORS[exercise.category]
-
-  // Find the most recently completed prereq that directly unlocked this exercise
   const justUnlocked = requires
     .filter((id) => progress.completed[id])
     .map((id) => exercises.find((e) => e.id === id))
@@ -159,17 +178,18 @@ function ReadyCard({
   return (
     <button
       onClick={onSelect}
-      className={`shrink-0 w-56 text-left p-3 rounded-xl ${colors.bg} ${colors.border} border hover:scale-[1.02] transition-all snap-start`}
+      className="shrink-0 w-56 text-left p-3.5 glass-card snap-start animate-slide-up"
+      style={{ animationDelay: `${index * 60}ms`, animationFillMode: 'backwards' }}
     >
-      <div className="flex items-center gap-2 mb-1.5">
+      <div className="flex items-center gap-2 mb-2">
         <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${colors.bg} ${colors.text} border ${colors.border}`}>
           {CAT_NUMS[exercise.category]}
         </span>
         <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-          exercise.difficulty === 'beginner' ? 'bg-green-900/50 text-green-400' :
-          exercise.difficulty === 'intermediate' ? 'bg-yellow-900/50 text-yellow-400' :
-          exercise.difficulty === 'advanced' ? 'bg-orange-900/50 text-orange-400' :
-          'bg-red-900/50 text-red-400'
+          exercise.difficulty === 'beginner' ? 'bg-green-900/40 text-green-400' :
+          exercise.difficulty === 'intermediate' ? 'bg-yellow-900/40 text-yellow-400' :
+          exercise.difficulty === 'advanced' ? 'bg-orange-900/40 text-orange-400' :
+          'bg-red-900/40 text-red-400'
         }`}>
           {exercise.difficulty}
         </span>
@@ -177,7 +197,7 @@ function ReadyCard({
       <div className="text-sm font-semibold text-go-text mb-2 leading-tight">{exercise.title}</div>
       {justUnlocked && (
         <div className="text-[10px] text-go-muted flex items-center gap-1">
-          <span className="text-go-success">✓</span>
+          <span className="text-go-success">&#10003;</span>
           Unlocked by: {justUnlocked.title}
         </div>
       )}
@@ -185,7 +205,6 @@ function ReadyCard({
   )
 }
 
-// ─── Main Dashboard ──────────────────────────────────────────────────────────
 export default function ProgressDashboard({
   exercises, progress, status, prereqHints,
   onSelectExercise, onFilterCategory, onShowBookmarks,
@@ -193,6 +212,11 @@ export default function ProgressDashboard({
   const completedCount = exercises.filter((e) => status[e.id] === 'completed').length
   const totalCount = exercises.length
   const pct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0
+
+  const belt = getBelt(pct)
+  const nextBeltIdx = BELTS.findIndex((b) => b.name === belt.name) + 1
+  const nextBelt = nextBeltIdx < BELTS.length ? BELTS[nextBeltIdx] : null
+  const pctToNext = nextBelt ? nextBelt.minPct - pct : 0
 
   const bookmarkedExercises = exercises
     .filter((e) => progress.bookmarks?.[e.id])
@@ -202,90 +226,110 @@ export default function ProgressDashboard({
       return a.order - b.order
     })
 
-  // Categories mastered
   const categoriesMastered = CATEGORIES.filter((cat) => {
     const exs = exercises.filter((e) => e.category === cat)
     return exs.length > 0 && exs.every((e) => status[e.id] === 'completed')
   })
 
-  // Available exercises not yet started
   const availableExercises = exercises.filter((e) => status[e.id] === 'available')
-
-  // Simple streak: count entries in completed
   const hasActivity = Object.keys(progress.completed).some((k) => progress.completed[k])
 
   return (
     <div className="h-full overflow-y-auto bg-go-darker">
-      {/* ── A. Hero Bar ────────────────────────────────────────────────── */}
-      <div className="bg-gradient-to-r from-go-surface/80 to-go-surface2/60 border-b border-go-border/60 backdrop-blur px-8 py-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-go-blue font-bold text-2xl font-mono">Go</span>
-            <span className="text-go-text font-bold text-2xl">Dojo</span>
-          </div>
+      {/* ── Hero ────────────────────────────────────────────── */}
+      <div className="relative overflow-hidden border-b border-go-border/60">
+        {/* Atmospheric gradient background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-go-surface2/80 via-go-surface/60 to-go-darker" />
+        <div
+          className="absolute inset-0 opacity-[0.03]"
+          style={{
+            backgroundImage: `radial-gradient(circle at 20% 50%, ${belt.color}33 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(0,173,216,0.1) 0%, transparent 40%)`,
+          }}
+        />
 
-          <div className="flex flex-wrap items-end gap-8 mt-4">
-            {/* Big completion % */}
-            <div>
-              <div className="text-5xl font-bold text-go-text tabular-nums leading-none">
-                {pct}
-                <span className="text-2xl text-go-muted font-normal">%</span>
+        <div className="relative max-w-6xl mx-auto px-8 py-8">
+          <div className="flex items-start justify-between gap-8 animate-fade-in">
+            {/* Left: title + belt */}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-3 mb-4">
+                <span className="text-go-blue font-bold text-2xl font-mono tracking-tight">Go</span>
+                <span className="text-go-text font-bold text-2xl tracking-tight">Dojo</span>
+                <div className={`${belt.cssClass} belt-badge ml-2`}>
+                  <span className="belt-kanji">{belt.kanji}</span>
+                  <span>{belt.name}</span>
+                </div>
               </div>
-              <div className="text-xs text-go-muted mt-1">Overall completion</div>
+
+              {/* Progress bar with belt markers */}
+              <div className="mb-3">
+                <div className="flex justify-between text-xs text-go-muted mb-2">
+                  <span className="tabular-nums">{completedCount}/{totalCount} exercises</span>
+                  {nextBelt && (
+                    <span className="text-go-muted/70">
+                      {pctToNext}% to <span style={{ color: nextBelt.color }}>{nextBelt.name}</span>
+                    </span>
+                  )}
+                </div>
+                <div className="relative h-2.5 bg-go-surface rounded-full overflow-hidden">
+                  <div
+                    className="absolute inset-y-0 left-0 rounded-full transition-all duration-1000 ease-out"
+                    style={{
+                      width: `${pct}%`,
+                      background: `linear-gradient(90deg, ${belt.color}cc, ${belt.color})`,
+                      boxShadow: `0 0 12px ${belt.color}40`,
+                    }}
+                  />
+                  {/* Belt threshold markers */}
+                  {BELTS.slice(1).map((b) => (
+                    <div
+                      key={b.name}
+                      className="absolute top-0 bottom-0 w-px"
+                      style={{
+                        left: `${b.minPct}%`,
+                        background: pct >= b.minPct ? 'transparent' : `${b.color}30`,
+                      }}
+                      title={`${b.name} at ${b.minPct}%`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {hasActivity && !nextBelt && (
+                <div className="text-xs text-go-gold font-medium animate-breathe">
+                  Maximum rank achieved.
+                </div>
+              )}
             </div>
 
-            {/* Stats */}
-            <div className="flex gap-6">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-go-success">{completedCount}</div>
-                <div className="text-[11px] text-go-muted">Completed</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-go-muted">{totalCount}</div>
-                <div className="text-[11px] text-go-muted">Total</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-yellow-400">{categoriesMastered.length}</div>
-                <div className="text-[11px] text-go-muted">Mastered</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-go-blue">{availableExercises.length}</div>
-                <div className="text-[11px] text-go-muted">Unlocked</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-yellow-400">{bookmarkedExercises.length}</div>
-                <div className="text-[11px] text-go-muted">Bookmarked</div>
-              </div>
-            </div>
-
-            {/* Progress bar */}
-            <div className="flex-1 min-w-48">
-              <div className="flex justify-between text-xs text-go-muted mb-1.5">
-                <span>{completedCount}/{totalCount} exercises</span>
-                {hasActivity && <span className="text-go-success">Keep going!</span>}
-              </div>
-              <div className="h-3 bg-go-surface rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-go-blue to-go-cyan rounded-full transition-all duration-700"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-              <div className="text-[11px] text-go-muted mt-1">
-                {availableExercises.length} exercise{availableExercises.length !== 1 ? 's' : ''} unlocked and ready
-              </div>
+            {/* Right: stats grid */}
+            <div className="flex gap-5 shrink-0 animate-slide-up" style={{ animationDelay: '100ms', animationFillMode: 'backwards' }}>
+              {[
+                { value: pct, label: 'Complete', suffix: '%', color: 'text-go-text' },
+                { value: completedCount, label: 'Solved', color: 'text-go-success' },
+                { value: categoriesMastered.length, label: 'Mastered', color: 'text-go-gold' },
+                { value: availableExercises.length, label: 'Unlocked', color: 'text-go-blue' },
+              ].map((stat) => (
+                <div key={stat.label} className="text-center min-w-[52px]">
+                  <div className={`text-2xl font-bold tabular-nums leading-none ${stat.color}`}>
+                    {stat.value}
+                    {stat.suffix && <span className="text-sm font-normal text-go-muted">{stat.suffix}</span>}
+                  </div>
+                  <div className="text-[10px] text-go-muted mt-1.5 tracking-wide uppercase">{stat.label}</div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </div>
 
       <div className="max-w-6xl mx-auto px-8 py-6 space-y-8">
-        {/* ── Bookmarks ───────────────────────────────────────────────── */}
+        {/* ── Bookmarks ────────────────────────────────────── */}
         {bookmarkedExercises.length > 0 && (
-          <section>
+          <section className="animate-slide-up" style={{ animationDelay: '150ms', animationFillMode: 'backwards' }}>
             <div className="flex items-center justify-between gap-3 mb-3">
-              <h2 className="text-sm font-semibold text-go-muted uppercase tracking-wider">
+              <h2 className="text-xs font-semibold text-go-muted uppercase tracking-widest flex items-center gap-2">
                 Bookmarked
-                <span className="ml-2 text-yellow-400/90 font-normal normal-case">
+                <span className="text-yellow-400/80 font-normal normal-case tracking-normal text-[11px]">
                   {bookmarkedExercises.length} to revisit
                 </span>
               </h2>
@@ -293,30 +337,31 @@ export default function ProgressDashboard({
                 <button
                   type="button"
                   onClick={onShowBookmarks}
-                  className="text-xs text-go-blue hover:text-go-cyan transition-colors"
+                  className="text-[11px] text-go-blue hover:text-go-cyan transition-colors"
                 >
                   Show in sidebar &rarr;
                 </button>
               )}
             </div>
-            <div className="flex gap-3 overflow-x-auto pb-3 snap-x">
-              {bookmarkedExercises.map((ex) => {
+            <div className="flex gap-3 overflow-x-auto pb-3 snap-x scrollbar-hide">
+              {bookmarkedExercises.map((ex, i) => {
                 const colors = CAT_COLORS[ex.category]
                 return (
                   <button
                     key={ex.id}
                     type="button"
                     onClick={() => onSelectExercise(ex)}
-                    className={`shrink-0 w-56 text-left p-3 rounded-xl border border-yellow-500/25 ${colors.bg} hover:border-yellow-500/40 hover:scale-[1.02] transition-all snap-start`}
+                    className="shrink-0 w-56 text-left p-3.5 glass-card snap-start animate-slide-up"
+                    style={{ animationDelay: `${i * 50}ms`, animationFillMode: 'backwards' }}
                   >
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <span className="text-yellow-500/90 text-sm">★</span>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-yellow-400/90 text-sm leading-none">&#9733;</span>
                       <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${colors.bg} ${colors.text} border ${colors.border}`}>
                         {CAT_NUMS[ex.category]}
                       </span>
                     </div>
                     <div className="text-sm font-semibold text-go-text leading-tight line-clamp-2">{ex.title}</div>
-                    <div className="text-[11px] text-go-muted mt-1 truncate">{ex.category}</div>
+                    <div className="text-[10px] text-go-muted mt-1.5 truncate">{ex.category}</div>
                   </button>
                 )
               })}
@@ -324,34 +369,35 @@ export default function ProgressDashboard({
           </section>
         )}
 
-        {/* ── B. Category Progress Grid ────────────────────────────────── */}
+        {/* ── Category Progress Grid ──────────────────────── */}
         <section>
-          <h2 className="text-sm font-semibold text-go-muted uppercase tracking-wider mb-3">Category Progress</h2>
+          <h2 className="text-xs font-semibold text-go-muted uppercase tracking-widest mb-3">Category Progress</h2>
           <div className="grid grid-cols-5 gap-3">
-            {CATEGORIES.map((cat) => (
+            {CATEGORIES.map((cat, i) => (
               <CategoryCard
                 key={cat}
                 cat={cat}
                 exercises={exercises.filter((e) => e.category === cat)}
                 status={status}
                 onClick={() => onFilterCategory(cat)}
+                index={i}
               />
             ))}
           </div>
         </section>
 
-        {/* ── C. Skill tree (React Flow + dagre) ─────────────────────────── */}
-        <section>
-          <h2 className="text-sm font-semibold text-go-muted uppercase tracking-wider mb-3">Skill Tree</h2>
-          <div className="text-xs text-go-muted mb-2">
-            <span className="inline-flex items-center gap-1 mr-3">
-              <span className="inline-block w-2 h-2 rounded-full bg-go-success"></span> Completed
+        {/* ── Skill Tree ──────────────────────────────────── */}
+        <section className="animate-slide-up" style={{ animationDelay: '300ms', animationFillMode: 'backwards' }}>
+          <h2 className="text-xs font-semibold text-go-muted uppercase tracking-widest mb-3">Skill Tree</h2>
+          <div className="text-[11px] text-go-muted mb-2 flex items-center gap-4">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block w-2 h-2 rounded-full bg-go-success" /> Completed
             </span>
-            <span className="inline-flex items-center gap-1 mr-3">
-              <span className="inline-block w-2 h-2 rounded-full bg-go-blue"></span> Available
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block w-2 h-2 rounded-full bg-go-blue" /> Available
             </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="inline-block w-2 h-2 rounded-full bg-slate-500 ring-2 ring-slate-300/90"></span> Locked
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block w-2 h-2 rounded-full bg-slate-500 ring-2 ring-slate-300/90" /> Locked
             </span>
           </div>
           <SkillTreeFlow
@@ -363,48 +409,55 @@ export default function ProgressDashboard({
           />
         </section>
 
-        {/* ── D. Ready to Learn ────────────────────────────────────────── */}
+        {/* ── Ready to Learn ──────────────────────────────── */}
         {availableExercises.length > 0 && (
           <section>
-            <h2 className="text-sm font-semibold text-go-muted uppercase tracking-wider mb-3">
+            <h2 className="text-xs font-semibold text-go-muted uppercase tracking-widest mb-3 flex items-center gap-2">
               Ready to Learn
-              <span className="ml-2 text-go-blue font-normal normal-case">
+              <span className="text-go-blue font-normal normal-case tracking-normal text-[11px]">
                 {availableExercises.length} exercises unlocked
               </span>
             </h2>
-            <div className="flex gap-3 overflow-x-auto pb-3 snap-x">
-              {availableExercises.map((ex) => (
+            <div className="flex gap-3 overflow-x-auto pb-3 snap-x scrollbar-hide">
+              {availableExercises.map((ex, i) => (
                 <ReadyCard
                   key={ex.id}
                   exercise={ex}
-                  status={status}
                   exercises={exercises}
                   requires={ex.requires ?? []}
                   progress={progress}
                   onSelect={() => onSelectExercise(ex)}
+                  index={i}
                 />
               ))}
             </div>
           </section>
         )}
 
-        {/* Empty state */}
+        {/* ── Empty state ─────────────────────────────────── */}
         {availableExercises.length === 0 && completedCount === 0 && (
-          <div className="text-center py-8">
-            <div className="text-4xl mb-3">🥋</div>
-            <div className="text-go-text font-semibold mb-1">Ready to begin your Go journey?</div>
-            <div className="text-go-muted text-sm mb-4">Start with the Basics category to unlock more exercises.</div>
+          <div className="text-center py-12 animate-fade-in">
+            <div className="text-5xl mb-4 opacity-80">&#129351;</div>
+            <div className="text-go-text font-semibold text-lg mb-1.5">Begin your training</div>
+            <div className="text-go-muted text-sm mb-6 max-w-sm mx-auto">
+              Start with the Basics to earn your first belt and unlock the skill tree.
+            </div>
             <button
               onClick={() => {
                 const first = exercises.find((e) => status[e.id] === 'available')
                 if (first) onSelectExercise(first)
               }}
-              className="px-5 py-2 bg-go-blue hover:bg-go-cyan text-white font-semibold rounded-lg transition-all text-sm"
+              className="px-6 py-2.5 bg-go-blue hover:bg-go-cyan text-white font-semibold rounded-lg transition-all pulse-glow text-sm"
             >
               Start Learning &rarr;
             </button>
           </div>
         )}
+
+        {/* Footer */}
+        <div className="text-center text-go-muted/40 text-[11px] pb-4 space-y-1">
+          <p><kbd>Cmd+Enter</kbd> run &middot; <kbd>Cmd+R</kbd> reset</p>
+        </div>
       </div>
     </div>
   )

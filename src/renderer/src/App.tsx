@@ -9,7 +9,32 @@ import OutputPanel from './components/OutputPanel'
 import ExerciseInfo from './components/ExerciseInfo'
 import StepPanel from './components/StepPanel'
 import ProgressDashboard from './components/ProgressDashboard'
+import Toast from './components/Toast'
 import { useWorkspace } from './hooks/useWorkspace'
+
+type BeltRank = {
+  name: string
+  kanji: string
+  color: string
+  minPct: number
+}
+
+const BELTS: BeltRank[] = [
+  { name: 'White Belt',  kanji: '白帯', color: '#e8e4dc', minPct: 0 },
+  { name: 'Yellow Belt', kanji: '黄帯', color: '#f5c542', minPct: 11 },
+  { name: 'Green Belt',  kanji: '緑帯', color: '#2dd4a0', minPct: 26 },
+  { name: 'Blue Belt',   kanji: '青帯', color: '#00ADD8', minPct: 41 },
+  { name: 'Purple Belt',  kanji: '紫帯', color: '#a855f7', minPct: 56 },
+  { name: 'Brown Belt',  kanji: '茶帯', color: '#b87333', minPct: 71 },
+  { name: 'Black Belt',  kanji: '黒帯', color: '#c0b8a8', minPct: 86 },
+]
+
+function getBelt(pct: number): BeltRank {
+  for (let i = BELTS.length - 1; i >= 0; i--) {
+    if (pct >= BELTS[i].minPct) return BELTS[i]
+  }
+  return BELTS[0]
+}
 
 export default function App() {
   const [rawExercises] = useState<Exercise[]>(getAllExercises())
@@ -41,6 +66,8 @@ export default function App() {
   const [dyslexicFont, setDyslexicFont] = useState<boolean>(() =>
     localStorage.getItem('go-dojo-font-dyslexic') === '1'
   )
+  const [toast, setToast] = useState<{ type: string; belt?: BeltRank } | null>(null)
+  const prevBeltRef = useRef<BeltRank | null>(null)
 
   const wsExerciseShim = useMemo<Exercise | null>(() => {
     if (!activeProject || !activeStep) return null
@@ -481,6 +508,16 @@ export default function App() {
   const allTrackableIds = useMemo(() => [...exercises.map((e) => e.id), ...wsStepIds], [exercises, wsStepIds])
   const completedCount = allTrackableIds.filter((id) => progress.completed[id]).length
   const totalCount = allTrackableIds.length
+  const progressPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0
+  const currentBelt = getBelt(progressPct)
+
+  // Detect belt unlocks
+  useEffect(() => {
+    if (prevBeltRef.current && prevBeltRef.current.name !== currentBelt.name) {
+      setToast({ type: 'belt', belt: currentBelt })
+    }
+    prevBeltRef.current = currentBelt
+  }, [currentBelt])
 
   const solutionMatchesSubmitted = useMemo(() => {
     if (!selectedExercise) return false
@@ -508,13 +545,15 @@ export default function App() {
   if (!goVersion) {
     return (
       <div className="h-screen flex items-center justify-center bg-go-darker">
-        <div className="text-center space-y-4">
-          <div className="text-6xl">&#128533;</div>
-          <h1 className="text-2xl font-bold text-go-text">Go Not Found</h1>
-          <p className="text-go-muted max-w-md">
+        <div className="text-center space-y-5 animate-fade-in max-w-sm mx-auto px-6">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-go-surface/60 border border-go-border/60 flex items-center justify-center text-3xl">
+            &#128533;
+          </div>
+          <h1 className="text-xl font-bold text-go-text tracking-tight">Go Not Found</h1>
+          <p className="text-go-muted text-sm leading-relaxed">
             Go Dojo requires Go to be installed on your system.
-            Please install Go from{' '}
-            <a href="https://go.dev/dl/" className="text-go-blue hover:underline">
+            Install it from{' '}
+            <a href="https://go.dev/dl/" className="text-go-blue hover:text-go-cyan transition-colors">
               go.dev/dl
             </a>{' '}
             and restart the app.
@@ -526,65 +565,111 @@ export default function App() {
 
   return (
     <div className="h-screen flex bg-go-darker overflow-hidden">
-      {/* Locked exercise modal */}
+      {/* Belt unlock toast */}
+      {toast && toast.type === 'belt' && toast.belt && (
+        <Toast
+          type="belt"
+          title={toast.belt.name}
+          beltKanji={toast.belt.kanji}
+          beltColor={toast.belt.color}
+          icon="🥋"
+          message={`You've reached ${progressPct}% completion!`}
+        />
+      )}
+
+      {/* Locked exercise modal — quest gate */}
       {lockedExercise && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md animate-fade-in"
           onClick={() => setLockedExercise(null)}
         >
           <div
-            className="max-w-md w-full mx-4 bg-go-surface border border-go-border rounded-lg shadow-xl p-5"
+            className="max-w-md w-full mx-4 rounded-2xl p-6 animate-scale-in overflow-hidden relative"
+            style={{
+              background: 'linear-gradient(135deg, rgba(16, 22, 36, 0.95), rgba(24, 34, 54, 0.95))',
+              border: '1.5px solid rgba(38, 52, 72, 0.6)',
+              boxShadow: '0 20px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+            }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-2xl">🔒</span>
-              <h3 className="text-go-text text-base font-semibold flex-1">
-                {lockedExercise.title}
-              </h3>
-              <button
-                onClick={() => setLockedExercise(null)}
-                className="text-go-muted hover:text-go-text text-xl leading-none"
-                aria-label="Close"
-              >
-                ×
-              </button>
-            </div>
-            <p className="text-go-muted text-sm mb-3">
-              Complete these first:
-            </p>
-            <ul className="space-y-1.5">
-              {(REQUIRES[lockedExercise.id] ?? [])
-                .filter((id) => !progress.completed[id])
-                .map((id) => {
-                  const ex = exercises.find((e) => e.id === id)
-                  if (!ex) return null
-                  const reqStatus = status[id] ?? 'available'
-                  const reqLocked = reqStatus === 'locked'
-                  return (
-                    <li key={id}>
+            {/* Decorative corner accent */}
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-go-blue/5 to-transparent rounded-bl-full pointer-events-none" />
+
+            <div className="relative z-10">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="text-3xl">🔐</div>
+                <div className="flex-1">
+                  <h3 className="text-go-text text-base font-bold tracking-tight mb-1">
+                    Quest Locked
+                  </h3>
+                  <p className="text-go-muted/60 text-xs">
+                    {lockedExercise.title}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setLockedExercise(null)}
+                  className="text-go-muted/50 hover:text-go-text text-lg leading-none w-7 h-7 flex items-center justify-center rounded-md hover:bg-go-surface2/40 transition-all"
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+              </div>
+
+              <p className="text-go-muted/70 text-xs mb-4 font-semibold uppercase tracking-widest">
+                Complete these first:
+              </p>
+
+              <div className="space-y-2 mb-4">
+                {(REQUIRES[lockedExercise.id] ?? [])
+                  .filter((id) => !progress.completed[id])
+                  .map((id) => {
+                    const ex = exercises.find((e) => e.id === id)
+                    if (!ex) return null
+                    const reqStatus = status[id] ?? 'available'
+                    const reqLocked = reqStatus === 'locked'
+                    return (
                       <button
+                        key={id}
                         onClick={() => {
                           setLockedExercise(null)
                           selectExercise(ex)
                         }}
-                        className={`w-full text-left px-3 py-2 rounded-md border transition-colors ${
+                        className={`w-full text-left px-3.5 py-2.5 rounded-lg border transition-all group ${
                           reqLocked
-                            ? 'border-go-border/40 bg-go-surface2/30 text-go-muted'
-                            : 'border-go-blue/40 bg-go-blue/10 text-go-blue hover:bg-go-blue/20'
+                            ? 'border-go-border/30 bg-go-surface2/20 text-go-muted/60'
+                            : 'border-go-blue/40 bg-gradient-to-r from-go-blue/10 to-go-cyan/5 text-go-blue hover:bg-gradient-to-r hover:from-go-blue/15 hover:to-go-cyan/10 hover:border-go-blue/60'
                         }`}
                       >
-                        <span className="text-[10px] uppercase tracking-wide text-go-muted/70 mr-2">
-                          {ex.category}
-                        </span>
-                        <span className="text-sm">{ex.title}</span>
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                            reqLocked
+                              ? 'bg-go-surface/40 text-go-muted/50'
+                              : 'bg-go-blue/20 text-go-blue'
+                          }`}>
+                            {ex.category}
+                          </span>
+                          {!reqLocked && (
+                            <span className="text-xs font-semibold group-hover:translate-x-1 transition-transform inline-block">→</span>
+                          )}
+                        </div>
+                        <span className="text-sm font-medium">{ex.title}</span>
                         {reqLocked && (
-                          <span className="ml-2 text-[10px] text-go-muted">also locked</span>
+                          <div className="text-[10px] text-go-muted/40 mt-1">🔒 Also locked</div>
                         )}
                       </button>
-                    </li>
-                  )
-                })}
-            </ul>
+                    )
+                  })}
+              </div>
+
+              <div className="pt-3 border-t border-go-border/20">
+                <button
+                  onClick={() => setLockedExercise(null)}
+                  className="w-full px-3 py-2 text-xs text-go-muted/70 hover:text-go-muted rounded-md hover:bg-go-surface2/30 transition-all"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -618,7 +703,7 @@ export default function App() {
         {activeProject && activeStep ? (
           <>
             {/* Workspace project top bar */}
-            <div className="h-12 border-b border-go-border flex items-center px-4 justify-between bg-go-darker shrink-0">
+            <div className="h-11 border-b border-go-border/60 flex items-center px-4 justify-between bg-go-darker shrink-0">
               <div className="flex items-center gap-3">
                 <span className={`inline-block w-2 h-2 rounded-full ${
                   progress.completed[activeStep.id] ? 'bg-go-success' : 'bg-go-muted'
@@ -629,10 +714,10 @@ export default function App() {
                 <span className="text-go-muted text-xs">/</span>
                 <span className="text-go-text/80 text-sm">{activeStep.title}</span>
                 <span className={`text-xs px-2 py-0.5 rounded-full ${
-                  activeStep.difficulty === 'beginner' ? 'bg-green-900/50 text-green-400' :
-                  activeStep.difficulty === 'intermediate' ? 'bg-yellow-900/50 text-yellow-400' :
-                  activeStep.difficulty === 'advanced' ? 'bg-orange-900/50 text-orange-400' :
-                  'bg-red-900/50 text-red-400'
+                  activeStep.difficulty === 'beginner' ? 'bg-green-900/40 text-green-400' :
+                  activeStep.difficulty === 'intermediate' ? 'bg-yellow-900/40 text-yellow-400' :
+                  activeStep.difficulty === 'advanced' ? 'bg-orange-900/40 text-orange-400' :
+                  'bg-red-900/40 text-red-400'
                 }`}>
                   {activeStep.difficulty}
                 </span>
@@ -664,27 +749,27 @@ export default function App() {
                 </button>
                 <button
                   onClick={() => { setShowHints(!showHints); setShowSolution(false) }}
-                  className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                  className="px-2.5 py-1.5 text-xs bg-go-surface/40 hover:bg-go-surface2/60 border border-go-border/30 rounded-lg text-go-muted/60 hover:text-go-text transition-all"
                 >
                   {showHints ? 'Hide Hints' : 'Hints'}
                 </button>
                 <button
                   onClick={() => { setShowSolution(!showSolution); setShowHints(false) }}
-                  className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                  className="px-2.5 py-1.5 text-xs bg-go-surface/40 hover:bg-go-surface2/60 border border-go-border/30 rounded-lg text-go-muted/60 hover:text-go-text transition-all"
                 >
                   {showSolution ? 'Hide Solution' : 'Solution'}
                 </button>
                 <button
                   onClick={() => ws.runBuild()}
                   disabled={ws.running}
-                  className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                  className="px-2.5 py-1.5 text-xs bg-go-surface/40 hover:bg-go-surface2/60 border border-go-border/30 rounded-lg text-go-muted/60 hover:text-go-text transition-all"
                   title="Build (go build)"
                 >
                   Build
                 </button>
                 <button
                   onClick={ws.openInFinder}
-                  className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                  className="px-2.5 py-1.5 text-xs bg-go-surface/40 hover:bg-go-surface2/60 border border-go-border/30 rounded-lg text-go-muted/60 hover:text-go-text transition-all"
                   title="Open workspace folder"
                 >
                   Folder
@@ -749,26 +834,26 @@ export default function App() {
         ) : selectedExercise ? (
           <>
             {/* Top bar */}
-            <div className="h-12 border-b border-go-border flex items-center px-4 justify-between bg-go-darker shrink-0">
-              <div className="flex items-center gap-3">
+            <div className="h-11 border-b border-go-border/60/40 flex items-center px-4 justify-between bg-go-darker shrink-0">
+              <div className="flex items-center gap-2.5">
                 <button
                   onClick={prevExercise}
-                  className="text-go-muted hover:text-go-text transition-colors text-sm"
+                  className="text-go-muted/50 hover:text-go-text transition-colors text-xs px-1.5 py-1 rounded-md hover:bg-go-surface2/30"
                 >
                   &#8592; Prev
                 </button>
                 <div className="flex items-center gap-2">
                   <span className={`inline-block w-2 h-2 rounded-full ${
-                    progress.completed[selectedExercise.id] ? 'bg-go-success' : 'bg-go-muted'
+                    progress.completed[selectedExercise.id] ? 'bg-go-success' : 'bg-go-muted/40'
                   }`} />
-                  <span className="font-semibold text-go-text text-sm">
+                  <span className="font-semibold text-go-text text-sm tracking-tight">
                     {selectedExercise.title}
                   </span>
                   <span className={`text-xs px-2 py-0.5 rounded-full ${
-                    selectedExercise.difficulty === 'beginner' ? 'bg-green-900/50 text-green-400' :
-                    selectedExercise.difficulty === 'intermediate' ? 'bg-yellow-900/50 text-yellow-400' :
-                    selectedExercise.difficulty === 'advanced' ? 'bg-orange-900/50 text-orange-400' :
-                    'bg-red-900/50 text-red-400'
+                    selectedExercise.difficulty === 'beginner' ? 'bg-green-900/40 text-green-400' :
+                    selectedExercise.difficulty === 'intermediate' ? 'bg-yellow-900/40 text-yellow-400' :
+                    selectedExercise.difficulty === 'advanced' ? 'bg-orange-900/40 text-orange-400' :
+                    'bg-red-900/40 text-red-400'
                   }`}>
                     {selectedExercise.difficulty}
                   </span>
@@ -835,7 +920,7 @@ export default function App() {
                 </button>
                 <button
                   onClick={resetExercise}
-                  className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                  className="px-2.5 py-1.5 text-xs bg-go-surface/40 hover:bg-go-surface2/60 border border-go-border/30 rounded-lg text-go-muted/60 hover:text-go-text transition-all"
                   title="Reset (Cmd+R)"
                 >
                   Reset
@@ -844,13 +929,13 @@ export default function App() {
                   <>
                     <button
                       onClick={() => { setShowHints(!showHints); setShowSolution(false) }}
-                      className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                      className="px-2.5 py-1.5 text-xs bg-go-surface/40 hover:bg-go-surface2/60 border border-go-border/30 rounded-lg text-go-muted/60 hover:text-go-text transition-all"
                     >
                       {showHints ? 'Hide Hints' : 'Hints'}
                     </button>
                     <button
                       onClick={() => { setShowSolution(!showSolution); setShowHints(false) }}
-                      className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                      className="px-2.5 py-1.5 text-xs bg-go-surface/40 hover:bg-go-surface2/60 border border-go-border/30 rounded-lg text-go-muted/60 hover:text-go-text transition-all"
                     >
                       {showSolution ? 'Hide Solution' : 'Solution'}
                     </button>
@@ -867,7 +952,7 @@ export default function App() {
                     </button>
                     <button
                       onClick={exitTestMode}
-                      className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                      className="px-2.5 py-1.5 text-xs bg-go-surface/40 hover:bg-go-surface2/60 border border-go-border/30 rounded-lg text-go-muted/60 hover:text-go-text transition-all"
                       title="Exit test mode"
                     >
                       Exit Test
@@ -893,7 +978,7 @@ export default function App() {
             <div className="flex-1 flex min-h-0 w-full overflow-hidden">
               {/* Left: Problem + output (full column can collapse for a wider editor) */}
               {leftColumnCollapsed ? (
-                <div className="w-11 shrink-0 h-full flex flex-col items-center pt-2 border-r border-go-border bg-go-darker/50">
+                <div className="w-11 shrink-0 h-full flex flex-col items-center pt-2 border-r border-go-border/60 bg-go-darker/50">
                   <button
                     type="button"
                     onClick={() => toggleExerciseUi('leftColumnCollapsed')}
@@ -905,8 +990,8 @@ export default function App() {
                   </button>
                 </div>
               ) : (
-                <div className="w-[380px] h-full flex flex-col border-r border-go-border shrink-0 overflow-hidden">
-                  <div className="h-9 flex items-center justify-between gap-2 px-3 bg-go-surface/30 text-xs shrink-0 border-b border-go-border/50">
+                <div className="w-[380px] h-full flex flex-col border-r border-go-border/60 shrink-0 overflow-hidden">
+                  <div className="h-9 flex items-center justify-between gap-2 px-3 bg-go-surface/30 text-xs shrink-0 border-b border-go-border/60/50">
                     <span className="font-semibold text-go-text">Exercise</span>
                     <button
                       type="button"
@@ -918,7 +1003,7 @@ export default function App() {
                     </button>
                   </div>
                   <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-                    <div className="flex-1 min-h-0 overflow-hidden flex flex-col border-b border-go-border/50">
+                    <div className="flex-1 min-h-0 overflow-hidden flex flex-col border-b border-go-border/60/50">
                       <ExerciseInfo
                         exercise={selectedExercise}
                         showHints={showHints && !testMode}
