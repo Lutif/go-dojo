@@ -68,6 +68,17 @@ export default function App() {
   )
   const [toast, setToast] = useState<{ type: string; belt?: BeltRank } | null>(null)
   const prevBeltRef = useRef<BeltRank | null>(null)
+  const [leftColumnWidth, setLeftColumnWidth] = useState<number>(() => {
+    const saved = localStorage.getItem('go-dojo-left-column-width')
+    return saved ? parseInt(saved, 10) : 380
+  })
+  const [exerciseInfoHeight, setExerciseInfoHeight] = useState<number>(() => {
+    const saved = localStorage.getItem('go-dojo-exercise-info-height')
+    return saved ? parseInt(saved, 10) : 200
+  })
+  const [isResizing, setIsResizing] = useState(false)
+  const [isResizingVertical, setIsResizingVertical] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
 
   const wsExerciseShim = useMemo<Exercise | null>(() => {
     if (!activeProject || !activeStep) return null
@@ -526,6 +537,60 @@ export default function App() {
     return !!progress.completed[sid] && sub != null && currentCode === sub
   }, [selectedExercise, progress.submitted, progress.completed, currentCode])
 
+  // Handle horizontal panel resizing
+  useEffect(() => {
+    if (!isResizing) return
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!containerRef.current) return
+      const rect = containerRef.current.getBoundingClientRect()
+      const newWidth = e.clientX - rect.left
+      const minWidth = 250
+      const maxWidth = rect.width - 300
+      if (newWidth >= minWidth && newWidth <= maxWidth) {
+        setLeftColumnWidth(newWidth)
+      }
+    }
+
+    const handleMouseUp = () => {
+      setIsResizing(false)
+      localStorage.setItem('go-dojo-left-column-width', leftColumnWidth.toString())
+    }
+
+    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('mouseup', handleMouseUp)
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('mouseup', handleMouseUp)
+    }
+  }, [isResizing, leftColumnWidth])
+
+  // Handle vertical panel resizing (exercise info vs output)
+  useEffect(() => {
+    if (!isResizingVertical) return
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const minHeight = 100
+      const maxHeight = 500
+      const newHeight = e.clientY
+      if (newHeight >= minHeight && newHeight <= maxHeight) {
+        setExerciseInfoHeight(newHeight)
+      }
+    }
+
+    const handleMouseUp = () => {
+      setIsResizingVertical(false)
+      localStorage.setItem('go-dojo-exercise-info-height', exerciseInfoHeight.toString())
+    }
+
+    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('mouseup', handleMouseUp)
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('mouseup', handleMouseUp)
+    }
+  }, [isResizingVertical, exerciseInfoHeight])
+
   // Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -975,7 +1040,7 @@ export default function App() {
             </div>
 
             {/* Content area */}
-            <div className="flex-1 flex min-h-0 w-full overflow-hidden">
+            <div className="flex-1 flex min-h-0 w-full overflow-hidden" ref={containerRef}>
               {/* Left: Problem + output (full column can collapse for a wider editor) */}
               {leftColumnCollapsed ? (
                 <div className="w-11 shrink-0 h-full flex flex-col items-center pt-2 border-r border-go-border/60 bg-go-darker/50">
@@ -990,7 +1055,7 @@ export default function App() {
                   </button>
                 </div>
               ) : (
-                <div className="w-[380px] h-full flex flex-col border-r border-go-border/60 shrink-0 overflow-hidden">
+                <div className="h-full flex flex-col border-r border-go-border/60 shrink-0 overflow-hidden" style={{ width: `${leftColumnWidth}px` }}>
                   <div className="h-9 flex items-center justify-between gap-2 px-3 bg-go-surface/30 text-xs shrink-0 border-b border-go-border/60/50">
                     <span className="font-semibold text-go-text">Exercise</span>
                     <button
@@ -1003,7 +1068,7 @@ export default function App() {
                     </button>
                   </div>
                   <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-                    <div className="flex-1 min-h-0 overflow-hidden flex flex-col border-b border-go-border/60/50">
+                    <div className="overflow-hidden flex flex-col flex-shrink-0" style={{ height: `${exerciseInfoHeight}px` }}>
                       <ExerciseInfo
                         exercise={selectedExercise}
                         showHints={showHints && !testMode}
@@ -1018,6 +1083,14 @@ export default function App() {
                         onSelectExercise={selectExercise}
                       />
                     </div>
+
+                    {/* Vertical resize handle */}
+                    <div
+                      onMouseDown={() => setIsResizingVertical(true)}
+                      className="h-1 shrink-0 hover:bg-go-blue/40 bg-go-border/20 cursor-row-resize transition-colors active:bg-go-blue/60"
+                      title="Drag to resize panels"
+                    />
+
                     <div className={`flex flex-col min-h-0 ${outputCollapsed ? 'shrink-0' : 'flex-1'}`}>
                       <OutputPanel
                         output={output}
@@ -1028,6 +1101,15 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+              )}
+
+              {/* Resize handle */}
+              {!leftColumnCollapsed && (
+                <div
+                  onMouseDown={() => setIsResizing(true)}
+                  className="w-1 shrink-0 hover:bg-go-blue/40 bg-go-border/20 cursor-col-resize transition-colors active:bg-go-blue/60"
+                  title="Drag to resize panel"
+                />
               )}
 
               {/* Right: Editor */}
