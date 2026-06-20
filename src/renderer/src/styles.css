@@ -8,13 +8,13 @@
 :root {
   --color-go-blue:    0 173 216;
   --color-go-cyan:    93 201 226;
-  --color-go-dark:    8 11 20;
-  --color-go-darker:  5 7 15;
-  --color-go-surface: 16 22 36;
-  --color-go-surface2: 24 34 54;
-  --color-go-border:  38 52 72;
-  --color-go-text:    232 228 220;
-  --color-go-muted:   140 150 168;
+  --color-go-dark:    28 32 48;
+  --color-go-darker:  22 25 38;
+  --color-go-surface: 36 42 62;
+  --color-go-surface2: 48 56 80;
+  --color-go-border:  64 76 104;
+  --color-go-text:    218 213 202;
+  --color-go-muted:   155 165 182;
   --color-go-success: 45 212 160;
   --color-go-error:   239 68 68;
   --color-go-warning: 245 170 50;
@@ -24,15 +24,15 @@
   --font-sans: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
 
-  --code-bg: #141c2b;
-  --code-block-bg: #0e1320;
-  --code-block-border: #1c2840;
-  --scrollbar-thumb: #1c2840;
-  --scrollbar-thumb-hover: #2a3f60;
+  --code-bg: #2a3450;
+  --code-block-bg: #252f42;
+  --code-block-border: #354861;
+  --scrollbar-thumb: #354861;
+  --scrollbar-thumb-hover: #4a6080;
 
-  --noise-opacity: 0.022;
-  --glow-blue: rgba(0, 173, 216, 0.12);
-  --glow-cyan: rgba(93, 201, 226, 0.08);
+  --noise-opacity: 0.015;
+  --glow-blue: rgba(0, 173, 216, 0.08);
+  --glow-cyan: rgba(93, 201, 226, 0.06);
 }
 
 body.theme-paper {
