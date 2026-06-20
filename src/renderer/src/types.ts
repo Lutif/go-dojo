@@ -1,4 +1,5 @@
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced' | 'expert'
+export type ProblemDifficulty = 'easy' | 'medium' | 'hard'
 
 export type Category =
   | 'Basics'
@@ -13,7 +14,20 @@ export type Category =
   | 'Projects'
   | 'Monkey Interpreter'
 
+export type ProblemCategory =
+  | 'Arrays'
+  | 'Strings'
+  | 'Hash Map'
+  | 'Sorting'
+  | 'Recursion'
+  | 'Dynamic Programming'
+  | 'Graphs'
+  | 'Trees'
+  | 'Stacks & Queues'
+  | 'Greedy'
+
 export type ExerciseStatus = 'locked' | 'available' | 'completed'
+export type ProblemStatus = 'locked' | 'available' | 'solved' | 'attempted'
 
 export interface Exercise {
   id: string
@@ -41,6 +55,26 @@ export interface Exercise {
   workspaceTestFile?: string
   testRunPattern?: string
   workspaceScaffold?: WorkspaceScaffold
+}
+
+export interface Problem {
+  id: string
+  title: string
+  category: ProblemCategory
+  difficulty: ProblemDifficulty
+  order: number
+  description: string
+  code: string
+  testCode: string
+  solution: string
+  hints: string[]
+  goMod?: string
+  acceptanceRate: number
+  totalAttempts: number
+  tags: string[]
+  // Dependency chain
+  requires?: string[] // problem IDs that should be solved first
+  relatedProblems?: string[] // similar problems to try next
 }
 
 export function isWorkspaceExercise(exercise: Exercise): boolean {

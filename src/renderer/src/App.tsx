@@ -9,8 +9,10 @@ import OutputPanel from './components/OutputPanel'
 import ExerciseInfo from './components/ExerciseInfo'
 import StepPanel from './components/StepPanel'
 import ProgressDashboard from './components/ProgressDashboard'
+import ChallengesView from './components/ChallengesView'
 import Toast from './components/Toast'
 import { useWorkspace } from './hooks/useWorkspace'
+import { getAllProblems } from './data/problems'
 
 type BeltRank = {
   name: string
@@ -36,10 +38,14 @@ function getBelt(pct: number): BeltRank {
   return BELTS[0]
 }
 
+type AppMode = 'learning' | 'challenges'
+
 export default function App() {
+  const [mode, setMode] = useState<AppMode>('learning')
   const [rawExercises] = useState<Exercise[]>(getAllExercises())
   const [wsProjects] = useState<WorkspaceProject[]>(getAllWorkspaceProjects())
   const [categories] = useState<{ name: Category; count: number }[]>(getCategories())
+  const [problems] = useState(getAllProblems())
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null)
   const [activeProject, setActiveProject] = useState<WorkspaceProject | null>(null)
   const [activeStep, setActiveStep] = useState<ProjectStep | null>(null)
@@ -628,8 +634,65 @@ export default function App() {
     )
   }
 
+  // Handle problem selection in challenges mode
+  const handleSelectProblem = useCallback(
+    (problem: any) => {
+      // TODO: Implement problem editor view
+      console.log('Selected problem:', problem)
+    },
+    []
+  )
+
+  // Show challenges view in challenges mode
+  if (mode === 'challenges') {
+    return (
+      <div className="h-screen flex flex-col bg-go-darker">
+        {/* Mode tabs */}
+        <div className="h-12 border-b border-go-border/60 flex items-center px-4 bg-go-darker gap-1">
+          <button
+            onClick={() => setMode('learning')}
+            className="px-4 py-2 text-sm font-semibold rounded-t transition-all text-go-muted hover:text-go-text hover:bg-go-surface2/40"
+          >
+            📚 Learning
+          </button>
+          <button
+            onClick={() => setMode('challenges')}
+            className="px-4 py-2 text-sm font-semibold rounded-t transition-all text-go-blue bg-go-surface2/60 border-b-2 border-go-blue/60"
+          >
+            ⚡ Challenges
+          </button>
+        </div>
+
+        {/* Challenges view */}
+        <div className="flex-1 overflow-hidden">
+          <ChallengesView
+            problems={problems}
+            completed={progress.completed}
+            onSelectProblem={handleSelectProblem}
+          />
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="h-screen flex bg-go-darker overflow-hidden">
+    <div className="h-screen flex flex-col bg-go-darker overflow-hidden">
+      {/* Mode tabs */}
+      <div className="h-12 border-b border-go-border/60 flex items-center px-4 bg-go-darker gap-1">
+        <button
+          onClick={() => setMode('learning')}
+          className="px-4 py-2 text-sm font-semibold rounded-t transition-all text-go-blue bg-go-surface2/60 border-b-2 border-go-blue/60"
+        >
+          📚 Learning
+        </button>
+        <button
+          onClick={() => setMode('challenges')}
+          className="px-4 py-2 text-sm font-semibold rounded-t transition-all text-go-muted hover:text-go-text hover:bg-go-surface2/40"
+        >
+          ⚡ Challenges
+        </button>
+      </div>
+
       {/* Belt unlock toast */}
       {toast && toast.type === 'belt' && toast.belt && (
         <Toast
