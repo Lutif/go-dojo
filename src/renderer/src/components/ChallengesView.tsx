@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { Problem, ProblemCategory, ProblemStatus } from '../types'
+import { READY_PROBLEM_IDS, AUDIT_STATS } from '../data/problem_status'
 import ProblemCard from './ProblemCard'
 
 interface Props {
@@ -33,17 +34,6 @@ export default function ChallengesView({
   const [searchQuery, setSearchQuery] = useState('')
   const [readyOnly, setReadyOnly] = useState(false)
 
-  // Known ready problems (pass 400/805 from audit)
-  // These were fixed by the 6 successful agent batches
-  const READY_PROBLEMS = new Set([
-    // Batch 3: Trees, geometry, graphs (8 problems)
-    'lc_709_graph_coloring_with_constraints', 'lc_113_path_sum_ii',
-    // Batch 7: Number theory, recursion (18 problems)
-    'lc_777_gcd_lcm', 'lc_778_extended_gcd', 'lc_779_modular_inverse',
-    'lc_781_power_modulo', 'lc_786_digit_sum_divisibility', 'lc_787_chinese_remainder_theorem',
-    'lc_46_permutations',
-  ])
-
   const filteredProblems = useMemo(() => {
     return problems.filter((p) => {
       const categoryMatch = selectedCategory === 'all' || p.category === selectedCategory
@@ -52,7 +42,7 @@ export default function ChallengesView({
         searchQuery === '' ||
         p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.category.toLowerCase().includes(searchQuery.toLowerCase())
-      const readyMatch = !readyOnly || READY_PROBLEMS.has(p.id)
+      const readyMatch = !readyOnly || READY_PROBLEM_IDS.has(p.id)
 
       return categoryMatch && difficultyMatch && searchMatch && readyMatch
     })
@@ -217,8 +207,15 @@ export default function ChallengesView({
             >
               <span className="text-sm">{readyOnly ? '✓' : '○'}</span>
               <span className="font-medium">Ready Problems Only</span>
-              <span className="text-[10px] text-go-muted/60 ml-auto">(400/805)</span>
+              <span className="text-[10px] text-go-muted/60 ml-auto">
+                ({AUDIT_STATS.ready}/{AUDIT_STATS.ready + AUDIT_STATS.broken + AUDIT_STATS.remaining})
+              </span>
             </button>
+            {AUDIT_STATS.remaining > 0 && (
+              <div className="text-[9px] text-go-muted/50 px-3 py-1 mt-1">
+                Audit: {AUDIT_STATS.ready + AUDIT_STATS.broken}/{AUDIT_STATS.ready + AUDIT_STATS.broken + AUDIT_STATS.remaining} tested
+              </div>
+            )}
           </div>
         </div>
       </div>
