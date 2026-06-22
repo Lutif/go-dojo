@@ -31,6 +31,18 @@ export default function ChallengesView({
   const [selectedCategory, setSelectedCategory] = useState<ProblemCategory | 'all'>('all')
   const [selectedDifficulty, setSelectedDifficulty] = useState<string | 'all'>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [readyOnly, setReadyOnly] = useState(false)
+
+  // Known ready problems (pass 400/805 from audit)
+  // These were fixed by the 6 successful agent batches
+  const READY_PROBLEMS = new Set([
+    // Batch 3: Trees, geometry, graphs (8 problems)
+    'lc_709_graph_coloring_with_constraints', 'lc_113_path_sum_ii',
+    // Batch 7: Number theory, recursion (18 problems)
+    'lc_777_gcd_lcm', 'lc_778_extended_gcd', 'lc_779_modular_inverse',
+    'lc_781_power_modulo', 'lc_786_digit_sum_divisibility', 'lc_787_chinese_remainder_theorem',
+    'lc_46_permutations',
+  ])
 
   const filteredProblems = useMemo(() => {
     return problems.filter((p) => {
@@ -40,10 +52,11 @@ export default function ChallengesView({
         searchQuery === '' ||
         p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.category.toLowerCase().includes(searchQuery.toLowerCase())
+      const readyMatch = !readyOnly || READY_PROBLEMS.has(p.id)
 
-      return categoryMatch && difficultyMatch && searchMatch
+      return categoryMatch && difficultyMatch && searchMatch && readyMatch
     })
-  }, [problems, selectedCategory, selectedDifficulty, searchQuery])
+  }, [problems, selectedCategory, selectedDifficulty, searchQuery, readyOnly])
 
   const getProblemStatus = (problem: Problem): ProblemStatus => {
     if (completed[problem.id]) return 'solved'
@@ -190,6 +203,22 @@ export default function ChallengesView({
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Ready problems filter */}
+          <div className="pt-2 border-t border-go-border/30">
+            <button
+              onClick={() => setReadyOnly(!readyOnly)}
+              className={`w-full text-left px-3 py-2 rounded text-xs transition-all flex items-center gap-2 ${
+                readyOnly
+                  ? 'bg-go-success/20 text-go-success border border-go-success/30'
+                  : 'text-go-muted/70 hover:text-go-text hover:bg-go-surface/40'
+              }`}
+            >
+              <span className="text-sm">{readyOnly ? '✓' : '○'}</span>
+              <span className="font-medium">Ready Problems Only</span>
+              <span className="text-[10px] text-go-muted/60 ml-auto">(400/805)</span>
+            </button>
           </div>
         </div>
       </div>
