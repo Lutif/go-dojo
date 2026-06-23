@@ -37,20 +37,54 @@ Constraints:
     code: `package main
 
 type MyCalendarTwo struct {
-	// TODO: Store single and double bookings
-	// Single bookings = intervals with one event
-	// Double bookings = intervals with two events
+	singles [][]int
+	doubles [][]int
 }
 
 func Constructor() MyCalendarTwo {
-	return MyCalendarTwo{}
+	return MyCalendarTwo{
+		singles: [][]int{},
+		doubles: [][]int{},
+	}
 }
 
 func (this *MyCalendarTwo) Book(start int, end int) bool {
-	// TODO: Add event if it doesn't cause triple booking
-	// Check overlap with double bookings first
-	// If no triple, add to single bookings and merge/create double bookings
-	return false
+	// Check overlap with existing double bookings
+	for _, interval := range this.doubles {
+		if overlap(start, end, interval[0], interval[1]) {
+			return false
+		}
+	}
+
+	// Check overlap with single bookings and create double bookings
+	for _, interval := range this.singles {
+		if overlap(start, end, interval[0], interval[1]) {
+			overlapStart := maxInt(start, interval[0])
+			overlapEnd := minInt(end, interval[1])
+			this.doubles = append(this.doubles, []int{overlapStart, overlapEnd})
+		}
+	}
+
+	this.singles = append(this.singles, []int{start, end})
+	return true
+}
+
+func overlap(start1, end1, start2, end2 int) bool {
+	return start1 < end2 && start2 < end1
+}
+
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -315,10 +349,45 @@ Constraints:
     code: `package main
 
 func sumOfDistancesInTree(n int, edges [][]int) []int {
-	// TODO: Compute sum of distances for each node
-	// Use two DFS passes: first to compute from root, then rerooting
-	// Rerooting technique to avoid O(n^2) complexity
+	if n == 1 {
+		return []int{0}
+	}
+
+	adj := make([][]int, n)
+	for _, e := range edges {
+		adj[e[0]] = append(adj[e[0]], e[1])
+		adj[e[1]] = append(adj[e[1]], e[0])
+	}
+
 	result := make([]int, n)
+	count := make([]int, n)
+
+	// First DFS: compute sum of distances from node 0
+	var dfs1 func(node, parent int)
+	dfs1 = func(node, parent int) {
+		count[node] = 1
+		for _, child := range adj[node] {
+			if child != parent {
+				dfs1(child, node)
+				count[node] += count[child]
+				result[node] += result[child] + count[child]
+			}
+		}
+	}
+	dfs1(0, -1)
+
+	// Second DFS: reroot to compute for all nodes
+	var dfs2 func(node, parent int)
+	dfs2 = func(node, parent int) {
+		for _, child := range adj[node] {
+			if child != parent {
+				result[child] = result[node] - count[child] + (n - count[child])
+				dfs2(child, node)
+			}
+		}
+	}
+	dfs2(0, -1)
+
 	return result
 }`,
     testCode: `package main
@@ -753,12 +822,63 @@ Constraints:
 - 0 <= Node.val <= 100000`,
     code: `package main
 
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
 func btreeGameWinningMove(root *TreeNode, n int, x int) bool {
-	// TODO: Check if Alice wins with optimal play
-	// Alice colors node x first, then Bob responds
-	// Alice wins if she can color more than n/2 nodes
-	// Find node with value x and check subtree sizes
+	// Alice wins if she can control more than n/2 nodes
+	// After Alice colors x, she controls x's subtree
+	// Bob will color the parent's other subtree or parent itself
+	// Alice wins if her subtree is > n/2
+
+	var xNode *TreeNode
+	findNode(root, x, &xNode)
+
+	leftSize := getSize(xNode.Left)
+	rightSize := getSize(xNode.Right)
+
+	// Alice controls the larger of the three regions:
+	// 1. Left subtree of x
+	// 2. Right subtree of x
+	// 3. Rest of tree (when Bob must control the parent)
+	parentSize := n - 1 - leftSize - rightSize
+
+	aliceMax := maxInt(leftSize, maxInt(rightSize, parentSize))
+	return aliceMax > n/2
+}
+
+func findNode(node *TreeNode, x int, result **TreeNode) bool {
+	if node == nil {
+		return false
+	}
+
+	if node.Val == x {
+		*result = node
+		return true
+	}
+
+	if findNode(node.Left, x, result) || findNode(node.Right, x, result) {
+		return true
+	}
+
 	return false
+}
+
+func getSize(node *TreeNode) int {
+	if node == nil {
+		return 0
+	}
+	return 1 + getSize(node.Left) + getSize(node.Right)
+}
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1072,10 +1192,6 @@ Constraints:
     code: `package main
 
 func countNodesWithinDistance(n int, edges [][]int, node1 int, node2 int, k int) int {
-	// TODO: Count nodes within distance k from both node1 and node2
-	// Build adjacency list from edges
-	// Use BFS from both nodes to find distances
-	// Count nodes where dist[node1] + dist[node2] <= k
 	if node1 == node2 {
 		return -1
 	}
@@ -1086,8 +1202,43 @@ func countNodesWithinDistance(n int, edges [][]int, node1 int, node2 int, k int)
 		adj[e[1]] = append(adj[e[1]], e[0])
 	}
 
+	distFrom1 := bfsDistance(adj, node1, k, n)
+	distFrom2 := bfsDistance(adj, node2, k, n)
+
 	count := 0
+	for i := 0; i < n; i++ {
+		if distFrom1[i] != -1 && distFrom2[i] != -1 && distFrom1[i]+distFrom2[i] <= k {
+			count++
+		}
+	}
+
 	return count
+}
+
+func bfsDistance(adj [][]int, start int, k int, n int) []int {
+	dist := make([]int, n)
+	for i := 0; i < n; i++ {
+		dist[i] = -1
+	}
+
+	dist[start] = 0
+	queue := []int{start}
+
+	for len(queue) > 0 {
+		node := queue[0]
+		queue = queue[1:]
+
+		if dist[node] < k {
+			for _, neighbor := range adj[node] {
+				if dist[neighbor] == -1 {
+					dist[neighbor] = dist[node] + 1
+					queue = append(queue, neighbor)
+				}
+			}
+		}
+	}
+
+	return dist
 }`,
     testCode: `package main
 
@@ -1415,11 +1566,13 @@ Constraints:
 - 0 <= Node.val <= 10^5`,
     code: `package main
 
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
 func mergeMultiplesOfX(root *TreeNode, x int) *TreeNode {
-	// TODO: Merge nodes whose values are multiples of x with their parent
-	// After merging, remove merged node from tree
-	// Use post-order DFS to process children before parent
-	// Return nil if current node is multiple of x (parent will handle merge)
 	if root == nil {
 		return nil
 	}
@@ -1429,11 +1582,43 @@ func mergeMultiplesOfX(root *TreeNode, x int) *TreeNode {
 }
 
 func dfsMultiple(node *TreeNode, x int) *TreeNode {
-	// TODO: Return modified subtree
-	// Process left and right children
-	// If current node is multiple of x, merge with parent (handled by parent call)
-	// Otherwise reconnect children and return node
-	return nil
+	if node == nil {
+		return nil
+	}
+
+	node.Left = dfsMultiple(node.Left, x)
+	node.Right = dfsMultiple(node.Right, x)
+
+	if node.Val%x == 0 {
+		if node.Left != nil && node.Right != nil {
+			node.Left.Val += node.Val
+			node.Val = node.Right.Val
+			node.Right = node.Right.Right
+			node.Left = dfsMultiple(node.Left, x)
+		} else if node.Left != nil {
+			node.Val = node.Left.Val
+			node.Right = node.Left.Right
+			node.Left = node.Left.Left
+		} else if node.Right != nil {
+			node.Val = node.Right.Val
+			node.Left = node.Right.Left
+			node.Right = node.Right.Right
+		} else {
+			return nil
+		}
+	}
+
+	return node
+}
+
+func getPreorder(node *TreeNode) []int {
+	if node == nil {
+		return []int{}
+	}
+	result := []int{node.Val}
+	result = append(result, getPreorder(node.Left)...)
+	result = append(result, getPreorder(node.Right)...)
+	return result
 }`,
     testCode: `package main
 

@@ -38,21 +38,56 @@ Output: []
 - -10^9 <= Node.val <= 10^9`,
     code: `package main
 
-type ListNode struct {
-    Val  int
-    Next *ListNode
+import "container/heap"
+
+type minHeap []*ListNode
+
+func (h minHeap) Len() int           { return len(h) }
+func (h minHeap) Less(i, j int) bool { return h[i].Val < h[j].Val }
+func (h minHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *minHeap) Push(x interface{}) {
+    *h = append(*h, x.(*ListNode))
+}
+func (h *minHeap) Pop() interface{} {
+    old := *h
+    n := len(old)
+    x := old[n-1]
+    *h = old[0 : n-1]
+    return x
 }
 
-// MergeKLists merges k sorted linked lists into one sorted linked list.
+// MergeKLists merges k sorted linked lists using a min-heap.
+// Time: O(n log k), Space: O(k)
 func MergeKLists(lists []*ListNode) *ListNode {
-    // TODO: Merge k sorted lists efficiently
-    // Consider using divide and conquer or a min-heap approach
-    return nil
-}
+    h := &minHeap{}
+    heap.Init(h)
 
-func main() {
-    // Test with example input
-    // lists = [[1,4,5],[1,3,4],[2,6]]
+    // Add the first node from each list to the heap
+    for _, list := range lists {
+        if list != nil {
+            heap.Push(h, list)
+        }
+    }
+
+    if h.Len() == 0 {
+        return nil
+    }
+
+    dummy := &ListNode{}
+    current := dummy
+
+    // Extract minimum, add its next, repeat
+    for h.Len() > 0 {
+        minNode := heap.Pop(h).(*ListNode)
+        current.Next = minNode
+        current = current.Next
+
+        if minNode.Next != nil {
+            heap.Push(h, minNode.Next)
+        }
+    }
+
+    return dummy.Next
 }`,
     testCode: `package main
 
@@ -240,20 +275,35 @@ Output: [3,2,1,4,5]
 - 1 <= n <= 5000`,
     code: `package main
 
-type ListNode struct {
-    Val  int
-    Next *ListNode
-}
-
-// ReverseKGroup reverses nodes of the list k at a time.
+// ReverseKGroup reverses k nodes at a time using recursion.
+// Time: O(n), Space: O(n/k) for recursion depth
 func ReverseKGroup(head *ListNode, k int) *ListNode {
-    // TODO: Reverse k nodes at a time
-    // Handle incomplete groups at the end
-    return nil
-}
+    // Check if there are at least k nodes
+    curr := head
+    count := 0
+    for curr != nil && count < k {
+        curr = curr.Next
+        count++
+    }
 
-func main() {
-    // Example: [1,2,3,4,5], k=2 -> [2,1,4,3,5]
+    // If fewer than k nodes, return as is
+    if count < k {
+        return head
+    }
+
+    // Reverse the first k nodes
+    prev := (*ListNode)(nil)
+    curr = head
+    for i := 0; i < k; i++ {
+        next := curr.Next
+        curr.Next = prev
+        prev = curr
+        curr = next
+    }
+
+    // Recursively process remaining nodes
+    head.Next = ReverseKGroup(curr, k)
+    return prev
 }`,
     testCode: `package main
 
@@ -411,21 +461,36 @@ Output: [[7,null],[13,0],[11,4],[10,2],[1,0]]
 - Node.random is null or is pointing to some node in the linked list.`,
     code: `package main
 
-type Node struct {
-    Val    int
-    Next   *Node
-    Random *Node
-}
-
 // CopyRandomList creates a deep copy of a linked list with random pointers.
+// Time: O(n), Space: O(n)
 func CopyRandomList(head *Node) *Node {
-    // TODO: Deep copy the list with random pointers
-    // Use a hash map to map original nodes to copied nodes
-    return nil
-}
+    if head == nil {
+        return nil
+    }
 
-func main() {
-    // Test with example
+    // Map to store mapping from original nodes to copied nodes
+    nodeMap := make(map[*Node]*Node)
+
+    // First pass: create all nodes
+    curr := head
+    for curr != nil {
+        nodeMap[curr] = &Node{Val: curr.Val}
+        curr = curr.Next
+    }
+
+    // Second pass: set next and random pointers
+    curr = head
+    for curr != nil {
+        if curr.Next != nil {
+            nodeMap[curr].Next = nodeMap[curr.Next]
+        }
+        if curr.Random != nil {
+            nodeMap[curr].Random = nodeMap[curr.Random]
+        }
+        curr = curr.Next
+    }
+
+    return nodeMap[head]
 }`,
     testCode: `package main
 
@@ -596,35 +661,72 @@ Get(2) -> -1
 - 0 <= value <= 10^5`,
     code: `package main
 
-// LRUCache is a least recently used cache implementation.
 type LRUCache struct {
-    // TODO: Add necessary fields for capacity, key-value storage, and ordering
+    capacity int
+    cache    map[int]*DNode
+    head     *DNode // most recently used
+    tail     *DNode // least recently used
 }
 
-// NewLRUCache creates a new LRU cache with the given capacity.
+type DNode struct {
+    key  int
+    val  int
+    prev *DNode
+    next *DNode
+}
+
 func NewLRUCache(capacity int) *LRUCache {
-    // TODO: Initialize the cache
-    return nil
+    cache := &LRUCache{
+        capacity: capacity,
+        cache:    make(map[int]*DNode),
+    }
+    cache.head = &DNode{}
+    cache.tail = &DNode{}
+    cache.head.next = cache.tail
+    cache.tail.prev = cache.head
+    return cache
 }
 
-// Get returns the value for the given key, or -1 if not found.
 func (c *LRUCache) Get(key int) int {
-    // TODO: Retrieve value and update recency
+    if node, ok := c.cache[key]; ok {
+        c.moveToHead(node)
+        return node.val
+    }
     return -1
 }
 
-// Put sets the value for the given key.
 func (c *LRUCache) Put(key int, value int) {
-    // TODO: Add or update key-value pair, evict LRU if needed
+    if node, ok := c.cache[key]; ok {
+        node.val = value
+        c.moveToHead(node)
+    } else {
+        newNode := &DNode{key: key, val: value}
+        c.cache[key] = newNode
+        c.addToHead(newNode)
+
+        if len(c.cache) > c.capacity {
+            removed := c.tail.prev
+            c.removeNode(removed)
+            delete(c.cache, removed.key)
+        }
+    }
 }
 
-func main() {
-    cache := NewLRUCache(2)
-    cache.Put(1, 1)
-    cache.Put(2, 2)
-    cache.Get(1) // returns 1
-    cache.Put(3, 3) // evicts 2
-    cache.Get(2) // returns -1
+func (c *LRUCache) moveToHead(node *DNode) {
+    c.removeNode(node)
+    c.addToHead(node)
+}
+
+func (c *LRUCache) addToHead(node *DNode) {
+    node.prev = c.head
+    node.next = c.head.next
+    c.head.next.prev = node
+    c.head.next = node
+}
+
+func (c *LRUCache) removeNode(node *DNode) {
+    node.prev.next = node.next
+    node.next.prev = node.prev
 }`,
     testCode: `package main
 
@@ -795,22 +897,55 @@ Output: 1-2-7-8-9-3-4 (or 1-2-7-8-9-4-3 depending on structure)
 - The depth of the list is less than or equal to 5.`,
     code: `package main
 
-type MLNode struct {
-    Val    int
-    Prev   *MLNode
-    Next   *MLNode
-    Child  *MLNode
-}
-
-// FlattenMLList flattens a multilevel doubly linked list.
+// FlattenMLList flattens a multilevel doubly linked list using DFS.
+// Time: O(n), Space: O(h) where h is max depth
 func FlattenMLList(head *MLNode) *MLNode {
-    // TODO: Flatten the multilevel list using DFS
-    // Child nodes should appear right after the parent
+    if head == nil {
+        return head
+    }
+    flattenDFS(head)
     return head
 }
 
-func main() {
-    // Test case: 1-2-3-4 with 7-8-9 as child of 2
+// flattenDFS returns the tail of the flattened list starting from curr
+func flattenDFS(curr *MLNode) *MLNode {
+    if curr == nil {
+        return nil
+    }
+
+    tail := curr
+    for tail.Next != nil {
+        if tail.Child != nil {
+            // Find the tail of the flattened child
+            childTail := flattenDFS(tail.Child)
+
+            // Connect current to child
+            next := tail.Next
+            tail.Next = tail.Child
+            tail.Child.Prev = tail
+            tail.Child = nil
+
+            // Connect child tail to next
+            childTail.Next = next
+            if next != nil {
+                next.Prev = childTail
+            }
+            tail = childTail
+        } else {
+            tail = tail.Next
+        }
+    }
+
+    // Handle last node's child
+    if tail.Child != nil {
+        childTail := flattenDFS(tail.Child)
+        tail.Next = tail.Child
+        tail.Child.Prev = tail
+        tail.Child = nil
+        tail = childTail
+    }
+
+    return tail
 }`,
     testCode: `package main
 
@@ -1145,21 +1280,55 @@ Output: [1,4,2,3]
 - 1 <= Node.val <= 10^9`,
     code: `package main
 
-type ListNode struct {
-    Val  int
-    Next *ListNode
-}
-
-// ReorderList reorders the list in-place.
+// ReorderList reorders a linked list in place.
+// Time: O(n), Space: O(1)
 func ReorderList(head *ListNode) {
-    // TODO: Find middle, reverse second half, merge
     if head == nil || head.Next == nil {
         return
     }
+
+    // Find middle using slow and fast pointers
+    slow := head
+    fast := head
+    var prev *ListNode
+    for fast != nil && fast.Next != nil {
+        prev = slow
+        slow = slow.Next
+        fast = fast.Next.Next
+    }
+
+    // Split the list
+    if prev != nil {
+        prev.Next = nil
+    }
+
+    // Reverse second half
+    second := reverseList(slow)
+
+    // Merge the two halves
+    first := head
+    for first != nil && second != nil {
+        firstNext := first.Next
+        secondNext := second.Next
+
+        first.Next = second
+        second.Next = firstNext
+
+        first = firstNext
+        second = secondNext
+    }
 }
 
-func main() {
-    // Example: [1,2,3,4] -> [1,4,2,3]
+func reverseList(head *ListNode) *ListNode {
+    var prev *ListNode
+    curr := head
+    for curr != nil {
+        next := curr.Next
+        curr.Next = prev
+        prev = curr
+        curr = next
+    }
+    return prev
 }`,
     testCode: `package main
 
@@ -1328,19 +1497,34 @@ Output: []
 - 1 <= n <= sz`,
     code: `package main
 
-type ListNode struct {
-    Val  int
-    Next *ListNode
-}
-
 // RemoveNthFromEnd removes the nth node from the end and returns the new head.
+// Time: O(n), Space: O(1)
 func RemoveNthFromEnd(head *ListNode, n int) *ListNode {
-    // TODO: Use two pointers with n gap between them
-    return head
-}
+    // Create dummy node to handle edge case of removing the head
+    dummy := &ListNode{Next: head}
 
-func main() {
-    // Example: [1,2,3,4,5], n=2 -> [1,2,3,5]
+    // Use two pointers n+1 apart
+    first := dummy
+    second := dummy
+
+    // Move first pointer n+1 steps ahead
+    for i := 0; i <= n; i++ {
+        if first == nil {
+            return head
+        }
+        first = first.Next
+    }
+
+    // Move both pointers until first reaches the end
+    for first != nil {
+        first = first.Next
+        second = second.Next
+    }
+
+    // Remove the nth node
+    second.Next = second.Next.Next
+
+    return dummy.Next
 }`,
     testCode: `package main
 
@@ -1492,19 +1676,27 @@ Output: []
 - 0 <= Node.val <= 100`,
     code: `package main
 
-type ListNode struct {
-    Val  int
-    Next *ListNode
-}
-
-// SwapPairs swaps every two adjacent nodes in the list.
+// SwapPairs swaps every two adjacent nodes iteratively.
+// Time: O(n), Space: O(1)
 func SwapPairs(head *ListNode) *ListNode {
-    // TODO: Swap every two adjacent nodes
-    return head
-}
+    dummy := &ListNode{Next: head}
+    prev := dummy
 
-func main() {
-    // Example: [1,2,3,4] -> [2,1,4,3]
+    for prev.Next != nil && prev.Next.Next != nil {
+        // Nodes to be swapped
+        first := prev.Next
+        second := prev.Next.Next
+
+        // Swap
+        prev.Next = second
+        first.Next = second.Next
+        second.Next = first
+
+        // Move to next pair
+        prev = first
+    }
+
+    return dummy.Next
 }`,
     testCode: `package main
 
@@ -1640,19 +1832,33 @@ Output: [1,2,2,4,3,5]
 - -200 <= x <= 200`,
     code: `package main
 
-type ListNode struct {
-    Val  int
-    Next *ListNode
-}
-
 // PartitionList partitions the list around value x.
+// Time: O(n), Space: O(1)
 func PartitionList(head *ListNode, x int) *ListNode {
-    // TODO: Create two lists, merge them
-    return head
-}
+    // Create two dummy nodes for two separate lists
+    dummy1 := &ListNode{}
+    dummy2 := &ListNode{}
+    list1 := dummy1
+    list2 := dummy2
 
-func main() {
-    // Example: [1,4,3,2,5,2], x=3 -> [1,2,2,4,3,5]
+    // Partition nodes into two lists
+    curr := head
+    for curr != nil {
+        if curr.Val < x {
+            list1.Next = curr
+            list1 = list1.Next
+        } else {
+            list2.Next = curr
+            list2 = list2.Next
+        }
+        curr = curr.Next
+    }
+
+    // Connect the two lists
+    list2.Next = nil
+    list1.Next = dummy2.Next
+
+    return dummy1.Next
 }`,
     testCode: `package main
 
@@ -1802,19 +2008,47 @@ Output: false
 - 0 <= Node.val <= 9`,
     code: `package main
 
-type ListNode struct {
-    Val  int
-    Next *ListNode
-}
-
 // IsPalindrome checks if the linked list is a palindrome.
+// Time: O(n), Space: O(1)
 func IsPalindrome(head *ListNode) bool {
-    // TODO: Find middle, reverse second half, compare
+    if head == nil || head.Next == nil {
+        return true
+    }
+
+    // Find middle using slow and fast pointers
+    slow := head
+    fast := head
+    for fast != nil && fast.Next != nil {
+        slow = slow.Next
+        fast = fast.Next.Next
+    }
+
+    // Reverse second half
+    second := reverseList(slow)
+
+    // Compare first half and reversed second half
+    first := head
+    for second != nil { // second is shorter or equal length
+        if first.Val != second.Val {
+            return false
+        }
+        first = first.Next
+        second = second.Next
+    }
+
     return true
 }
 
-func main() {
-    // Example: [1,2,2,1] -> true
+func reverseList(head *ListNode) *ListNode {
+    var prev *ListNode
+    curr := head
+    for curr != nil {
+        next := curr.Next
+        curr.Next = prev
+        prev = curr
+        curr = next
+    }
+    return prev
 }`,
     testCode: `package main
 
@@ -1954,19 +2188,35 @@ Explanation: 342 + 465 = 807.
 - It is guaranteed that the list represents a number that does not have leading zeros.`,
     code: `package main
 
-type ListNode struct {
-    Val  int
-    Next *ListNode
-}
-
 // AddTwoNumbers adds two numbers represented by linked lists.
+// Time: O(max(m, n)), Space: O(max(m, n))
 func AddTwoNumbers(l1, l2 *ListNode) *ListNode {
-    // TODO: Add digit by digit with carry propagation
-    return nil
-}
+    dummy := &ListNode{}
+    current := dummy
+    carry := 0
 
-func main() {
-    // Example: [2,4,3] + [5,6,4] = [7,0,8]
+    for l1 != nil || l2 != nil || carry != 0 {
+        val1, val2 := 0, 0
+
+        if l1 != nil {
+            val1 = l1.Val
+            l1 = l1.Next
+        }
+
+        if l2 != nil {
+            val2 = l2.Val
+            l2 = l2.Next
+        }
+
+        sum := val1 + val2 + carry
+        carry = sum / 10
+        digit := sum % 10
+
+        current.Next = &ListNode{Val: digit}
+        current = current.Next
+    }
+
+    return dummy.Next
 }`,
     testCode: `package main
 
@@ -2118,19 +2368,29 @@ Output: [1,3,5,2,4]
 - 1 <= Node.val <= 10^6`,
     code: `package main
 
-type ListNode struct {
-    Val  int
-    Next *ListNode
-}
-
 // OddEvenList groups odd-indexed nodes before even-indexed nodes.
+// Time: O(n), Space: O(1)
 func OddEvenList(head *ListNode) *ListNode {
-    // TODO: Separate odd and even indexed nodes, then merge
-    return head
-}
+    if head == nil {
+        return head
+    }
 
-func main() {
-    // Example: [1,2,3,4,5] -> [1,3,5,2,4]
+    oddHead := head
+    evenHead := head.Next
+    oddCurr := oddHead
+    evenCurr := evenHead
+
+    for evenCurr != nil && evenCurr.Next != nil {
+        oddCurr.Next = evenCurr.Next
+        oddCurr = oddCurr.Next
+
+        evenCurr.Next = oddCurr.Next
+        evenCurr = evenCurr.Next
+    }
+
+    oddCurr.Next = evenHead
+
+    return oddHead
 }`,
     testCode: `package main
 
@@ -2266,19 +2526,34 @@ Output: Intersected at '8'
 - -10^9 <= Node.val <= 10^9`,
     code: `package main
 
-type ListNode struct {
-    Val  int
-    Next *ListNode
-}
-
-// GetIntersectionNode returns the node at which two lists intersect, or nil.
+// GetIntersectionNode returns the node at which two lists intersect.
+// Time: O(m + n), Space: O(1)
 func GetIntersectionNode(headA, headB *ListNode) *ListNode {
-    // TODO: Use two pointers to find intersection
-    return nil
-}
+    if headA == nil || headB == nil {
+        return nil
+    }
 
-func main() {
-    // Example intersection detection
+    pointerA := headA
+    pointerB := headB
+
+    // Traverse both lists. When one reaches the end, switch to the other head.
+    // If they intersect, they will meet at the intersection node.
+    // If they don't intersect, both will be nil at the same time.
+    for pointerA != pointerB {
+        if pointerA == nil {
+            pointerA = headB
+        } else {
+            pointerA = pointerA.Next
+        }
+
+        if pointerB == nil {
+            pointerB = headA
+        } else {
+            pointerB = pointerB.Next
+        }
+    }
+
+    return pointerA
 }`,
     testCode: `package main
 
@@ -2422,20 +2697,58 @@ Output: [-1,0,3,4,5]
 - -10^5 <= Node.val <= 10^5`,
     code: `package main
 
-type ListNode struct {
-    Val  int
-    Next *ListNode
-}
-
-// SortList sorts the linked list in ascending order using merge sort.
+// SortList sorts the linked list using merge sort.
+// Time: O(n log n), Space: O(log n) for recursion
 func SortList(head *ListNode) *ListNode {
-    // TODO: Implement merge sort on linked list
-    // Find middle, split, recursively sort, merge
-    return head
+    if head == nil || head.Next == nil {
+        return head
+    }
+
+    // Find middle
+    slow := head
+    fast := head
+    var prev *ListNode
+    for fast != nil && fast.Next != nil {
+        prev = slow
+        slow = slow.Next
+        fast = fast.Next.Next
+    }
+
+    // Split the list
+    if prev != nil {
+        prev.Next = nil
+    }
+
+    // Recursively sort both halves
+    left := SortList(head)
+    right := SortList(slow)
+
+    // Merge sorted halves
+    return merge(left, right)
 }
 
-func main() {
-    // Example: [4,2,1,3] -> [1,2,3,4]
+func merge(l1, l2 *ListNode) *ListNode {
+    dummy := &ListNode{}
+    current := dummy
+
+    for l1 != nil && l2 != nil {
+        if l1.Val < l2.Val {
+            current.Next = l1
+            l1 = l1.Next
+        } else {
+            current.Next = l2
+            l2 = l2.Next
+        }
+        current = current.Next
+    }
+
+    if l1 != nil {
+        current.Next = l1
+    } else {
+        current.Next = l2
+    }
+
+    return dummy.Next
 }`,
     testCode: `package main
 

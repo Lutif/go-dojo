@@ -1724,31 +1724,74 @@ O1
 
 import (
 	"fmt"
+	"sync"
 )
 
 // H2OBuilder coordinates hydrogen and oxygen atoms to form molecules
 type H2OBuilder struct {
-	// TODO: Add synchronization primitives
+	mu      sync.Mutex
+	hCond   *sync.Cond
+	oCond   *sync.Cond
+	hCount  int
+	oCount  int
 }
 
 // NewH2OBuilder creates a builder for H2O molecules
 func NewH2OBuilder() *H2OBuilder {
-	// TODO: Initialize synchronization primitives
-	return &H2OBuilder{}
+	hb := &H2OBuilder{
+		hCount: 0,
+		oCount: 0,
+	}
+	hb.hCond = sync.NewCond(&hb.mu)
+	hb.oCond = sync.NewCond(&hb.mu)
+	return hb
 }
 
 // Hydrogen is called by hydrogen atoms
 func (hb *H2OBuilder) Hydrogen() {
-	// TODO: Ensure 2 H atoms wait for 1 O atom
-	// TODO: Form molecule when 2H + 1O are ready
+	hb.mu.Lock()
+	defer hb.mu.Unlock()
+
+	hb.hCount++
+
+	// Wait until we have 2 H and 1 O
+	for hb.hCount < 2 || hb.oCount < 1 {
+		hb.hCond.Wait()
+	}
+
 	fmt.Println("H")
+	hb.hCount--
+
+	if hb.hCount == 1 && hb.oCount == 1 {
+		// Signal last H and the O
+		hb.hCond.Signal()
+		hb.oCond.Signal()
+	}
 }
 
 // Oxygen is called by oxygen atoms
 func (hb *H2OBuilder) Oxygen() {
-	// TODO: Ensure 1 O atom waits for 2 H atoms
-	// TODO: Form molecule when 1O + 2H are ready
+	hb.mu.Lock()
+	defer hb.mu.Unlock()
+
+	hb.oCount++
+
+	// Wait until we have 2 H
+	for hb.hCount < 2 {
+		hb.oCond.Wait()
+	}
+
 	fmt.Println("O")
+	hb.oCount--
+	hb.hCount -= 2
+
+	// Wake waiting H atoms if we have enough atoms for another molecule
+	if hb.hCount > 0 && hb.oCount > 0 {
+		hb.hCond.Broadcast()
+	}
+	if hb.hCount >= 2 && hb.oCount > 0 {
+		hb.oCond.Signal()
+	}
 }`,
     testCode: `package main
 
@@ -2205,37 +2248,84 @@ T1.0s: Allow() -> OK (1 new token generated)
 
 import (
 	"fmt"
+	"sync"
+	"time"
 )
 
 // TokenBucket rate limits operations using token bucket algorithm
 type TokenBucket struct {
-	// TODO: Add fields for capacity, rate, current tokens, and timing
+	mu       sync.Mutex
+	capacity int
+	tokens   float64
+	rate     int
+	ticker   *time.Ticker
+	done     chan struct{}
 }
 
 // NewTokenBucket creates a token bucket with capacity C and rate R tokens/sec
 func NewTokenBucket(capacity int, rate int) *TokenBucket {
-	// TODO: Initialize bucket with given capacity and rate
-	// TODO: Start background goroutine to generate tokens
-	return &TokenBucket{}
+	tb := &TokenBucket{
+		capacity: capacity,
+		tokens:   float64(capacity),
+		rate:     rate,
+		done:     make(chan struct{}),
+	}
+
+	// Start background goroutine to generate tokens
+	tb.ticker = time.NewTicker(time.Second / time.Duration(rate))
+	go tb.generateTokens()
+
+	return tb
+}
+
+// generateTokens adds tokens at specified rate
+func (tb *TokenBucket) generateTokens() {
+	for {
+		select {
+		case <-tb.ticker.C:
+			tb.mu.Lock()
+			tb.tokens = min(float64(tb.capacity), tb.tokens+1.0)
+			tb.mu.Unlock()
+		case <-tb.done:
+			return
+		}
+	}
 }
 
 // Allow blocks until a token is available, then consumes it
 func (tb *TokenBucket) Allow() bool {
-	// TODO: Try to consume a token
-	// TODO: Block if no tokens available
-	// TODO: Wait for next token generation
+	tb.mu.Lock()
+	defer tb.mu.Unlock()
+
+	// Wait until token is available
+	for tb.tokens < 1.0 {
+		tb.mu.Unlock()
+		time.Sleep(10 * time.Millisecond)
+		tb.mu.Lock()
+	}
+
+	tb.tokens--
 	return true
 }
 
 // AvailableTokens returns current number of available tokens
 func (tb *TokenBucket) AvailableTokens() int {
-	// TODO: Return tokens count in thread-safe manner
-	return 0
+	tb.mu.Lock()
+	defer tb.mu.Unlock()
+	return int(tb.tokens)
 }
 
-// Stop closes the token bucket (for cleanup)
+// Stop closes the token bucket
 func (tb *TokenBucket) Stop() {
-	// TODO: Stop token generation
+	tb.ticker.Stop()
+	close(tb.done)
+}
+
+func min(a, b float64) float64 {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -2461,39 +2551,90 @@ C2: Dequeue() -> 2
 
 import (
 	"fmt"
+	"sync"
+	"errors"
 )
 
 // BoundedQueue is a thread-safe queue with fixed capacity
 type BoundedQueue struct {
-	// TODO: Add fields for queue storage, capacity, and synchronization
+	mu       sync.Mutex
+	notFull  *sync.Cond
+	notEmpty *sync.Cond
+	items    []interface{}
+	head     int
+	tail     int
+	size     int
+	capacity int
+	closed   bool
 }
 
 // NewBoundedQueue creates a queue with given capacity
 func NewBoundedQueue(capacity int) *BoundedQueue {
-	// TODO: Initialize queue
-	return &BoundedQueue{}
+	q := &BoundedQueue{
+		items:    make([]interface{}, capacity),
+		capacity: capacity,
+		head:     0,
+		tail:     0,
+		size:     0,
+		closed:   false,
+	}
+	q.notFull = sync.NewCond(&q.mu)
+	q.notEmpty = sync.NewCond(&q.mu)
+	return q
 }
 
 // Enqueue adds an item to the queue (blocks if full)
 func (q *BoundedQueue) Enqueue(item interface{}) error {
-	// TODO: Add item to queue
-	// TODO: Block if queue is full
-	// TODO: Signal waiting consumers
+	q.mu.Lock()
+	defer q.mu.Unlock()
+
+	// Wait until queue is not full
+	for q.size == q.capacity && !q.closed {
+		q.notFull.Wait()
+	}
+
+	if q.closed {
+		return errors.New("queue closed")
+	}
+
+	q.items[q.tail] = item
+	q.tail = (q.tail + 1) % q.capacity
+	q.size++
+
+	q.notEmpty.Signal()
 	return nil
 }
 
 // Dequeue removes and returns an item (blocks if empty)
 func (q *BoundedQueue) Dequeue() (interface{}, error) {
-	// TODO: Remove item from queue
-	// TODO: Block if queue is empty
-	// TODO: Signal waiting producers
-	return nil, nil
+	q.mu.Lock()
+	defer q.mu.Unlock()
+
+	// Wait until queue is not empty
+	for q.size == 0 && !q.closed {
+		q.notEmpty.Wait()
+	}
+
+	if q.size == 0 {
+		return nil, errors.New("queue empty")
+	}
+
+	item := q.items[q.head]
+	q.head = (q.head + 1) % q.capacity
+	q.size--
+
+	q.notFull.Signal()
+	return item, nil
 }
 
 // Close signals that no more items will be added
 func (q *BoundedQueue) Close() error {
-	// TODO: Mark as closed
-	// TODO: Wake all waiting consumers
+	q.mu.Lock()
+	defer q.mu.Unlock()
+
+	q.closed = true
+	q.notEmpty.Broadcast()
+	q.notFull.Broadcast()
 	return nil
 }`,
     testCode: `package main
@@ -3159,15 +3300,58 @@ type LockRequest struct {
 
 // DetectDeadlock checks if there's a cycle in lock dependency graph
 func DetectDeadlock(requests []LockRequest) bool {
-	// TODO: Build lock dependency graph
-	// TODO: Use DFS to detect cycles
-	// TODO: Return true if cycle found, false otherwise
+	// Build wait-for graph: lock -> locks that depend on it
+	graph := make(map[string][]string)
+	lockToHolder := make(map[string]int) // which goroutine holds each lock
+
+	// First pass: record who holds what
+	for _, req := range requests {
+		for _, lock := range req.HeldLocks {
+			lockToHolder[lock] = req.GoroutineID
+		}
+	}
+
+	// Build graph: if G1 holds A and waits for B, add edge A -> B
+	for _, req := range requests {
+		if req.WaitingFor != "" {
+			for _, held := range req.HeldLocks {
+				graph[held] = append(graph[held], req.WaitingFor)
+			}
+		}
+	}
+
+	// Cycle detection using DFS
+	visited := make(map[string]bool)
+	recStack := make(map[string]bool)
+
+	for lock := range graph {
+		if !visited[lock] {
+			if dfs(graph, lock, visited, recStack) {
+				return true
+			}
+		}
+	}
+
 	return false
 }
 
-// Helper function for DFS
+// Helper function for DFS cycle detection
 func dfs(graph map[string][]string, node string, visited map[string]bool, recStack map[string]bool) bool {
-	// TODO: Implement DFS cycle detection
+	visited[node] = true
+	recStack[node] = true
+
+	for _, neighbor := range graph[node] {
+		if !visited[neighbor] {
+			if dfs(graph, neighbor, visited, recStack) {
+				return true
+			}
+		} else if recStack[neighbor] {
+			// Back edge found (cycle)
+			return true
+		}
+	}
+
+	recStack[node] = false
 	return false
 }`,
     testCode: `package main

@@ -36,12 +36,36 @@ Output: 9
 - All same height: returns 0`,
     code: `package main
 
-// Trap calculates how much rainwater can be trapped.
-// Uses two-pointer approach to find water levels at each position.
+// Trap calculates rainwater trapped using two pointers.
+// Time: O(n), Space: O(1)
 func Trap(height []int) int {
-	// TODO: Use two pointers (left and right) with tracking of max heights
-	// Water trapped at position = min(maxLeft, maxRight) - height[i]
-	return 0
+	if len(height) < 3 {
+		return 0
+	}
+
+	left, right := 0, len(height)-1
+	leftMax, rightMax := 0, 0
+	water := 0
+
+	for left < right {
+		if height[left] < height[right] {
+			if height[left] >= leftMax {
+				leftMax = height[left]
+			} else {
+				water += leftMax - height[left]
+			}
+			left++
+		} else {
+			if height[right] >= rightMax {
+				rightMax = height[right]
+			} else {
+				water += rightMax - height[right]
+			}
+			right--
+		}
+	}
+
+	return water
 }
 `,
     testCode: `package main
@@ -188,13 +212,35 @@ Output: 1
 **Note:** This version adds constraints on duplicate heights and requires returning indices in addition to area.`,
     code: `package main
 
-// ContainerWithMostWater finds the two lines that form a container with max area.
-// Returns (maxArea, leftIndex, rightIndex)
+// ContainerWithMostWater finds maximum area between two lines.
+// Time: O(n), Space: O(1)
 func ContainerWithMostWater(height []int) (int, int, int) {
-	// TODO: Use two pointers from left and right
-	// Area = min(height[left], height[right]) * (right - left)
-	// Always move the pointer with smaller height
-	return 0, 0, 0
+	left, right := 0, len(height)-1
+	maxArea := 0
+	resultI, resultJ := 0, 0
+
+	for left < right {
+		width := right - left
+		h := height[left]
+		if height[right] < h {
+			h = height[right]
+		}
+		area := width * h
+
+		if area > maxArea {
+			maxArea = area
+			resultI = left
+			resultJ = right
+		}
+
+		if height[left] < height[right] {
+			left++
+		} else {
+			right--
+		}
+	}
+
+	return maxArea, resultI, resultJ
 }
 `,
     testCode: `package main
@@ -493,17 +539,27 @@ Output: [1,2]
 - -200 <= x <= 200`,
     code: `package main
 
-type ListNode struct {
-	Val  int
-	Next *ListNode
-}
-
-// PartitionList partitions list so all values < x come before >= x.
+// PartitionList partitions list by value x using two separate chains.
+// Time: O(n), Space: O(1)
 func PartitionList(head *ListNode, x int) *ListNode {
-	// TODO: Use two pointers to maintain two separate chains
-	// Connect smaller values chain to greater values chain
-	// Handle nil cases carefully
-	return head
+	lessHead := &ListNode{Val: 0}    // dummy for values < x
+	greaterHead := &ListNode{Val: 0} // dummy for values >= x
+	less, greater := lessHead, greaterHead
+
+	for curr := head; curr != nil; curr = curr.Next {
+		if curr.Val < x {
+			less.Next = curr
+			less = less.Next
+		} else {
+			greater.Next = curr
+			greater = greater.Next
+		}
+	}
+
+	greater.Next = nil // important: terminate the greater chain
+	less.Next = greaterHead.Next
+
+	return lessHead.Next
 }
 `,
     testCode: `package main
@@ -672,13 +728,27 @@ Output: 7, nums = [0,0,1,1,2,3,3]
 - nums is sorted in non-decreasing order`,
     code: `package main
 
-// RemoveDuplicatesII removes duplicates in-place, keeping at most 2 of each.
-// Returns (new length, removed count)
+// RemoveDuplicatesII removes duplicates keeping at most 2 of each element.
+// Time: O(n), Space: O(1)
 func RemoveDuplicatesII(nums []int) (int, int) {
-	// TODO: Use two pointers to track position and scan
-	// Allow at most 2 consecutive equal elements
-	// Track how many were removed
-	return len(nums), 0
+	if len(nums) <= 2 {
+		return len(nums), 0
+	}
+
+	pos := 2 // Start from position 2 since first 2 elements are always valid
+	removed := 0
+
+	for i := 2; i < len(nums); i++ {
+		// Check if we can add nums[i] (at most 2 of each)
+		if nums[i] != nums[pos-2] {
+			nums[pos] = nums[i]
+			pos++
+		} else {
+			removed++
+		}
+	}
+
+	return pos, removed
 }
 `,
     testCode: `package main
@@ -987,13 +1057,32 @@ Output: "wke", length = 3
 - s consists of English letters, digits, symbols and spaces`,
     code: `package main
 
-// LongestSubstringNonRepeating finds longest substring without repeating chars.
-// Returns (substring, length, start index)
+// LongestSubstringNonRepeating finds longest substring without repeating.
+// Time: O(n), Space: O(min(m, n)) where m is charset size
 func LongestSubstringNonRepeating(s string) (string, int, int) {
-	// TODO: Use sliding window with two pointers
-	// Track character positions in a map
-	// When duplicate found, move left pointer
-	return "", 0, 0
+	if len(s) == 0 {
+		return "", 0, 0
+	}
+
+	charIndex := make(map[rune]int)
+	maxLen := 0
+	start := 0
+	maxStart := 0
+
+	for i, char := range s {
+		if lastIndex, exists := charIndex[char]; exists && lastIndex >= start {
+			start = lastIndex + 1
+		}
+
+		charIndex[char] = i
+
+		if i-start+1 > maxLen {
+			maxLen = i - start + 1
+			maxStart = start
+		}
+	}
+
+	return s[maxStart : maxStart+maxLen], maxLen, maxStart
 }
 `,
     testCode: `package main
@@ -1307,13 +1396,58 @@ Output: ""
     code: `package main
 
 // MinWindowSubstring finds minimum window containing all chars from t.
-// Returns (substring, start index, end index)
+// Time: O(m + n), Space: O(1) for limited charset
 func MinWindowSubstring(s, t string) (string, int, int) {
-	// TODO: Use sliding window with two pointers
-	// Track character counts needed from t
-	// Expand right pointer to find valid window
-	// Contract left pointer to minimize window
-	return "", -1, -1
+	if len(s) < len(t) {
+		return "", -1, -1
+	}
+
+	dictT := make(map[rune]int)
+	for _, char := range t {
+		dictT[char]++
+	}
+
+	required := len(dictT)
+	formed := 0
+	windowCounts := make(map[rune]int)
+
+	left, right := 0, 0
+	minLen := len(s) + 1
+	minStart, minEnd := -1, -1
+
+	for right < len(s) {
+		char := rune(s[right])
+		windowCounts[char]++
+
+		if count, ok := dictT[char]; ok && windowCounts[char] == count {
+			formed++
+		}
+
+		for left <= right && formed == required {
+			char := rune(s[left])
+
+			if right-left+1 < minLen {
+				minLen = right - left + 1
+				minStart = left
+				minEnd = right
+			}
+
+			windowCounts[char]--
+			if count, ok := dictT[char]; ok && windowCounts[char] < count {
+				formed--
+			}
+
+			left++
+		}
+
+		right++
+	}
+
+	if minStart == -1 {
+		return "", -1, -1
+	}
+
+	return s[minStart : minEnd+1], minStart, minEnd
 }
 `,
     testCode: `package main
@@ -1475,12 +1609,35 @@ Explanation: [3] and [1,2]
     code: `package main
 
 // SubarraysSum counts subarrays with sum equals k.
-// Returns (count, ranges) where ranges contains (start, end) of each subarray
+// Time: O(n), Space: O(n)
 func SubarraysSum(nums []int, k int) (int, [][]int) {
-	// TODO: Use prefix sum and hash map
-	// For each prefix sum, check if (prefixSum - k) exists
-	// Track indices of found subarrays
-	return 0, nil
+	prefixMap := make(map[int]int)
+	prefixMap[0] = 1 // base case
+	count := 0
+	var ranges [][]int
+	prefixSum := 0
+
+	for i, num := range nums {
+		prefixSum += num
+
+		if val, ok := prefixMap[prefixSum-k]; ok {
+			count += val
+			// Find all starting positions
+			for j := 0; j < i; j++ {
+				sum := 0
+				for l := j; l <= i; l++ {
+					sum += nums[l]
+				}
+				if sum == k {
+					ranges = append(ranges, []int{j, i})
+				}
+			}
+		}
+
+		prefixMap[prefixSum]++
+	}
+
+	return count, ranges
 }
 `,
     testCode: `package main
@@ -1619,12 +1776,35 @@ Output: 1, indices (0, 1)
     code: `package main
 
 // MaxAreaSkyscrapers finds max area between two buildings.
-// Returns (maxArea, leftIndex, rightIndex, width)
+// Time: O(n), Space: O(1)
 func MaxAreaSkyscrapers(buildings []int) (int, int, int, int) {
-	// TODO: Use two pointers from both ends
-	// Area = min(left height, right height) * width
-	// Move pointer with smaller height to find larger areas
-	return 0, 0, 0, 0
+	left, right := 0, len(buildings)-1
+	maxArea := 0
+	resultI, resultJ := 0, 0
+
+	for left < right {
+		width := right - left
+		h := buildings[left]
+		if buildings[right] < h {
+			h = buildings[right]
+		}
+		area := width * h
+
+		if area > maxArea {
+			maxArea = area
+			resultI = left
+			resultJ = right
+		}
+
+		if buildings[left] < buildings[right] {
+			left++
+		} else {
+			right--
+		}
+	}
+
+	width := resultJ - resultI
+	return maxArea, resultI, resultJ, width
 }
 `,
     testCode: `package main
@@ -1765,18 +1945,38 @@ Output: [[2,3]]
 - end[i] < start[i+1] (within same list)`,
     code: `package main
 
-// Interval represents a closed interval [start, end]
-type Interval struct {
-	Start int
-	End   int
-}
-
-// IntervalIntersections finds intersections of two interval lists.
+// IntervalIntersections finds all intersecting intervals from two lists.
+// Time: O(m + n), Space: O(1) excluding output
 func IntervalIntersections(first, second []Interval) []Interval {
-	// TODO: Use two pointers, one for each list
-	// Intersection exists if start1 <= end2 AND start2 <= end1
-	// Intersection interval is [max(start1, start2), min(end1, end2)]
-	return nil
+	var result []Interval
+	i, j := 0, 0
+
+	for i < len(first) && j < len(second) {
+		// Find intersection
+		start := first[i].Start
+		if second[j].Start > start {
+			start = second[j].Start
+		}
+
+		end := first[i].End
+		if second[j].End < end {
+			end = second[j].End
+		}
+
+		// If valid intersection
+		if start <= end {
+			result = append(result, Interval{start, end})
+		}
+
+		// Move pointer with smaller end
+		if first[i].End < second[j].End {
+			i++
+		} else {
+			j++
+		}
+	}
+
+	return result
 }
 `,
     testCode: `package main
@@ -1923,12 +2123,31 @@ Explanation: merged = [1,2,3,4], median = (2+3)/2 = 2.5
     code: `package main
 
 // MedianSortedArrays finds median of two sorted arrays.
-// Returns (median value, isSingleValue, lowValue, highValue)
+// Time: O(m + n), Space: O(1)
 func MedianSortedArrays(nums1, nums2 []int) (float64, bool, int, int) {
-	// TODO: Use two pointers to traverse both arrays
-	// Keep track of previous and current elements
-	// Calculate median based on total length
-	return 0, false, 0, 0
+	i, j := 0, 0
+	var prev, curr int
+	total := len(nums1) + len(nums2)
+
+	// Merge until middle
+	for k := 0; k <= total/2; k++ {
+		prev = curr
+
+		if i < len(nums1) && (j >= len(nums2) || nums1[i] < nums2[j]) {
+			curr = nums1[i]
+			i++
+		} else {
+			curr = nums2[j]
+			j++
+		}
+	}
+
+	if total%2 == 1 {
+		return float64(curr), true, curr, curr
+	}
+
+	median := float64(prev+curr) / 2.0
+	return median, false, prev, curr
 }
 `,
     testCode: `package main
@@ -2068,14 +2287,42 @@ Output: [4,9,9,49,121]
 - nums is sorted in non-decreasing order`,
     code: `package main
 
-// SortedSquares returns array of squares sorted in non-decreasing order.
-// Returns (result array, maxSquare, minSquare, negCount)
+// SortedSquares returns sorted squares using two pointers.
+// Time: O(n), Space: O(1) excluding output
 func SortedSquares(nums []int) ([]int, int, int, int) {
-	// TODO: Use two pointers from both ends
-	// Largest squares come from ends (most negative or most positive)
-	// Fill result array from right to left
-	// Track statistics as you go
-	return nil, 0, 0, 0
+	result := make([]int, len(nums))
+	left, right := 0, len(nums)-1
+	maxSq, minSq := 0, int(^uint(0) >> 1) // min int value
+	negCount := 0
+
+	// Count negatives for stat
+	for _, num := range nums {
+		if num < 0 {
+			negCount++
+		}
+	}
+
+	// Fill result from right to left
+	for i := len(nums) - 1; i >= 0; i-- {
+		if nums[left]*nums[left] > nums[right]*nums[right] {
+			sq := nums[left] * nums[left]
+			result[i] = sq
+			left++
+		} else {
+			sq := nums[right] * nums[right]
+			result[i] = sq
+			right--
+		}
+
+		if result[i] > maxSq {
+			maxSq = result[i]
+		}
+		if result[i] < minSq {
+			minSq = result[i]
+		}
+	}
+
+	return result, maxSq, minSq, negCount
 }
 `,
     testCode: `package main
@@ -2228,14 +2475,41 @@ Output: [0]
 **Note:** The relative order within each parity group need not be preserved.`,
     code: `package main
 
-// SortArrayByParity rearranges array: evens first, then odds.
-// Returns (result array, evenCount, partitionIndex, swapCount)
+// SortArrayByParity partitions array with two pointers.
+// Time: O(n), Space: O(1)
 func SortArrayByParity(nums []int) ([]int, int, int, int) {
-	// TODO: Use two pointers from both ends
-	// Left pointer moves right to find odd numbers
-	// Right pointer moves left to find even numbers
-	// Swap when found, tracking operations
-	return nums, 0, 0, 0
+	left, right := 0, len(nums)-1
+	swapCount := 0
+
+	for left < right {
+		// Find odd on left
+		for left < right && nums[left]%2 == 0 {
+			left++
+		}
+		// Find even on right
+		for left < right && nums[right]%2 == 1 {
+			right--
+		}
+		// Swap
+		if left < right {
+			nums[left], nums[right] = nums[right], nums[left]
+			swapCount++
+			left++
+			right--
+		}
+	}
+
+	// Count evens
+	evenCount := 0
+	for i := 0; i < len(nums); i++ {
+		if nums[i]%2 == 0 {
+			evenCount++
+		} else {
+			break
+		}
+	}
+
+	return nums, evenCount, evenCount, swapCount
 }
 `,
     testCode: `package main

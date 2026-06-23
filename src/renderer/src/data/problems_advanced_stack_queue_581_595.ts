@@ -196,28 +196,68 @@ Output: 0
 - matrix[i][j] is '0' or '1'`,
     code: `package main
 
-import "fmt"
-
-// MaximalRectangle finds the largest rectangle containing only 1's in a binary matrix.
-// Build histograms row by row and apply largest rectangle algorithm.
 func MaximalRectangle(matrix [][]string) int {
 	if len(matrix) == 0 {
 		return 0
 	}
-	// TODO: Build height array row by row
-	// For each row, update heights: increment if current cell is '1', reset to 0 if '0'
-	// Apply largest rectangle in histogram algorithm to each row
-	return 0
+
+	cols := len(matrix[0])
+	heights := make([]int, cols)
+	maxArea := 0
+
+	for i := 0; i < len(matrix); i++ {
+		for j := 0; j < cols; j++ {
+			if matrix[i][j] == "1" {
+				heights[j]++
+			} else {
+				heights[j] = 0
+			}
+		}
+		area := largestRectangleAreaHelper(heights)
+		if area > maxArea {
+			maxArea = area
+		}
+	}
+
+	return maxArea
 }
 
-func main() {
-	matrix := [][]string{
-		{"1", "0", "1", "0", "0"},
-		{"1", "0", "1", "1", "1"},
-		{"1", "1", "1", "1", "1"},
-		{"1", "0", "0", "1", "0"},
+func largestRectangleAreaHelper(heights []int) int {
+	stack := []int{}
+	maxArea := 0
+
+	for i := 0; i < len(heights); i++ {
+		for len(stack) > 0 && heights[stack[len(stack)-1]] > heights[i] {
+			h := heights[stack[len(stack)-1]]
+			stack = stack[:len(stack)-1]
+
+			width := i
+			if len(stack) > 0 {
+				width = i - stack[len(stack)-1] - 1
+			}
+			area := h * width
+			if area > maxArea {
+				maxArea = area
+			}
+		}
+		stack = append(stack, i)
 	}
-	fmt.Println(MaximalRectangle(matrix)) // Expected: 6
+
+	for len(stack) > 0 {
+		h := heights[stack[len(stack)-1]]
+		stack = stack[:len(stack)-1]
+
+		width := len(heights)
+		if len(stack) > 0 {
+			width = len(heights) - stack[len(stack)-1] - 1
+		}
+		area := h * width
+		if area > maxArea {
+			maxArea = area
+		}
+	}
+
+	return maxArea
 }`,
     testCode: `package main
 
@@ -2128,20 +2168,65 @@ Output: [1]
 - 1 <= k <= nums.length`,
     code: `package main
 
-import "fmt"
-
-// MaxSlidingWindow finds maximum in each sliding window using deque.
-func MaxSlidingWindow(nums []int, k int) []int {
-	// TODO: Use deque (double-ended queue) to track indices
-	// Maintain indices in decreasing order of their values
-	// Remove indices outside current window
-	// Add result from deque front for each window
-	return []int{}
+type Deque struct {
+	items []int
 }
 
-func main() {
-	fmt.Println(MaxSlidingWindow([]int{1, 3, -1, -3, 5, 3, 6, 7}, 3)) // Expected: [3,3,5,5,6,7]
-	fmt.Println(MaxSlidingWindow([]int{1}, 1))                         // Expected: [1]
+func (d *Deque) PushBack(val int) {
+	d.items = append(d.items, val)
+}
+
+func (d *Deque) PopBack() {
+	if len(d.items) > 0 {
+		d.items = d.items[:len(d.items)-1]
+	}
+}
+
+func (d *Deque) PopFront() {
+	if len(d.items) > 0 {
+		d.items = d.items[1:]
+	}
+}
+
+func (d *Deque) Front() int {
+	if len(d.items) > 0 {
+		return d.items[0]
+	}
+	return 0
+}
+
+func (d *Deque) Empty() bool {
+	return len(d.items) == 0
+}
+
+func MaxSlidingWindow(nums []int, k int) []int {
+	if len(nums) == 0 || k == 0 {
+		return []int{}
+	}
+
+	deque := &Deque{}
+	result := []int{}
+
+	for i := 0; i < len(nums); i++ {
+		// Remove elements outside window
+		if !deque.Empty() && deque.Front() < i-k+1 {
+			deque.PopFront()
+		}
+
+		// Remove elements smaller than current from back
+		for !deque.Empty() && nums[deque.items[len(deque.items)-1]] < nums[i] {
+			deque.PopBack()
+		}
+
+		deque.PushBack(i)
+
+		// Add max when window is complete
+		if i >= k-1 {
+			result = append(result, nums[deque.Front()])
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 

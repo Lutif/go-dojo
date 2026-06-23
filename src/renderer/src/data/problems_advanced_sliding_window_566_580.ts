@@ -458,20 +458,100 @@ Output: 5
 - target is a valid configuration reachable from board`,
     code: `package main
 
+import "fmt"
+
 func slidingPuzzle(board [][]int, target [][]int) int {
-	// TODO: Find minimum moves to transform board to target
-	// Use BFS with state representation and visited set
-	// Each state is a configuration of the board
-	// Explore neighbors by swapping empty space with adjacent tiles
-	// Return minimum moves when target is reached
-	// Time: O(8!), Space: O(8!)
-	return 0
+	start := boardToString(board)
+	end := boardToString(target)
+
+	if start == end {
+		return 0
+	}
+
+	queue := []string{start}
+	visited := make(map[string]bool)
+	visited[start] = true
+
+	moves := 0
+
+	for len(queue) > 0 {
+		size := len(queue)
+
+		for i := 0; i < size; i++ {
+			current := queue[0]
+			queue = queue[1:]
+
+			if current == end {
+				return moves
+			}
+
+			neighbors := getNeighbors(current)
+			for _, neighbor := range neighbors {
+				if !visited[neighbor] {
+					visited[neighbor] = true
+					queue = append(queue, neighbor)
+				}
+			}
+		}
+
+		moves++
+	}
+
+	return -1
 }
 
-func main() {
-	board := [][]int{{1, 2, 3}, {4, 0, 5}, {7, 8, 6}}
-	target := [][]int{{1, 2, 3}, {4, 5, 0}, {7, 8, 6}}
-	println(slidingPuzzle(board, target))  // Expected: 1
+func boardToString(board [][]int) string {
+	s := ""
+	for i := 0; i < 3; i++ {
+		for j := 0; j < 3; j++ {
+			s += fmt.Sprintf("%d", board[i][j])
+		}
+	}
+	return s
+}
+
+func stringToBoard(s string) [][]int {
+	board := make([][]int, 3)
+	for i := 0; i < 3; i++ {
+		board[i] = make([]int, 3)
+		for j := 0; j < 3; j++ {
+			board[i][j] = int(s[i*3+j] - '0')
+		}
+	}
+	return board
+}
+
+func getNeighbors(state string) []string {
+	board := stringToBoard(state)
+	neighbors := []string{}
+
+	// Find 0 position
+	var zeroRow, zeroCol int
+	for i := 0; i < 3; i++ {
+		for j := 0; j < 3; j++ {
+			if board[i][j] == 0 {
+				zeroRow, zeroCol = i, j
+				break
+			}
+		}
+	}
+
+	// Try all four directions
+	directions := [][]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
+	for _, dir := range directions {
+		newRow := zeroRow + dir[0]
+		newCol := zeroCol + dir[1]
+
+		if newRow >= 0 && newRow < 3 && newCol >= 0 && newCol < 3 {
+			// Swap and create new state
+			board[zeroRow][zeroCol], board[newRow][newCol] = board[newRow][newCol], board[zeroRow][zeroCol]
+			neighbors = append(neighbors, boardToString(board))
+			// Swap back
+			board[zeroRow][zeroCol], board[newRow][newCol] = board[newRow][newCol], board[zeroRow][zeroCol]
+		}
+	}
+
+	return neighbors
 }`,
     testCode: `package main
 
@@ -1657,21 +1737,89 @@ Medians: 1, -1, -1, 3, 5, 6
 - -10^4 <= nums[i] <= 10^4`,
     code: `package main
 
-func medianSlidingWindow(nums []int, k int) []float64 {
-	// TODO: Find median of each window of size k
-	// Use two heaps: max heap for smaller half, min heap for larger half
-	// For each new element, add to appropriate heap
-	// Remove elements leaving the window
-	// Calculate median based on k (odd/even)
-	// Time: O(n log k), Space: O(k)
-	return []float64{}
+import "container/heap"
+
+type minHeap []int
+func (h minHeap) Len() int           { return len(h) }
+func (h minHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h minHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *minHeap) Push(x interface{}) { *h = append(*h, x.(int)) }
+func (h *minHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
 }
 
-func main() {
-	result := medianSlidingWindow([]int{1, 3, -1, -3, 5, 3, 6, 7}, 3)
-	for _, v := range result {
-		println(v)
+type maxHeap []int
+func (h maxHeap) Len() int           { return len(h) }
+func (h maxHeap) Less(i, j int) bool { return h[i] > h[j] }
+func (h maxHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *maxHeap) Push(x interface{}) { *h = append(*h, x.(int)) }
+func (h *maxHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func medianSlidingWindow(nums []int, k int) []float64 {
+	result := []float64{}
+	small := &maxHeap{} // max heap for smaller half
+	large := &minHeap{} // min heap for larger half
+	removed := make(map[int]int)
+
+	for i := 0; i < len(nums); i++ {
+		// Add new element
+		if small.Len() == 0 || nums[i] <= (*small)[0] {
+			heap.Push(small, nums[i])
+		} else {
+			heap.Push(large, nums[i])
+		}
+
+		// Balance heaps
+		if small.Len() > large.Len()+1 {
+			heap.Push(large, heap.Pop(small))
+		} else if large.Len() > small.Len() {
+			heap.Push(small, heap.Pop(large))
+		}
+
+		// Remove element outside window
+		if i >= k {
+			toRemove := nums[i-k]
+			removed[toRemove]++
+
+			// Lazy deletion: mark as removed
+			for small.Len() > 0 && removed[(*small)[0]] > 0 {
+				removed[(*small)[0]]--
+				heap.Pop(small)
+			}
+			for large.Len() > 0 && removed[(*large)[0]] > 0 {
+				removed[(*large)[0]]--
+				heap.Pop(large)
+			}
+
+			// Rebalance
+			if small.Len() > large.Len()+1 {
+				heap.Push(large, heap.Pop(small))
+			} else if large.Len() > small.Len() {
+				heap.Push(small, heap.Pop(large))
+			}
+		}
+
+		// Get median
+		if i >= k-1 {
+			if k%2 == 1 {
+				result = append(result, float64((*small)[0]))
+			} else {
+				result = append(result, float64((*small)[0]+(*large)[0])/2.0)
+			}
+		}
 	}
+
+	return result
 }`,
     testCode: `package main
 

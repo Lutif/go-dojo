@@ -41,15 +41,24 @@ Output: ["1","2","Fizz","4","Buzz","Fizz","7","8","Fizz","Buzz","11","Fizz","13"
     `.trim(),
     code: `package main
 
-func fizzBuzz(n int) []string {
-    // TODO: Return FizzBuzz sequence from 1 to n
-    // Check divisibility by 3 and 5
-    return []string{}
-}
+import "strconv"
 
-func main() {
-    result := fizzBuzz(15)
-    println(result)
+func fizzBuzz(n int) []string {
+    result := make([]string, n)
+
+    for i := 1; i <= n; i++ {
+        if i%15 == 0 {
+            result[i-1] = "FizzBuzz"
+        } else if i%3 == 0 {
+            result[i-1] = "Fizz"
+        } else if i%5 == 0 {
+            result[i-1] = "Buzz"
+        } else {
+            result[i-1] = strconv.Itoa(i)
+        }
+    }
+
+    return result
 }`,
     testCode: `package main
 
@@ -153,13 +162,26 @@ Explanation: Reads 01 from right to left. Therefore it is not a palindrome.
     code: `package main
 
 func isPalindrome(x int) bool {
-    // TODO: Check if integer x is a palindrome
-    // Consider negative numbers and trailing zeros
-    return false
-}
+    // Negative numbers are not palindromes
+    if x < 0 {
+        return false
+    }
 
-func main() {
-    println(isPalindrome(121))
+    // Numbers ending with 0 (except 0 itself) are not palindromes
+    if x != 0 && x%10 == 0 {
+        return false
+    }
+
+    // Reverse half of the number and compare
+    reversed := 0
+    for x > reversed {
+        reversed = reversed*10 + x%10
+        x /= 10
+    }
+
+    // For even length: x == reversed
+    // For odd length: x == reversed/10 (middle digit doesn't need to match itself)
+    return x == reversed || x == reversed/10
 }`,
     testCode: `package main
 
@@ -386,13 +408,27 @@ type ListNode struct {
 }
 
 func mergeTwoLists(list1 *ListNode, list2 *ListNode) *ListNode {
-    // TODO: Merge two sorted linked lists
-    // Use two pointers to compare and connect nodes
-    return nil
-}
+    dummy := &ListNode{Val: 0}
+    current := dummy
 
-func main() {
-    // Test case
+    for list1 != nil && list2 != nil {
+        if list1.Val <= list2.Val {
+            current.Next = list1
+            list1 = list1.Next
+        } else {
+            current.Next = list2
+            list2 = list2.Next
+        }
+        current = current.Next
+    }
+
+    if list1 != nil {
+        current.Next = list1
+    } else {
+        current.Next = list2
+    }
+
+    return dummy.Next
 }`,
     testCode: `package main
 
@@ -943,13 +979,34 @@ Explanation: M = 1000, CM = 900, XC = 90 and IV = 4.
     code: `package main
 
 func romanToInt(s string) int {
-    // TODO: Convert Roman numeral string to integer
-    // Handle subtractive cases (IV, IX, XL, XC, CD, CM)
-    return 0
-}
+    romanValues := map[rune]int{
+        'I': 1,
+        'V': 5,
+        'X': 10,
+        'L': 50,
+        'C': 100,
+        'D': 500,
+        'M': 1000,
+    }
 
-func main() {
-    println(romanToInt("MCMXCIV"))
+    result := 0
+    prevValue := 0
+
+    // Iterate from right to left
+    for i := len(s) - 1; i >= 0; i-- {
+        value := romanValues[rune(s[i])]
+
+        // If current value is less than previous, subtract it (subtractive case)
+        if value < prevValue {
+            result -= value
+        } else {
+            result += value
+        }
+
+        prevValue = value
+    }
+
+    return result
 }`,
     testCode: `package main
 
@@ -1056,13 +1113,20 @@ Output: -1
     code: `package main
 
 func firstUniqChar(s string) int {
-    // TODO: Find index of first non-repeating character
-    // Use hash map to count character frequencies
-    return -1
-}
+    // Count frequency of each character
+    charCount := make(map[rune]int)
+    for _, char := range s {
+        charCount[char]++
+    }
 
-func main() {
-    println(firstUniqChar("leetcode"))
+    // Find first character with count 1
+    for i, char := range s {
+        if charCount[char] == 1 {
+            return i
+        }
+    }
+
+    return -1
 }`,
     testCode: `package main
 
@@ -1261,13 +1325,33 @@ Output: true
     code: `package main
 
 func isIsomorphic(s string, t string) bool {
-    // TODO: Check if strings are isomorphic
-    // Use bidirectional mapping to ensure uniqueness
-    return false
-}
+    sToT := make(map[byte]byte)
+    tToS := make(map[byte]byte)
 
-func main() {
-    println(isIsomorphic("egg", "add"))
+    for i := 0; i < len(s); i++ {
+        sChar := s[i]
+        tChar := t[i]
+
+        // Check if sChar already maps to a different character in t
+        if mappedT, exists := sToT[sChar]; exists {
+            if mappedT != tChar {
+                return false
+            }
+        } else {
+            sToT[sChar] = tChar
+        }
+
+        // Check if tChar already maps to a different character in s
+        if mappedS, exists := tToS[tChar]; exists {
+            if mappedS != sChar {
+                return false
+            }
+        } else {
+            tToS[tChar] = sChar
+        }
+    }
+
+    return true
 }`,
     testCode: `package main
 
@@ -1377,14 +1461,23 @@ Output: 4
     code: `package main
 
 func searchInsert(nums []int, target int) int {
-    // TODO: Find target in sorted array or insertion position
-    // Use binary search for O(log n) complexity
-    return 0
-}
+    left := 0
+    right := len(nums) - 1
 
-func main() {
-    nums := []int{1, 3, 5, 6}
-    println(searchInsert(nums, 5))
+    for left <= right {
+        mid := left + (right-left)/2
+
+        if nums[mid] == target {
+            return mid
+        } else if nums[mid] < target {
+            left = mid + 1
+        } else {
+            right = mid - 1
+        }
+    }
+
+    // If not found, left pointer is at insertion position
+    return left
 }`,
     testCode: `package main
 

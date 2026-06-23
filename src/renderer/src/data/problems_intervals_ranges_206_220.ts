@@ -24,14 +24,26 @@ Output: [[1,2],[5,5],[8,10],[15,23],[24,24],[25,25]]
 - 0 <= firstList.length, secondList.length <= 1000
 - firstList.length + secondList.length >= 1`,
     code: `function intervalListIntersections(firstList: number[][], secondList: number[][]): number[][] {
-    // TODO: Find intersection of two interval lists
-    return []
-}
+    const result: number[][] = []
+    let i = 0, j = 0
 
-// Test
-const first = [[0,2],[5,10],[13,23],[24,25]]
-const second = [[1,5],[8,12],[15,24],[25,26]]
-console.log(intervalListIntersections(first, second))`,
+    while (i < firstList.length && j < secondList.length) {
+        const lo = Math.max(firstList[i][0], secondList[j][0])
+        const hi = Math.min(firstList[i][1], secondList[j][1])
+
+        if (lo <= hi) {
+            result.push([lo, hi])
+        }
+
+        if (firstList[i][1] < secondList[j][1]) {
+            i++
+        } else {
+            j++
+        }
+    }
+
+    return result
+}`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Interval List Intersections', () => {
@@ -105,14 +117,32 @@ Output: [[1,5],[6,9]]
 - newInterval.length == 2
 - -10^9 <= start <= end <= 10^9`,
     code: `function insert(intervals: number[][], newInterval: number[]): number[][] {
-    // TODO: Insert newInterval and merge overlapping intervals
-    return []
-}
+    const result: number[][] = []
+    let i = 0
+    let [start, end] = newInterval
 
-// Test
-const intervals = [[1,3],[6,9]]
-const newInterval = [2,5]
-console.log(insert(intervals, newInterval))`,
+    // Add all intervals that end before new interval starts
+    while (i < intervals.length && intervals[i][1] < start) {
+        result.push(intervals[i])
+        i++
+    }
+
+    // Merge overlapping intervals
+    while (i < intervals.length && intervals[i][0] <= end) {
+        start = Math.min(start, intervals[i][0])
+        end = Math.max(end, intervals[i][1])
+        i++
+    }
+    result.push([start, end])
+
+    // Add remaining intervals
+    while (i < intervals.length) {
+        result.push(intervals[i])
+        i++
+    }
+
+    return result
+}`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Insert Interval', () => {
@@ -192,13 +222,21 @@ Explanation: [1,3] can be removed, leaving [1,2],[2,3],[3,4].
 - intervals[i].length == 2
 - -2*10^4 <= start_i < end_i <= 2*10^4`,
     code: `function eraseOverlapIntervals(intervals: number[][]): number {
-    // TODO: Return minimum number of intervals to remove
-    return 0
-}
+    intervals.sort((a, b) => a[1] - b[1])
 
-// Test
-const intervals = [[1,2],[2,3],[3,4],[1,3]]
-console.log(eraseOverlapIntervals(intervals))`,
+    let count = 0
+    let prevEnd = intervals[0][1]
+
+    for (let i = 1; i < intervals.length; i++) {
+        if (intervals[i][0] < prevEnd) {
+            count++
+        } else {
+            prevEnd = intervals[i][1]
+        }
+    }
+
+    return count
+}`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Non-overlapping Intervals', () => {
@@ -323,13 +361,26 @@ Explanation: Meetings at 0-30 and 5-10 overlap, requiring 2 rooms.
 - 1 <= intervals.length <= 10^4
 - 0 <= start_i < end_i <= 10^6`,
     code: `function minMeetingRooms(intervals: number[][]): number {
-    // TODO: Return minimum number of rooms needed
-    return 0
-}
+    const starts = intervals.map(i => i[0]).sort((a, b) => a - b)
+    const ends = intervals.map(i => i[1]).sort((a, b) => a - b)
 
-// Test
-const intervals = [[0,30],[5,10],[15,20]]
-console.log(minMeetingRooms(intervals))`,
+    let maxRooms = 0
+    let rooms = 0
+    let i = 0, j = 0
+
+    while (i < starts.length) {
+        if (starts[i] < ends[j]) {
+            rooms++
+            i++
+        } else {
+            rooms--
+            j++
+        }
+        maxRooms = Math.max(maxRooms, rooms)
+    }
+
+    return maxRooms
+}`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Meeting Rooms II', () => {
@@ -396,13 +447,30 @@ Explanation: Employee 0 works 1-3 and 4-6; Employee 1 works 2-5; Employee 2 work
 - 1 <= schedule.length, schedule[i].length <= 50
 - 0 <= start_i <= end_i <= 24`,
     code: `function employeeFreeTime(schedule: number[][][]): number[][] {
-    // TODO: Find common free time for all employees
-    return []
-}
+    const allIntervals: number[][] = []
 
-// Test
-const schedule = [[[1,3],[4,6]],[[2,5]],[[7,9]]]
-console.log(employeeFreeTime(schedule))`,
+    for (const emp of schedule) {
+        allIntervals.push(...emp)
+    }
+
+    allIntervals.sort((a, b) => a[0] - b[0])
+
+    const merged: number[][] = [allIntervals[0]]
+    for (let i = 1; i < allIntervals.length; i++) {
+        if (allIntervals[i][0] <= merged[merged.length - 1][1]) {
+            merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], allIntervals[i][1])
+        } else {
+            merged.push(allIntervals[i])
+        }
+    }
+
+    const result: number[][] = []
+    for (let i = 0; i < merged.length - 1; i++) {
+        result.push([merged[i][1], merged[i + 1][0]])
+    }
+
+    return result
+}`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Employee Free Time', () => {
@@ -710,26 +778,60 @@ removeRange(14, 16); queryRange(14, 16); // false
     private ranges: number[][] = []
 
     addRange(left: number, right: number): void {
-        // TODO: Add range and merge overlapping ranges
+        const newRanges: number[][] = []
+        let i = 0
+
+        while (i < this.ranges.length && this.ranges[i][1] < left) {
+            newRanges.push(this.ranges[i])
+            i++
+        }
+
+        while (i < this.ranges.length && this.ranges[i][0] <= right) {
+            left = Math.min(left, this.ranges[i][0])
+            right = Math.max(right, this.ranges[i][1])
+            i++
+        }
+        newRanges.push([left, right])
+
+        while (i < this.ranges.length) {
+            newRanges.push(this.ranges[i])
+            i++
+        }
+
+        this.ranges = newRanges
     }
 
     queryRange(left: number, right: number): boolean {
-        // TODO: Check if entire range is tracked
+        for (const r of this.ranges) {
+            if (r[0] <= left && right <= r[1]) {
+                return true
+            }
+            if (r[0] >= right) {
+                return false
+            }
+        }
         return false
     }
 
     removeRange(left: number, right: number): void {
-        // TODO: Remove range from tracked ranges
-    }
-}
+        const newRanges: number[][] = []
 
-// Test
-const rm = new RangeModule()
-rm.addRange(10, 20)
-rm.addRange(14, 16)
-console.log(rm.queryRange(10, 14))  // true
-rm.removeRange(14, 16)
-console.log(rm.queryRange(14, 16))  // false`,
+        for (const r of this.ranges) {
+            if (r[1] <= left || r[0] >= right) {
+                newRanges.push(r)
+            } else {
+                if (r[0] < left) {
+                    newRanges.push([r[0], left])
+                }
+                if (r[1] > right) {
+                    newRanges.push([right, r[1]])
+                }
+            }
+        }
+
+        this.ranges = newRanges
+    }
+}`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('RangeModule', () => {
@@ -916,13 +1018,19 @@ Explanation: Sums are 6, 5, 10. Maximum is 10.
 - 1 <= intervals.length <= 10^5
 - 0 <= start_i < end_i <= 10^9`,
     code: `function largestIntervalSum(intervals: number[][]): number[] {
-    // TODO: Return interval with largest sum
-    return []
-}
+    let maxSum = intervals[0][0] + intervals[0][1]
+    let result = intervals[0]
 
-// Test
-const intervals = [[1,5],[2,3],[4,6]]
-console.log(largestIntervalSum(intervals))`,
+    for (let i = 1; i < intervals.length; i++) {
+        const sum = intervals[i][0] + intervals[i][1]
+        if (sum > maxSum) {
+            maxSum = sum
+            result = intervals[i]
+        }
+    }
+
+    return result
+}`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Largest Interval by Sum', () => {
@@ -981,13 +1089,20 @@ Output: [[1,6],[8,20]]
 - 1 <= intervals.length <= 10^4
 - 0 <= start_i <= end_i <= 10^9`,
     code: `function compressIntervals(intervals: number[][]): number[][] {
-    // TODO: Merge overlapping and adjacent intervals
-    return []
-}
+    intervals.sort((a, b) => a[0] - b[0])
 
-// Test
-const intervals = [[1,3],[2,6],[8,10],[9,18],[15,20]]
-console.log(compressIntervals(intervals))`,
+    const result: number[][] = [intervals[0]]
+
+    for (let i = 1; i < intervals.length; i++) {
+        if (intervals[i][0] <= result[result.length - 1][1]) {
+            result[result.length - 1][1] = Math.max(result[result.length - 1][1], intervals[i][1])
+        } else {
+            result.push(intervals[i])
+        }
+    }
+
+    return result
+}`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Interval Compression', () => {
@@ -1043,13 +1158,19 @@ Output: [[1,5],[5,5],[3,7],[6,10]]
 - 1 <= intervals.length <= 10^4
 - 0 <= point <= 10^9`,
     code: `function splitIntervalsAtPoint(intervals: number[][], point: number): number[][] {
-    // TODO: Split intervals containing point
-    return []
-}
+    const result: number[][] = []
 
-// Test
-const intervals = [[1,5],[3,7],[6,10]]
-console.log(splitIntervalsAtPoint(intervals, 5))`,
+    for (const interval of intervals) {
+        if (interval[0] <= point && point <= interval[1]) {
+            result.push([interval[0], point])
+            result.push([point, interval[1]])
+        } else {
+            result.push(interval)
+        }
+    }
+
+    return result
+}`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Split Intervals at Point', () => {
@@ -1106,14 +1227,22 @@ Explanation: The union is [1,8], which doesn't cover [0,7].
 - 1 <= intervals.length <= 10^4
 - 0 <= start_i <= end_i <= 10^9`,
     code: `function isCovered(intervals: number[][], target: number[]): boolean {
-    // TODO: Check if target is covered by intervals
-    return false
-}
+    intervals.sort((a, b) => a[0] - b[0])
 
-// Test
-const intervals = [[1,4],[3,6],[2,8]]
-const target = [0,7]
-console.log(isCovered(intervals, target))`,
+    let current = target[0]
+    for (const interval of intervals) {
+        if (interval[0] > current) {
+            return false
+        }
+        if (interval[1] >= target[1]) {
+            return current >= interval[0] || interval[0] === current
+        }
+        if (interval[1] > current) {
+            current = interval[1]
+        }
+    }
+    return current >= target[1]
+}`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Interval Coverage Check', () => {

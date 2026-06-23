@@ -63,10 +63,49 @@ Explanation: There are 5 nodes and 4 edges. The cycle connects nodes 1,2,3,4.
 
 import "fmt"
 
+type UnionFind struct {
+	parent []int
+	rank   []int
+}
+
+func NewUnionFind(n int) *UnionFind {
+	parent := make([]int, n+1)
+	rank := make([]int, n+1)
+	for i := 0; i <= n; i++ {
+		parent[i] = i
+	}
+	return &UnionFind{parent, rank}
+}
+
+func (uf *UnionFind) Find(x int) int {
+	if uf.parent[x] != x {
+		uf.parent[x] = uf.Find(uf.parent[x])
+	}
+	return uf.parent[x]
+}
+
+func (uf *UnionFind) Union(x, y int) bool {
+	px, py := uf.Find(x), uf.Find(y)
+	if px == py {
+		return false
+	}
+	if uf.rank[px] < uf.rank[py] {
+		px, py = py, px
+	}
+	uf.parent[py] = px
+	if uf.rank[px] == uf.rank[py] {
+		uf.rank[px]++
+	}
+	return true
+}
+
 func findRedundantConnection(edges [][]int) []int {
-	// TODO: Use Union Find to detect the redundant edge
-	// When an edge would connect two already-connected nodes, it creates a cycle
-	// Track which nodes are connected and return the last edge that creates a cycle
+	uf := NewUnionFind(len(edges))
+	for _, edge := range edges {
+		if !uf.Union(edge[0], edge[1]) {
+			return edge
+		}
+	}
 	return []int{}
 }
 
@@ -210,12 +249,77 @@ Explanation: The longest consecutive elements sequence is [0,1,2,3,4,5,6,7,8]. I
 
 import "fmt"
 
+type UnionFind struct {
+	parent []int
+	rank   []int
+	size   []int
+}
+
+func NewUnionFind(n int) *UnionFind {
+	parent := make([]int, n)
+	rank := make([]int, n)
+	size := make([]int, n)
+	for i := 0; i < n; i++ {
+		parent[i] = i
+		size[i] = 1
+	}
+	return &UnionFind{parent, rank, size}
+}
+
+func (uf *UnionFind) Find(x int) int {
+	if uf.parent[x] != x {
+		uf.parent[x] = uf.Find(uf.parent[x])
+	}
+	return uf.parent[x]
+}
+
+func (uf *UnionFind) Union(x, y int) {
+	px, py := uf.Find(x), uf.Find(y)
+	if px == py {
+		return
+	}
+	if uf.rank[px] < uf.rank[py] {
+		px, py = py, px
+	}
+	uf.parent[py] = px
+	uf.size[px] += uf.size[py]
+	if uf.rank[px] == uf.rank[py] {
+		uf.rank[px]++
+	}
+}
+
+func (uf *UnionFind) GetSize(x int) int {
+	return uf.size[uf.Find(x)]
+}
+
 func longestConsecutive(nums []int) int {
-	// TODO: Use Union Find to group consecutive numbers
-	// Create a set of all numbers for O(1) lookup
-	// For each number, check if num-1 exists and union them
-	// Track the size of each component to find the longest sequence
-	return 0
+	if len(nums) == 0 {
+		return 0
+	}
+
+	numMap := make(map[int]int)
+	for i, num := range nums {
+		numMap[num] = i
+	}
+
+	uf := NewUnionFind(len(nums))
+	maxLen := 1
+
+	for num, idx := range numMap {
+		if nextIdx, exists := numMap[num+1]; exists {
+			uf.Union(idx, nextIdx)
+		}
+		maxLen = max(maxLen, uf.GetSize(idx))
+	}
+
+	return maxLen
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }
 
 func main() {
@@ -373,14 +477,78 @@ Initially, the de 2D grid grid is [[0,0,0],[0,0,0],[0,0,0]].
 
 import "fmt"
 
+type UnionFind struct {
+	parent []int
+	rank   []int
+}
+
+func NewUnionFind(n int) *UnionFind {
+	parent := make([]int, n)
+	rank := make([]int, n)
+	for i := 0; i < n; i++ {
+		parent[i] = -1
+	}
+	return &UnionFind{parent, rank}
+}
+
+func (uf *UnionFind) Find(x int) int {
+	if uf.parent[x] == -1 {
+		return -1
+	}
+	if uf.parent[x] != x {
+		uf.parent[x] = uf.Find(uf.parent[x])
+	}
+	return uf.parent[x]
+}
+
+func (uf *UnionFind) Union(x, y int) bool {
+	px, py := uf.Find(x), uf.Find(y)
+	if px == -1 || py == -1 || px == py {
+		return false
+	}
+	if uf.rank[px] < uf.rank[py] {
+		px, py = py, px
+	}
+	uf.parent[py] = px
+	if uf.rank[px] == uf.rank[py] {
+		uf.rank[px]++
+	}
+	return true
+}
+
 func numIslands2(m int, n int, positions [][]int) []int {
-	// TODO: Use Union Find to dynamically track connected components
-	// Start with island count = 0
-	// For each new land position:
-	//   - Increment island count
-	//   - Check all 4 adjacent cells; if they're land and in different components, union them and decrement count
-	// Record the count after each position addition
-	return []int{}
+	uf := NewUnionFind(m * n)
+	land := make(map[int]bool)
+	result := []int{}
+	islandCount := 0
+	directions := [][]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
+
+	for _, pos := range positions {
+		r, c := pos[0], pos[1]
+		idx := r*n + c
+
+		if land[idx] {
+			result = append(result, islandCount)
+			continue
+		}
+
+		land[idx] = true
+		islandCount++
+
+		for _, d := range directions {
+			nr, nc := r+d[0], c+d[1]
+			nidx := nr*n + nc
+			if nr >= 0 && nr < m && nc >= 0 && nc < n && land[nidx] {
+				if uf.Union(idx, nidx) {
+					islandCount--
+				}
+			}
+		}
+
+		result = append(result, islandCount)
+	}
+
+	return result
 }
 
 func main() {
@@ -545,12 +713,63 @@ import (
 	"sort"
 )
 
+type UnionFind struct {
+	parent map[string]string
+}
+
+func NewUnionFind() *UnionFind {
+	return &UnionFind{make(map[string]string)}
+}
+
+func (uf *UnionFind) Find(x string) string {
+	if _, ok := uf.parent[x]; !ok {
+		uf.parent[x] = x
+	}
+	if uf.parent[x] != x {
+		uf.parent[x] = uf.Find(uf.parent[x])
+	}
+	return uf.parent[x]
+}
+
+func (uf *UnionFind) Union(x, y string) {
+	px, py := uf.Find(x), uf.Find(y)
+	if px != py {
+		uf.parent[px] = py
+	}
+}
+
 func accountsMerge(accounts [][]string) [][]string {
-	// TODO: Use Union Find to group accounts by email
-	// Map each email to an account index
-	// For each account, union all its emails under that account
-	// Group emails by their root parent and reconstruct merged accounts
-	return [][]string{}
+	uf := NewUnionFind()
+
+	emailToName := make(map[string]string)
+	for _, account := range accounts {
+		name := account[0]
+		for i := 1; i < len(account); i++ {
+			email := account[i]
+			emailToName[email] = name
+			if i == 1 {
+				uf.Find(email)
+			} else {
+				uf.Union(account[1], email)
+			}
+		}
+	}
+
+	emailGroup := make(map[string][]string)
+	for email := range emailToName {
+		root := uf.Find(email)
+		emailGroup[root] = append(emailGroup[root], email)
+	}
+
+	result := [][]string{}
+	for root, emails := range emailGroup {
+		sort.Strings(emails)
+		account := []string{emailToName[root]}
+		account = append(account, emails...)
+		result = append(result, account)
+	}
+
+	return result
 }
 
 func main() {
@@ -759,13 +978,75 @@ Output: [4,1]
 
 import "fmt"
 
+type UnionFind struct {
+	parent []int
+	rank   []int
+}
+
+func NewUnionFind(n int) *UnionFind {
+	parent := make([]int, n+1)
+	rank := make([]int, n+1)
+	for i := 0; i <= n; i++ {
+		parent[i] = i
+	}
+	return &UnionFind{parent, rank}
+}
+
+func (uf *UnionFind) Find(x int) int {
+	if uf.parent[x] != x {
+		uf.parent[x] = uf.Find(uf.parent[x])
+	}
+	return uf.parent[x]
+}
+
+func (uf *UnionFind) Union(x, y int) bool {
+	px, py := uf.Find(x), uf.Find(y)
+	if px == py {
+		return false
+	}
+	if uf.rank[px] < uf.rank[py] {
+		px, py = py, px
+	}
+	uf.parent[py] = px
+	if uf.rank[px] == uf.rank[py] {
+		uf.rank[px]++
+	}
+	return true
+}
+
 func findRedundantDirectedConnection(edges [][]int) []int {
-	// TODO: Handle two cases for directed trees:
-	// 1. One node has in-degree 2 (two parents) - find the redundant parent edge
-	// 2. Normal cycle - remove the last edge causing it
-	// Use Union Find to detect cycles
-	// Check parent degrees first to identify case 1
-	return []int{}
+	parent := make([]int, len(edges)+1)
+	for i := 0; i <= len(edges); i++ {
+		parent[i] = 0
+	}
+
+	var candidate1, candidate2 []int
+
+	for _, edge := range edges {
+		u, v := edge[0], edge[1]
+		if parent[v] != 0 {
+			candidate1 = []int{parent[v], v}
+			candidate2 = edge
+		} else {
+			parent[v] = u
+		}
+	}
+
+	uf := NewUnionFind(len(edges))
+	for _, edge := range edges {
+		u, v := edge[0], edge[1]
+		if candidate2 != nil && u == candidate2[0] && v == candidate2[1] {
+			continue
+		}
+		if !uf.Union(u, v) {
+			if candidate2 == nil {
+				return edge
+			}
+			return candidate1
+		}
+	}
+
+	return candidate2
 }
 
 func main() {
@@ -914,11 +1195,58 @@ import (
 	"sort"
 )
 
+type UnionFind struct {
+	parent []int
+	rank   []int
+	count  int
+}
+
+func NewUnionFind(n int) *UnionFind {
+	parent := make([]int, n)
+	rank := make([]int, n)
+	for i := 0; i < n; i++ {
+		parent[i] = i
+	}
+	return &UnionFind{parent, rank, n}
+}
+
+func (uf *UnionFind) Find(x int) int {
+	if uf.parent[x] != x {
+		uf.parent[x] = uf.Find(uf.parent[x])
+	}
+	return uf.parent[x]
+}
+
+func (uf *UnionFind) Union(x, y int) bool {
+	px, py := uf.Find(x), uf.Find(y)
+	if px == py {
+		return false
+	}
+	if uf.rank[px] < uf.rank[py] {
+		px, py = py, px
+	}
+	uf.parent[py] = px
+	if uf.rank[px] == uf.rank[py] {
+		uf.rank[px]++
+	}
+	uf.count--
+	return true
+}
+
 func earliestAcquaintance(logs [][]int, n int) int {
-	// TODO: Sort logs by timestamp
-	// Use Union Find to track connected components
-	// After each friendship event, check if all n people are in one component
-	// Return the timestamp when component count becomes 1
+	sort.Slice(logs, func(i, j int) bool {
+		return logs[i][0] < logs[j][0]
+	})
+
+	uf := NewUnionFind(n)
+	for _, log := range logs {
+		if uf.Union(log[1], log[2]) {
+			if uf.count == 1 {
+				return log[0]
+			}
+		}
+	}
+
 	return -1
 }
 
@@ -1072,11 +1400,55 @@ Explanation: [[3,1]] is also accepted.
 import "fmt"
 
 func criticalConnections(n int, connections [][]int) [][]int {
-	// TODO: Find bridges in the graph using Tarjan's algorithm
-	// Build adjacency list from connections
-	// Use DFS with discovery and low-link values to identify bridges
-	// A bridge is an edge where low[v] > discovery[u] after exploring from u to v
-	return [][]int{}
+	adj := make([][]int, n)
+	for _, conn := range connections {
+		adj[conn[0]] = append(adj[conn[0]], conn[1])
+		adj[conn[1]] = append(adj[conn[1]], conn[0])
+	}
+
+	discovered := make([]int, n)
+	low := make([]int, n)
+	visited := make([]bool, n)
+	bridges := [][]int{}
+	time := 0
+
+	var dfs func(u, p int)
+	dfs = func(u, p int) {
+		visited[u] = true
+		discovered[u] = time
+		low[u] = time
+		time++
+
+		for _, v := range adj[u] {
+			if v == p {
+				continue
+			}
+			if visited[v] {
+				low[u] = min(low[u], discovered[v])
+			} else {
+				dfs(v, u)
+				low[u] = min(low[u], low[v])
+				if low[v] > discovered[u] {
+					bridges = append(bridges, []int{u, v})
+				}
+			}
+		}
+	}
+
+	for i := 0; i < n; i++ {
+		if !visited[i] {
+			dfs(i, -1)
+		}
+	}
+
+	return bridges
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }
 
 func main() {
@@ -1234,12 +1606,63 @@ import (
 	"sort"
 )
 
+type UnionFind struct {
+	parent []int
+	rank   []int
+}
+
+func NewUnionFind(n int) *UnionFind {
+	parent := make([]int, n+1)
+	rank := make([]int, n+1)
+	for i := 0; i <= n; i++ {
+		parent[i] = i
+	}
+	return &UnionFind{parent, rank}
+}
+
+func (uf *UnionFind) Find(x int) int {
+	if uf.parent[x] != x {
+		uf.parent[x] = uf.Find(uf.parent[x])
+	}
+	return uf.parent[x]
+}
+
+func (uf *UnionFind) Union(x, y int) bool {
+	px, py := uf.Find(x), uf.Find(y)
+	if px == py {
+		return false
+	}
+	if uf.rank[px] < uf.rank[py] {
+		px, py = py, px
+	}
+	uf.parent[py] = px
+	if uf.rank[px] == uf.rank[py] {
+		uf.rank[px]++
+	}
+	return true
+}
+
 func minimumSpanningTree(n int, edges [][]int) int {
-	// TODO: Implement Kruskal's algorithm using Union Find
-	// Sort edges by weight
-	// For each edge in sorted order, if it connects two different components, add it to MST
-	// Stop when you have n-1 edges (forming a tree)
-	return 0
+	sort.Slice(edges, func(i, j int) bool {
+		return edges[i][2] < edges[j][2]
+	})
+
+	uf := NewUnionFind(n)
+	totalWeight := 0
+	edgeCount := 0
+
+	for _, edge := range edges {
+		u, v, weight := edge[0], edge[1], edge[2]
+		if uf.Union(u, v) {
+			totalWeight += weight
+			edgeCount++
+			if edgeCount == n-1 {
+				break
+			}
+		}
+	}
+
+	return totalWeight
 }
 
 func main() {
@@ -1523,10 +1946,61 @@ Explanation: If a==b and b==c, then a==c, so "a!=c" is false.
 
 import "fmt"
 
+type UnionFind struct {
+	parent [26]int
+	rank   [26]int
+}
+
+func NewUnionFind() *UnionFind {
+	uf := &UnionFind{}
+	for i := 0; i < 26; i++ {
+		uf.parent[i] = i
+	}
+	return uf
+}
+
+func (uf *UnionFind) Find(x int) int {
+	if uf.parent[x] != x {
+		uf.parent[x] = uf.Find(uf.parent[x])
+	}
+	return uf.parent[x]
+}
+
+func (uf *UnionFind) Union(x, y int) {
+	px, py := uf.Find(x), uf.Find(y)
+	if px == py {
+		return
+	}
+	if uf.rank[px] < uf.rank[py] {
+		px, py = py, px
+	}
+	uf.parent[py] = px
+	if uf.rank[px] == uf.rank[py] {
+		uf.rank[px]++
+	}
+}
+
 func equationsPossible(equations []string) bool {
-	// TODO: Use Union Find for equality constraints and validation for inequality
-	// First pass: process all "==" equations and union variables
-	// Second pass: check all "!=" equations; if both sides are in same component, return false
+	uf := NewUnionFind()
+
+	for _, eq := range equations {
+		if eq[1] == '=' {
+			x := int(eq[0] - 'a')
+			y := int(eq[3] - 'a')
+			uf.Union(x, y)
+		}
+	}
+
+	for _, eq := range equations {
+		if eq[1] == '!' {
+			x := int(eq[0] - 'a')
+			y := int(eq[3] - 'a')
+			if uf.Find(x) == uf.Find(y) {
+				return false
+			}
+		}
+	}
+
 	return true
 }
 
@@ -1664,12 +2138,40 @@ Explanation: The graph can be colored with two colors: [0,2] (color A) and [1,3]
 - graph[i] does not contain duplicates`,
     code: `package main
 
-import "fmt"
+import (
+	"fmt"
+	"sort"
+)
 
 func isBipartite(graph [][]int) bool {
-	// TODO: Use 2-coloring with BFS or DFS
-	// Try to color each node with two colors, alternating on edges
-	// If adjacent nodes have the same color, the graph is not bipartite
+	color := make([]int, len(graph))
+	for i := range color {
+		color[i] = -1
+	}
+
+	for i := 0; i < len(graph); i++ {
+		if color[i] != -1 {
+			continue
+		}
+
+		queue := []int{i}
+		color[i] = 0
+
+		for len(queue) > 0 {
+			u := queue[0]
+			queue = queue[1:]
+
+			for _, v := range graph[u] {
+				if color[v] == -1 {
+					color[v] = 1 - color[u]
+					queue = append(queue, v)
+				} else if color[v] == color[u] {
+					return false
+				}
+			}
+		}
+	}
+
 	return true
 }
 
@@ -1791,12 +2293,58 @@ Explanation: The endWord "cog" is not in wordList.
 import "fmt"
 
 func ladderLength(beginWord string, endWord string, wordList []string) int {
-	// TODO: Use BFS to find shortest path from beginWord to endWord
-	// For each word, generate neighbors by changing one letter at a time
-	// Check if neighbors exist in wordList
-	// Track visited words to avoid cycles
-	// Return the path length when endWord is reached, or 0 if unreachable
+	wordSet := make(map[string]bool)
+	for _, word := range wordList {
+		wordSet[word] = true
+	}
+
+	if !wordSet[endWord] {
+		return 0
+	}
+
+	queue := []string{beginWord}
+	visited := make(map[string]bool)
+	visited[beginWord] = true
+	distance := 1
+
+	for len(queue) > 0 {
+		size := len(queue)
+		distance++
+
+		for i := 0; i < size; i++ {
+			word := queue[0]
+			queue = queue[1:]
+
+			for neighbor := range getNeighbors(word, wordSet, visited) {
+				if neighbor == endWord {
+					return distance
+				}
+				queue = append(queue, neighbor)
+				visited[neighbor] = true
+			}
+		}
+	}
+
 	return 0
+}
+
+func getNeighbors(word string, wordSet map[string]bool, visited map[string]bool) map[string]bool {
+	neighbors := make(map[string]bool)
+	chars := []rune(word)
+
+	for i := 0; i < len(chars); i++ {
+		old := chars[i]
+		for c := 'a'; c <= 'z'; c++ {
+			chars[i] = c
+			newWord := string(chars)
+			if wordSet[newWord] && !visited[newWord] {
+				neighbors[newWord] = true
+			}
+		}
+		chars[i] = old
+	}
+
+	return neighbors
 }
 
 func main() {
@@ -1928,10 +2476,51 @@ Explanation: Surrounded regions should not be on the border.
 import "fmt"
 
 func solve(board [][]byte) {
-	// TODO: Find all 'O' regions connected to the border
-	// Mark those as safe (they cannot be surrounded)
-	// Flip all remaining 'O' to 'X' (the surrounded ones)
-	// Use DFS from border 'O' cells to mark safe regions
+	if len(board) == 0 || len(board[0]) == 0 {
+		return
+	}
+
+	m, n := len(board), len(board[0])
+
+	var dfs func(i, j int)
+	dfs = func(i, j int) {
+		if i < 0 || i >= m || j < 0 || j >= n || board[i][j] != 'O' {
+			return
+		}
+		board[i][j] = 'V'
+		dfs(i+1, j)
+		dfs(i-1, j)
+		dfs(i, j+1)
+		dfs(i, j-1)
+	}
+
+	for i := 0; i < m; i++ {
+		if board[i][0] == 'O' {
+			dfs(i, 0)
+		}
+		if board[i][n-1] == 'O' {
+			dfs(i, n-1)
+		}
+	}
+
+	for j := 0; j < n; j++ {
+		if board[0][j] == 'O' {
+			dfs(0, j)
+		}
+		if board[m-1][j] == 'O' {
+			dfs(m-1, j)
+		}
+	}
+
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if board[i][j] == 'O' {
+				board[i][j] = 'X'
+			} else if board[i][j] == 'V' {
+				board[i][j] = 'O'
+			}
+		}
+	}
 }
 
 func main() {
@@ -2281,13 +2870,66 @@ import (
 	"sort"
 )
 
+type UnionFind struct {
+	parent []int
+	rank   []int
+}
+
+func NewUnionFind(n int) *UnionFind {
+	parent := make([]int, n)
+	rank := make([]int, n)
+	for i := 0; i < n; i++ {
+		parent[i] = i
+	}
+	return &UnionFind{parent, rank}
+}
+
+func (uf *UnionFind) Find(x int) int {
+	if uf.parent[x] != x {
+		uf.parent[x] = uf.Find(uf.parent[x])
+	}
+	return uf.parent[x]
+}
+
+func (uf *UnionFind) Union(x, y int) bool {
+	px, py := uf.Find(x), uf.Find(y)
+	if px == py {
+		return false
+	}
+	if uf.rank[px] < uf.rank[py] {
+		px, py = py, px
+	}
+	uf.parent[py] = px
+	if uf.rank[px] == uf.rank[py] {
+		uf.rank[px]++
+	}
+	return true
+}
+
 func minimumCost(n int, connections [][]int) int {
-	// TODO: Use Kruskal's algorithm with Union Find
-	// Sort connections by cost
-	// Greedily add edges that connect different components
-	// Stop when all n cities are connected (n-1 edges added)
-	// Return -1 if impossible (though problem guarantees it's possible)
-	return 0
+	sort.Slice(connections, func(i, j int) bool {
+		return connections[i][2] < connections[j][2]
+	})
+
+	uf := NewUnionFind(n)
+	totalCost := 0
+	edgeCount := 0
+
+	for _, conn := range connections {
+		x, y, cost := conn[0], conn[1], conn[2]
+		if uf.Union(x, y) {
+			totalCost += cost
+			edgeCount++
+			if edgeCount == n-1 {
+				return totalCost
+			}
+		}
+	}
+
+	if edgeCount == n-1 {
+		return totalCost
+	}
+	return -1
 }
 
 func main() {

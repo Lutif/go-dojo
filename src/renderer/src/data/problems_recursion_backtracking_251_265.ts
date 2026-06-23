@@ -181,17 +181,31 @@ Output: [[1],[2],[3],[4],[5]]
     code: `package main
 
 func combine(n int, k int) [][]int {
-	// TODO: Generate all combinations of k numbers from 1 to n
-	// Use backtracking: at each step, choose a number and explore
-	// Only consider numbers greater than the last chosen to avoid duplicates
-	// When combination size reaches k, add to result
-	return [][]int{}
+	result := [][]int{}
+	backtrackCombine(1, n, k, []int{}, &result)
+	return result
 }
 
-func main() {
-	result := combine(4, 2)
-	for _, comb := range result {
-		println(comb)
+func backtrackCombine(start int, n int, k int, path []int, result *[][]int) {
+	if len(path) == k {
+		// Found a complete combination
+		temp := make([]int, len(path))
+		copy(temp, path)
+		*result = append(*result, temp)
+		return
+	}
+
+	// Prune: remaining numbers must be >= needed slots
+	remaining := k - len(path)
+	for i := start; i <= n-remaining+1; i++ {
+		// Choose
+		path = append(path, i)
+
+		// Explore
+		backtrackCombine(i+1, n, k, path, result)
+
+		// Unchoose (backtrack)
+		path = path[:len(path)-1]
 	}
 }`,
     testCode: `package main
@@ -456,23 +470,51 @@ Output: false
     code: `package main
 
 func exist(board [][]byte, word string) bool {
-	// TODO: Search for word in 2D grid
-	// Use backtracking with DFS from each cell that matches word[0]
-	// Mark visited cells to avoid reuse
-	// Try all 4 adjacent directions (up, down, left, right)
-	// Restore visited state when backtracking
+	if len(board) == 0 || len(board[0]) == 0 {
+		return false
+	}
+
+	visited := make([][]bool, len(board))
+	for i := range visited {
+		visited[i] = make([]bool, len(board[0]))
+	}
+
+	// Try starting from each cell
+	for i := 0; i < len(board); i++ {
+		for j := 0; j < len(board[0]); j++ {
+			if dfsSearch(board, word, 0, i, j, visited) {
+				return true
+			}
+		}
+	}
 	return false
 }
 
-func main() {
-	board := [][]byte{
-		{'A', 'B', 'C', 'E'},
-		{'S', 'F', 'C', 'S'},
-		{'A', 'D', 'E', 'E'},
+func dfsSearch(board [][]byte, word string, idx int, i int, j int, visited [][]bool) bool {
+	// Found complete word
+	if idx == len(word) {
+		return true
 	}
-	println(exist(board, "ABCCED")) // Expected: true
-	println(exist(board, "SEE"))    // Expected: true
-	println(exist(board, "ABCB"))   // Expected: false
+
+	// Out of bounds or cell already visited or character doesn't match
+	if i < 0 || i >= len(board) || j < 0 || j >= len(board[0]) ||
+		visited[i][j] || board[i][j] != word[idx] {
+		return false
+	}
+
+	// Mark as visited
+	visited[i][j] = true
+
+	// Try all 4 directions
+	found := dfsSearch(board, word, idx+1, i+1, j, visited) ||
+		dfsSearch(board, word, idx+1, i-1, j, visited) ||
+		dfsSearch(board, word, idx+1, i, j+1, visited) ||
+		dfsSearch(board, word, idx+1, i, j-1, visited)
+
+	// Backtrack: unmark visited
+	visited[i][j] = false
+
+	return found
 }`,
     testCode: `package main
 
@@ -635,17 +677,60 @@ Output: [["Q"]]
     code: `package main
 
 func solveNQueens(n int) [][]string {
-	// TODO: Find all solutions to n-queens problem
-	// Use backtracking: place queens row by row
-	// For each row, try placing a queen in each column
-	// Check if placement is valid (no conflicts with existing queens)
-	// Use sets to track occupied columns and diagonals
-	return [][]string{}
+	result := [][]string{}
+	board := make([][]byte, n)
+	for i := range board {
+		board[i] = make([]byte, n)
+		for j := range board[i] {
+			board[i][j] = '.'
+		}
+	}
+
+	cols := make(map[int]bool)
+	diag1 := make(map[int]bool)   // row - col
+	diag2 := make(map[int]bool)   // row + col
+
+	backtrackQueens(0, n, board, cols, diag1, diag2, &result)
+	return result
 }
 
-func main() {
-	result := solveNQueens(4)
-	println(len(result)) // Expected: 2
+func backtrackQueens(row int, n int, board [][]byte, cols map[int]bool,
+	diag1 map[int]bool, diag2 map[int]bool, result *[][]string) {
+
+	if row == n {
+		// Found a valid solution
+		solution := make([]string, n)
+		for i := 0; i < n; i++ {
+			solution[i] = string(board[i])
+		}
+		*result = append(*result, solution)
+		return
+	}
+
+	for col := 0; col < n; col++ {
+		d1 := row - col
+		d2 := row + col
+
+		// Check if this position is safe
+		if cols[col] || diag1[d1] || diag2[d2] {
+			continue
+		}
+
+		// Place queen
+		board[row][col] = 'Q'
+		cols[col] = true
+		diag1[d1] = true
+		diag2[d2] = true
+
+		// Explore
+		backtrackQueens(row+1, n, board, cols, diag1, diag2, result)
+
+		// Remove queen (backtrack)
+		board[row][col] = '.'
+		delete(cols, col)
+		delete(diag1, d1)
+		delete(diag2, d2)
+	}
 }`,
     testCode: `package main
 
@@ -1083,18 +1168,36 @@ Output: [["a"]]
     code: `package main
 
 func partition(s string) [][]string {
-	// TODO: Find all palindrome partitions of s
-	// Use backtracking: at each step, find all palindromes starting from current position
-	// For each palindrome, recursively partition the remaining string
-	// When entire string is partitioned, add to result
-	return [][]string{}
+	result := [][]string{}
+	backtrackPartition(0, s, []string{}, &result)
+	return result
 }
 
-func main() {
-	result := partition("aab")
-	for _, partition := range result {
-		println(partition)
+func backtrackPartition(start int, s string, path []string, result *[][]string) {
+	if start == len(s) {
+		temp := make([]string, len(path))
+		copy(temp, path)
+		*result = append(*result, temp)
+		return
 	}
+
+	for end := start + 1; end <= len(s); end++ {
+		substring := s[start:end]
+		if isPalindromeStr(substring) {
+			path = append(path, substring)
+			backtrackPartition(end, s, path, result)
+			path = path[:len(path)-1]
+		}
+	}
+}
+
+func isPalindromeStr(s string) bool {
+	for i, j := 0, len(s)-1; i < j; i, j = i+1, j-1 {
+		if s[i] != s[j] {
+			return false
+		}
+	}
+	return true
 }`,
     testCode: `package main
 
@@ -1252,17 +1355,37 @@ Output: ["a","b","c"]
     code: `package main
 
 func letterCombinations(digits string) []string {
-	// TODO: Generate all letter combinations from phone number digits
-	// Use backtracking: for each digit, try all associated letters
-	// Map digits to letters (2->"abc", 3->"def", etc.)
-	// Recursively combine letters from remaining digits
-	return []string{}
+	if len(digits) == 0 {
+		return []string{}
+	}
+
+	digitToLetters := map[byte]string{
+		'2': "abc",
+		'3': "def",
+		'4': "ghi",
+		'5': "jkl",
+		'6': "mno",
+		'7': "pqrs",
+		'8': "tuv",
+		'9': "wxyz",
+	}
+
+	result := []string{}
+	backtrackLetters(0, digits, "", digitToLetters, &result)
+	return result
 }
 
-func main() {
-	result := letterCombinations("23")
-	for _, combo := range result {
-		println(combo)
+func backtrackLetters(index int, digits string, path string,
+	digitToLetters map[byte]string, result *[]string) {
+
+	if index == len(digits) {
+		*result = append(*result, path)
+		return
+	}
+
+	letters := digitToLetters[digits[index]]
+	for _, letter := range letters {
+		backtrackLetters(index+1, digits, path+string(letter), digitToLetters, result)
 	}
 }`,
     testCode: `package main
@@ -1389,18 +1512,41 @@ Output: ["1.0.10.23","1.0.102.3","10.1.0.23","10.10.2.3","101.0.2.3"]
 - s consists of digits only`,
     code: `package main
 
+import "strconv"
+
 func restoreIpAddresses(s string) []string {
-	// TODO: Restore valid IP addresses from digit string
-	// Use backtracking: recursively add dots to separate 4 parts
-	// Validate each part: must be 0-255, no leading zeros (except "0")
-	// Each part must have 1-3 digits
-	return []string{}
+	result := []string{}
+	if len(s) < 4 || len(s) > 12 {
+		return result
+	}
+	backtrackIP(0, 0, "", s, &result)
+	return result
 }
 
-func main() {
-	result := restoreIpAddresses("25525511135")
-	for _, ip := range result {
-		println(ip)
+func backtrackIP(start int, dotCount int, path string, s string, result *[]string) {
+	if dotCount == 4 {
+		if start == len(s) {
+			*result = append(*result, path[:len(path)-1]) // Remove trailing dot
+		}
+		return
+	}
+
+	// Try parts of length 1, 2, 3
+	for len := 1; len <= 3 && start+len <= len(s); len++ {
+		part := s[start : start+len]
+
+		// Check for leading zeros
+		if len > 1 && part[0] == '0' {
+			continue
+		}
+
+		// Check if value is in range 0-255
+		num, _ := strconv.Atoi(part)
+		if num > 255 {
+			continue
+		}
+
+		backtrackIP(start+len, dotCount+1, path+part+".", s, result)
 	}
 }`,
     testCode: `package main
@@ -1691,16 +1837,74 @@ Output: false
     code: `package main
 
 func canPartitionKSubsets(nums []int, k int) bool {
-	// TODO: Check if nums can be partitioned into k subsets with equal sum
-	// Calculate total sum and target sum per subset
-	// Use backtracking: for each number, try placing it in each subset
-	// Pruning: if a number doesn't fit in any subset, return false
+	sum := 0
+	for _, num := range nums {
+		sum += num
+	}
+
+	if sum%k != 0 {
+		return false
+	}
+
+	target := sum / k
+	buckets := make([]int, k)
+
+	// Sort in descending order for better pruning
+	quickSort(nums, 0, len(nums)-1)
+
+	if nums[0] > target {
+		return false
+	}
+
+	return backtrackKSubsets(0, nums, buckets, target)
+}
+
+func backtrackKSubsets(index int, nums []int, buckets []int, target int) bool {
+	if index == len(nums) {
+		for _, bucket := range buckets {
+			if bucket != target {
+				return false
+			}
+		}
+		return true
+	}
+
+	for i := range buckets {
+		if buckets[i]+nums[index] <= target {
+			buckets[i] += nums[index]
+			if backtrackKSubsets(index+1, nums, buckets, target) {
+				return true
+			}
+			buckets[i] -= nums[index]
+		}
+
+		// Pruning: if this bucket is empty, no point trying other empty buckets
+		if buckets[i] == 0 {
+			break
+		}
+	}
 	return false
 }
 
-func main() {
-	println(canPartitionKSubsets([]int{4, 3, 2, 3, 5, 2, 1}, 4)) // Expected: true
-	println(canPartitionKSubsets([]int{1, 2, 5}, 2))             // Expected: false
+func quickSort(nums []int, low int, high int) {
+	if low < high {
+		pi := partition(nums, low, high)
+		quickSort(nums, low, pi-1)
+		quickSort(nums, pi+1, high)
+	}
+}
+
+func partition(nums []int, low int, high int) int {
+	pivot := nums[high]
+	i := low - 1
+	for j := low; j < high; j++ {
+		if nums[j] > pivot { // Descending order
+			i++
+			nums[i], nums[j] = nums[j], nums[i]
+		}
+	}
+	nums[i+1], nums[high] = nums[high], nums[i+1]
+	return i + 1
 }`,
     testCode: `package main
 
@@ -1864,17 +2068,28 @@ Output: [[2,2,2,2],[2,3,3],[3,5]]
     code: `package main
 
 func combinationSum(candidates []int, target int) [][]int {
-	// TODO: Find all combinations that sum to target
-	// Each candidate can be used unlimited times
-	// Use backtracking: for each candidate, either use it or skip it
-	// Optimize: if we use a candidate, we can use it again from same index
-	return [][]int{}
+	result := [][]int{}
+	backtrackCombinationSum(0, candidates, target, []int{}, &result)
+	return result
 }
 
-func main() {
-	result := combinationSum([]int{2, 3, 6, 7}, 7)
-	for _, combo := range result {
-		println(combo)
+func backtrackCombinationSum(start int, candidates []int, remaining int, path []int, result *[][]int) {
+	if remaining == 0 {
+		temp := make([]int, len(path))
+		copy(temp, path)
+		*result = append(*result, temp)
+		return
+	}
+
+	if remaining < 0 {
+		return
+	}
+
+	for i := start; i < len(candidates); i++ {
+		path = append(path, candidates[i])
+		// Can reuse the same candidate, so pass i not i+1
+		backtrackCombinationSum(i, candidates, remaining-candidates[i], path, result)
+		path = path[:len(path)-1]
 	}
 }`,
     testCode: `package main
@@ -2148,19 +2363,56 @@ Explanation:
 - expression consists of digits and operators '+', '-', '*'`,
     code: `package main
 
+import (
+	"strconv"
+	"unicode"
+)
+
 func diffWaysToCompute(expression string) []int {
-	// TODO: Find all ways to parenthesize and compute expression
-	// Use divide and conquer: split at each operator
-	// Recursively compute left and right parts
-	// Combine results using the operator
-	return []int{}
+	memo := make(map[string][]int)
+	return compute(expression, memo)
 }
 
-func main() {
-	result := diffWaysToCompute("2-1-1")
-	for _, r := range result {
-		println(r)
+func compute(expr string, memo map[string][]int) []int {
+	if results, ok := memo[expr]; ok {
+		return results
 	}
+
+	results := []int{}
+	isNumber := true
+
+	for i, char := range expr {
+		if char == '+' || char == '-' || char == '*' {
+			isNumber = false
+			// Split at operator
+			left := compute(expr[:i], memo)
+			right := compute(expr[i+1:], memo)
+
+			for _, l := range left {
+				for _, r := range right {
+					var result int
+					switch char {
+					case '+':
+						result = l + r
+					case '-':
+						result = l - r
+					case '*':
+						result = l * r
+					}
+					results = append(results, result)
+				}
+			}
+		}
+	}
+
+	// If no operator found, it's a single number
+	if isNumber {
+		num, _ := strconv.Atoi(expr)
+		results = append(results, num)
+	}
+
+	memo[expr] = results
+	return results
 }`,
     testCode: `package main
 

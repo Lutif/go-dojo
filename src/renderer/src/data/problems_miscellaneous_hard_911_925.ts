@@ -58,19 +58,58 @@ Constraints:
 - Result fits in a 32-bit integer`,
     code: `package main
 
-import "fmt"
-
 func calculate(s string) int {
-	// TODO: Implement calculator with +, -, *, /, and parentheses
-	// Handle operator precedence: */ before +--
-	// Support nested parentheses recursively
-	return 0
-}
+	var stack []int
+	var num int
+	var op byte = '+'
 
-func main() {
-	fmt.Println(calculate("1+2*3-4/2"))       // 5
-	fmt.Println(calculate("(2+3*4)+5"))       // 19
-	fmt.Println(calculate("2*(5+5*2)/3+(6/2+8)")) // 21
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+
+		if c >= '0' && c <= '9' {
+			num = num*10 + int(c-'0')
+		}
+
+		if c == '(' {
+			var depth int
+			start := i + 1
+			for j := i + 1; j < len(s); j++ {
+				if s[j] == '(' {
+					depth++
+				} else if s[j] == ')' {
+					if depth == 0 {
+						num = calculate(s[start:j])
+						i = j
+						break
+					}
+					depth--
+				}
+			}
+		}
+
+		if c == '+' || c == '-' || c == '*' || c == '/' || i == len(s)-1 {
+			switch op {
+			case '+':
+				stack = append(stack, num)
+			case '-':
+				stack = append(stack, -num)
+			case '*':
+				stack[len(stack)-1] *= num
+			case '/':
+				stack[len(stack)-1] /= num
+			}
+			if i < len(s)-1 {
+				num = 0
+				op = c
+			}
+		}
+	}
+
+	result := 0
+	for _, v := range stack {
+		result += v
+	}
+	return result
 }`,
     testCode: `package main
 
@@ -205,16 +244,72 @@ Constraints:
 import "fmt"
 
 func findLadders(beginWord string, endWord string, wordList []string) []string {
-	// TODO: Find shortest word ladder from beginWord to endWord
-	// BFS to find shortest path, only one-letter differences allowed
-	// Return the complete transformation sequence
+	wordSet := make(map[string]bool)
+	for _, word := range wordList {
+		wordSet[word] = true
+	}
+
+	if !wordSet[endWord] {
+		return []string{}
+	}
+
+	queue := []string{beginWord}
+	visited := make(map[string]bool)
+	visited[beginWord] = true
+
+	for len(queue) > 0 {
+		newQueue := []string{}
+		for _, word := range queue {
+			if word == endWord {
+				return buildPath(beginWord, endWord, wordSet, visited)
+			}
+
+			for i := 0; i < len(word); i++ {
+				for c := 'a'; c <= 'z'; c++ {
+					newWord := word[:i] + string(c) + word[i+1:]
+					if wordSet[newWord] && !visited[newWord] {
+						visited[newWord] = true
+						newQueue = append(newQueue, newWord)
+					}
+				}
+			}
+		}
+		queue = newQueue
+	}
+
 	return []string{}
 }
 
-func main() {
-	wordList := []string{"hot", "dot", "dog", "lot", "log", "cog"}
-	result := findLadders("hit", "cog", wordList)
-	fmt.Println(result)
+func buildPath(beginWord, endWord string, wordSet map[string]bool, visited map[string]bool) []string {
+	path := []string{beginWord}
+	current := beginWord
+
+	for current != endWord {
+		for i := 0; i < len(current); i++ {
+			for c := 'a'; c <= 'z'; c++ {
+				newWord := current[:i] + string(c) + current[i+1:]
+				if visited[newWord] {
+					found := false
+					for j := 0; j < len(newWord); j++ {
+						if j < len(current) && current[j] == newWord[j] {
+							continue
+						} else if j < len(current) {
+							found = false
+							break
+						}
+						found = true
+					}
+					if wordSet[newWord] && newWord != current {
+						path = append(path, newWord)
+						current = newWord
+						break
+					}
+				}
+			}
+		}
+	}
+
+	return path
 }`,
     testCode: `package main
 
@@ -388,18 +483,46 @@ Constraints:
 - 0 <= heights[i] <= 10^4`,
     code: `package main
 
-import "fmt"
-
 func largestRectangleArea(heights []int) int {
-	// TODO: Find largest rectangle area in histogram
-	// Use monotonic stack to efficiently track heights
-	// For each bar, expand left and right to find max area
-	return 0
-}
+	if len(heights) == 0 {
+		return 0
+	}
 
-func main() {
-	fmt.Println(largestRectangleArea([]int{2, 1, 5, 6, 2, 3})) // 10
-	fmt.Println(largestRectangleArea([]int{2, 4}))            // 4
+	stack := []int{}
+	maxArea := 0
+
+	for i := 0; i < len(heights); i++ {
+		for len(stack) > 0 && heights[stack[len(stack)-1]] > heights[i] {
+			h := heights[stack[len(stack)-1]]
+			stack = stack[:len(stack)-1]
+
+			width := i
+			if len(stack) > 0 {
+				width = i - stack[len(stack)-1] - 1
+			}
+			area := h * width
+			if area > maxArea {
+				maxArea = area
+			}
+		}
+		stack = append(stack, i)
+	}
+
+	for len(stack) > 0 {
+		h := heights[stack[len(stack)-1]]
+		stack = stack[:len(stack)-1]
+
+		width := len(heights)
+		if len(stack) > 0 {
+			width = len(heights) - stack[len(stack)-1] - 1
+		}
+		area := h * width
+		if area > maxArea {
+			maxArea = area
+		}
+	}
+
+	return maxArea
 }`,
     testCode: `package main
 
@@ -510,35 +633,72 @@ Constraints:
 - At most 5 * 10^4 calls will be made to addNum and findMedian.`,
     code: `package main
 
-import "fmt"
+import "container/heap"
 
 type MedianFinder struct {
-	// TODO: Use two heaps to maintain median efficiently
-	// Max heap for smaller half, min heap for larger half
+	small MaxHeap // max heap for smaller half
+	large MinHeap // min heap for larger half
+}
+
+type MaxHeap []int
+type MinHeap []int
+
+func (h MaxHeap) Len() int           { return len(h) }
+func (h MaxHeap) Less(i, j int) bool { return h[i] > h[j] }
+func (h MaxHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *MaxHeap) Push(x interface{}) {
+	*h = append(*h, x.(int))
+}
+func (h *MaxHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func (h MinHeap) Len() int           { return len(h) }
+func (h MinHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h MinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *MinHeap) Push(x interface{}) {
+	*h = append(*h, x.(int))
+}
+func (h *MinHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
 }
 
 func Constructor() MedianFinder {
-	// TODO: Initialize heaps
-	return MedianFinder{}
+	return MedianFinder{
+		small: MaxHeap{},
+		large: MinHeap{},
+	}
 }
 
 func (this *MedianFinder) AddNum(num int) {
-	// TODO: Add number maintaining heap invariants
+	if len(this.small) == 0 || num <= this.small[0] {
+		heap.Push(&this.small, num)
+	} else {
+		heap.Push(&this.large, num)
+	}
+
+	if len(this.small) > len(this.large)+1 {
+		x := heap.Pop(&this.small)
+		heap.Push(&this.large, x)
+	} else if len(this.large) > len(this.small) {
+		x := heap.Pop(&this.large)
+		heap.Push(&this.small, x)
+	}
 }
 
 func (this *MedianFinder) FindMedian() float64 {
-	// TODO: Return median of accumulated numbers
-	return 0.0
-}
-
-func main() {
-	mf := Constructor()
-	mf.AddNum(1)
-	fmt.Println(mf.FindMedian()) // 1.0
-	mf.AddNum(2)
-	fmt.Println(mf.FindMedian()) // 1.5
-	mf.AddNum(3)
-	fmt.Println(mf.FindMedian()) // 2.0
+	if len(this.small) > len(this.large) {
+		return float64(this.small[0])
+	}
+	return float64(this.small[0]+this.large[0]) / 2.0
 }`,
     testCode: `package main
 
@@ -683,19 +843,53 @@ Constraints:
 - s and t consist of uppercase and lowercase English letters`,
     code: `package main
 
-import "fmt"
-
 func minWindow(s string, t string) string {
-	// TODO: Find minimum window substring containing all chars in t
-	// Use sliding window with character frequency map
-	// Expand window until all chars covered, then contract
-	return ""
-}
+	if len(s) < len(t) {
+		return ""
+	}
 
-func main() {
-	fmt.Println(minWindow("ADOBECODEBANC", "ABC")) // "ADOBEC"
-	fmt.Println(minWindow("a", "a"))               // "a"
-	fmt.Println(minWindow("a", "aa"))              // ""
+	dictT := make(map[rune]int)
+	for _, c := range t {
+		dictT[c]++
+	}
+
+	required := len(dictT)
+	l, r := 0, 0
+	formed := 0
+	window := make(map[rune]int)
+	ans := []int{1, 0, 0}
+
+	for r < len(s) {
+		c := rune(s[r])
+		window[c]++
+
+		if _, ok := dictT[c]; ok && window[c] == dictT[c] {
+			formed++
+		}
+
+		for l <= r && formed == required {
+			c := rune(s[l])
+
+			if r-l+1 < ans[0] {
+				ans = []int{r - l + 1, l, r + 1}
+			}
+
+			window[c]--
+			if _, ok := dictT[c]; ok && window[c] < dictT[c] {
+				formed--
+			}
+
+			l++
+		}
+
+		r++
+	}
+
+	if ans[0] == 1 {
+		return ""
+	}
+
+	return s[ans[1]:ans[2]]
 }`,
     testCode: `package main
 
@@ -1042,18 +1236,58 @@ Constraints:
 - words[i] consists of lowercase English letters.`,
     code: `package main
 
-import "fmt"
-
 func palindromePairs(words []string) [][]int {
-	// TODO: Find all index pairs (i, j) where words[i] + words[j] is palindrome
-	// Use hash map with reversed words for O(n^2*k) solution
-	// Check if word[i] + word[j] forms palindrome
-	return [][]int{}
+	wordMap := make(map[string]int)
+	for i, word := range words {
+		wordMap[word] = i
+	}
+
+	result := [][]int{}
+
+	for i, word := range words {
+		reversed := reverse(word)
+		if j, ok := wordMap[reversed]; ok && i != j {
+			result = append(result, []int{i, j})
+		}
+
+		for k := 0; k < len(word); k++ {
+			prefix := word[:k]
+			suffix := word[k:]
+
+			if isPalindrome(prefix) {
+				revSuffix := reverse(suffix)
+				if j, ok := wordMap[revSuffix]; ok {
+					result = append(result, []int{j, i})
+				}
+			}
+
+			if isPalindrome(suffix) {
+				revPrefix := reverse(prefix)
+				if j, ok := wordMap[revPrefix]; ok {
+					result = append(result, []int{i, j})
+				}
+			}
+		}
+	}
+
+	return result
 }
 
-func main() {
-	words := []string{"abcd", "dcba", "lls", "s", "sssll"}
-	fmt.Println(palindromePairs(words))
+func reverse(s string) string {
+	runes := []rune(s)
+	for i, j := 0, len(runes)-1; i < j; i, j = i+1, j-1 {
+		runes[i], runes[j] = runes[j], runes[i]
+	}
+	return string(runes)
+}
+
+func isPalindrome(s string) bool {
+	for i, j := 0, len(s)-1; i < j; i, j = i+1, j-1 {
+		if s[i] != s[j] {
+			return false
+		}
+	}
+	return true
 }`,
     testCode: `package main
 
@@ -1322,18 +1556,43 @@ Constraints:
 - -10^6 <= nums[i] <= 10^6`,
     code: `package main
 
-import "fmt"
-
 func findNumberOfLIS(nums []int) int {
-	// TODO: Count number of longest increasing subsequences
-	// Use DP: dp[i] = length of LIS ending at i, cnt[i] = count of such LIS
-	// For each j < i, if nums[j] < nums[i], update dp[i] and cnt[i]
-	return 0
-}
+	if len(nums) == 0 {
+		return 0
+	}
 
-func main() {
-	fmt.Println(findNumberOfLIS([]int{1, 3, 1, 4, 1, 5})) // 2
-	fmt.Println(findNumberOfLIS([]int{2, 2, 2, 2, 2}))    // 5
+	n := len(nums)
+	dp := make([]int, n)   // length of LIS ending at i
+	cnt := make([]int, n)  // count of LIS ending at i
+
+	for i := 0; i < n; i++ {
+		dp[i] = 1
+		cnt[i] = 1
+
+		for j := 0; j < i; j++ {
+			if nums[j] < nums[i] {
+				if dp[j]+1 > dp[i] {
+					dp[i] = dp[j] + 1
+					cnt[i] = cnt[j]
+				} else if dp[j]+1 == dp[i] {
+					cnt[i] += cnt[j]
+				}
+			}
+		}
+	}
+
+	maxLen := 0
+	result := 0
+	for i := 0; i < n; i++ {
+		if dp[i] > maxLen {
+			maxLen = dp[i]
+			result = cnt[i]
+		} else if dp[i] == maxLen {
+			result += cnt[i]
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1442,21 +1701,40 @@ Constraints:
 - 1 <= wi, hi <= 10^4`,
     code: `package main
 
-import (
-	"fmt"
-	"sort"
-)
+import "sort"
 
 func maxEnvelopes(envelopes [][]int) int {
-	// TODO: Find maximum number of nested envelopes
-	// Sort by width ascending, height descending
-	// Find LIS on heights using binary search for O(n log n)
-	return 0
+	sort.Slice(envelopes, func(i, j int) bool {
+		if envelopes[i][0] != envelopes[j][0] {
+			return envelopes[i][0] < envelopes[j][0]
+		}
+		return envelopes[i][1] > envelopes[j][1]
+	})
+
+	heights := []int{}
+	for _, env := range envelopes {
+		pos := bisectLeft(heights, env[1])
+		if pos == len(heights) {
+			heights = append(heights, env[1])
+		} else {
+			heights[pos] = env[1]
+		}
+	}
+
+	return len(heights)
 }
 
-func main() {
-	fmt.Println(maxEnvelopes([][]int{{5, 4}, {6, 4}, {6, 7}, {2, 3}})) // 3
-	fmt.Println(maxEnvelopes([][]int{{1, 1}, {1, 1}, {1, 1}}))         // 1
+func bisectLeft(arr []int, target int) int {
+	left, right := 0, len(arr)
+	for left < right {
+		mid := (left + right) / 2
+		if arr[mid] < target {
+			left = mid + 1
+		} else {
+			right = mid
+		}
+	}
+	return left
 }`,
     testCode: `package main
 
@@ -1552,7 +1830,10 @@ Constraints:
 - The input tree is guaranteed to be a valid binary search tree.`,
     code: `package main
 
-import "fmt"
+import (
+	"strconv"
+	"strings"
+)
 
 type TreeNode struct {
 	Val   int
@@ -1567,21 +1848,46 @@ func Constructor() Codec {
 }
 
 func (this *Codec) Serialize(root *TreeNode) string {
-	// TODO: Serialize BST to compact string
-	// Preorder traversal is sufficient for BST reconstruction
-	return ""
+	var result []string
+	preorder(root, &result)
+	return strings.Join(result, ",")
+}
+
+func preorder(node *TreeNode, result *[]string) {
+	if node == nil {
+		return
+	}
+	*result = append(*result, strconv.Itoa(node.Val))
+	preorder(node.Left, result)
+	preorder(node.Right, result)
 }
 
 func (this *Codec) Deserialize(data string) *TreeNode {
-	// TODO: Deserialize string back to BST
-	// Reconstruct using preorder with BST property
-	return nil
+	if data == "" {
+		return nil
+	}
+	parts := strings.Split(data, ",")
+	vals := []int{}
+	for _, p := range parts {
+		v, _ := strconv.Atoi(p)
+		vals = append(vals, v)
+	}
+	root, _ := build(vals, 0, len(vals)-1)
+	return root
 }
 
-func main() {
-	codec := Constructor()
-	root := &TreeNode{Val: 2, Left: &TreeNode{Val: 1}, Right: &TreeNode{Val: 3}}
-	fmt.Println(codec.Deserialize(codec.Serialize(root)))
+func build(vals []int, start, end int) (*TreeNode, int) {
+	if start > end {
+		return nil, start
+	}
+	root := &TreeNode{Val: vals[start]}
+	i := start + 1
+	for i <= end && vals[i] < vals[start] {
+		i++
+	}
+	root.Left, _ = build(vals, start+1, i-1)
+	root.Right, _ = build(vals, i, end)
+	return root, end
 }`,
     testCode: `package main
 
@@ -1738,19 +2044,68 @@ Constraints:
 - 1 <= quality[i], wage[i] <= 10^5`,
     code: `package main
 
-import "fmt"
+import (
+	"container/heap"
+	"sort"
+)
 
-func mincostToHireWorkers(quality []int, wage []int, k int) float64 {
-	// TODO: Find minimum cost to hire k workers
-	// Sort by wage/quality ratio, use heap for max quality
-	// For each worker as max ratio, take k-1 workers with min quality
-	return 0.0
+type Worker struct {
+	wage    int
+	quality int
+	ratio   float64
 }
 
-func main() {
-	quality := []int{10, 20, 5}
-	wage := []int{70, 50, 30}
-	fmt.Println(mincostToHireWorkers(quality, wage, 2))
+type MaxHeap []int
+
+func (h MaxHeap) Len() int           { return len(h) }
+func (h MaxHeap) Less(i, j int) bool { return h[i] > h[j] }
+func (h MaxHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *MaxHeap) Push(x interface{}) {
+	*h = append(*h, x.(int))
+}
+func (h *MaxHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func mincostToHireWorkers(quality []int, wage []int, k int) float64 {
+	workers := []Worker{}
+	for i := 0; i < len(quality); i++ {
+		workers = append(workers, Worker{
+			wage:    wage[i],
+			quality: quality[i],
+			ratio:   float64(wage[i]) / float64(quality[i]),
+		})
+	}
+
+	sort.Slice(workers, func(i, j int) bool {
+		return workers[i].ratio < workers[j].ratio
+	})
+
+	minCost := float64(^uint64(0) >> 1)
+	qualitySum := 0
+	maxHeap := MaxHeap{}
+
+	for i := 0; i < len(workers); i++ {
+		heap.Push(&maxHeap, workers[i].quality)
+		qualitySum += workers[i].quality
+
+		if maxHeap.Len() > k {
+			qualitySum -= heap.Pop(&maxHeap).(int)
+		}
+
+		if maxHeap.Len() == k {
+			cost := float64(qualitySum) * workers[i].ratio
+			if cost < minCost {
+				minCost = cost
+			}
+		}
+	}
+
+	return minCost
 }`,
     testCode: `package main
 

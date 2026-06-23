@@ -320,16 +320,35 @@ Explanation: There are 25 primes less than 100.
     code: `package main
 
 func countPrimes(n int) int {
-	// TODO: Count all prime numbers less than n
-	// Use Sieve of Eratosthenes for efficient computation
-	// Mark multiples of each prime as non-prime
-	return 0
-}
+	if n <= 2 {
+		return 0
+	}
 
-func main() {
-	println(countPrimes(10))   // 4
-	println(countPrimes(1))    // 0
-	println(countPrimes(100))  // 25
+	// Create boolean array, assume all numbers are prime initially
+	isPrime := make([]bool, n)
+	for i := 2; i < n; i++ {
+		isPrime[i] = true
+	}
+
+	// Sieve of Eratosthenes
+	for i := 2; i*i < n; i++ {
+		if isPrime[i] {
+			// Mark all multiples of i as not prime
+			for j := i * i; j < n; j += i {
+				isPrime[j] = false
+			}
+		}
+	}
+
+	// Count remaining primes
+	count := 0
+	for i := 2; i < n; i++ {
+		if isPrime[i] {
+			count++
+		}
+	}
+
+	return count
 }`,
     testCode: `package main
 
@@ -1184,15 +1203,44 @@ Explanation: F(100) % 10 = 5
     code: `package main
 
 func fibonacciMod(n int64, mod int64) int64 {
-	// TODO: Compute F(n) % mod efficiently
-	// For large n, use matrix exponentiation
-	// [[F(n+1), F(n)], [F(n), F(n-1)]] = [[1,1],[1,0]]^n
-	return 0
+	if n == 0 {
+		return 0
+	}
+	if n == 1 {
+		return 1
+	}
+
+	// Matrix exponentiation
+	// [[1, 1], [1, 0]]^n gives [[F(n+1), F(n)], [F(n), F(n-1)]]
+	result := matrixPower(n, mod)
+	return result[0][1]
 }
 
-func main() {
-	println(fibonacciMod(5, 1000000007))    // 5
-	println(fibonacciMod(100, 10))          // 5
+func matrixPower(n int64, mod int64) [2][2]int64 {
+	base := [2][2]int64{{1, 1}, {1, 0}}
+	result := [2][2]int64{{1, 0}, {0, 1}} // Identity matrix
+
+	for n > 0 {
+		if n%2 == 1 {
+			result = matrixMultiply(result, base, mod)
+		}
+		base = matrixMultiply(base, base, mod)
+		n /= 2
+	}
+
+	return result
+}
+
+func matrixMultiply(a, b [2][2]int64, mod int64) [2][2]int64 {
+	var result [2][2]int64
+	for i := 0; i < 2; i++ {
+		for j := 0; j < 2; j++ {
+			for k := 0; k < 2; k++ {
+				result[i][j] = (result[i][j] + (a[i][k]*b[k][j])%mod) % mod
+			}
+		}
+	}
+	return result
 }`,
     testCode: `package main
 
@@ -1617,16 +1665,36 @@ Explanation: 13 is prime, so φ(13) = 12
     code: `package main
 
 func eulerTotient(n int) int {
-	// TODO: Compute Euler's totient function φ(n)
-	// Use the formula: φ(n) = n * ∏(1 - 1/p) for all prime factors p
-	// Or equivalently: φ(n) = n * ∏((p-1)/p) for all prime factors p
-	return 0
-}
+	result := n
 
-func main() {
-	println(eulerTotient(6))   // 2
-	println(eulerTotient(12))  // 4
-	println(eulerTotient(13))  // 12
+	// For each prime factor p of n, multiply result by (1 - 1/p)
+	// Which is equivalent to: result = result / p * (p - 1)
+	temp := n
+
+	// Check for factor 2
+	if temp%2 == 0 {
+		result = result / 2 * (2 - 1)
+		for temp%2 == 0 {
+			temp /= 2
+		}
+	}
+
+	// Check for odd factors from 3
+	for i := 3; i*i <= temp; i += 2 {
+		if temp%i == 0 {
+			result = result / i * (i - 1)
+			for temp%i == 0 {
+				temp /= i
+			}
+		}
+	}
+
+	// If temp > 1, then it's a prime factor
+	if temp > 1 {
+		result = result / temp * (temp - 1)
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1911,15 +1979,56 @@ Explanation: 100->1, 101->2, 102->3, 103->4, 104->5, 105->6. Sum = 21
     code: `package main
 
 func digitSumRange(low, high int64) int64 {
-	// TODO: Compute sum of digit sums for all numbers in [low, high]
-	// Use digit DP: solve(high) - solve(low-1)
-	// Use memoization with state: (position, digit_sum, is_tight)
-	return 0
+	return digitSum(high) - digitSum(low-1)
 }
 
-func main() {
-	println(digitSumRange(1, 9))      // 45
-	println(digitSumRange(10, 15))    // 21
+func digitSum(n int64) int64 {
+	if n < 0 {
+		return 0
+	}
+
+	s := ""
+	temp := n
+	for temp > 0 {
+		s = string(rune('0'+byte(temp%10))) + s
+		temp /= 10
+	}
+
+	memo := make(map[string]int64)
+
+	var dp func(pos int, sum int64, tight bool) int64
+	dp = func(pos int, sum int64, tight bool) int64 {
+		if pos == len(s) {
+			return sum
+		}
+
+		key := ""
+		if tight {
+			key = string(rune(pos)) + "1" + string(rune(sum))
+		} else {
+			key = string(rune(pos)) + "0" + string(rune(sum))
+		}
+
+		if v, ok := memo[key]; ok {
+			return v
+		}
+
+		limit := 9
+		if tight {
+			limit = int(s[pos] - '0')
+		}
+
+		result := int64(0)
+		for digit := 0; digit <= limit; digit++ {
+			newTight := tight && (digit == limit)
+			result += dp(pos+1, sum+int64(digit), newTight)
+		}
+
+		memo[key] = result
+		return result
+	}
+
+	return dp(0, 0, true)
 }`,
     testCode: `package main
 

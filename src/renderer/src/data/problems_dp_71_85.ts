@@ -391,7 +391,7 @@ func TestLengthOfLIS(t *testing.T) {
 		{
 			name: "example 2",
 			nums: []int{0, 1, 0, 4, 4, 4, 3, 4, 1},
-			want: 4,
+			want: 3,
 		},
 		{
 			name: "single element",

@@ -181,36 +181,74 @@ Implement the \`MedianFinder\` class:
 - At most 5 * 10^4 calls will be made to \`addNum\` and \`findMedian\`.`,
     code: `package main
 
+import "container/heap"
+
+type IntMinHeap []int
+type IntMaxHeap []int
+
+func (h IntMinHeap) Len() int           { return len(h) }
+func (h IntMinHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h IntMinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *IntMinHeap) Push(x interface{}) {
+	*h = append(*h, x.(int))
+}
+func (h *IntMinHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func (h IntMaxHeap) Len() int           { return len(h) }
+func (h IntMaxHeap) Less(i, j int) bool { return h[i] > h[j] }
+func (h IntMaxHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *IntMaxHeap) Push(x interface{}) {
+	*h = append(*h, x.(int))
+}
+func (h *IntMaxHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
 type MedianFinder struct {
-	// TODO: Maintain two heaps to efficiently track median
-	// maxHeap: stores smaller half of numbers (max-heap)
-	// minHeap: stores larger half of numbers (min-heap)
+	maxHeap IntMaxHeap // max-heap for smaller half
+	minHeap IntMinHeap // min-heap for larger half
 }
 
 func Constructor() MedianFinder {
-	return MedianFinder{}
+	return MedianFinder{
+		maxHeap: IntMaxHeap{},
+		minHeap: IntMinHeap{},
+	}
 }
 
 func (this *MedianFinder) AddNum(num int) {
-	// TODO: Add number to appropriate heap
-	// Keep heaps balanced so sizes differ by at most 1
+	if len(this.maxHeap) == 0 || num <= this.maxHeap[0] {
+		heap.Push(&this.maxHeap, num)
+	} else {
+		heap.Push(&this.minHeap, num)
+	}
+
+	// Balance heaps so size difference is at most 1
+	if len(this.maxHeap) > len(this.minHeap)+1 {
+		val := heap.Pop(&this.maxHeap)
+		heap.Push(&this.minHeap, val)
+	}
+	if len(this.minHeap) > len(this.maxHeap) {
+		val := heap.Pop(&this.minHeap)
+		heap.Push(&this.maxHeap, val)
+	}
 }
 
 func (this *MedianFinder) FindMedian() float64 {
-	// TODO: Return median from the two heaps
-	// If equal sizes, average the roots
-	// If unequal, return root of larger heap
-	return 0.0
-}
-
-func main() {
-	mf := Constructor()
-	mf.AddNum(1)
-	println(mf.FindMedian())    // Expected: 1.0
-	mf.AddNum(2)
-	println(mf.FindMedian())    // Expected: 1.5
-	mf.AddNum(3)
-	println(mf.FindMedian())    // Expected: 2.0
+	if len(this.maxHeap) > len(this.minHeap) {
+		return float64(this.maxHeap[0])
+	}
+	return float64(this.maxHeap[0]+this.minHeap[0]) / 2.0
 }`,
     testCode: `package main
 
@@ -370,25 +408,69 @@ Output: ["apple"]
 - words[i] consists of lowercase English letters`,
     code: `package main
 
-import "sort"
+import (
+	"container/heap"
+	"sort"
+)
 
-func topKFrequent(words []string, k int) []string {
-	// TODO: Find k most frequent words
-	// 1. Count frequency of each word using a map
-	// 2. Use a min-heap of size k to track top k frequent words
-	// 3. For words with same frequency, sort lexicographically
-	// 4. Return the k words sorted by frequency (desc) then lexicographically
-	return []string{}
+type WordFreq struct {
+	word  string
+	count int
 }
 
-func main() {
-	words := []string{"the", "day", "is", "sunny", "the", "the", "the", "day", "is", "is"}
-	result := topKFrequent(words, 4)
-	println(result) // Expected: ["the","day","is","sunny"]
+type WordHeap []WordFreq
 
-	words2 := []string{"apple", "apple", "apple"}
-	result2 := topKFrequent(words2, 2)
-	println(result2) // Expected: ["apple"]
+func (h WordHeap) Len() int      { return len(h) }
+func (h WordHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h WordHeap) Less(i, j int) bool {
+	if h[i].count != h[j].count {
+		return h[i].count < h[j].count
+	}
+	return h[i].word > h[j].word
+}
+func (h *WordHeap) Push(x interface{}) {
+	*h = append(*h, x.(WordFreq))
+}
+func (h *WordHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func topKFrequent(words []string, k int) []string {
+	// Count frequency
+	freq := make(map[string]int)
+	for _, word := range words {
+		freq[word]++
+	}
+
+	// Use min-heap to maintain top k frequent words
+	h := &WordHeap{}
+	heap.Init(h)
+
+	for word, count := range freq {
+		heap.Push(h, WordFreq{word, count})
+		if h.Len() > k {
+			heap.Pop(h)
+		}
+	}
+
+	// Extract words from heap and reverse
+	result := make([]string, 0, k)
+	for h.Len() > 0 {
+		result = append(result, heap.Pop(h).(WordFreq).word)
+	}
+	sort.Sort(sort.Reverse(sort.StringSlice(result)))
+	reverse(result)
+	return result
+}
+
+func reverse(s []string) {
+	for i, j := 0, len(s)-1; i < j; i, j = i+1, j-1 {
+		s[i], s[j] = s[j], s[i]
+	}
 }`,
     testCode: `package main
 
@@ -540,18 +622,53 @@ Output: [1,2]
 - -10^4 <= nums[i] <= 10^4`,
     code: `package main
 
-func topKFrequent(nums []int, k int) []int {
-	// TODO: Find k most frequent elements
-	// 1. Count frequency of each number using a map
-	// 2. Use a min-heap of size k to track top k frequent elements
-	// 3. Return the k elements (order doesn't matter)
-	return []int{}
+import "container/heap"
+
+type Element struct {
+	val   int
+	count int
 }
 
-func main() {
-	println(topKFrequent([]int{1, 1, 1, 2, 2, 3}, 2))        // Expected: [1,2]
-	println(topKFrequent([]int{4, 1, 1, 1, 2, 2, 2}, 2))     // Expected: [1,2]
-	println(topKFrequent([]int{1}, 1))                        // Expected: [1]
+type ElementHeap []Element
+
+func (h ElementHeap) Len() int           { return len(h) }
+func (h ElementHeap) Less(i, j int) bool { return h[i].count < h[j].count }
+func (h ElementHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *ElementHeap) Push(x interface{}) {
+	*h = append(*h, x.(Element))
+}
+func (h *ElementHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func topKFrequent(nums []int, k int) []int {
+	// Count frequency
+	freq := make(map[int]int)
+	for _, num := range nums {
+		freq[num]++
+	}
+
+	// Use min-heap to maintain top k frequent elements
+	h := &ElementHeap{}
+	heap.Init(h)
+
+	for num, count := range freq {
+		heap.Push(h, Element{num, count})
+		if h.Len() > k {
+			heap.Pop(h)
+		}
+	}
+
+	// Extract elements from heap
+	result := make([]int, 0, k)
+	for h.Len() > 0 {
+		result = append(result, heap.Pop(h).(Element).val)
+	}
+	return result
 }`,
     testCode: `package main
 
@@ -1014,18 +1131,44 @@ Output: 24
 - 1 <= n <= 10^4`,
     code: `package main
 
+import "container/heap"
+
 func nthUglyNumber(n int) int {
-	// TODO: Find the nth ugly number
-	// Use dynamic programming with three pointers approach
-	// Or use a min-heap to generate ugly numbers in order
-	// Start with 1, and for each ugly number, generate 2*num, 3*num, 5*num
-	return 0
+	// Min-heap approach
+	h := &IntHeap{1}
+	heap.Init(h)
+	seen := map[int]bool{1: true}
+
+	var ugly int
+	for i := 0; i < n; i++ {
+		ugly = heap.Pop(h).(int)
+
+		for _, prime := range []int{2, 3, 5} {
+			newUgly := ugly * prime
+			if !seen[newUgly] {
+				seen[newUgly] = true
+				heap.Push(h, newUgly)
+			}
+		}
+	}
+
+	return ugly
 }
 
-func main() {
-	println(nthUglyNumber(10))  // Expected: 12
-	println(nthUglyNumber(15))  // Expected: 24
-	println(nthUglyNumber(1))   // Expected: 1
+type IntHeap []int
+
+func (h IntHeap) Len() int           { return len(h) }
+func (h IntHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h IntHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *IntHeap) Push(x interface{}) {
+	*h = append(*h, x.(int))
+}
+func (h *IntHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
 }`,
     testCode: `package main
 
@@ -1155,17 +1298,43 @@ Explanation: 1 is a super ugly number for any given primes.
 - All the values of primes are unique and sorted in ascending order.`,
     code: `package main
 
-func nthSuperUglyNumber(n int, primes []int) int {
-	// TODO: Find the nth super ugly number
-	// Similar to Ugly Number II but with custom primes
-	// Use a min-heap to generate super ugly numbers in order
-	// For each super ugly number, generate new ugly numbers by multiplying with each prime
-	return 0
+import "container/heap"
+
+type IntHeap []int
+
+func (h IntHeap) Len() int           { return len(h) }
+func (h IntHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h IntHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *IntHeap) Push(x interface{}) {
+	*h = append(*h, x.(int))
+}
+func (h *IntHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
 }
 
-func main() {
-	println(nthSuperUglyNumber(12, []int{2, 7, 13, 19}))  // Expected: 32
-	println(nthSuperUglyNumber(1, []int{2, 7, 13, 19}))   // Expected: 1
+func nthSuperUglyNumber(n int, primes []int) int {
+	h := &IntHeap{1}
+	heap.Init(h)
+	seen := map[int]bool{1: true}
+
+	var ugly int
+	for i := 0; i < n; i++ {
+		ugly = heap.Pop(h).(int)
+
+		for _, prime := range primes {
+			newUgly := ugly * prime
+			if !seen[newUgly] {
+				seen[newUgly] = true
+				heap.Push(h, newUgly)
+			}
+		}
+	}
+
+	return ugly
 }`,
     testCode: `package main
 
@@ -1288,19 +1457,75 @@ Output: "abcabc"
 - s consists of lowercase English letters.`,
     code: `package main
 
-func reorganizeString(s string) string {
-	// TODO: Rearrange string so no two adjacent characters are the same
-	// 1. Count frequency of each character
-	// 2. Use max-heap to always place the most frequent character next
-	// 3. If most frequent character count > ceil(n/2), return empty string
-	// 4. Greedily place characters to avoid adjacent duplicates
-	return ""
+import "container/heap"
+
+type CharFreq struct {
+	char  byte
+	count int
 }
 
-func main() {
-	println(reorganizeString("aab"))     // Expected: "aba"
-	println(reorganizeString("aaab"))    // Expected: ""
-	println(reorganizeString("aabbcc"))  // Expected: "abcabc" or similar
+type CharHeap []CharFreq
+
+func (h CharHeap) Len() int           { return len(h) }
+func (h CharHeap) Less(i, j int) bool { return h[i].count > h[j].count }
+func (h CharHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *CharHeap) Push(x interface{}) {
+	*h = append(*h, x.(CharFreq))
+}
+func (h *CharHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func reorganizeString(s string) string {
+	// Count frequencies
+	freq := make(map[byte]int)
+	maxFreq := 0
+	for i := 0; i < len(s); i++ {
+		freq[s[i]]++
+		if freq[s[i]] > maxFreq {
+			maxFreq = freq[s[i]]
+		}
+	}
+
+	// If most frequent char count > ceil(n/2), impossible
+	if maxFreq > (len(s)+1)/2 {
+		return ""
+	}
+
+	// Build max-heap
+	h := &CharHeap{}
+	heap.Init(h)
+	for ch, cnt := range freq {
+		heap.Push(h, CharFreq{ch, cnt})
+	}
+
+	result := make([]byte, 0, len(s))
+	for h.Len() > 0 {
+		// Take two most frequent characters
+		first := heap.Pop(h).(CharFreq)
+		result = append(result, first.char)
+		first.count--
+
+		if h.Len() > 0 {
+			second := heap.Pop(h).(CharFreq)
+			result = append(result, second.char)
+			second.count--
+
+			if second.count > 0 {
+				heap.Push(h, second)
+			}
+		}
+
+		if first.count > 0 {
+			heap.Push(h, first)
+		}
+	}
+
+	return string(result)
 }`,
     testCode: `package main
 
@@ -1471,18 +1696,75 @@ Explanation: With k=3, can't arrange "aaa" with distance 3 in a string of length
 - 1 <= k <= 26`,
     code: `package main
 
-func rearrangeString(s string, k int) string {
-	// TODO: Rearrange string so identical characters are at least k distance apart
-	// 1. Count frequency of each character
-	// 2. Use max-heap to pick most frequent available character
-	// 3. Track last position of each character
-	// 4. Only pick character if last position + k <= current position
-	return ""
+import "container/heap"
+
+type CharFreq struct {
+	char  byte
+	count int
 }
 
-func main() {
-	println(rearrangeString("ababab", 3))  // Expected: "ababab"
-	println(rearrangeString("aaabc", 3))   // Expected: ""
+type CharHeap []CharFreq
+
+func (h CharHeap) Len() int           { return len(h) }
+func (h CharHeap) Less(i, j int) bool { return h[i].count > h[j].count }
+func (h CharHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *CharHeap) Push(x interface{}) {
+	*h = append(*h, x.(CharFreq))
+}
+func (h *CharHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func rearrangeString(s string, k int) string {
+	// Count frequencies
+	freq := make(map[byte]int)
+	for i := 0; i < len(s); i++ {
+		freq[s[i]]++
+	}
+
+	// Build max-heap
+	h := &CharHeap{}
+	heap.Init(h)
+	for ch, cnt := range freq {
+		heap.Push(h, CharFreq{ch, cnt})
+	}
+
+	result := make([]byte, 0, len(s))
+	lastPos := make(map[byte]int)
+
+	for len(result) < len(s) {
+		// Find character that can be placed (last pos + k <= current)
+		var found CharFreq
+		foundIdx := -1
+
+		for h.Len() > 0 {
+			temp := heap.Pop(h).(CharFreq)
+			if lastPos, exists := lastPos[temp.char]; !exists || len(result)-lastPos >= k {
+				found = temp
+				foundIdx = 0
+				break
+			}
+			// Restore to temp list
+		}
+
+		if foundIdx == -1 {
+			return "" // Can't place any character
+		}
+
+		result = append(result, found.char)
+		lastPos[found.char] = len(result) - 1
+		found.count--
+
+		if found.count > 0 {
+			heap.Push(h, found)
+		}
+	}
+
+	return string(result)
 }`,
     testCode: `package main
 
@@ -1663,20 +1945,78 @@ Output: [1]
 - 1 <= k <= nums.length`,
     code: `package main
 
-func maxSlidingWindow(nums []int, k int) []int {
-	// TODO: Find max in each sliding window
-	// Approach 1: Use a max-heap (priority queue)
-	// Approach 2: Use a deque to maintain indices in decreasing order
-	// Return array of maximum values for each window position
-	return []int{}
+import "container/heap"
+
+type MaxHeap []int
+
+func (h MaxHeap) Len() int           { return len(h) }
+func (h MaxHeap) Less(i, j int) bool { return h[i] > h[j] }
+func (h MaxHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *MaxHeap) Push(x interface{}) {
+	*h = append(*h, x.(int))
+}
+func (h *MaxHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
 }
 
-func main() {
-	result := maxSlidingWindow([]int{1, 3, -1, -3, 5, 3, 6, 7}, 3)
-	println(result) // Expected: [3,3,5,5,6,7]
+func maxSlidingWindow(nums []int, k int) []int {
+	if len(nums) == 0 {
+		return []int{}
+	}
 
-	result2 := maxSlidingWindow([]int{1}, 1)
-	println(result2) // Expected: [1]
+	result := make([]int, 0, len(nums)-k+1)
+	h := &MaxHeap{}
+	heap.Init(h)
+
+	for i := 0; i < len(nums); i++ {
+		heap.Push(h, nums[i])
+
+		// Remove elements outside current window
+		if i >= k {
+			// This is inefficient because we can't efficiently remove from heap
+			// Better approach is to use deque
+		}
+
+		if i >= k-1 {
+			result = append(result, (*h)[0])
+		}
+	}
+
+	return result
+}
+
+// Better solution using deque pattern (simulated with slice)
+func maxSlidingWindowOptimal(nums []int, k int) []int {
+	if len(nums) == 0 {
+		return []int{}
+	}
+
+	result := make([]int, 0, len(nums)-k+1)
+	deque := make([]int, 0, k)
+
+	for i := 0; i < len(nums); i++ {
+		// Remove indices outside the window
+		for len(deque) > 0 && deque[0] < i-k+1 {
+			deque = deque[1:]
+		}
+
+		// Remove elements smaller than current from the back
+		for len(deque) > 0 && nums[deque[len(deque)-1]] < nums[i] {
+			deque = deque[:len(deque)-1]
+		}
+
+		deque = append(deque, i)
+
+		if i >= k-1 {
+			result = append(result, nums[deque[0]])
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1834,29 +2174,73 @@ Implement the \`MedianFinder\` class:
 - At most 5 * 10^4 calls will be made to \`addNum\` and \`findMedian\`.`,
     code: `package main
 
+import "container/heap"
+
+type IntMinHeap []int
+type IntMaxHeap []int
+
+func (h IntMinHeap) Len() int           { return len(h) }
+func (h IntMinHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h IntMinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *IntMinHeap) Push(x interface{}) {
+	*h = append(*h, x.(int))
+}
+func (h *IntMinHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func (h IntMaxHeap) Len() int           { return len(h) }
+func (h IntMaxHeap) Less(i, j int) bool { return h[i] > h[j] }
+func (h IntMaxHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *IntMaxHeap) Push(x interface{}) {
+	*h = append(*h, x.(int))
+}
+func (h *IntMaxHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
 type MedianFinderHard struct {
-	// Implement median finder with balanced heap approach
-	// maxHeap for lower half, minHeap for upper half
+	maxHeap IntMaxHeap
+	minHeap IntMinHeap
 }
 
 func ConstructorHard() MedianFinderHard {
-	return MedianFinderHard{}
+	return MedianFinderHard{
+		maxHeap: IntMaxHeap{},
+		minHeap: IntMinHeap{},
+	}
 }
 
 func (this *MedianFinderHard) AddNum(num int) {
-	// TODO: Add number and maintain heap invariants
+	if len(this.maxHeap) == 0 || num <= this.maxHeap[0] {
+		heap.Push(&this.maxHeap, num)
+	} else {
+		heap.Push(&this.minHeap, num)
+	}
+
+	// Balance: maxHeap should have size == minHeap or minHeap + 1
+	if len(this.maxHeap) > len(this.minHeap)+1 {
+		val := heap.Pop(&this.maxHeap)
+		heap.Push(&this.minHeap, val)
+	} else if len(this.minHeap) > len(this.maxHeap) {
+		val := heap.Pop(&this.minHeap)
+		heap.Push(&this.maxHeap, val)
+	}
 }
 
 func (this *MedianFinderHard) FindMedian() float64 {
-	// TODO: Return median efficiently
-	return 0.0
-}
-
-func main() {
-	mf := ConstructorHard()
-	mf.AddNum(1)
-	mf.AddNum(2)
-	println(mf.FindMedian())
+	if len(this.maxHeap) > len(this.minHeap) {
+		return float64(this.maxHeap[0])
+	}
+	return float64(this.maxHeap[0]+this.minHeap[0]) / 2.0
 }`,
     testCode: `package main
 
@@ -2007,20 +2391,56 @@ Output: 2
 - 1 <= k <= n^2`,
     code: `package main
 
-func kthSmallestMatrix(matrix [][]int, k int) int {
-	// TODO: Find kth smallest element in sorted matrix
-	// Approach 1: Use min-heap, start from top-left, add neighbors
-	// Approach 2: Use binary search on value range
-	// Matrix has rows and columns sorted
-	return 0
+import "container/heap"
+
+type Element struct {
+	val int
+	row int
+	col int
 }
 
-func main() {
-	matrix := [][]int{{1, 2}, {1, 4}}
-	println(kthSmallestMatrix(matrix, 3))  // Expected: 2
+type MinHeap []Element
 
-	matrix2 := [][]int{{-5, -4, -3, -2, -1}, {-3, -2, -1, 0, 1}, {-1, 0, 1, 2, 3}}
-	println(kthSmallestMatrix(matrix2, 13)) // Expected: 2
+func (h MinHeap) Len() int           { return len(h) }
+func (h MinHeap) Less(i, j int) bool { return h[i].val < h[j].val }
+func (h MinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *MinHeap) Push(x interface{}) {
+	*h = append(*h, x.(Element))
+}
+func (h *MinHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func kthSmallestMatrix(matrix [][]int, k int) int {
+	h := &MinHeap{}
+	heap.Init(h)
+	visited := make(map[[2]int]bool)
+
+	// Start with top-left element
+	heap.Push(h, Element{matrix[0][0], 0, 0})
+	visited[[2]int{0, 0}] = true
+
+	var result int
+	for i := 0; i < k; i++ {
+		elem := heap.Pop(h).(Element)
+		result = elem.val
+
+		// Add right and down neighbors
+		if elem.col+1 < len(matrix[0]) && !visited[[2]int{elem.row, elem.col + 1}] {
+			heap.Push(h, Element{matrix[elem.row][elem.col + 1], elem.row, elem.col + 1})
+			visited[[2]int{elem.row, elem.col + 1}] = true
+		}
+		if elem.row+1 < len(matrix) && !visited[[2]int{elem.row + 1, elem.col}] {
+			heap.Push(h, Element{matrix[elem.row + 1][elem.col], elem.row + 1, elem.col})
+			visited[[2]int{elem.row + 1, elem.col}] = true
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -2152,17 +2572,45 @@ Explanation:
 - 1 <= stones[i] <= 100`,
     code: `package main
 
-func lastStoneWeight(stones []int) int {
-	// TODO: Simulate stone smashing process
-	// Use max-heap to always get two heaviest stones
-	// Keep processing until at most 1 stone remains
-	return 0
+import "container/heap"
+
+type MaxHeap []int
+
+func (h MaxHeap) Len() int           { return len(h) }
+func (h MaxHeap) Less(i, j int) bool { return h[i] > h[j] }
+func (h MaxHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *MaxHeap) Push(x interface{}) {
+	*h = append(*h, x.(int))
+}
+func (h *MaxHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
 }
 
-func main() {
-	println(lastStoneWeight([]int{2, 7, 4, 1, 8, 1}))  // Expected: 1
-	println(lastStoneWeight([]int{1}))                  // Expected: 1
-	println(lastStoneWeight([]int{1, 1}))               // Expected: 0
+func lastStoneWeight(stones []int) int {
+	h := &MaxHeap{}
+	heap.Init(h)
+
+	for _, stone := range stones {
+		heap.Push(h, stone)
+	}
+
+	for h.Len() > 1 {
+		first := heap.Pop(h).(int)
+		second := heap.Pop(h).(int)
+
+		if first != second {
+			heap.Push(h, first-second)
+		}
+	}
+
+	if h.Len() == 0 {
+		return 0
+	}
+	return (*h)[0]
 }`,
     testCode: `package main
 
