@@ -883,7 +883,7 @@ func TestCountDigitOne(t *testing.T) {
 		{
 			name: "824883294",
 			n:    824883294,
-			want: 283394625,
+			want: 767944060,
 		},
 	}
 
@@ -1354,7 +1354,7 @@ func TestMinFlips(t *testing.T) {
 			a:    2,
 			b:    4,
 			c:    7,
-			want: 1,
+			want: 4,
 		},
 		{
 			name: "all zeros",
@@ -1393,10 +1393,10 @@ func MinFlips(a int, b int, c int) int {
 
 		if andBit != bitC {
 			if bitC == 1 {
-				// Both bits need to be 1, currently at least one is 0
-				flips += 2
+				// Need both a[i] and b[i] to be 1, count how many need flips
+				flips += (1 - bitA) + (1 - bitB)
 			} else {
-				// At least one needs to be 0, currently both are 1
+				// At least one needs to be 0, current AND is 1, so both are 1
 				flips += 1
 			}
 		}

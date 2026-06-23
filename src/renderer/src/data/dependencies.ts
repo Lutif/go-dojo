@@ -387,6 +387,27 @@ export const REQUIRES: Record<string, string[]> = {
   'proj-monkey-20': ['proj-monkey-19', 'basics_24_maps'],
   'proj-monkey-21': ['proj-monkey-20'],
   'proj-monkey-22': ['proj-monkey-21'],
+
+  // ── LeetCode Challenges ────────────────────────────────────────────────────
+  // Arrays
+  'lc_001_two_sum':           ['basics_24_maps', 'basics_16_for_loop'],
+  'lc_026_remove_duplicates': ['basics_23_slices', 'basics_16_for_loop'],
+  'lc_088_merge_sorted_array': ['basics_23_slices', 'basics_16_for_loop'],
+  'lc_003_longest_substring': ['basics_24_maps', 'basics_19_strings'],
+  'lc_015_three_sum':         ['stdlib_04_sort', 'basics_16_for_loop'],
+  'lc_121_buy_stock':         ['basics_16_for_loop'],
+  'lc_153_find_minimum':      ['basics_16_for_loop'],
+  // Hashing
+  'lc_242_valid_anagram':     ['basics_24_maps', 'basics_19_strings'],
+  'lc_049_group_anagrams':    ['basics_24_maps', 'stdlib_04_sort'],
+  'lc_347_top_k_frequent':    ['basics_24_maps', 'stdlib_04_sort'],
+  // Two Pointer
+  'lc_344_reverse_string':    ['basics_23_slices', 'basics_16_for_loop'],
+  // Strings
+  'lc_125_valid_palindrome':  ['basics_19_strings', 'basics_16_for_loop'],
+  'lc_005_longest_palindrome': ['basics_19_strings', 'basics_16_for_loop'],
+  // Sorting
+  'lc_056_merge_intervals':   ['stdlib_04_sort', 'basics_16_for_loop'],
 }
 
 // ── Exercise titles (verified against actual files) ───────────────────────
@@ -564,6 +585,21 @@ const EXERCISE_TITLES: Record<string, string> = {
   'proj-monkey-20': 'Evaluator — Environment & Variables',
   'proj-monkey-21': 'Evaluator — Functions & Closures',
   'proj-monkey-22': 'Evaluator — Capstone (Full Interpreter)',
+
+  'lc_001_two_sum': 'Two Sum',
+  'lc_026_remove_duplicates': 'Remove Duplicates from Sorted Array',
+  'lc_088_merge_sorted_array': 'Merge Sorted Array',
+  'lc_003_longest_substring': 'Longest Substring Without Repeating Characters',
+  'lc_015_three_sum': '3Sum',
+  'lc_121_buy_stock': 'Best Time to Buy and Sell Stock',
+  'lc_153_find_minimum': 'Find Minimum in Rotated Sorted Array',
+  'lc_242_valid_anagram': 'Valid Anagram',
+  'lc_049_group_anagrams': 'Group Anagrams',
+  'lc_347_top_k_frequent': 'Top K Frequent Elements',
+  'lc_344_reverse_string': 'Reverse String',
+  'lc_125_valid_palindrome': 'Valid Palindrome',
+  'lc_005_longest_palindrome': 'Longest Palindromic Substring',
+  'lc_056_merge_intervals': 'Merge Intervals',
 }
 
 // ── Prereq hints ─────────────────────────────────────────────────────────────

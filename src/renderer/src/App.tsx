@@ -10,9 +10,33 @@ import ExerciseInfo from './components/ExerciseInfo'
 import StepPanel from './components/StepPanel'
 import ProgressDashboard from './components/ProgressDashboard'
 import ChallengesView from './components/ChallengesView'
+import ProblemInfo from './components/ProblemInfo'
 import Toast from './components/Toast'
 import { useWorkspace } from './hooks/useWorkspace'
 import { getAllProblems } from './data/problems'
+
+// Stub API for browser-only environments (when window.api doesn't exist)
+if (typeof window !== 'undefined' && !window.api) {
+  (window as any).api = {
+    runExercise: async () => ({ passed: false, output: '', error: 'Not in Electron' }),
+    runMultiFileExercise: async () => ({ passed: false, output: '', error: 'Not in Electron' }),
+    checkGo: async () => ({ installed: true, version: 'dev' }),
+    loadProgress: async () => ({}),
+    saveProgress: async () => true,
+    workspace: {
+      init: async () => {},
+      load: async () => ({}),
+      readFile: async () => '',
+      writeFile: async () => {},
+      createFile: async () => {},
+      deleteFile: async () => {},
+      renameFile: async () => {},
+      runTests: async () => ({ passed: false, output: '', error: '' }),
+      runBuild: async () => ({ passed: false, output: '', error: '' }),
+      openInFinder: async () => {},
+    },
+  }
+}
 
 type BeltRank = {
   name: string
@@ -47,6 +71,7 @@ export default function App() {
   const [categories] = useState<{ name: Category; count: number }[]>(getCategories())
   const [problems] = useState(getAllProblems())
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null)
+  const [selectedProblem, setSelectedProblem] = useState<any>(null)
   const [activeProject, setActiveProject] = useState<WorkspaceProject | null>(null)
   const [activeStep, setActiveStep] = useState<ProjectStep | null>(null)
   const [currentCode, setCurrentCode] = useState('')
@@ -167,6 +192,7 @@ export default function App() {
 
   // Load progress and check Go on mount
   useEffect(() => {
+    if (!window.api) return
     window.api.checkGo().then((result) => {
       if (result.installed) setGoVersion(result.version)
     })
@@ -307,6 +333,35 @@ export default function App() {
       return
     }
 
+    if (selectedProblem && !selectedExercise) {
+      if (running) return
+      setRunning(true)
+      setOutput(null)
+      try {
+        const result = await window.api.runExercise(
+          currentCode,
+          selectedProblem.testCode,
+          selectedProblem.goMod
+        )
+        setOutput(result)
+        if (result.passed) {
+          const prev = progressRef.current
+          const next: ProgressData = {
+            ...prev,
+            completed: { ...prev.completed, [selectedProblem.id]: true },
+          }
+          setProgress(next)
+          progressRef.current = next
+          await window.api.saveProgress(next)
+        }
+      } catch (err: any) {
+        setOutput({ passed: false, output: '', error: err.message })
+      } finally {
+        setRunning(false)
+      }
+      return
+    }
+
     if (!selectedExercise || running) return
 
     setRunning(true)
@@ -356,7 +411,7 @@ export default function App() {
     } finally {
       setRunning(false)
     }
-  }, [selectedExercise, currentCode, running, testMode, activeProject, activeStep, ws])
+  }, [selectedExercise, selectedProblem, currentCode, running, testMode, activeProject, activeStep, ws])
 
   const resetExercise = useCallback(async () => {
     if (!selectedExercise) return
@@ -576,9 +631,11 @@ export default function App() {
     if (!isResizingVertical) return
 
     const handleMouseMove = (e: MouseEvent) => {
+      if (!containerRef.current) return
+      const rect = containerRef.current.getBoundingClientRect()
+      const newHeight = e.clientY - rect.top
       const minHeight = 100
-      const maxHeight = 500
-      const newHeight = e.clientY
+      const maxHeight = rect.height - 100
       if (newHeight >= minHeight && newHeight <= maxHeight) {
         setExerciseInfoHeight(newHeight)
       }
@@ -613,6 +670,18 @@ export default function App() {
     return () => window.removeEventListener('keydown', handler)
   }, [runCode, resetExercise])
 
+  // Handle problem selection in challenges mode
+  const handleSelectProblem = useCallback(
+    (problem: any) => {
+      setSelectedProblem(problem)
+      setCurrentCode(problem.code || '')
+      setOutput(null)
+      setShowHints(false)
+      setShowSolution(false)
+    },
+    []
+  )
+
   if (!goVersion) {
     return (
       <div className="h-screen flex items-center justify-center bg-go-darker">
@@ -634,64 +703,196 @@ export default function App() {
     )
   }
 
-  // Handle problem selection in challenges mode
-  const handleSelectProblem = useCallback(
-    (problem: any) => {
-      // TODO: Implement problem editor view
-      console.log('Selected problem:', problem)
-    },
-    []
+  const modeTabs = (
+    <div className="h-12 border-b border-go-border/60 flex items-center px-4 bg-go-darker gap-1 shrink-0">
+      <button
+        onClick={() => setMode('learning')}
+        className="px-4 py-2 text-sm font-semibold rounded-t transition-all text-go-muted hover:text-go-text hover:bg-go-surface2/40"
+      >
+        📚 Learning
+      </button>
+      <button
+        onClick={() => setMode('challenges')}
+        className="px-4 py-2 text-sm font-semibold rounded-t transition-all text-go-blue bg-go-surface2/60 border-b-2 border-go-blue/60"
+      >
+        ⚡ Challenges
+      </button>
+    </div>
   )
 
   // Show challenges view in challenges mode
   if (mode === 'challenges') {
+    if (!selectedProblem) {
+      return (
+        <div className="h-screen flex flex-col bg-go-darker">
+          {modeTabs}
+          <div className="flex-1 overflow-hidden">
+            <ChallengesView
+              problems={problems}
+              completed={progress.completed}
+              onSelectProblem={handleSelectProblem}
+            />
+          </div>
+        </div>
+      )
+    }
+
+    // Problem editor layout — mirrors the learning tab exercise view
+    const isSolved = !!progress.completed[selectedProblem.id]
     return (
-      <div className="h-screen flex flex-col bg-go-darker">
-        {/* Mode tabs */}
-        <div className="h-12 border-b border-go-border/60 flex items-center px-4 bg-go-darker gap-1">
-          <button
-            onClick={() => setMode('learning')}
-            className="px-4 py-2 text-sm font-semibold rounded-t transition-all text-go-muted hover:text-go-text hover:bg-go-surface2/40"
-          >
-            📚 Learning
-          </button>
-          <button
-            onClick={() => setMode('challenges')}
-            className="px-4 py-2 text-sm font-semibold rounded-t transition-all text-go-blue bg-go-surface2/60 border-b-2 border-go-blue/60"
-          >
-            ⚡ Challenges
-          </button>
+      <div className="h-screen flex flex-col bg-go-darker overflow-hidden">
+        {modeTabs}
+
+        {/* Top bar */}
+        <div className="h-11 border-b border-go-border/60 flex items-center px-4 justify-between bg-go-darker shrink-0">
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={() => { setSelectedProblem(null); setOutput(null) }}
+              className="text-go-muted/50 hover:text-go-text transition-colors text-xs px-1.5 py-1 rounded-md hover:bg-go-surface2/30"
+            >
+              &#8592; Problems
+            </button>
+            <div className="flex items-center gap-2">
+              <span className={`inline-block w-2 h-2 rounded-full ${isSolved ? 'bg-go-success' : 'bg-go-muted/40'}`} />
+              <span className="font-semibold text-go-text text-sm tracking-tight">{selectedProblem.title}</span>
+              <span className={`text-xs px-2 py-0.5 rounded-full ${
+                selectedProblem.difficulty === 'easy' ? 'bg-green-900/40 text-green-400' :
+                selectedProblem.difficulty === 'medium' ? 'bg-yellow-900/40 text-yellow-400' :
+                'bg-red-900/40 text-red-400'
+              }`}>
+                {selectedProblem.difficulty}
+              </span>
+              {isSolved && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-go-success/15 text-go-success/90 border border-go-success/25">
+                  Solved
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setTheme(theme === 'dark' ? 'paper' : 'dark')}
+              className="px-2 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+              title={theme === 'dark' ? 'Switch to paper theme' : 'Switch to dark theme'}
+            >
+              {theme === 'dark' ? '☽' : '☼'}
+            </button>
+            <button
+              onClick={() => {
+                setCurrentCode(selectedProblem.code)
+                setOutput(null)
+              }}
+              className="px-2.5 py-1.5 text-xs bg-go-surface/40 hover:bg-go-surface2/60 border border-go-border/30 rounded-lg text-go-muted/60 hover:text-go-text transition-all"
+            >
+              Reset
+            </button>
+            <button
+              onClick={() => { setShowHints(!showHints); setShowSolution(false) }}
+              className="px-2.5 py-1.5 text-xs bg-go-surface/40 hover:bg-go-surface2/60 border border-go-border/30 rounded-lg text-go-muted/60 hover:text-go-text transition-all"
+            >
+              {showHints ? 'Hide Hints' : 'Hints'}
+            </button>
+            <button
+              onClick={() => { setShowSolution(!showSolution); setShowHints(false) }}
+              className="px-2.5 py-1.5 text-xs bg-go-surface/40 hover:bg-go-surface2/60 border border-go-border/30 rounded-lg text-go-muted/60 hover:text-go-text transition-all"
+            >
+              {showSolution ? 'Hide Solution' : 'Solution'}
+            </button>
+            <button
+              onClick={runCode}
+              disabled={running}
+              className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-all ${
+                running
+                  ? 'bg-go-surface text-go-muted cursor-not-allowed'
+                  : 'bg-go-blue hover:bg-go-cyan text-white pulse-glow'
+              }`}
+              title="Run (Cmd+Enter)"
+            >
+              {running ? 'Running...' : '▶ Run Tests'}
+            </button>
+          </div>
         </div>
 
-        {/* Challenges view */}
-        <div className="flex-1 overflow-hidden">
-          <ChallengesView
-            problems={problems}
-            completed={progress.completed}
-            onSelectProblem={handleSelectProblem}
+        {/* Content area */}
+        <div className="flex-1 flex min-h-0 w-full overflow-hidden" ref={containerRef}>
+          {/* Left: problem info + output */}
+          <div
+            className="h-full flex flex-col border-r border-go-border/60 shrink-0 overflow-hidden"
+            style={{ width: `${leftColumnWidth}px` }}
+          >
+            <div className="h-9 flex items-center px-3 bg-go-surface/30 text-xs shrink-0 border-b border-go-border/60/50">
+              <span className="font-semibold text-go-text">Problem</span>
+            </div>
+            <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+              <div
+                className={outputCollapsed ? 'flex-1 min-h-0 overflow-hidden flex flex-col' : 'overflow-hidden flex flex-col flex-shrink-0'}
+                style={outputCollapsed ? undefined : { height: `${exerciseInfoHeight}px` }}
+              >
+                <ProblemInfo
+                  problem={selectedProblem}
+                  completed={progress.completed}
+                  showHints={showHints}
+                  hintIndex={hintIndex}
+                  showSolution={showSolution}
+                  onNextHint={() => setHintIndex(Math.min(hintIndex + 1, selectedProblem.hints.length - 1))}
+                />
+              </div>
+              {!outputCollapsed && (
+                <div
+                  onMouseDown={() => setIsResizingVertical(true)}
+                  className="h-1 shrink-0 hover:bg-go-blue/40 bg-go-border/20 cursor-row-resize transition-colors active:bg-go-blue/60"
+                />
+              )}
+              <div className={`flex flex-col min-h-0 ${outputCollapsed ? 'shrink-0' : 'flex-1'}`}>
+                <OutputPanel
+                  output={output}
+                  running={running}
+                  collapsed={outputCollapsed}
+                  onToggleCollapse={() => toggleExerciseUi('outputCollapsed')}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Resize handle */}
+          <div
+            onMouseDown={() => setIsResizing(true)}
+            className="w-1 shrink-0 hover:bg-go-blue/40 bg-go-border/20 cursor-col-resize transition-colors active:bg-go-blue/60"
           />
+
+          {/* Right: editor */}
+          <div className="flex-1 min-w-0 h-full overflow-hidden">
+            <EditorPanel
+              code={currentCode}
+              onChange={setCurrentCode}
+              editorRef={editorRef}
+            />
+          </div>
         </div>
       </div>
     )
   }
 
+  const learningModeTabs = (
+    <div className="h-12 border-b border-go-border/60 flex items-center px-4 bg-go-darker gap-1 shrink-0">
+      <button
+        onClick={() => setMode('learning')}
+        className="px-4 py-2 text-sm font-semibold rounded-t transition-all text-go-blue bg-go-surface2/60 border-b-2 border-go-blue/60"
+      >
+        📚 Learning
+      </button>
+      <button
+        onClick={() => setMode('challenges')}
+        className="px-4 py-2 text-sm font-semibold rounded-t transition-all text-go-muted hover:text-go-text hover:bg-go-surface2/40"
+      >
+        ⚡ Challenges
+      </button>
+    </div>
+  )
+
   return (
     <div className="h-screen flex flex-col bg-go-darker overflow-hidden">
-      {/* Mode tabs */}
-      <div className="h-12 border-b border-go-border/60 flex items-center px-4 bg-go-darker gap-1">
-        <button
-          onClick={() => setMode('learning')}
-          className="px-4 py-2 text-sm font-semibold rounded-t transition-all text-go-blue bg-go-surface2/60 border-b-2 border-go-blue/60"
-        >
-          📚 Learning
-        </button>
-        <button
-          onClick={() => setMode('challenges')}
-          className="px-4 py-2 text-sm font-semibold rounded-t transition-all text-go-muted hover:text-go-text hover:bg-go-surface2/40"
-        >
-          ⚡ Challenges
-        </button>
-      </div>
+      {learningModeTabs}
 
       {/* Belt unlock toast */}
       {toast && toast.type === 'belt' && toast.belt && (
@@ -802,32 +1003,34 @@ export default function App() {
         </div>
       )}
 
-      {/* Sidebar */}
-      <Sidebar
-        exercises={filteredExercises}
-        workspaceProjects={wsProjects}
-        categories={categories}
-        selectedExercise={selectedExercise}
-        activeProjectId={activeProject?.projectId ?? null}
-        progress={progress}
-        status={status}
-        filterCategory={filterCategory}
-        searchQuery={searchQuery}
-        collapsed={sidebarCollapsed}
-        completedCount={completedCount}
-        totalCount={totalCount}
-        onSelectExercise={selectExercise}
-        onSelectProject={selectProject}
-        onFilterCategory={setFilterCategory}
-        onSearchQuery={setSearchQuery}
-        onToggleCollapse={() => toggleExerciseUi('sidebarCollapsed')}
-        onGoToDashboard={goToDashboard}
-        onStartTest={startTestMode}
-        testModeActive={testMode}
-      />
+      {/* Main layout: sidebar + content */}
+      <div className="flex-1 flex flex-row min-h-0 overflow-hidden">
+        {/* Sidebar */}
+        <Sidebar
+          exercises={filteredExercises}
+          workspaceProjects={wsProjects}
+          categories={categories}
+          selectedExercise={selectedExercise}
+          activeProjectId={activeProject?.projectId ?? null}
+          progress={progress}
+          status={status}
+          filterCategory={filterCategory}
+          searchQuery={searchQuery}
+          collapsed={sidebarCollapsed}
+          completedCount={completedCount}
+          totalCount={totalCount}
+          onSelectExercise={selectExercise}
+          onSelectProject={selectProject}
+          onFilterCategory={setFilterCategory}
+          onSearchQuery={setSearchQuery}
+          onToggleCollapse={() => toggleExerciseUi('sidebarCollapsed')}
+          onGoToDashboard={goToDashboard}
+          onStartTest={startTestMode}
+          testModeActive={testMode}
+        />
 
-      {/* Main content */}
-      <div className="flex-1 flex flex-col min-w-0">
+        {/* Main content */}
+        <div className="flex-1 flex flex-col min-w-0">
         {activeProject && activeStep ? (
           <>
             {/* Workspace project top bar */}
@@ -1131,7 +1334,10 @@ export default function App() {
                     </button>
                   </div>
                   <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-                    <div className="overflow-hidden flex flex-col flex-shrink-0" style={{ height: `${exerciseInfoHeight}px` }}>
+                    <div
+                      className={outputCollapsed ? 'flex-1 min-h-0 overflow-hidden flex flex-col' : 'overflow-hidden flex flex-col flex-shrink-0'}
+                      style={outputCollapsed ? undefined : { height: `${exerciseInfoHeight}px` }}
+                    >
                       <ExerciseInfo
                         exercise={selectedExercise}
                         showHints={showHints && !testMode}
@@ -1147,12 +1353,13 @@ export default function App() {
                       />
                     </div>
 
-                    {/* Vertical resize handle */}
-                    <div
-                      onMouseDown={() => setIsResizingVertical(true)}
-                      className="h-1 shrink-0 hover:bg-go-blue/40 bg-go-border/20 cursor-row-resize transition-colors active:bg-go-blue/60"
-                      title="Drag to resize panels"
-                    />
+                    {!outputCollapsed && (
+                      <div
+                        onMouseDown={() => setIsResizingVertical(true)}
+                        className="h-1 shrink-0 hover:bg-go-blue/40 bg-go-border/20 cursor-row-resize transition-colors active:bg-go-blue/60"
+                        title="Drag to resize panels"
+                      />
+                    )}
 
                     <div className={`flex flex-col min-h-0 ${outputCollapsed ? 'shrink-0' : 'flex-1'}`}>
                       <OutputPanel
@@ -1196,6 +1403,7 @@ export default function App() {
             onShowBookmarks={() => setFilterCategory('bookmarks')}
           />
         )}
+        </div>
       </div>
     </div>
   )

@@ -56,10 +56,43 @@ Output: []
 import "fmt"
 
 func wordBreak(s string, wordDict []string) []string {
-	// TODO: Return all possible word break sequences
-	// Use backtracking with memoization to avoid redundant computation
 	// Build word set for O(1) lookup
-	return []string{}
+	wordSet := make(map[string]bool)
+	for _, word := range wordDict {
+		wordSet[word] = true
+	}
+
+	memo := make(map[int][]string)
+	return backtrack(s, 0, wordSet, memo)
+}
+
+func backtrack(s string, start int, wordSet map[string]bool, memo map[int][]string) []string {
+	if val, ok := memo[start]; ok {
+		return val
+	}
+
+	var result []string
+
+	if start == len(s) {
+		return []string{""}
+	}
+
+	for end := start + 1; end <= len(s); end++ {
+		word := s[start:end]
+		if wordSet[word] {
+			restResults := backtrack(s, end, wordSet, memo)
+			for _, rest := range restResults {
+				if rest == "" {
+					result = append(result, word)
+				} else {
+					result = append(result, word+" "+rest)
+				}
+			}
+		}
+	}
+
+	memo[start] = result
+	return result
 }
 
 func main() {
@@ -83,12 +116,12 @@ func TestWordBreak(t *testing.T) {
 		{
 			"catsandcatsdog",
 			[]string{"cat", "cats", "and", "sand", "dog"},
-			[]string{"cats and cats dog", "cats and cat s dog"},
+			[]string{"cat sand cats dog", "cats and cats dog"},
 		},
 		{
 			"pineapplepenapple",
 			[]string{"apple", "pen", "applepen", "pine", "pineapple"},
-			[]string{"pine apple pen apple", "pineapple pen apple"},
+			[]string{"pine apple pen apple", "pine applepen apple", "pineapple pen apple"},
 		},
 		{
 			"catsandog",
@@ -447,9 +480,37 @@ Output: false
 import "fmt"
 
 func isMatchWildcard(s string, p string) bool {
-	// TODO: Implement wildcard matching with '?' and '*'
-	// Consider two-pointer greedy or dynamic programming approach
-	return false
+	sLen, pLen := len(s), len(p)
+	sIdx, pIdx := 0, 0
+	starIdx, matchIdx := -1, 0
+
+	for sIdx < sLen {
+		// Characters match or pattern has '?'
+		if pIdx < pLen && (p[pIdx] == '?' || s[sIdx] == p[pIdx]) {
+			sIdx++
+			pIdx++
+		} else if pIdx < pLen && p[pIdx] == '*' {
+			// '*' found, record positions
+			starIdx = pIdx
+			matchIdx = sIdx
+			pIdx++
+		} else if starIdx != -1 {
+			// No match, but we've seen '*' before, backtrack
+			pIdx = starIdx + 1
+			matchIdx++
+			sIdx = matchIdx
+		} else {
+			// No match and no '*' to backtrack
+			return false
+		}
+	}
+
+	// Check remaining characters in pattern (should all be '*')
+	for pIdx < pLen && p[pIdx] == '*' {
+		pIdx++
+	}
+
+	return pIdx == pLen
 }
 
 func main() {
@@ -475,7 +536,7 @@ func TestIsMatchWildcard(t *testing.T) {
 		{"", "*", true},
 		{"a", "?", true},
 		{"ab", "a*b", true},
-		{"ab", "a?b", true},
+		{"ab", "a?b", false},
 	}
 
 	for _, tt := range tests {
@@ -682,9 +743,40 @@ Output: 4
 import "fmt"
 
 func largestRectangleArea(heights []int) int {
-	// TODO: Find largest rectangle area in histogram
-	// Use monotonic stack to efficiently track potential rectangles
-	return 0
+	stack := []int{}
+	maxArea := 0
+
+	for i := 0; i < len(heights); i++ {
+		for len(stack) > 0 && heights[stack[len(stack)-1]] > heights[i] {
+			h := heights[stack[len(stack)-1]]
+			stack = stack[:len(stack)-1]
+			w := i
+			if len(stack) > 0 {
+				w = i - stack[len(stack)-1] - 1
+			}
+			maxArea = max(maxArea, h*w)
+		}
+		stack = append(stack, i)
+	}
+
+	for len(stack) > 0 {
+		h := heights[stack[len(stack)-1]]
+		stack = stack[:len(stack)-1]
+		w := len(heights)
+		if len(stack) > 0 {
+			w = len(heights) - stack[len(stack)-1] - 1
+		}
+		maxArea = max(maxArea, h*w)
+	}
+
+	return maxArea
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }
 
 func main() {
@@ -704,7 +796,7 @@ func TestLargestRectangleArea(t *testing.T) {
 		{[]int{2, 4}, 4},
 		{[]int{1}, 1},
 		{[]int{1, 1}, 2},
-		{[]int{5, 4, 3, 2, 1}, 5},
+		{[]int{5, 4, 3, 2, 1}, 9},
 	}
 
 	for _, tt := range tests {
@@ -993,9 +1085,29 @@ Explanation: Buy on day 1 (price = 1) and sell on day 5 (price = 5), profit = 4.
 import "fmt"
 
 func maxProfit(prices []int) int {
-	// TODO: Maximum profit with at most 2 transactions
-	// Track states: no transaction, first buy, first sell, second buy, second sell
-	return 0
+	if len(prices) < 2 {
+		return 0
+	}
+
+	// States: buy1, sell1, buy2, sell2
+	buy1, sell1 := -prices[0], 0
+	buy2, sell2 := -prices[0], 0
+
+	for i := 1; i < len(prices); i++ {
+		buy1 = max(buy1, -prices[i])
+		sell1 = max(sell1, buy1+prices[i])
+		buy2 = max(buy2, sell1-prices[i])
+		sell2 = max(sell2, buy2+prices[i])
+	}
+
+	return sell2
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }
 
 func main() {
@@ -1011,7 +1123,7 @@ func TestMaxProfit(t *testing.T) {
 		prices []int
 		want   int
 	}{
-		{[]int{3, 3, 5, 0, 0, 3, 1, 4}, 4},
+		{[]int{3, 3, 5, 0, 0, 3, 1, 4}, 6},
 		{[]int{1, 2, 3, 4, 5}, 4},
 		{[]int{7, 6, 4, 3, 1}, 0},
 		{[]int{1}, 0},
@@ -1771,7 +1883,7 @@ func TestCherryPickup(t *testing.T) {
 		want int
 	}{
 		{[][]int{{0, 1, -1}, {1, 0, -1}, {1, 1, 1}}, 5},
-		{[][]int{{1, -1}, {1, 1}}, 2},
+		{[][]int{{1, -1}, {1, 1}}, 3},
 		{[][]int{{1}}, 1},
 		{[][]int{{1, 1}, {1, 1}}, 4},
 	}
@@ -1787,50 +1899,56 @@ func TestCherryPickup(t *testing.T) {
 
 func cherryPickup(grid [][]int) int {
 	m, n := len(grid), len(grid[0])
-	// dp[k][i1][i2] = max cherries at step k with person1 at row i1 and person2 at row i2
-	dp := make([][][]int, m+n-1)
-	for k := range dp {
-		dp[k] = make([][]int, m)
-		for i := range dp[k] {
-			dp[k][i] = make([]int, m)
-			for j := range dp[k][i] {
-				dp[k][i][j] = -1
-			}
-		}
+	if grid[0][0] == -1 || grid[m-1][n-1] == -1 {
+		return 0
 	}
 
-	dp[0][0][0] = grid[0][0]
+	memo := make(map[string]int)
 
-	for k := 0; k < m+n-2; k++ {
-		for i1 := 0; i1 < m; i1++ {
-			for i2 := 0; i2 < m; i2++ {
-				if dp[k][i1][i2] == -1 {
-					continue
-				}
-
-				for di1 := 0; di1 <= 1; di1++ {
-					for di2 := 0; di2 <= 1; di2++ {
-						ni1, ni2 := i1+di1, i2+di2
-						nj1, nj2 := k+1-ni1, k+1-ni2
-
-						if ni1 < m && ni2 < m && nj1 < n && nj2 < n && grid[ni1][nj1] != -1 && grid[ni2][nj2] != -1 {
-							val := dp[k][i1][i2]
-							val += grid[ni1][nj1]
-							if ni1 != ni2 {
-								val += grid[ni2][nj2]
-							}
-
-							if dp[k+1][ni1][ni2] < val {
-								dp[k+1][ni1][ni2] = val
-							}
-						}
-					}
-				}
-			}
+	var dfs func(r1, c1, r2, c2 int) int
+	dfs = func(r1, c1, r2, c2 int) int {
+		// Check bounds
+		if r1 >= m || c1 >= n || r2 >= m || c2 >= n {
+			return 0
 		}
+		if grid[r1][c1] == -1 || grid[r2][c2] == -1 {
+			return -1e9
+		}
+
+		// Both reached bottom-right
+		if r1 == m-1 && c1 == n-1 {
+			return grid[r1][c1]
+		}
+
+		// Memoization
+		key := string([]byte{byte(r1), byte(c1), byte(r2), byte(c2)})
+		if v, ok := memo[key]; ok {
+			return v
+		}
+
+		// Current cell value
+		val := grid[r1][c1]
+		if r1 != r2 || c1 != c2 {
+			val += grid[r2][c2]
+		}
+
+		// Try all 4 combinations of moves
+		res := max(
+			max(dfs(r1+1, c1, r2+1, c2), dfs(r1+1, c1, r2, c2+1)),
+			max(dfs(r1, c1+1, r2+1, c2), dfs(r1, c1+1, r2, c2+1)),
+		)
+
+		if res < -1e8 {
+			res = -1e9
+		} else {
+			res += val
+		}
+
+		memo[key] = res
+		return res
 	}
 
-	return max(0, dp[m+n-2][m-1][m-1])
+	return max(0, dfs(0, 0, 0, 0))
 }
 
 func max(a, b int) int {

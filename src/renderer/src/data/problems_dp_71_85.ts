@@ -329,10 +329,43 @@ Explanation: The longest increasing subsequence is [0,1,4,...] with length 3.
     code: `package main
 
 func LengthOfLIS(nums []int) int {
-	// TODO: Return length of longest strictly increasing subsequence
-	// Use dp[i] = length of LIS ending at index i
+	if len(nums) == 0 {
+		return 0
+	}
+
+	// dp[i] = length of LIS ending at index i
+	dp := make([]int, len(nums))
+
+	// Every element is at least a subsequence of length 1
+	for i := range dp {
+		dp[i] = 1
+	}
+
 	// For each element, check all previous elements
-	return 1
+	for i := 1; i < len(nums); i++ {
+		for j := 0; j < i; j++ {
+			// If nums[j] < nums[i], we can extend the LIS ending at j
+			if nums[j] < nums[i] {
+				dp[i] = max(dp[i], dp[j]+1)
+			}
+		}
+	}
+
+	// Return the maximum LIS length found
+	maxLen := 0
+	for _, len := range dp {
+		if len > maxLen {
+			maxLen = len
+		}
+	}
+	return maxLen
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }
 
 func main() {
@@ -358,7 +391,7 @@ func TestLengthOfLIS(t *testing.T) {
 		{
 			name: "example 2",
 			nums: []int{0, 1, 0, 4, 4, 4, 3, 4, 1},
-			want: 3,
+			want: 4,
 		},
 		{
 			name: "single element",
@@ -474,9 +507,27 @@ Output: 1
     code: `package main
 
 func FindLengthOfLCIS(nums []int) int {
-	// TODO: Return length of longest continuous increasing subsequence
-	// Track current streak length and maximum seen so far
-	return 1
+	if len(nums) == 0 {
+		return 0
+	}
+
+	maxLen := 1
+	currentLen := 1
+
+	for i := 1; i < len(nums); i++ {
+		if nums[i] > nums[i-1] {
+			// Continuing the increasing sequence
+			currentLen++
+			if currentLen > maxLen {
+				maxLen = currentLen
+			}
+		} else {
+			// Sequence broken, reset counter
+			currentLen = 1
+		}
+	}
+
+	return maxLen
 }
 
 func main() {
@@ -497,7 +548,7 @@ func TestFindLengthOfLCIS(t *testing.T) {
 		{
 			name: "example 1",
 			nums: []int{1, 3, 0, 4, 4, 5},
-			want: 3,
+			want: 2,
 		},
 		{
 			name: "example 2",
@@ -864,13 +915,45 @@ Explanation: Rob house 1 (money = 2) and house 3 (money = 9). Total = 2 + 9 = 11
     code: `package main
 
 func Rob2(nums []int) int {
-	// TODO: Handle circular constraint
-	// Key insight: first and last houses are neighbors
-	// Solution: solve two cases:
-	//   1. Rob houses 0..n-2 (exclude last)
-	//   2. Rob houses 1..n-1 (exclude first)
-	// Return maximum of both
-	return 0
+	if len(nums) == 1 {
+		return nums[0]
+	}
+
+	// Case 1: Rob houses 0..n-2 (exclude last house)
+	case1 := robHelper(nums[:len(nums)-1])
+
+	// Case 2: Rob houses 1..n-1 (exclude first house)
+	case2 := robHelper(nums[1:])
+
+	// Return the maximum of both cases
+	return max(case1, case2)
+}
+
+// Helper function for linear house robber problem
+func robHelper(nums []int) int {
+	if len(nums) == 0 {
+		return 0
+	}
+	if len(nums) == 1 {
+		return nums[0]
+	}
+
+	dp := make([]int, len(nums))
+	dp[0] = nums[0]
+	dp[1] = max(nums[0], nums[1])
+
+	for i := 2; i < len(nums); i++ {
+		dp[i] = max(dp[i-1], dp[i-2]+nums[i])
+	}
+
+	return dp[len(nums)-1]
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }
 
 func main() {
@@ -891,7 +974,7 @@ func TestRob2(t *testing.T) {
 		{
 			name: "example 1",
 			nums: []int{1, 2, 3, 1},
-			want: 3,
+			want: 4,
 		},
 		{
 			name: "example 2",
@@ -1695,10 +1778,44 @@ Explanation: Because the path 1 → 2 → 3 → 6 sums to 12.
     code: `package main
 
 func MinPathSum(grid [][]int) int {
-	// TODO: Return minimum sum path from top-left to bottom-right
-	// Can only move down or right
-	// Use dp[i][j] = minimum sum to reach cell (i,j)
-	return 0
+	m := len(grid)
+	n := len(grid[0])
+
+	// dp[i][j] = minimum sum to reach cell (i,j)
+	dp := make([][]int, m)
+	for i := range dp {
+		dp[i] = make([]int, n)
+	}
+
+	// Base case
+	dp[0][0] = grid[0][0]
+
+	// Fill first column (can only come from above)
+	for i := 1; i < m; i++ {
+		dp[i][0] = dp[i-1][0] + grid[i][0]
+	}
+
+	// Fill first row (can only come from left)
+	for j := 1; j < n; j++ {
+		dp[0][j] = dp[0][j-1] + grid[0][j]
+	}
+
+	// Fill the rest
+	for i := 1; i < m; i++ {
+		for j := 1; j < n; j++ {
+			// Come from either above or left, choose the minimum path
+			dp[i][j] = grid[i][j] + min(dp[i-1][j], dp[i][j-1])
+		}
+	}
+
+	return dp[m-1][n-1]
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }
 
 func main() {
@@ -1749,7 +1866,7 @@ func TestMinPathSum(t *testing.T) {
 		{
 			name: "larger grid",
 			grid: [][]int{{1, 2, 4}, {3, 5, 6}, {7, 8, 9}},
-			want: 31,
+			want: 22,
 		},
 	}
 

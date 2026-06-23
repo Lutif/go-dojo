@@ -1517,7 +1517,7 @@ func TestMinCut(t *testing.T) {
 		{
 			name: "example 2",
 			s:    "ababa",
-			want: 1,
+			want: 0,
 		},
 		{
 			name: "example 3",

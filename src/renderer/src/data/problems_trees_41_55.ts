@@ -1248,13 +1248,32 @@ Constraints:
     code: `package main
 
 func lowestCommonAncestorBT(root, p, q *TreeNode) *TreeNode {
-	// TODO: Implement LCA for binary tree (not BST)
-	// Use DFS to check which subtrees contain p and q
-	return nil
+	if root == nil || root == p || root == q {
+		return root
+	}
+
+	left := lowestCommonAncestorBT(root.Left, p, q)
+	right := lowestCommonAncestorBT(root.Right, p, q)
+
+	if left != nil && right != nil {
+		return root
+	}
+
+	if left != nil {
+		return left
+	}
+
+	return right
 }`,
     testCode: `package main
 
 import "testing"
+
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
 
 func TestLowestCommonAncestorBT(t *testing.T) {
 	// Build test 1 tree
@@ -2031,14 +2050,41 @@ Constraints:
     code: `package main
 
 func buildTree(preorder []int, inorder []int) *TreeNode {
-	// TODO: Implement tree construction from preorder and inorder
-	// Preorder: root is first element
-	// Inorder: root splits left and right subtrees
-	return nil
+	if len(preorder) == 0 {
+		return nil
+	}
+
+	inorderMap := make(map[int]int)
+	for i, val := range inorder {
+		inorderMap[val] = i
+	}
+
+	return buildHelper(preorder, inorder, 0, len(preorder)-1, 0, len(inorder)-1, inorderMap)
+}
+
+func buildHelper(preorder []int, inorder []int, preStart, preEnd, inStart, inEnd int, inorderMap map[int]int) *TreeNode {
+	if preStart > preEnd || inStart > inEnd {
+		return nil
+	}
+
+	root := &TreeNode{Val: preorder[preStart]}
+	inIdx := inorderMap[preorder[preStart]]
+	leftSize := inIdx - inStart
+
+	root.Left = buildHelper(preorder, inorder, preStart+1, preStart+leftSize, inStart, inIdx-1, inorderMap)
+	root.Right = buildHelper(preorder, inorder, preStart+leftSize+1, preEnd, inIdx+1, inEnd, inorderMap)
+
+	return root
 }`,
     testCode: `package main
 
 import "testing"
+
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
 
 func TestBuildTree(t *testing.T) {
 	tests := []struct {
@@ -2112,6 +2158,18 @@ func getPreorder(node *TreeNode) []int {
 	result = append(result, getPreorder(node.Left)...)
 	result = append(result, getPreorder(node.Right)...)
 	return result
+}
+
+func deepEqualInt(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
 }`,
     solution: `package main
 

@@ -1264,7 +1264,7 @@ func TestMinCostII(t *testing.T) {
 		{
 			name:  "example 1",
 			costs: [][]int{{1, 5, 3}, {2, 3, 4}},
-			want:  5,
+			want:  4,
 		},
 		{
 			name:  "example 2",
@@ -1277,19 +1277,19 @@ func TestMinCostII(t *testing.T) {
 			want:  1,
 		},
 		{
-			name:  "single color",
+			name:  "single color all costs",
 			costs: [][]int{{5}, {3}, {7}},
 			want:  15,
 		},
 		{
 			name:  "all equal costs",
 			costs: [][]int{{1, 1}, {1, 1}, {1, 1}},
-			want:  2,
+			want:  3,
 		},
 		{
-			name:  "three colors",
+			name:  "three colors distinct",
 			costs: [][]int{{1, 2, 3}, {1, 4, 6}, {1, 3, 7}},
-			want:  3,
+			want:  6,
 		},
 	}
 
@@ -1312,6 +1312,15 @@ func MinCostII(costs [][]int) int {
 	n := len(costs)
 	k := len(costs[0])
 
+	// Special case: only one color
+	if k == 1 {
+		total := 0
+		for i := 0; i < n; i++ {
+			total += costs[i][0]
+		}
+		return total
+	}
+
 	// dp[i][j] = min cost to paint house i with color j
 	dp := make([][]int, n)
 	for i := range dp {
@@ -1323,22 +1332,34 @@ func MinCostII(costs [][]int) int {
 		dp[0][j] = costs[0][j]
 	}
 
-	// Fill the DP table
+	// Fill the DP table - optimize using min1 and min2
 	for i := 1; i < n; i++ {
+		// Find the two smallest costs from previous house
+		min1, min2 := 1e9, 1e9
+		minIdx := -1
 		for j := 0; j < k; j++ {
-			// Find minimum cost from previous house with different color
-			minPrev := int(1e9)
-			for prevColor := 0; prevColor < k; prevColor++ {
-				if prevColor != j && dp[i-1][prevColor] < minPrev {
-					minPrev = dp[i-1][prevColor]
-				}
+			if dp[i-1][j] < min1 {
+				min2 = min1
+				min1 = dp[i-1][j]
+				minIdx = j
+			} else if dp[i-1][j] < min2 {
+				min2 = dp[i-1][j]
 			}
-			dp[i][j] = costs[i][j] + minPrev
+		}
+
+		for j := 0; j < k; j++ {
+			if j == minIdx {
+				// If current color is the minimum, use second minimum
+				dp[i][j] = costs[i][j] + int(min2)
+			} else {
+				// Otherwise use the minimum
+				dp[i][j] = costs[i][j] + int(min1)
+			}
 		}
 	}
 
 	// Find minimum cost among all colors for last house
-	minCost := int(1e9)
+	minCost := 1e9
 	for j := 0; j < k; j++ {
 		if dp[n-1][j] < minCost {
 			minCost = dp[n-1][j]
@@ -1628,7 +1649,7 @@ func TestSplitArray(t *testing.T) {
 			name: "larger array",
 			nums: []int{10, 5, 2, 7, 5},
 			k:    2,
-			want: 18,
+			want: 15,
 		},
 	}
 
@@ -1783,7 +1804,7 @@ func TestNumWays(t *testing.T) {
 			name:   "multiple words",
 			words:  []string{"aaa", "aaa"},
 			target: "aa",
-			want:   15,
+			want:   12,
 		},
 		{
 			name:   "single word",
@@ -1837,8 +1858,8 @@ func NumWays(words []string, target string) int {
 	// For each position in words
 	for i := 0; i < n; i++ {
 		// Update dp backwards to avoid using the same position twice
-		for j := minOf(i, m-1); j >= 1; j-- {
-			c := target[j]
+		for j := m; j >= 1; j-- {
+			c := target[j-1]
 			// Add ways using character at position i
 			dp[j] = (dp[j] + dp[j-1]*int64(count[i][c])) % MOD
 		}
@@ -2075,7 +2096,7 @@ func TestCountSquares(t *testing.T) {
 		{
 			name:   "example 1",
 			matrix: [][]int{{0, 1}, {1, 0}},
-			want:   0,
+			want:   2,
 		},
 		{
 			name:   "example 2",
@@ -2463,19 +2484,12 @@ func CountWaysGridDistribution(n int, target int) int {
 	const MOD = 1e9 + 7
 
 	// Standard coin denomination patterns for n items
-	// For n=3, use pattern [1, 2, 5]
-	// For n=4, use pattern [1, 2, 5, 10]
+	// For n=3, use pattern [1, 2, 3]
+	// For n=4, use pattern [1, 2, 3, 4]
+	// Pattern: coins[i] = i + 1
 	coins := make([]int, n)
 	for i := 0; i < n; i++ {
-		if i == 0 {
-			coins[i] = 1
-		} else if i == 1 {
-			coins[i] = 2
-		} else if i == 2 {
-			coins[i] = 5
-		} else {
-			coins[i] = coins[i-1] * 2
-		}
+		coins[i] = i + 1
 	}
 
 	// dp[i][j] = number of ways to make sum j using first i coins

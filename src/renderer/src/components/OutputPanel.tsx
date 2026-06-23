@@ -51,7 +51,7 @@ export default function OutputPanel({ output, running, collapsed = false, onTogg
         ) : output ? (
           <div className="animate-fade-in">
             {output.passed && (
-              <div className="mb-3 p-3 bg-go-success/12 border-2 border-go-success/40 rounded-lg animate-pulse-success overflow-hidden">
+              <div className="relative mb-3 p-3 bg-go-success/12 border-2 border-go-success/40 rounded-lg animate-pulse-success overflow-hidden">
                 <div className="absolute inset-0 opacity-0 animate-success-shimmer bg-gradient-to-r from-transparent via-go-success/10 to-transparent" style={{ backgroundSize: '200% 100%' }} />
                 <div className="relative">
                   <div className="text-go-success font-semibold text-sm mb-0.5 flex items-center gap-2">
