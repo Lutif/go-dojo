@@ -1257,6 +1257,51 @@ func lowestCommonAncestorBT(root, p, q *TreeNode) *TreeNode {
 import "testing"
 
 func TestLowestCommonAncestorBT(t *testing.T) {
+	// Build test 1 tree
+	test1left := &TreeNode{
+		Val:  5,
+		Left: &TreeNode{Val: 6},
+		Right: &TreeNode{
+			Val:  2,
+			Left: &TreeNode{Val: 7},
+			Right: &TreeNode{Val: 4},
+		},
+	}
+	test1right := &TreeNode{
+		Val:  1,
+		Left: &TreeNode{Val: 0},
+		Right: &TreeNode{Val: 8},
+	}
+	test1root := &TreeNode{Val: 3, Left: test1left, Right: test1right}
+
+	// Build test 2 tree
+	test2left := &TreeNode{
+		Val:  5,
+		Left: &TreeNode{Val: 6},
+		Right: &TreeNode{
+			Val:  2,
+			Left: &TreeNode{Val: 7},
+			Right: &TreeNode{Val: 4},
+		},
+	}
+	test2root := &TreeNode{Val: 3, Left: test2left, Right: &TreeNode{Val: 1}}
+
+	// Build test 3 tree
+	test3left := &TreeNode{
+		Val:   2,
+		Left:  &TreeNode{Val: 3},
+		Right: &TreeNode{Val: 4},
+	}
+	test3root := &TreeNode{Val: 1, Left: test3left, Right: &TreeNode{Val: 5}}
+
+	// Build test 4 tree
+	test4right := &TreeNode{
+		Val:   3,
+		Left:  &TreeNode{Val: 4},
+		Right: &TreeNode{Val: 5},
+	}
+	test4root := &TreeNode{Val: 1, Left: &TreeNode{Val: 2}, Right: test4right}
+
 	tests := []struct {
 		name     string
 		root     *TreeNode
@@ -1265,75 +1310,31 @@ func TestLowestCommonAncestorBT(t *testing.T) {
 		expected int
 	}{
 		{
-			name: "LCA at root",
-			root: &TreeNode{
-				Val: 3,
-				Left: &TreeNode{
-					Val:  5,
-					Left: &TreeNode{Val: 6},
-					Right: &TreeNode{
-						Val:  2,
-						Left: &TreeNode{Val: 7},
-						Right: &TreeNode{Val: 4},
-					},
-				},
-				Right: &TreeNode{
-					Val:  1,
-					Left: &TreeNode{Val: 0},
-					Right: &TreeNode{Val: 8},
-				},
-			},
-			p: &TreeNode{Val: 5},
-			q: &TreeNode{Val: 1},
+			name:     "LCA at root",
+			root:     test1root,
+			p:        test1left,
+			q:        test1right,
 			expected: 3,
 		},
 		{
-			name: "LCA is p",
-			root: &TreeNode{
-				Val: 3,
-				Left: &TreeNode{
-					Val:  5,
-					Left: &TreeNode{Val: 6},
-					Right: &TreeNode{
-						Val:  2,
-						Left: &TreeNode{Val: 7},
-						Right: &TreeNode{Val: 4},
-					},
-				},
-				Right: &TreeNode{Val: 1},
-			},
-			p: &TreeNode{Val: 5},
-			q: &TreeNode{Val: 4},
+			name:     "LCA is p",
+			root:     test2root,
+			p:        test2left,
+			q:        test2left.Right.Right,
 			expected: 5,
 		},
 		{
-			name: "both in left subtree",
-			root: &TreeNode{
-				Val: 1,
-				Left: &TreeNode{
-					Val: 2,
-					Left: &TreeNode{Val: 3},
-					Right: &TreeNode{Val: 4},
-				},
-				Right: &TreeNode{Val: 5},
-			},
-			p: &TreeNode{Val: 3},
-			q: &TreeNode{Val: 4},
+			name:     "both in left subtree",
+			root:     test3root,
+			p:        test3left.Left,
+			q:        test3left.Right,
 			expected: 2,
 		},
 		{
-			name: "both in right subtree",
-			root: &TreeNode{
-				Val: 1,
-				Left: &TreeNode{Val: 2},
-				Right: &TreeNode{
-					Val: 3,
-					Left: &TreeNode{Val: 4},
-					Right: &TreeNode{Val: 5},
-				},
-			},
-			p: &TreeNode{Val: 4},
-			q: &TreeNode{Val: 5},
+			name:     "both in right subtree",
+			root:     test4root,
+			p:        test4right.Left,
+			q:        test4right.Right,
 			expected: 3,
 		},
 	}
