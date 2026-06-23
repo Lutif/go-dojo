@@ -121,6 +121,10 @@ func TestLineSegmentsIntersect(t *testing.T) {
 `,
     solution: `package main
 
+type Point struct {
+    X, Y int
+}
+
 // Orientation: 0 = collinear, 1 = clockwise, 2 = counterclockwise
 func orientation(p, q, r Point) int {
     val := (q.Y-p.Y)*(r.X-q.X) - (q.X-p.X)*(r.Y-q.Y)

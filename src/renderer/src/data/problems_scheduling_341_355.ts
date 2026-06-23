@@ -25,9 +25,19 @@ Explanation: Maximum non-overlapping activities: [1,2],[3,4],[5,7],[8,9]
 - 1 <= activities.length <= 10^5
 - 0 <= start_i < finish_i <= 10^6`,
     code: `function activitySelection(activities: number[][]): number {
-    // TODO: Return maximum number of non-overlapping activities
-    // Use greedy approach: sort by finish time and select greedily
-    return 0
+    activities.sort((a, b) => a[1] - b[1])
+
+    let count = 1
+    let lastFinish = activities[0][1]
+
+    for (let i = 1; i < activities.length; i++) {
+        if (activities[i][0] >= lastFinish) {
+            count++
+            lastFinish = activities[i][1]
+        }
+    }
+
+    return count
 }
 
 // Test
@@ -101,9 +111,34 @@ Explanation: Schedule job 0 (profit 10) and job 2 (profit 30) for total 40.
 - 0 <= start_i < end_i <= 10^9
 - 0 <= profit_i <= 10^7`,
     code: `function jobScheduling(jobs: number[][]): number {
-    // TODO: Return maximum profit from non-overlapping jobs
-    // Use DP with binary search to find compatible jobs
-    return 0
+    jobs.sort((a, b) => a[0] - b[0])
+
+    const n = jobs.length
+    const dp = new Array(n).fill(0)
+    dp[0] = jobs[0][2]
+
+    for (let i = 1; i < n; i++) {
+        let profit = dp[i - 1]
+        const currentProfit = jobs[i][2]
+
+        let latestCompatible = -1
+        for (let j = i - 1; j >= 0; j--) {
+            if (jobs[j][1] <= jobs[i][0]) {
+                latestCompatible = j
+                break
+            }
+        }
+
+        if (latestCompatible !== -1) {
+            profit = Math.max(profit, dp[latestCompatible] + currentProfit)
+        } else {
+            profit = Math.max(profit, currentProfit)
+        }
+
+        dp[i] = profit
+    }
+
+    return dp[n - 1]
 }
 
 // Test
@@ -196,9 +231,30 @@ Explanation: Partition into: {[1,3],[3,5]} and {[2,4],[4,6]}
 - 1 <= intervals.length <= 10^4
 - 0 <= start_i < end_i <= 10^6`,
     code: `function intervalPartitioning(intervals: number[][]): number {
-    // TODO: Return minimum number of groups to partition intervals
-    // Use sweep line algorithm with events
-    return 0
+    interface Event {
+        time: number
+        type: number
+    }
+
+    const events: Event[] = []
+    for (const interval of intervals) {
+        events.push({ time: interval[0], type: 1 })
+        events.push({ time: interval[1], type: -1 })
+    }
+
+    events.sort((a, b) => {
+        if (a.time !== b.time) return a.time - b.time
+        return a.type - b.type
+    })
+
+    let maxGroups = 0
+    let currentGroups = 0
+    for (const event of events) {
+        currentGroups += event.type
+        maxGroups = Math.max(maxGroups, currentGroups)
+    }
+
+    return maxGroups
 }
 
 // Test
