@@ -21,7 +21,7 @@ import { PROBLEMS_BIT_MANIPULATION_ADVANCED_926_940 } from './problems_bit_manip
 import { PROBLEMS_CAPSTONE_986_1000 } from './problems_capstone_986_1000'
 import { combinatoricsProblems476To490 } from './problems_combinatorics_476_490'
 import { PROBLEMS_CONCURRENCY_866_880 } from './problems_concurrency_866_880'
-// import { DATABASE_SQL_PROBLEMS_851_865 } from './problems_database_sql_851_865'  // TODO: Fix corrupted file
+import { DATABASE_SQL_PROBLEMS_851_865 } from './problems_database_sql_851_865'
 import { PROBLEMS_DP_176_190 } from './problems_dp_176_190'
 import { PROBLEMS_DP_71_85 } from './problems_dp_71_85'
 import { PROBLEMS_FENWICK_TREE_626_640 } from './problems_fenwick_tree_626_640'
@@ -79,7 +79,7 @@ const ALL_PROBLEMS: Problem[] = [
   ...PROBLEMS_CAPSTONE_986_1000,
   ...combinatoricsProblems476To490,
   ...PROBLEMS_CONCURRENCY_866_880,
-  // ...DATABASE_SQL_PROBLEMS_851_865,  // TODO: Fix corrupted file
+  ...DATABASE_SQL_PROBLEMS_851_865,
   ...PROBLEMS_DP_176_190,
   ...PROBLEMS_DP_71_85,
   ...PROBLEMS_FENWICK_TREE_626_640,

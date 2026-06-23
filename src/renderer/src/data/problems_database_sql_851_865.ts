@@ -178,9 +178,7 @@ ORDER BY d.name, e.salary DESC`,
 | score | rank |
 |-------|------|
 | 4.00  | 1    |
-| 4.00  | 1    |
 | 3.85  | 2    |
-| 3.65  | 3    |
 | 3.65  | 3    |
 | 3.50  | 4    |
 \`\`\`
@@ -215,9 +213,7 @@ INSERT INTO Scores VALUES
 
 -- Expected output (ordered by score DESC):
 -- 4.00, rank 1
--- 4.00, rank 1
 -- 3.85, rank 2
--- 3.65, rank 3
 -- 3.65, rank 3
 -- 3.50, rank 4
 
@@ -245,7 +241,6 @@ DELETE FROM Scores;
 INSERT INTO Scores VALUES
 (1, 3.50);
 
--- Expected: rank 1`,
 -- Expected: rank 1`,
     solution: `SELECT
     score,
@@ -383,7 +378,6 @@ INSERT INTO Trips VALUES
 -- Expected:
 -- 2013-10-01: 1 cancelled of 2 = 0.50
 -- 2013-10-02: 0 cancelled of 2 = 0.00`,
--- 2013-10-02: 0 cancelled of 2 = 0.00`,
     solution: `SELECT
     t.request_at AS Day,
     ROUND(
@@ -394,7 +388,6 @@ FROM Trips t
 JOIN Users u1 ON t.client_id = u1.users_id AND u1.role = 'client' AND u1.banned = 'No'
 JOIN Users u2 ON t.driver_id = u2.users_id AND u2.role = 'driver' AND u2.banned = 'No'
 GROUP BY t.request_at
-ORDER BY t.request_at ASC`,
 ORDER BY t.request_at ASC`,
     hints: [
       'Filter trips where both client and driver are unbanned by joining Users table twice.',
@@ -487,11 +480,9 @@ INSERT INTO Person VALUES
 (3, 'a@b.com');
 
 -- Expected: a@b.com`,
--- Expected: a@b.com`,
     solution: `SELECT email
 FROM Person
 GROUP BY email
-HAVING COUNT(*) > 1`,
 HAVING COUNT(*) > 1`,
     hints: [
       'GROUP BY groups rows by email address.',
@@ -595,11 +586,9 @@ INSERT INTO Logs VALUES
 (4, 3);
 
 -- Expected: 5`,
--- Expected: 5`,
     solution: `SELECT DISTINCT l1.num AS ConsecutiveNums
 FROM Logs l1
 JOIN Logs l2 ON l1.id + 1 = l2.id AND l1.num = l2.num
-JOIN Logs l3 ON l1.id + 2 = l3.id AND l1.num = l3.num`,
 JOIN Logs l3 ON l1.id + 2 = l3.id AND l1.num = l3.num`,
     hints: [
       'To find consecutive rows, you need to join the table with itself using id relationships.',
@@ -695,11 +684,9 @@ INSERT INTO Employee VALUES
 (2, 'Manager1', 80000, null);
 
 -- Expected: Employee1`,
--- Expected: Employee1`,
     solution: `SELECT e.name AS Employee
 FROM Employee e
 JOIN Employee m ON e.managerId = m.id AND e.salary > m.salary
-ORDER BY e.name`,
 ORDER BY e.name`,
     hints: [
       'Use a self-join to connect each employee with their manager.',
@@ -801,7 +788,6 @@ INSERT INTO Employee VALUES
 (3, 100);
 
 -- For N=2: Expected NULL`,
--- For N=2: Expected NULL`,
     solution: `CREATE FUNCTION getNthHighestSalary(N INT) RETURNS INT
 READS SQL DATA
 BEGIN
@@ -819,7 +805,6 @@ BEGIN
             LIMIT 1 OFFSET M
         ) AS tmp
     );
-END`,
 END`,
     hints: [
       'Use DISTINCT to get unique salary values and eliminate duplicates.',
@@ -928,11 +913,9 @@ INSERT INTO Sales VALUES
 DELETE FROM Sales;
 
 -- Expected: Empty result`,
--- Expected: Empty result`,
     solution: `SELECT DISTINCT p.product_id, p.product_name
 FROM Product p
 INNER JOIN Sales s ON p.product_id = s.product_id
-ORDER BY p.product_id ASC`,
 ORDER BY p.product_id ASC`,
     hints: [
       'Use INNER JOIN to connect Product with Sales tables.',
@@ -1038,12 +1021,10 @@ INSERT INTO Customer VALUES
 (1, 'Alice');
 
 -- Expected: Alice`,
--- Expected: Alice`,
     solution: `SELECT c.name AS Customers
 FROM Customer c
 LEFT JOIN Order o ON c.id = o.customerId
 WHERE o.id IS NULL
-ORDER BY c.name ASC`,
 ORDER BY c.name ASC`,
     hints: [
       'LEFT JOIN keeps all rows from the Customer table.',
@@ -1171,7 +1152,6 @@ INSERT INTO Employee VALUES
 (2, 'Bob', 90000, 2);
 
 -- Expected: Both rows`,
--- Expected: Both rows`,
     solution: `SELECT
     d.name AS Department,
     e.name AS Employee,
@@ -1183,7 +1163,6 @@ WHERE (
     FROM Employee e2
     WHERE e2.departmentId = e.departmentId AND e2.salary >= e.salary
 ) <= 3
-ORDER BY d.name ASC, e.salary DESC`,
 ORDER BY d.name ASC, e.salary DESC`,
     hints: [
       'For each employee, count how many distinct higher/equal salaries exist in their department.',
@@ -1287,7 +1266,6 @@ INSERT INTO Transaction VALUES
 
 -- Target = 100
 -- Expected: (1,2)=100 (excluded, not < 100)`,
--- Expected: (1,2)=100 (excluded, not < 100)`,
     solution: `SELECT
     t1.transaction_id,
     t2.transaction_id,
@@ -1295,7 +1273,6 @@ INSERT INTO Transaction VALUES
 FROM Transaction t1
 JOIN Transaction t2 ON t1.transaction_id < t2.transaction_id
 WHERE t1.amount + t2.amount < 200
-ORDER BY sum ASC`,
 ORDER BY sum ASC`,
     hints: [
       'Use self-join with condition t1.id < t2.id to create unique pairs.',
@@ -1384,13 +1361,11 @@ INSERT INTO Delivery VALUES
 (1, '2023-01-01', 1, '2023-01-01');
 
 -- Expected: 100.00`,
--- Expected: 100.00`,
     solution: `SELECT
     ROUND(
         SUM(CASE WHEN order_date = delivery_date THEN 1 ELSE 0 END) * 100.0 / COUNT(*),
         2
     ) AS immediate_percentage
-FROM Delivery`,
 FROM Delivery`,
     hints: [
       'Use CASE statement to count orders where order_date equals delivery_date.',
@@ -1491,13 +1466,11 @@ INSERT INTO Employee VALUES
 (4, 'Manager3', 1);
 
 -- Expected: CEO with 0, others with 1`,
--- Expected: CEO with 0, others with 1`,
     solution: `SELECT
     employee_id,
     employee_name,
     COALESCE(manager_id, 0) AS manager_id
 FROM Employee
-ORDER BY employee_id ASC`,
 ORDER BY employee_id ASC`,
     hints: [
       'CEO has a null manager_id; use COALESCE to convert it to 0 for output.',
@@ -1637,7 +1610,6 @@ INSERT INTO ProjectEmployee VALUES
 (1, 2);
 
 -- Expected: Project 1: 11.00`,
--- Expected: Project 1: 11.00`,
     solution: `SELECT
     p.project_id,
     p.project_name,
@@ -1646,7 +1618,6 @@ FROM Project p
 JOIN ProjectEmployee pe ON p.project_id = pe.project_id
 JOIN Employee e ON pe.employee_id = e.employee_id
 GROUP BY p.project_id, p.project_name
-ORDER BY p.project_id ASC`,
 ORDER BY p.project_id ASC`,
     hints: [
       'Join Project → ProjectEmployee → Employee to connect all three tables.',
@@ -1755,7 +1726,6 @@ INSERT INTO Seat VALUES
 (1, 'Alice');
 
 -- Expected: 1, Alice (no swap)`,
--- Expected: 1, Alice (no swap)`,
     solution: `SELECT
     CASE
         WHEN MOD(id, 2) = 1 AND id < (SELECT COUNT(*) FROM Seat)
@@ -1766,7 +1736,6 @@ INSERT INTO Seat VALUES
     END AS id,
     student
 FROM Seat
-ORDER BY id ASC`,
 ORDER BY id ASC`,
     hints: [
       'Use MOD(id, 2) to check if id is odd (=1) or even (=0).',
