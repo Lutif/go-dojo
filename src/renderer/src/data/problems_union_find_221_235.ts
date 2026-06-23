@@ -311,7 +311,7 @@ Output: "abcd"
   const result = s.split('');
   for (const indices of groups.values()) {
     const chars = indices.map(i => s[i]).sort();
-    const sortedIndices = indices.sort((a, b) => a - b);
+    const sortedIndices = [...indices].sort((a, b) => a - b);
     for (let i = 0; i < chars.length; i++) {
       result[sortedIndices[i]] = chars[i];
     }
