@@ -161,63 +161,12 @@ Output: ""
 **Your task:** Write LongestDuplicateSubstring to find the longest substring occurring at least twice. Use rolling hash for efficiency.`,
     code: `package main
 
+// LongestDuplicateSubstring finds the longest substring that occurs at least twice.
+// Use rolling hash algorithm for O(n) average time complexity.
 func LongestDuplicateSubstring(s string) string {
-	if len(s) < 2 {
-		return ""
-	}
-
-	const base = 256
-	const mod = 1000000007
-
-	left, right := 1, len(s)-1
-	var result string
-
-	for left <= right {
-		mid := (left + right) / 2
-		dup := findDuplicate(s, mid, base, mod)
-		if dup != "" {
-			result = dup
-			left = mid + 1
-		} else {
-			right = mid - 1
-		}
-	}
-
-	return result
-}
-
-func findDuplicate(s string, length, base, mod int) string {
-	if length > len(s) {
-		return ""
-	}
-
-	hash := 0
-	for i := 0; i < length; i++ {
-		hash = (hash*base + int(s[i])) % mod
-	}
-
-	seen := make(map[int][]int)
-	seen[hash] = append(seen[hash], 0)
-
-	basePower := 1
-	for i := 0; i < length-1; i++ {
-		basePower = (basePower * base) % mod
-	}
-
-	for i := 1; i <= len(s)-length; i++ {
-		hash = (hash - int(s[i-1])*basePower%mod + mod) % mod
-		hash = (hash*base + int(s[i+length-1])) % mod
-
-		if indices, ok := seen[hash]; ok {
-			for _, idx := range indices {
-				if s[idx:idx+length] == s[i:i+length] {
-					return s[i : i+length]
-				}
-			}
-		}
-		seen[hash] = append(seen[hash], i)
-	}
-
+	// TODO: implement rolling hash with binary search on length
+	// hash substrings and find duplicates
+	// use binary search to find maximum duplicate length
 	return ""
 }
 `,
@@ -507,60 +456,25 @@ wd.Search("b.."); // returns true (matches "bad")
 **Your task:** Implement WordDictionary with AddWord and Search methods. Use a hash map combined with pattern matching.`,
     code: `package main
 
-type TrieNode struct {
-	children map[rune]*TrieNode
-	isWord   bool
+// WordDictionary supports adding words and searching with wildcard patterns.
+type WordDictionary struct {
+	// TODO: use nested map or Trie structure
 }
 
-type WordDictionary struct {
-	root *TrieNode
+// AddWord adds a word to the dictionary.
+func (wd *WordDictionary) AddWord(word string) {
+	// TODO: store word in the dictionary
+}
+
+// Search returns true if the word matches the pattern.
+// Pattern can use '.' to match any single character.
+func (wd *WordDictionary) Search(pattern string) bool {
+	// TODO: implement pattern matching with recursion or DFS
+	return false
 }
 
 func NewWordDictionary() *WordDictionary {
-	return &WordDictionary{
-		root: &TrieNode{
-			children: make(map[rune]*TrieNode),
-		},
-	}
-}
-
-func (wd *WordDictionary) AddWord(word string) {
-	node := wd.root
-	for _, ch := range word {
-		if _, exists := node.children[ch]; !exists {
-			node.children[ch] = &TrieNode{
-				children: make(map[rune]*TrieNode),
-			}
-		}
-		node = node.children[ch]
-	}
-	node.isWord = true
-}
-
-func (wd *WordDictionary) Search(pattern string) bool {
-	return wd.searchHelper(pattern, 0, wd.root)
-}
-
-func (wd *WordDictionary) searchHelper(pattern string, idx int, node *TrieNode) bool {
-	if idx == len(pattern) {
-		return node.isWord
-	}
-
-	ch := rune(pattern[idx])
-	if ch == '.' {
-		for _, child := range node.children {
-			if wd.searchHelper(pattern, idx+1, child) {
-				return true
-			}
-		}
-		return false
-	}
-
-	child, exists := node.children[ch]
-	if !exists {
-		return false
-	}
-	return wd.searchHelper(pattern, idx+1, child)
+	return &WordDictionary{}
 }
 `,
     testCode: `package main
@@ -714,26 +628,12 @@ Output: [1]
 **Your task:** Write TopKFrequent to return the k most frequent elements efficiently.`,
     code: `package main
 
+// TopKFrequent returns the k most frequent elements from nums.
+// You may return the result in any order.
 func TopKFrequent(nums []int, k int) []int {
-	// Count frequencies
-	freq := make(map[int]int)
-	for _, num := range nums {
-		freq[num]++
-	}
-
-	// Bucket sort: index i contains all elements with frequency i
-	buckets := make([][]int, len(nums)+1)
-	for num, count := range freq {
-		buckets[count] = append(buckets[count], num)
-	}
-
-	// Collect k most frequent from highest frequency bucket
-	result := make([]int, 0, k)
-	for i := len(buckets) - 1; i >= 0 && len(result) < k; i-- {
-		result = append(result, buckets[i]...)
-	}
-
-	return result[:k]
+	// TODO: build frequency map
+	// use bucket sort or heap to find top k
+	return []int{}
 }
 `,
     testCode: `package main
@@ -1115,40 +1015,12 @@ Output: false (a→b and a→a conflicts)
 **Your task:** Write IsIsomorphic to verify character mapping consistency.`,
     code: `package main
 
+// IsIsomorphic checks if two strings are isomorphic.
+// Each character in s must consistently map to a unique character in t.
 func IsIsomorphic(s, t string) bool {
-	if len(s) != len(t) {
-		return false
-	}
-
-	// s[char] -> t[char] mapping
-	sToT := make(map[rune]rune)
-	// Reverse mapping to ensure one-to-one
-	tToS := make(map[rune]rune)
-
-	for i := 0; i < len(s); i++ {
-		sc := rune(s[i])
-		tc := rune(t[i])
-
-		// Check consistency of s->t mapping
-		if mapped, exists := sToT[sc]; exists {
-			if mapped != tc {
-				return false
-			}
-		} else {
-			sToT[sc] = tc
-		}
-
-		// Check consistency of t->s mapping (prevent collisions)
-		if mapped, exists := tToS[tc]; exists {
-			if mapped != sc {
-				return false
-			}
-		} else {
-			tToS[tc] = sc
-		}
-	}
-
-	return true
+	// TODO: create two maps for bidirectional mapping
+	// s→t and t→s to ensure one-to-one correspondence
+	return false
 }
 `,
     testCode: `package main
@@ -1348,48 +1220,12 @@ Note: The board may be only partially filled, so the validation is for the curre
 **Your task:** Write IsValidSudoku to validate the board using hash maps/sets.`,
     code: `package main
 
+// IsValidSudoku checks if a partially filled Sudoku board is valid.
+// board is 9x9 where '.' represents an empty cell.
 func IsValidSudoku(board [][]byte) bool {
-	// Maps to track seen values in rows, columns, and boxes
-	rows := make([]map[byte]bool, 9)
-	cols := make([]map[byte]bool, 9)
-	boxes := make([]map[byte]bool, 9)
-
-	for i := 0; i < 9; i++ {
-		rows[i] = make(map[byte]bool)
-		cols[i] = make(map[byte]bool)
-		boxes[i] = make(map[byte]bool)
-	}
-
-	for r := 0; r < 9; r++ {
-		for c := 0; c < 9; c++ {
-			if board[r][c] == '.' {
-				continue
-			}
-
-			val := board[r][c]
-			boxIdx := (r/3)*3 + (c / 3)
-
-			// Check row
-			if rows[r][val] {
-				return false
-			}
-			rows[r][val] = true
-
-			// Check column
-			if cols[c][val] {
-				return false
-			}
-			cols[c][val] = true
-
-			// Check 3x3 box
-			if boxes[boxIdx][val] {
-				return false
-			}
-			boxes[boxIdx][val] = true
-		}
-	}
-
-	return true
+	// TODO: check rows, columns, and 3x3 boxes
+	// use sets to track numbers seen in each region
+	return false
 }
 `,
     testCode: `package main
@@ -1526,73 +1362,13 @@ alien_order = "" (invalid)
 **Your task:** Write AlienDictionary to derive the character ordering using topological sort with hash maps.`,
     code: `package main
 
+// AlienDictionary derives the ordering of characters from sorted words.
+// Returns empty string if no valid ordering exists.
 func AlienDictionary(words []string) string {
-	// Build adjacency list and in-degree map
-	graph := make(map[rune][]rune)
-	inDegree := make(map[rune]int)
-
-	for _, word := range words {
-		for _, ch := range word {
-			if _, exists := inDegree[ch]; !exists {
-				inDegree[ch] = 0
-				graph[ch] = []rune{}
-			}
-		}
-	}
-
-	// Build graph edges from word pairs
-	for i := 0; i < len(words)-1; i++ {
-		w1, w2 := words[i], words[i+1]
-		minLen := len(w1)
-		if len(w2) < minLen {
-			minLen = len(w2)
-		}
-
-		for j := 0; j < minLen; j++ {
-			if w1[j] != w2[j] {
-				from := rune(w1[j])
-				to := rune(w2[j])
-				if len(graph[from]) == 0 || graph[from][len(graph[from])-1] != to {
-					graph[from] = append(graph[from], to)
-					inDegree[to]++
-				}
-				break
-			}
-		}
-
-		// Invalid if w1 is prefix of w2 but longer
-		if len(w1) > len(w2) && w1[:len(w2)] == w2 {
-			return ""
-		}
-	}
-
-	// Kahn's algorithm for topological sort
-	queue := []rune{}
-	for ch, degree := range inDegree {
-		if degree == 0 {
-			queue = append(queue, ch)
-		}
-	}
-
-	result := []rune{}
-	for len(queue) > 0 {
-		ch := queue[0]
-		queue = queue[1:]
-		result = append(result, ch)
-
-		for _, neighbor := range graph[ch] {
-			inDegree[neighbor]--
-			if inDegree[neighbor] == 0 {
-				queue = append(queue, neighbor)
-			}
-		}
-	}
-
-	if len(result) != len(inDegree) {
-		return "" // Cycle detected
-	}
-
-	return string(result)
+	// TODO: build graph of character precedence
+	// use topological sort (Kahn's or DFS)
+	// detect cycles with hash map for colors (white/gray/black)
+	return ""
 }
 `,
     testCode: `package main
@@ -1743,29 +1519,13 @@ Output: ["Shogun"] (sum = 0+1 = 1 is minimal)
 **Your task:** Write FindRestaurant to find common restaurants with minimum index sum.`,
     code: `package main
 
+// FindRestaurant finds common restaurants with minimum index sum.
+// Returns restaurants in the order they appear in list1.
 func FindRestaurant(list1, list2 []string) []string {
-	// Map restaurants in list1 to their indices
-	indexMap := make(map[string]int)
-	for i, restaurant := range list1 {
-		indexMap[restaurant] = i
-	}
-
-	minSum := len(list1) + len(list2) // Maximum possible sum
-	result := []string{}
-
-	for j, restaurant := range list2 {
-		if i, ok := indexMap[restaurant]; ok {
-			sum := i + j
-			if sum < minSum {
-				minSum = sum
-				result = []string{restaurant}
-			} else if sum == minSum {
-				result = append(result, restaurant)
-			}
-		}
-	}
-
-	return result
+	// TODO: map restaurants from one list to their indices
+	// find common restaurants and calculate index sum
+	// return those with minimum sum
+	return []string{}
 }
 `,
     testCode: `package main
@@ -1882,49 +1642,13 @@ Output: [-1]
 **Your task:** Write MajorityElementII using Boyer-Moore Voting algorithm with hash map.`,
     code: `package main
 
+// MajorityElementII finds all elements appearing more than n/3 times.
+// There can be at most 2 such elements.
 func MajorityElementII(nums []int) []int {
-	// At most 2 elements can appear > n/3 times
-	candidate1, candidate2 := 0, 0
-	count1, count2 := 0, 0
-
-	// First pass: find candidates using Boyer-Moore
-	for _, num := range nums {
-		if num == candidate1 {
-			count1++
-		} else if num == candidate2 {
-			count2++
-		} else if count1 == 0 {
-			candidate1 = num
-			count1 = 1
-		} else if count2 == 0 {
-			candidate2 = num
-			count2 = 1
-		} else {
-			count1--
-			count2--
-		}
-	}
-
-	// Second pass: verify candidates
-	count1, count2 = 0, 0
-	for _, num := range nums {
-		if num == candidate1 {
-			count1++
-		} else if num == candidate2 {
-			count2++
-		}
-	}
-
-	result := []int{}
-	threshold := len(nums) / 3
-	if count1 > threshold {
-		result = append(result, candidate1)
-	}
-	if count2 > threshold {
-		result = append(result, candidate2)
-	}
-
-	return result
+	// TODO: use Boyer-Moore voting algorithm
+	// track up to 2 candidates and their counts
+	// verify candidates with a second pass
+	return []int{}
 }
 `,
     testCode: `package main
@@ -2162,60 +1886,26 @@ Output: long == "https://leetcode.com/problems/design-tinyurl"
 **Your task:** Implement Codec with encode and decode using hash maps and ID generation.`,
     code: `package main
 
-import (
-	"crypto/md5"
-	"fmt"
-)
-
+// Codec encodes long URLs to short URLs and vice versa.
 type Codec struct {
-	urlToShort map[string]string
-	shortToUrl map[string]string
-	counter    int
+	// TODO: use maps for bidirectional storage
+	// need to generate unique short IDs
+}
+
+// Encode encodes a long URL to a short URL.
+func (c *Codec) Encode(longUrl string) string {
+	// TODO: generate unique ID and map long -> short
+	return ""
+}
+
+// Decode decodes a short URL to a long URL.
+func (c *Codec) Decode(shortUrl string) string {
+	// TODO: lookup the mapping from short -> long
+	return ""
 }
 
 func NewCodec() *Codec {
-	return &Codec{
-		urlToShort: make(map[string]string),
-		shortToUrl: make(map[string]string),
-		counter:    0,
-	}
-}
-
-func (c *Codec) Encode(longUrl string) string {
-	// Check if already encoded
-	if short, exists := c.urlToShort[longUrl]; exists {
-		return short
-	}
-
-	// Generate unique short URL using counter-based ID
-	short := fmt.Sprintf("http://tinyurl.com/%x", c.counter)
-	c.counter++
-
-	c.urlToShort[longUrl] = short
-	c.shortToUrl[short] = longUrl
-
-	return short
-}
-
-func (c *Codec) Decode(shortUrl string) string {
-	return c.shortToUrl[shortUrl]
-}
-
-// Alternative: hash-based approach
-func hashEncode(longUrl string) string {
-	hash := md5.Sum([]byte(longUrl))
-	// Take first 6 bytes and convert to alphanumeric
-	result := ""
-	chars := "0123456789abcdefghijklmnopqrstuvwxyz"
-	val := 0
-	for i := 0; i < 6; i++ {
-		val = val*256 + int(hash[i])
-	}
-	for i := 0; i < 6; i++ {
-		result = string(chars[val%len(chars)]) + result
-		val /= len(chars)
-	}
-	return "http://tinyurl.com/" + result
+	return &Codec{}
 }
 `,
     testCode: `package main

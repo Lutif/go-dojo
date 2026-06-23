@@ -45,51 +45,18 @@ Output: false
     code: `package main
 
 func checkInclusion(s1 string, s2 string) bool {
-	if len(s1) > len(s2) {
-		return false
-	}
-
-	// Count frequencies of characters in s1
-	s1Freq := make([]int, 26)
-	for _, ch := range s1 {
-		s1Freq[ch-'a']++
-	}
-
-	// Sliding window of size len(s1)
-	windowFreq := make([]int, 26)
-	for i := 0; i < len(s1); i++ {
-		windowFreq[s2[i]-'a']++
-	}
-
-	// Check if initial window matches
-	if arraysEqual(s1Freq, windowFreq) {
-		return true
-	}
-
-	// Slide the window
-	for i := len(s1); i < len(s2); i++ {
-		// Add new character
-		windowFreq[s2[i]-'a']++
-
-		// Remove leftmost character
-		windowFreq[s2[i-len(s1)]-'a']--
-
-		// Check if current window matches
-		if arraysEqual(s1Freq, windowFreq) {
-			return true
-		}
-	}
-
+	// TODO: Check if s2 contains a permutation of s1
+	// Use sliding window with frequency map comparison
+	// Maintain a window of size len(s1) and compare character frequencies
+	// Time: O(n), Space: O(26)
 	return false
 }
 
-func arraysEqual(a, b []int) bool {
-	for i := 0; i < len(a); i++ {
-		if a[i] != b[i] {
-			return false
-		}
-	}
-	return true
+func main() {
+	println(checkInclusion("ab", "eidbaooo"))  // Expected: true
+	println(checkInclusion("ab", "ab"))        // Expected: true
+	println(checkInclusion("ab", "a"))         // Expected: false
+	println(checkInclusion("aab", "baa"))      // Expected: true
 }`,
     testCode: `package main
 
@@ -241,51 +208,19 @@ Explanation:
     code: `package main
 
 func findAnagrams(s string, p string) []int {
-	if len(p) > len(s) {
-		return []int{}
-	}
-
-	result := []int{}
-
-	// Frequency maps
-	pFreq := make([]int, 26)
-	for _, ch := range p {
-		pFreq[ch-'a']++
-	}
-
-	windowFreq := make([]int, 26)
-	for i := 0; i < len(p); i++ {
-		windowFreq[s[i]-'a']++
-	}
-
-	if arraysEqual(pFreq, windowFreq) {
-		result = append(result, 0)
-	}
-
-	// Slide the window
-	for i := len(p); i < len(s); i++ {
-		// Add new character
-		windowFreq[s[i]-'a']++
-
-		// Remove leftmost character
-		windowFreq[s[i-len(p)]-'a']--
-
-		// Check if current window is anagram
-		if arraysEqual(pFreq, windowFreq) {
-			result = append(result, i-len(p)+1)
-		}
-	}
-
-	return result
+	// TODO: Find all start indices where anagrams of p occur in s
+	// Use sliding window with frequency comparison
+	// Return list of all starting positions
+	// Time: O(n), Space: O(1) for fixed alphabet size
+	return []int{}
 }
 
-func arraysEqual(a, b []int) bool {
-	for i := 0; i < len(a); i++ {
-		if a[i] != b[i] {
-			return false
-		}
-	}
-	return true
+func main() {
+	result := findAnagrams("cbaebabacd", "abc")
+	println(result) // Expected: [0 6]
+
+	result2 := findAnagrams("abab", "ab")
+	println(result2) // Expected: [0 1 2]
 }`,
     testCode: `package main
 
@@ -1357,58 +1292,18 @@ Output: ""
     code: `package main
 
 func minWindow(s string, t string) string {
-	if len(s) < len(t) {
-		return ""
-	}
+	// TODO: Find minimum window in s containing all characters of t
+	// Use sliding window with character requirement tracking
+	// Expand window until all requirements met, then shrink to minimize
+	// Time: O(m + n), Space: O(26)
+	return ""
+}
 
-	// Build requirement map for t
-	required := make(map[byte]int)
-	for i := 0; i < len(t); i++ {
-		required[t[i]]++
-	}
-
-	// Sliding window
-	left := 0
-	formed := 0 // Number of unique characters in t with desired frequency in window
-	windowCounts := make(map[byte]int)
-
-	minLength := int(^uint(0) >> 1) // Max int
-	minLeft := 0
-
-	for right := 0; right < len(s); right++ {
-		// Add character from right
-		char := s[right]
-		windowCounts[char]++
-
-		// If frequency of current character matches required frequency
-		if required[char] > 0 && windowCounts[char] == required[char] {
-			formed++
-		}
-
-		// Try to shrink window from left
-		for left <= right && formed == len(required) {
-			// Update result if current window is smaller
-			if right-left+1 < minLength {
-				minLength = right - left + 1
-				minLeft = left
-			}
-
-			// Remove character from left
-			char := s[left]
-			windowCounts[char]--
-
-			if required[char] > 0 && windowCounts[char] < required[char] {
-				formed--
-			}
-
-			left++
-		}
-	}
-
-	if minLength == int(^uint(0)>>1) {
-		return ""
-	}
-	return s[minLeft : minLeft+minLength]
+func main() {
+	println(minWindow("ADOBECODEBANC", "ABC"))  // Expected: "ADOBEC"
+	println(minWindow("a", "a"))                // Expected: "a"
+	println(minWindow("a", "aa"))               // Expected: ""
+	println(minWindow("ab", "b"))               // Expected: "b"
 }`,
     testCode: `package main
 
@@ -1966,46 +1861,17 @@ Explanation: One choice of subarrays is [5] (sum = 5) and [8] (sum = 8).
     code: `package main
 
 func maxSumTwoNoOverlap(nums []int, firstLen int, secondLen int) int {
-	// Precompute max sum of firstLen subarray up to each position
-	maxFirstUpTo := make([]int, len(nums))
-	sum := 0
-	for i := 0; i < firstLen; i++ {
-		sum += nums[i]
-	}
-	maxFirstUpTo[firstLen-1] = sum
-
-	for i := firstLen; i < len(nums); i++ {
-		sum = sum - nums[i-firstLen] + nums[i]
-		maxFirstUpTo[i] = max(maxFirstUpTo[i-1], sum)
-	}
-
-	// Precompute max sum of secondLen subarray from each position onwards
-	maxSecondFrom := make([]int, len(nums))
-	sum = 0
-	for i := len(nums) - 1; i >= len(nums)-secondLen; i-- {
-		sum += nums[i]
-	}
-	maxSecondFrom[len(nums)-secondLen] = sum
-
-	for i := len(nums) - secondLen - 1; i >= 0; i-- {
-		sum = sum - nums[i+secondLen] + nums[i]
-		maxSecondFrom[i] = max(maxSecondFrom[i+1], sum)
-	}
-
-	// Find max sum combining both
-	result := 0
-	for i := firstLen - 1; i < len(nums)-secondLen; i++ {
-		result = max(result, maxFirstUpTo[i]+maxSecondFrom[i+1])
-	}
-
-	return result
+	// TODO: Find max sum of two non-overlapping subarrays
+	// Use sliding windows for both lengths
+	// Track max sum seen so far for each position
+	// Combine results ensuring no overlap
+	// Time: O(n), Space: O(n)
+	return 0
 }
 
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
+func main() {
+	println(maxSumTwoNoOverlap([]int{0, 6, 5, 2, 2, 5, 1, 9, 4}, 1, 2))  // Expected: 20
+	println(maxSumTwoNoOverlap([]int{3, 2, 1, 5, 8}, 1, 1))              // Expected: 13
 }`,
     testCode: `package main
 

@@ -771,55 +771,17 @@ Output: 18
 const MOD = 1000000007
 
 func NumDecodingsII(s string) int {
-	if len(s) == 0 || s[0] == '0' {
-		return 0
-	}
+	// TODO: Count ways to decode with '*' wildcards
+	// '*' can represent 1-9
+	// Use dp[i] = ways to decode s[0..i-1]
+	// Handle single and double digit cases with '*'
+	return 0
+}
 
-	n := len(s)
-	dp := make([]int64, n+1)
-	dp[0] = 1
-
-	if s[0] == '*' {
-		dp[1] = 9 // '*' can be 1-9
-	} else {
-		dp[1] = 1
-	}
-
-	for i := 2; i <= n; i++ {
-		one := 0
-		two := 0
-
-		// One digit decode
-		if s[i-1] == '*' {
-			one = 9 // can be 1-9
-		} else if s[i-1] != '0' {
-			one = 1
-		}
-
-		// Two digit decode
-		if s[i-2] == '*' {
-			if s[i-1] == '*' {
-				two = 15 // 11-19, 21-26 (9 + 6)
-			} else if s[i-1] >= '0' && s[i-1] <= '6' {
-				two = 2 // 1X, 2X valid for X in [0-6]
-			} else {
-				two = 1 // only 1X valid for X in [7-9]
-			}
-		} else if s[i-2] != '0' {
-			twoDigit := (s[i-2]-'0')*10 + (s[i-1] - '0')
-			if twoDigit >= 10 && twoDigit <= 26 {
-				two = 1
-			}
-		}
-
-		if s[i-2] == '*' && s[i-1] == '0' {
-			two = 2 // only 10, 20 valid
-		}
-
-		dp[i] = (int64(one)*dp[i-1] + int64(two)*dp[i-2]) % MOD
-	}
-
-	return int(dp[n])
+func main() {
+	println(NumDecodingsII("*"))        // Expected: 9
+	println(NumDecodingsII("1*"))       // Expected: 18
+	println(NumDecodingsII("**"))       // Expected: 96
 }`,
     testCode: `package main
 
@@ -973,42 +935,16 @@ Explanation: Buy on day 1 (price = 1) and sell on day 2 (price = 3). Profit = 3 
     code: `package main
 
 func MaxProfitWithCooldown(prices []int) int {
-	if len(prices) <= 1 {
-		return 0
-	}
-
-	n := len(prices)
-	// hold[i] = max profit if holding stock on day i
-	// sold[i] = max profit after selling on day i (can't buy next day)
-	// rest[i] = max profit if resting on day i (no stock, not in cooldown)
-	hold := make([]int, n)
-	sold := make([]int, n)
-	rest := make([]int, n)
-
-	hold[0] = -prices[0] // bought on day 0
-	sold[0] = 0          // can't sell on day 0
-	rest[0] = 0          // didn't buy on day 0
-
-	for i := 1; i < n; i++ {
-		// Hold: either held before or buy today
-		hold[i] = max(hold[i-1], rest[i-1]-prices[i])
-
-		// Sold: sell the stock held on day i-1
-		sold[i] = hold[i-1] + prices[i]
-
-		// Rest: either rested before or enter cooldown from sold
-		rest[i] = max(rest[i-1], sold[i-1])
-	}
-
-	// Max profit is either rest or sold (not holding stock)
-	return max(rest[n-1], sold[n-1])
+	// TODO: Return max profit with cooldown constraint
+	// States: hold (holding stock), sold (just sold), rest (cooldown)
+	// Use three dp arrays or track three states
+	return 0
 }
 
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
+func main() {
+	println(MaxProfitWithCooldown([]int{3, 1, 4}))       // Expected: 0
+	println(MaxProfitWithCooldown([]int{1, 2, 3, 0, 2})) // Expected: 3
+	println(MaxProfitWithCooldown([]int{1}))             // Expected: 0
 }`,
     testCode: `package main
 
@@ -1145,35 +1081,16 @@ The total profit is ((8 - 1) - 2) + ((9 - 4) - 2) = 5 + 3 = 8.
     code: `package main
 
 func MaxProfitWithFee(prices []int, fee int) int {
-	if len(prices) <= 1 {
-		return 0
-	}
-
-	n := len(prices)
-	// hold[i] = max profit if holding stock on day i
-	// rest[i] = max profit if not holding stock on day i
-	hold := make([]int, n)
-	rest := make([]int, n)
-
-	hold[0] = -prices[0] // buy on day 0
-	rest[0] = 0          // no action on day 0
-
-	for i := 1; i < n; i++ {
-		// Hold: either held before or buy today
-		hold[i] = max(hold[i-1], rest[i-1]-prices[i])
-
-		// Rest: either rested before or sell today (pay fee)
-		rest[i] = max(rest[i-1], hold[i-1]+prices[i]-fee)
-	}
-
-	return rest[n-1]
+	// TODO: Return max profit with transaction fee
+	// States: hold (holding stock), rest (not holding stock)
+	// Apply fee when selling
+	return 0
 }
 
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
+func main() {
+	println(MaxProfitWithFee([]int{1, 3, 2, 8, 4, 9}, 2))  // Expected: 8
+	println(MaxProfitWithFee([]int{1, 1, 1, 1, 1}, 0))     // Expected: 0
+	println(MaxProfitWithFee([]int{1, 3, 8}, 2))           // Expected: 5
 }`,
     testCode: `package main
 
@@ -1311,40 +1228,16 @@ Explanation: There is always an obstruction after stone 4.
     code: `package main
 
 func CanCross(stones []int) bool {
-	// Map: stone position -> set of jump sizes that can reach this stone
-	stoneSet := make(map[int]bool)
-	for _, stone := range stones {
-		stoneSet[stone] = true
-	}
+	// TODO: Determine if frog can cross river with jump constraints
+	// Use map: position -> set of possible jump sizes to reach that position
+	// At each position, try jumps of k-1, k, k+1 where k is the jump that reached this position
+	return false
+}
 
-	// dp[position] = set of possible jump sizes to reach this position
-	dp := make(map[int]map[int]bool)
-	dp[0] = make(map[int]bool)
-	dp[0][0] = true // reached position 0 with jump size 0
-
-	for _, stone := range stones {
-		if _, exists := dp[stone]; !exists {
-			dp[stone] = make(map[int]bool)
-		}
-
-		// For each way to reach this stone with jump size k
-		for k := range dp[stone] {
-			// Try jumps of size k-1, k, k+1
-			for nextJump := k - 1; nextJump <= k+1; nextJump++ {
-				if nextJump > 0 {
-					nextStone := stone + nextJump
-					if stoneSet[nextStone] {
-						if _, exists := dp[nextStone]; !exists {
-							dp[nextStone] = make(map[int]bool)
-						}
-						dp[nextStone][nextJump] = true
-					}
-				}
-			}
-		}
-	}
-
-	return len(dp[stones[len(stones)-1]]) > 0
+func main() {
+	println(CanCross([]int{0, 1, 3, 5, 6, 8, 9, 10, 12}))  // Expected: true
+	println(CanCross([]int{0, 1, 2, 3, 4, 8, 9, 11}))      // Expected: false
+	println(CanCross([]int{0, 1}))                         // Expected: true
 }`,
     testCode: `package main
 
@@ -1481,42 +1374,18 @@ Let me ignore the example answer and solve generically.
     code: `package main
 
 func MinCostPaintHouse(costs [][]int) int {
-	if len(costs) == 0 {
-		return 0
-	}
-
-	n := len(costs)
-	// dp[i][j] = min cost to paint first i houses with last house in color j
-	dp := make([][]int, n)
-	for i := range dp {
-		dp[i] = make([]int, 3)
-	}
-
-	// Base case: first house
-	dp[0][0] = costs[0][0]
-	dp[0][1] = costs[0][1]
-	dp[0][2] = costs[0][2]
-
-	// For each house
-	for i := 1; i < n; i++ {
-		// Paint house i with color 0: previous house must be color 1 or 2
-		dp[i][0] = costs[i][0] + min(dp[i-1][1], dp[i-1][2])
-
-		// Paint house i with color 1: previous house must be color 0 or 2
-		dp[i][1] = costs[i][1] + min(dp[i-1][0], dp[i-1][2])
-
-		// Paint house i with color 2: previous house must be color 0 or 1
-		dp[i][2] = costs[i][2] + min(dp[i-1][0], dp[i-1][1])
-	}
-
-	return min(dp[n-1][0], min(dp[n-1][1], dp[n-1][2]))
+	// TODO: Return minimum cost to paint all houses with 3 colors
+	// No two adjacent houses can have the same color
+	// Use dp[i][j] = min cost to paint first i houses, last house in color j
+	return 0
 }
 
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
+func main() {
+	costs1 := [][]int{{17, 2, 17}, {16, 16, 5}, {14, 3, 17}}
+	println(MinCostPaintHouse(costs1))  // Expected: 21 (or per problem statement)
+
+	costs2 := [][]int{{1, 2, 3}, {1, 4, 6}}
+	println(MinCostPaintHouse(costs2))  // Expected: 3
 }`,
     testCode: `package main
 
@@ -1644,51 +1513,18 @@ Explanation: Paint house 0 into color 0, house 1 into color 1, house 2 into colo
     code: `package main
 
 func MinCostPaintHouseII(costs [][]int) int {
-	if len(costs) == 0 {
-		return 0
-	}
-
-	n := len(costs)
-	k := len(costs[0])
-
-	// dp[i][j] = min cost to paint first i houses with house i in color j
-	dp := make([][]int, n)
-	for i := range dp {
-		dp[i] = make([]int, k)
-	}
-
-	// Base case: first house
-	for j := 0; j < k; j++ {
-		dp[0][j] = costs[0][j]
-	}
-
-	// For each house
-	for i := 1; i < n; i++ {
-		// For each color
-		for j := 0; j < k; j++ {
-			dp[i][j] = costs[i][j] + findMin(dp[i-1], j)
-		}
-	}
-
-	// Find minimum cost for last house
-	minCost := dp[n-1][0]
-	for j := 1; j < k; j++ {
-		if dp[n-1][j] < minCost {
-			minCost = dp[n-1][j]
-		}
-	}
-
-	return minCost
+	// TODO: Return minimum cost to paint all houses with k colors
+	// No two adjacent houses can have the same color
+	// Use dp[i][j] = min cost to paint first i houses with last house in color j
+	return 0
 }
 
-func findMin(arr []int, excludeIdx int) int {
-	min := int(^uint(0) >> 1) // max int
-	for i, val := range arr {
-		if i != excludeIdx && val < min {
-			min = val
-		}
-	}
-	return min
+func main() {
+	costs1 := [][]int{{1, 5}, {2, 3}, {4, 6}}
+	println(MinCostPaintHouseII(costs1))  // Expected: 8 or per problem
+
+	costs2 := [][]int{{1, 3}, {2, 4}}
+	println(MinCostPaintHouseII(costs2))  // Expected: 4
 }`,
     testCode: `package main
 
@@ -1829,37 +1665,16 @@ Output: 4
     code: `package main
 
 func SuperEggDrop(k int, n int) int {
-	// dp[m][k] = max number of floors we can check with m moves and k eggs
-	// We want to find min m such that dp[m][k] >= n
-	dp := make([][]int, n+1)
-	for i := range dp {
-		dp[i] = make([]int, k+1)
-	}
+	// TODO: Minimize number of moves to determine breaking point
+	// Use dp[m][k] = max floors we can check with m moves and k eggs
+	// or dp[k][n] = min moves needed with k eggs and n floors
+	return 0
+}
 
-	// Base cases:
-	// With 0 moves, we can check 0 floors
-	// With 0 eggs, we can check 0 floors
-	// With 1 egg, we can check m floors with m moves
-
-	for m := 1; m <= n; m++ {
-		dp[m][0] = 0
-		dp[m][1] = m // with 1 egg, check m floors in m moves
-
-		for eggs := 2; eggs <= k; eggs++ {
-			// With m moves and eggs eggs:
-			// If egg breaks: check dp[m-1][eggs-1] floors below
-			// If egg doesn't break: check dp[m-1][eggs] floors above
-			// Total = dp[m-1][eggs-1] + 1 + dp[m-1][eggs]
-			dp[m][eggs] = dp[m-1][eggs-1] + 1 + dp[m-1][eggs]
-		}
-
-		// If we can check n floors with m moves and k eggs, return m
-		if dp[m][k] >= n {
-			return m
-		}
-	}
-
-	return n
+func main() {
+	println(SuperEggDrop(1, 2))    // Expected: 2
+	println(SuperEggDrop(2, 10))   // Expected: 4
+	println(SuperEggDrop(3, 14))   // Expected: 4
 }`,
     testCode: `package main
 
@@ -1994,49 +1809,16 @@ Output: 0
     code: `package main
 
 func MaxProfitIII(prices []int) int {
-	if len(prices) <= 1 {
-		return 0
-	}
-
-	n := len(prices)
-
-	// buy1[i] = max profit after first buy at or before day i
-	// sell1[i] = max profit after first sell at or before day i
-	// buy2[i] = max profit after second buy at or before day i
-	// sell2[i] = max profit after second sell at or before day i
-
-	buy1 := make([]int, n)
-	sell1 := make([]int, n)
-	buy2 := make([]int, n)
-	sell2 := make([]int, n)
-
-	buy1[0] = -prices[0]
-	sell1[0] = 0
-	buy2[0] = -prices[0]
-	sell2[0] = 0
-
-	for i := 1; i < n; i++ {
-		// First buy: either bought before or buy today
-		buy1[i] = max(buy1[i-1], -prices[i])
-
-		// First sell: either sold before or sell today
-		sell1[i] = max(sell1[i-1], buy1[i-1]+prices[i])
-
-		// Second buy: either bought before or buy today (after first sell)
-		buy2[i] = max(buy2[i-1], sell1[i-1]-prices[i])
-
-		// Second sell: either sold before or sell today
-		sell2[i] = max(sell2[i-1], buy2[i-1]+prices[i])
-	}
-
-	return sell2[n-1]
+	// TODO: Max profit with at most 2 transactions
+	// States: no transaction, bought once, sold once, bought twice, sold twice
+	// Use five dp variables or array
+	return 0
 }
 
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
+func main() {
+	println(MaxProfitIII([]int{3, 3, 5, 0, 0, 3, 1, 4}))  // Expected: 4 or 6
+	println(MaxProfitIII([]int{1}))                      // Expected: 0
+	println(MaxProfitIII([]int{1, 2, 3, 4, 5}))          // Expected: 4
 }`,
     testCode: `package main
 
@@ -2178,55 +1960,16 @@ Explanation: Buy on day 1 (price = 1) and sell on day 5 (price = 5), profit = 5-
     code: `package main
 
 func MaxProfitIV(k int, prices []int) int {
-	if len(prices) <= 1 {
-		return 0
-	}
-
-	n := len(prices)
-
+	// TODO: Max profit with at most k transactions
+	// Use dp[i][j][0/1] = max profit on day i with j transactions, 0=holding, 1=not holding
 	// If k >= n/2, can do unlimited transactions
-	if k >= n/2 {
-		return maxProfitUnlimited(prices)
-	}
-
-	// dp[j][0] = max profit with j transactions, currently holding
-	// dp[j][1] = max profit with j transactions, currently not holding
-	buy := make([]int, k+1)
-	sell := make([]int, k+1)
-
-	for i := 0; i <= k; i++ {
-		buy[i] = -prices[0]
-	}
-
-	for i := 1; i < n; i++ {
-		// Traverse from right to left to avoid using updated values in same iteration
-		for j := k; j >= 1; j-- {
-			// Sell: either held before or sell today
-			sell[j] = max(sell[j], buy[j]+prices[i])
-
-			// Buy: either held before or buy today
-			buy[j] = max(buy[j], sell[j-1]-prices[i])
-		}
-	}
-
-	return sell[k]
+	return 0
 }
 
-func maxProfitUnlimited(prices []int) int {
-	profit := 0
-	for i := 1; i < len(prices); i++ {
-		if prices[i] > prices[i-1] {
-			profit += prices[i] - prices[i-1]
-		}
-	}
-	return profit
-}
-
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
+func main() {
+	println(MaxProfitIV(2, []int{3, 2, 6, 5, 0, 3}))  // Expected: 7
+	println(MaxProfitIV(2, []int{1, 2, 3, 4, 5}))     // Expected: 4
+	println(MaxProfitIV(1, []int{3, 2, 6, 5, 0, 3}))  // Expected: 4
 }`,
     testCode: `package main
 
@@ -2373,42 +2116,16 @@ Total: 15 + 120 + 8 + 3 = 146. But answer is 167. Let me recalculate: [3,1,5,8] 
     code: `package main
 
 func MaxCoins(nums []int) int {
-	n := len(nums)
-	// Add boundaries: pad with 1's on both sides
-	balloons := make([]int, n+2)
-	balloons[0] = 1
-	balloons[n+1] = 1
-	for i := 0; i < n; i++ {
-		balloons[i+1] = nums[i]
-	}
-
-	// dp[left][right] = max coins bursting all balloons between left and right (exclusive)
-	dp := make([][]int, n+2)
-	for i := range dp {
-		dp[i] = make([]int, n+2)
-	}
-
-	// len is the distance between left and right
-	for len := 2; len <= n+2; len++ {
-		for left := 0; left+len <= n+2; left++ {
-			right := left + len
-			// Try each balloon k between left and right as the last to burst
-			for k := left + 1; k < right; k++ {
-				// Bursting k last: coins = dp[left][k] + dp[k][right] + balloons[left]*balloons[k]*balloons[right]
-				coins := dp[left][k] + dp[k][right] + balloons[left]*balloons[k]*balloons[right]
-				dp[left][right] = max(dp[left][right], coins)
-			}
-		}
-	}
-
-	return dp[0][n+1]
+	// TODO: Max coins from bursting balloons in optimal order
+	// Key insight: think in reverse - which balloon to burst LAST in interval
+	// Use dp[left][right] = max coins bursting all between left and right (exclusive)
+	return 0
 }
 
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
+func main() {
+	println(MaxCoins([]int{3, 1, 5, 8}))  // Expected: 167
+	println(MaxCoins([]int{1, 5}))        // Expected: 10
+	println(MaxCoins([]int{1}))           // Expected: 1
 }`,
     testCode: `package main
 

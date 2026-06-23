@@ -1014,38 +1014,23 @@ Explanation: Split into [1->2->1] and [3->4->3]
 - Input is a valid circular linked list`,
     code: `package main
 
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
+// SplitCircularList splits a circular linked list into two circular lists.
+// Returns [list1, list2] where both are circular.
 func SplitCircularList(head *ListNode) []*ListNode {
-	if head == nil {
-		return []*ListNode{nil, nil}
-	}
+	// TODO: Find middle using slow/fast pointers
+	// Break first circle at middle
+	// Create second circle from middle to original tail
+	// Return both heads
+	return nil
+}
 
-	if head.Next == head {
-		// Single node: first list has the node, second is empty
-		head.Next = nil
-		return []*ListNode{head, nil}
-	}
-
-	// Find middle using slow/fast pointers
-	slow, fast := head, head
-	for fast.Next != head && fast.Next.Next != head {
-		slow = slow.Next
-		fast = fast.Next.Next
-	}
-
-	// fast.Next is the last node in the original list
-	// slow is the middle node
-
-	// Create second list head
-	list2Head := slow.Next
-
-	// Break first circle: slow.Next points back to head
-	slow.Next = head
-
-	// Find last node of second list (one before it loops back to list2Head)
-	lastOfList2 := fast.Next
-	lastOfList2.Next = list2Head
-
-	return []*ListNode{head, list2Head}
+func main() {
+	// Test case: [1,2,3] circular -> [1,2] circular, [3] circular
 }`,
     testCode: `package main
 
@@ -1551,50 +1536,23 @@ Output: []
 
 import "container/heap"
 
-type minHeap []*ListNode
-
-func (h minHeap) Len() int           { return len(h) }
-func (h minHeap) Less(i, j int) bool { return h[i].Val < h[j].Val }
-func (h minHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
-
-func (h *minHeap) Push(x interface{}) {
-	*h = append(*h, x.(*ListNode))
+type ListNode struct {
+	Val  int
+	Next *ListNode
 }
 
-func (h *minHeap) Pop() interface{} {
-	old := *h
-	n := len(old)
-	x := old[n-1]
-	*h = old[0 : n-1]
-	return x
-}
-
+// MergeKLists merges k sorted linked lists into one sorted list.
+// Returns the head of the merged list.
 func MergeKLists(lists []*ListNode) *ListNode {
-	h := &minHeap{}
-	heap.Init(h)
+	// TODO: Use a min heap (priority queue) to efficiently get the smallest node
+	// Push the head of each list into the heap
+	// Repeatedly pop the smallest and push its next node
+	// Connect nodes to form the result
+	return nil
+}
 
-	// Push head of each non-empty list
-	for _, list := range lists {
-		if list != nil {
-			heap.Push(h, list)
-		}
-	}
-
-	dummy := &ListNode{}
-	curr := dummy
-
-	// Repeatedly pop smallest and push its next
-	for h.Len() > 0 {
-		node := heap.Pop(h).(*ListNode)
-		curr.Next = node
-		curr = curr.Next
-
-		if node.Next != nil {
-			heap.Push(h, node.Next)
-		}
-	}
-
-	return dummy.Next
+func main() {
+	// Test case: [[1,4,5],[1,3,4],[2,6]] -> [1,1,2,3,4,4,5,6]
 }`,
     testCode: `package main
 
@@ -2098,104 +2056,41 @@ Both operations must run in O(1) average time complexity.
 - At most 2 * 10^5 calls to get and put.`,
     code: `package main
 
-type Node struct {
-	Key      int
-	Val      int
-	Freq     int
-	Prev     *Node
-	Next     *Node
-}
-
+// LFUCache is a Least Frequently Used cache with O(1) get and put.
 type LFUCache struct {
-	capacity int
-	minFreq  int
-	cache    map[int]*Node           // key -> node
-	freqList map[int]*Node           // freq -> doubly-linked list head
+	// TODO: Track frequency of each key
+	// For same frequency, track LRU order (doubly-linked list per frequency)
+	// Hash map: key -> node pointer
+	// Hash map: frequency -> list of nodes at that frequency
+	// Track min frequency
 }
 
+// NewLFUCache creates a new LFU cache with given capacity.
 func NewLFUCache(capacity int) *LFUCache {
-	return &LFUCache{
-		capacity: capacity,
-		minFreq:  0,
-		cache:    make(map[int]*Node),
-		freqList: make(map[int]*Node),
-	}
+	// TODO: Initialize cache with capacity
+	return nil
 }
 
+// Get returns the value for a key, -1 if not found.
+// Increments frequency and updates LRU within frequency group.
 func (c *LFUCache) Get(key int) int {
-	node, exists := c.cache[key]
-	if !exists {
-		return -1
-	}
-	c.incrementFreq(node)
-	return node.Val
+	// TODO: Look up, increment frequency, move in LFU order
+	return -1
 }
 
+// Put adds or updates a key-value pair.
+// Increments frequency. Evicts LFU key if capacity exceeded.
 func (c *LFUCache) Put(key int, value int) {
-	if c.capacity <= 0 {
-		return
-	}
-
-	if node, exists := c.cache[key]; exists {
-		node.Val = value
-		c.incrementFreq(node)
-		return
-	}
-
-	// New key
-	if len(c.cache) >= c.capacity {
-		c.evict()
-	}
-
-	node := &Node{Key: key, Val: value, Freq: 1}
-	c.cache[key] = node
-	c.addToFreqList(1, node)
-	c.minFreq = 1
+	// TODO: Add/update, increment frequency, evict LFU if needed
 }
 
-func (c *LFUCache) incrementFreq(node *Node) {
-	oldFreq := node.Freq
-	c.removeFromFreqList(oldFreq, node)
-
-	node.Freq++
-	newFreq := node.Freq
-	c.addToFreqList(newFreq, node)
-
-	if c.freqList[oldFreq] == nil {
-		if oldFreq == c.minFreq {
-			c.minFreq = newFreq
-		}
-	}
-}
-
-func (c *LFUCache) addToFreqList(freq int, node *Node) {
-	if c.freqList[freq] == nil {
-		head := &Node{}
-		tail := &Node{}
-		head.Next = tail
-		tail.Prev = head
-		c.freqList[freq] = head
-	}
-
-	head := c.freqList[freq]
-	node.Next = head.Next
-	node.Prev = head
-	head.Next.Prev = node
-	head.Next = node
-}
-
-func (c *LFUCache) removeFromFreqList(freq int, node *Node) {
-	node.Prev.Next = node.Next
-	node.Next.Prev = node.Prev
-}
-
-func (c *LFUCache) evict() {
-	head := c.freqList[c.minFreq]
-	lru := head.Prev
-	if lru != head {
-		c.removeFromFreqList(c.minFreq, lru)
-		delete(c.cache, lru.Key)
-	}
+func main() {
+	// Test case: Operations on LFU cache
+	cache := NewLFUCache(2)
+	// Put(1, 1); cache is {1=1}
+	// Put(2, 2); cache is {1=1, 2=2}
+	// Get(1) returns 1, freq 1->2; cache is {1=1, 2=2}
+	// Put(3, 3); evicts key 2 (freq=1); cache is {1=1, 3=3}
 }`,
     testCode: `package main
 

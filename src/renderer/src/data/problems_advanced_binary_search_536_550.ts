@@ -1432,67 +1432,23 @@ Explanation: merged array = [1,2,3,4], median = (2 + 3) / 2 = 2.5
 - -10^6 <= nums1[i], nums2[i] <= 10^6`,
     code: `package main
 
+import "fmt"
 import "math"
 
+// MedianOfTwoSortedArrays returns median of two sorted arrays.
 func MedianOfTwoSortedArrays(nums1 []int, nums2 []int) float64 {
-	if len(nums1) > len(nums2) {
-		return MedianOfTwoSortedArrays(nums2, nums1)
-	}
-
-	left, right := 0, len(nums1)
-	totalLen := len(nums1) + len(nums2)
-	halfLen := (totalLen + 1) / 2
-
-	for left <= right {
-		cut1 := left + (right-left)/2
-		cut2 := halfLen - cut1
-
-		leftMax1 := math.MinInt
-		if cut1 > 0 {
-			leftMax1 = nums1[cut1-1]
-		}
-		rightMin1 := math.MaxInt
-		if cut1 < len(nums1) {
-			rightMin1 = nums1[cut1]
-		}
-
-		leftMax2 := math.MinInt
-		if cut2 > 0 {
-			leftMax2 = nums2[cut2-1]
-		}
-		rightMin2 := math.MaxInt
-		if cut2 < len(nums2) {
-			rightMin2 = nums2[cut2]
-		}
-
-		if leftMax1 <= rightMin2 && leftMax2 <= rightMin1 {
-			// Found correct partition
-			if totalLen%2 == 0 {
-				return float64(max(leftMax1, leftMax2)+min(rightMin1, rightMin2)) / 2
-			}
-			return float64(max(leftMax1, leftMax2))
-		} else if leftMax1 > rightMin2 {
-			right = cut1 - 1
-		} else {
-			left = cut1 + 1
-		}
-	}
-
+	// TODO: Binary search to find correct partition
+	// Ensure: left_partition_size = right_partition_size
+	// And max(left) <= min(right)
+	// Median is found at partition boundary
 	return 0.0
 }
 
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
-}
-
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
+func main() {
+	fmt.Println(MedianOfTwoSortedArrays([]int{1, 3}, []int{2}))          // Expected: 2.0
+	fmt.Println(MedianOfTwoSortedArrays([]int{1, 2}, []int{3, 4}))       // Expected: 2.5
+	fmt.Println(MedianOfTwoSortedArrays([]int{}, []int{1}))              // Expected: 1.0
+	fmt.Println(MedianOfTwoSortedArrays([]int{1, 3}, []int{2, 7}))       // Expected: 2.5
 }`,
     testCode: `package main
 

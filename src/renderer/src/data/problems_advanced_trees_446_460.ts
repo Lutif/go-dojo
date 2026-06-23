@@ -212,7 +212,7 @@ Constraints:
     code: `package main
 
 import (
-    "strconv"
+    "encoding/json"
     "strings"
 )
 
@@ -223,60 +223,17 @@ type TreeNode struct {
 }
 
 func serialize(root *TreeNode) string {
-    result := []string{}
-    queue := []*TreeNode{root}
-
-    for len(queue) > 0 {
-        node := queue[0]
-        queue = queue[1:]
-
-        if node == nil {
-            result = append(result, "null")
-        } else {
-            result = append(result, strconv.Itoa(node.Val))
-            queue = append(queue, node.Left)
-            queue = append(queue, node.Right)
-        }
-    }
-
-    return strings.Join(result, ",")
+    // TODO: Convert tree to string representation
+    // Use level-order traversal with null markers
+    // Return comma-separated values with "null" for nil nodes
+    return ""
 }
 
 func deserialize(data string) *TreeNode {
-    if data == "" || data == "null" {
-        return nil
-    }
-
-    values := strings.Split(data, ",")
-    if values[0] == "null" {
-        return nil
-    }
-
-    val, _ := strconv.Atoi(values[0])
-    root := &TreeNode{Val: val}
-    queue := []*TreeNode{root}
-    i := 1
-
-    for len(queue) > 0 && i < len(values) {
-        node := queue[0]
-        queue = queue[1:]
-
-        if i < len(values) && values[i] != "null" {
-            val, _ := strconv.Atoi(values[i])
-            node.Left = &TreeNode{Val: val}
-            queue = append(queue, node.Left)
-        }
-        i++
-
-        if i < len(values) && values[i] != "null" {
-            val, _ := strconv.Atoi(values[i])
-            node.Right = &TreeNode{Val: val}
-            queue = append(queue, node.Right)
-        }
-        i++
-    }
-
-    return root
+    // TODO: Reconstruct tree from serialized string
+    // Parse comma-separated values
+    // Use queue for level-order reconstruction
+    return nil
 }`,
     testCode: `package main
 
@@ -455,31 +412,11 @@ type TreeNode struct {
 }
 
 func bstFromPreorder(preorder []int) *TreeNode {
-    if len(preorder) == 0 {
-        return nil
-    }
-
-    root := &TreeNode{Val: preorder[0]}
-    stack := []*TreeNode{root}
-
-    for i := 1; i < len(preorder); i++ {
-        node := stack[len(stack)-1]
-
-        if preorder[i] < node.Val {
-            node.Left = &TreeNode{Val: preorder[i]}
-            stack = append(stack, node.Left)
-        } else {
-            var parent *TreeNode
-            for len(stack) > 0 && stack[len(stack)-1].Val < preorder[i] {
-                parent = stack[len(stack)-1]
-                stack = stack[:len(stack)-1]
-            }
-            parent.Right = &TreeNode{Val: preorder[i]}
-            stack = append(stack, parent.Right)
-        }
-    }
-
-    return root
+    // TODO: Build BST from preorder array
+    // First element is always root
+    // Elements less than root go to left subtree
+    // Elements greater than root go to right subtree
+    return nil
 }`,
     testCode: `package main
 
@@ -789,34 +726,11 @@ type TreeNode struct {
 }
 
 func deleteNode(root *TreeNode, key int) *TreeNode {
-    if root == nil {
-        return nil
-    }
-
-    if key < root.Val {
-        root.Left = deleteNode(root.Left, key)
-    } else if key > root.Val {
-        root.Right = deleteNode(root.Right, key)
-    } else {
-        if root.Left == nil {
-            return root.Right
-        } else if root.Right == nil {
-            return root.Left
-        } else {
-            minNode := findMin(root.Right)
-            root.Val = minNode.Val
-            root.Right = deleteNode(root.Right, minNode.Val)
-        }
-    }
-
-    return root
-}
-
-func findMin(node *TreeNode) *TreeNode {
-    for node.Left != nil {
-        node = node.Left
-    }
-    return node
+    // TODO: Delete node with given key while maintaining BST
+    // Case 1: node is leaf - remove it
+    // Case 2: node has one child - replace with child
+    // Case 3: node has two children - find inorder successor/predecessor
+    return nil
 }`,
     testCode: `package main
 
@@ -1168,48 +1082,11 @@ type TreeNode struct {
 }
 
 func verticalOrder(root *TreeNode) [][]int {
-    if root == nil {
-        return [][]int{}
-    }
-
-    colMap := make(map[int][]int)
-    minCol, maxCol := 0, 0
-
-    type queueNode struct {
-        node *TreeNode
-        col  int
-    }
-
-    queue := []queueNode{{root, 0}}
-
-    for len(queue) > 0 {
-        qn := queue[0]
-        queue = queue[1:]
-
-        node, col := qn.node, qn.col
-        colMap[col] = append(colMap[col], node.Val)
-
-        if col < minCol {
-            minCol = col
-        }
-        if col > maxCol {
-            maxCol = col
-        }
-
-        if node.Left != nil {
-            queue = append(queue, queueNode{node.Left, col - 1})
-        }
-        if node.Right != nil {
-            queue = append(queue, queueNode{node.Right, col + 1})
-        }
-    }
-
-    result := [][]int{}
-    for col := minCol; col <= maxCol; col++ {
-        result = append(result, colMap[col])
-    }
-
-    return result
+    // TODO: Return nodes grouped by column index
+    // Use BFS with column tracking
+    // Left child: col - 1, Right child: col + 1
+    // Map column to list of values in top-to-bottom order
+    return [][]int{}
 }`,
     testCode: `package main
 
@@ -1559,47 +1436,11 @@ type TreeNode struct {
 }
 
 func distanceK(root *TreeNode, target *TreeNode, k int) []int {
-    parentMap := make(map[*TreeNode]*TreeNode)
-    buildParentMap(root, nil, parentMap)
-
-    result := []int{}
-    visited := make(map[*TreeNode]bool)
-    queue := []*TreeNode{target}
-    visited[target] = true
-
-    for distance := 0; distance < k && len(queue) > 0; distance++ {
-        nextLevel := []*TreeNode{}
-        for _, node := range queue {
-            if node.Left != nil && !visited[node.Left] {
-                visited[node.Left] = true
-                nextLevel = append(nextLevel, node.Left)
-            }
-            if node.Right != nil && !visited[node.Right] {
-                visited[node.Right] = true
-                nextLevel = append(nextLevel, node.Right)
-            }
-            if parent := parentMap[node]; parent != nil && !visited[parent] {
-                visited[parent] = true
-                nextLevel = append(nextLevel, parent)
-            }
-        }
-        queue = nextLevel
-    }
-
-    for _, node := range queue {
-        result = append(result, node.Val)
-    }
-
-    return result
-}
-
-func buildParentMap(node, parent *TreeNode, parentMap map[*TreeNode]*TreeNode) {
-    if node == nil {
-        return
-    }
-    parentMap[node] = parent
-    buildParentMap(node.Left, node, parentMap)
-    buildParentMap(node.Right, node, parentMap)
+    // TODO: Find all nodes at distance k from target
+    // First, build parent pointers by traversing tree
+    // Then do BFS from target, treating tree as undirected graph
+    // Track visited nodes to avoid revisiting
+    return []int{}
 }`,
     testCode: `package main
 
@@ -2277,34 +2118,11 @@ type TreeNode struct {
 }
 
 func rightSideView(root *TreeNode) []int {
-    if root == nil {
-        return []int{}
-    }
-
-    result := []int{}
-    queue := []*TreeNode{root}
-
-    for len(queue) > 0 {
-        levelSize := len(queue)
-
-        for i := 0; i < levelSize; i++ {
-            node := queue[0]
-            queue = queue[1:]
-
-            if i == levelSize-1 {
-                result = append(result, node.Val)
-            }
-
-            if node.Left != nil {
-                queue = append(queue, node.Left)
-            }
-            if node.Right != nil {
-                queue = append(queue, node.Right)
-            }
-        }
-    }
-
-    return result
+    // TODO: Return rightmost node at each level
+    // Use level-order traversal (BFS)
+    // The last node in each level is visible from right side
+    // Use queue to process level by level
+    return []int{}
 }`,
     testCode: `package main
 

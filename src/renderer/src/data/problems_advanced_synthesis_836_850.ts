@@ -55,77 +55,21 @@ Output: [[0,3],[2,2],[4,2],[5,3]]
 - Skylines are sorted by x-coordinate`,
     code: `package main
 
-import (
-    "sort"
-)
+import "fmt"
 
 func mergeSkylines(skylines [][][2]int) [][2]int {
-    return mergeSkylineHelper(skylines, 0, len(skylines)-1)
+    // TODO: Merge K skylines using divide and conquer with event processing
+    // Track height changes at each x-coordinate using multiset/heap
+    // Key insight: only emit critical points where height changes
+    return [][2]int{}
 }
 
-func mergeSkylineHelper(skylines [][][2]int, l, r int) [][2]int {
-    if l == r {
-        return skylines[l]
+func main() {
+    skylines := [][][2]int{
+        {{1, 3}, {2, 3}, {5, 3}},
+        {{2, 2}, {4, 2}, {6, 2}},
     }
-    if l > r {
-        return [][2]int{}
-    }
-
-    mid := (l + r) / 2
-    left := mergeSkylineHelper(skylines, l, mid)
-    right := mergeSkylineHelper(skylines, mid+1, r)
-    return mergeTwoSkylines(left, right)
-}
-
-func mergeTwoSkylines(s1, s2 [][2]int) [][2]int {
-    var result [][2]int
-    i, j := 0, 0
-    var prevMaxHeight int
-
-    for i < len(s1) && j < len(s2) {
-        var curPoint [2]int
-        if s1[i][0] < s2[j][0] {
-            curPoint = s1[i]
-            i++
-        } else if s1[i][0] > s2[j][0] {
-            curPoint = s2[j]
-            j++
-        } else {
-            curPoint[0] = s1[i][0]
-            i++
-            j++
-        }
-
-        h1 := 0
-        if i > 0 {
-            h1 = s1[i-1][1]
-        }
-        h2 := 0
-        if j > 0 {
-            h2 = s2[j-1][1]
-        }
-
-        maxHeight := h1
-        if h2 > maxHeight {
-            maxHeight = h2
-        }
-
-        if maxHeight != prevMaxHeight {
-            result = append(result, [2]int{curPoint[0], maxHeight})
-            prevMaxHeight = maxHeight
-        }
-    }
-
-    for i < len(s1) {
-        result = append(result, s1[i])
-        i++
-    }
-    for j < len(s2) {
-        result = append(result, s2[j])
-        j++
-    }
-
-    return result
+    fmt.Println(mergeSkylines(skylines))
 }`,
     testCode: `package main
 
@@ -307,37 +251,20 @@ Output: [0, -5, -2]
 - No negative cycles guaranteed`,
     code: `package main
 
+import "fmt"
+
 func minCostPath(n int, edges [][3]int, source int) []int {
-    // Build adjacency list
-    graph := make([][][2]int, n)
-    for _, edge := range edges {
-        u, v, w := edge[0], edge[1], edge[2]
-        graph[u] = append(graph[u], [2]int{v, w})
-    }
+    // TODO: Find minimum cost from source to all vertices
+    // Use Bellman-Ford for negative weights or Dijkstra for non-negative
+    // Return array where index i = min cost to reach vertex i
+    return make([]int, n)
+}
 
-    // Bellman-Ford for handling potential negative weights
-    dist := make([]int, n)
-    for i := range dist {
-        dist[i] = 1<<31 - 1 // max int
-    }
-    dist[source] = 0
-
-    // Relax edges n-1 times
-    for i := 0; i < n-1; i++ {
-        for u := 0; u < n; u++ {
-            if dist[u] == 1<<31-1 {
-                continue
-            }
-            for _, edge := range graph[u] {
-                v, w := edge[0], edge[1]
-                if dist[u]+w < dist[v] {
-                    dist[v] = dist[u] + w
-                }
-            }
-        }
-    }
-
-    return dist
+func main() {
+    n := 4
+    edges := [][3]int{{0, 1, 1}, {0, 2, 4}, {1, 2, 2}, {1, 3, 5}, {2, 3, 1}}
+    source := 0
+    fmt.Println(minCostPath(n, edges, source))
 }`,
     testCode: `package main
 
@@ -475,34 +402,17 @@ Explanation: [2,7] or [3,8] have differences within [2,5]
 - 1 <= k <= m <= 100`,
     code: `package main
 
+import "fmt"
+
 func lisWithConstraints(nums []int, k int, m int) int {
-    n := len(nums)
-    dp := make([]int, n)
+    // TODO: Find longest increasing subsequence with difference constraints
+    // dp[i] = max LIS ending at index i
+    // For each i, check all previous j where k <= nums[i]-nums[j] <= m
+    return 0
+}
 
-    for i := 0; i < n; i++ {
-        dp[i] = 1 // every element is at least LIS of length 1
-
-        // Check all previous elements
-        for j := 0; j < i; j++ {
-            diff := nums[i] - nums[j]
-            // If difference is within [k, m], we can extend LIS from j
-            if diff >= k && diff <= m {
-                if dp[j]+1 > dp[i] {
-                    dp[i] = dp[j] + 1
-                }
-            }
-        }
-    }
-
-    // Find maximum LIS length
-    maxLis := 1
-    for i := 0; i < n; i++ {
-        if dp[i] > maxLis {
-            maxLis = dp[i]
-        }
-    }
-
-    return maxLis
+func main() {
+    fmt.Println(lisWithConstraints([]int{1, 3, 4, 8, 7, 5}, 1, 3))
 }`,
     testCode: `package main
 
@@ -759,60 +669,19 @@ Sum = 0 + 1 + 2 + 3 + 4 = 10 (actually 10, recalculating based on value definiti
 - matrix[0][0] = 1, matrix[m-1][n-1] = 1`,
     code: `package main
 
+import "fmt"
+
 func maxPathSum(matrix [][]int) int {
-    if len(matrix) == 0 || len(matrix[0]) == 0 || matrix[0][0] == 0 {
-        return 0
-    }
+    // TODO: Find maximum sum path from (0,0) to (m-1,n-1)
+    // Cell value = row + col
+    // Only traverse through 1s, cannot go through 0s
+    // Only move right or down
+    return 0
+}
 
-    m, n := len(matrix), len(matrix[0])
-    dp := make([][]int, m)
-    for i := range dp {
-        dp[i] = make([]int, n)
-        for j := range dp[i] {
-            dp[i][j] = -1 // -1 means unreachable
-        }
-    }
-
-    // Base case
-    dp[0][0] = 0
-
-    // Fill first row
-    for j := 1; j < n; j++ {
-        if matrix[0][j] == 1 && dp[0][j-1] != -1 {
-            dp[0][j] = dp[0][j-1] + j
-        }
-    }
-
-    // Fill first column
-    for i := 1; i < m; i++ {
-        if matrix[i][0] == 1 && dp[i-1][0] != -1 {
-            dp[i][0] = dp[i-1][0] + i
-        }
-    }
-
-    // Fill rest of matrix
-    for i := 1; i < m; i++ {
-        for j := 1; j < n; j++ {
-            if matrix[i][j] == 1 {
-                fromTop := dp[i-1][j]
-                fromLeft := dp[i][j-1]
-
-                maxPrev := -1
-                if fromTop != -1 {
-                    maxPrev = fromTop
-                }
-                if fromLeft != -1 && fromLeft > maxPrev {
-                    maxPrev = fromLeft
-                }
-
-                if maxPrev != -1 {
-                    dp[i][j] = maxPrev + i + j
-                }
-            }
-        }
-    }
-
-    return dp[m-1][n-1]
+func main() {
+    matrix := [][]int{{1, 0, 1}, {1, 1, 0}, {1, 1, 1}}
+    fmt.Println(maxPathSum(matrix))
 }`,
     testCode: `package main
 
@@ -950,125 +819,18 @@ Output: [1, 2, 5, 6, 9, 10]
 - 1 <= windowSize <= 50`,
     code: `package main
 
-import (
-    "container/heap"
-)
-
-type MinHeap []int
-
-func (h MinHeap) Len() int           { return len(h) }
-func (h MinHeap) Less(i, j int) bool { return h[i] < h[j] }
-func (h MinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
-func (h *MinHeap) Push(x interface{}) {
-    *h = append(*h, x.(int))
-}
-func (h *MinHeap) Pop() interface{} {
-    old := *h
-    n := len(old)
-    x := old[n-1]
-    *h = old[0 : n-1]
-    return x
-}
-
-type MaxHeap []int
-
-func (h MaxHeap) Len() int           { return len(h) }
-func (h MaxHeap) Less(i, j int) bool { return h[i] > h[j] }
-func (h MaxHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
-func (h *MaxHeap) Push(x interface{}) {
-    *h = append(*h, x.(int))
-}
-func (h *MaxHeap) Pop() interface{} {
-    old := *h
-    n := len(old)
-    x := old[n-1]
-    *h = old[0 : n-1]
-    return x
-}
+import "fmt"
 
 func slidingWindowMedian(streams [][]int, windowSize int) []float64 {
-    // Merge all streams into single sorted array
-    var merged []int
-    ptrs := make([]int, len(streams))
+    // TODO: Merge K sorted streams and find median for each sliding window
+    // Use two heaps (min heap for right half, max heap for left half)
+    // Efficiently track when to rebalance heaps as window slides
+    return []float64{}
+}
 
-    totalLen := 0
-    for _, s := range streams {
-        totalLen += len(s)
-    }
-
-    for len(merged) < totalLen {
-        minVal := 1<<31 - 1
-        minIdx := -1
-
-        for i := 0; i < len(streams); i++ {
-            if ptrs[i] < len(streams[i]) && streams[i][ptrs[i]] < minVal {
-                minVal = streams[i][ptrs[i]]
-                minIdx = i
-            }
-        }
-
-        if minIdx != -1 {
-            merged = append(merged, minVal)
-            ptrs[minIdx]++
-        }
-    }
-
-    var result []float64
-    maxHeap := MaxHeap{}
-    minHeap := MinHeap{}
-
-    for i := 0; i < len(merged); i++ {
-        // Add current element
-        if maxHeap.Len() == 0 || merged[i] <= maxHeap[0] {
-            heap.Push(&maxHeap, merged[i])
-        } else {
-            heap.Push(&minHeap, merged[i])
-        }
-
-        // Remove elements outside window
-        if i >= windowSize {
-            removed := merged[i-windowSize]
-            if removed <= maxHeap[0] {
-                // Remove from max heap (requires linear scan - simplified)
-                for j := 0; j < len(maxHeap); j++ {
-                    if maxHeap[j] == removed {
-                        maxHeap[j] = maxHeap[len(maxHeap)-1]
-                        maxHeap = maxHeap[:len(maxHeap)-1]
-                        heap.Fix(&maxHeap, j)
-                        break
-                    }
-                }
-            } else {
-                for j := 0; j < len(minHeap); j++ {
-                    if minHeap[j] == removed {
-                        minHeap[j] = minHeap[len(minHeap)-1]
-                        minHeap = minHeap[:len(minHeap)-1]
-                        heap.Fix(&minHeap, j)
-                        break
-                    }
-                }
-            }
-        }
-
-        // Rebalance heaps
-        if maxHeap.Len() > minHeap.Len()+1 {
-            heap.Push(&minHeap, heap.Pop(&maxHeap))
-        }
-        if minHeap.Len() > maxHeap.Len() {
-            heap.Push(&maxHeap, heap.Pop(&minHeap))
-        }
-
-        // Calculate median if window is full
-        if i >= windowSize-1 {
-            if (windowSize)%2 == 1 {
-                result = append(result, float64(maxHeap[0]))
-            } else {
-                result = append(result, float64(maxHeap[0]+minHeap[0])/2.0)
-            }
-        }
-    }
-
-    return result
+func main() {
+    streams := [][]int{{1, 3, 5}, {2, 4, 6}}
+    fmt.Println(slidingWindowMedian(streams, 2))
 }`,
     testCode: `package main
 
@@ -1277,49 +1039,27 @@ Explanation: -1 represents missing value that needs inference
 - Missing values must maintain BST property`,
     code: `package main
 
+import "fmt"
+
+type TreeNode struct {
+    Val   int
+    Left  *TreeNode
+    Right *TreeNode
+}
+
 func buildTree(preorder []int, inorder []int) *TreeNode {
-    if len(preorder) == 0 || len(inorder) == 0 {
-        return nil
-    }
+    // TODO: Reconstruct tree from preorder and inorder (with missing values as -1)
+    // Use recursion: first element in preorder is root
+    // Find root in inorder, split left and right subtrees
+    // Handle missing values by reconstruction
+    return nil
+}
 
-    // Build index map for inorder for O(1) lookup
-    inorderMap := make(map[int]int)
-    for i, val := range inorder {
-        inorderMap[val] = i
-    }
-
-    var preIdx int
-    var build func(int, int) *TreeNode
-    build = func(inStart, inEnd int) *TreeNode {
-        if inStart > inEnd {
-            return nil
-        }
-
-        // Get next value from preorder that's not -1
-        var rootVal int
-        for preIdx < len(preorder) && preorder[preIdx] == -1 {
-            preIdx++
-        }
-        if preIdx >= len(preorder) {
-            return nil
-        }
-
-        rootVal = preorder[preIdx]
-        preIdx++
-
-        root := &TreeNode{Val: rootVal}
-
-        // Find root position in inorder
-        inIdx := inorderMap[rootVal]
-
-        // Build left and right subtrees
-        root.Left = build(inStart, inIdx-1)
-        root.Right = build(inIdx+1, inEnd)
-
-        return root
-    }
-
-    return build(0, len(inorder)-1)
+func main() {
+    preorder := []int{3, 9, -1, 20, 15, 7}
+    inorder := []int{9, 3, -1, 20, 15, 7}
+    root := buildTree(preorder, inorder)
+    fmt.Println(root)
 }`,
     testCode: `package main
 
@@ -1473,66 +1213,20 @@ Explanation: A must complete before B starts
 - precedence constraints form a DAG`,
     code: `package main
 
-import (
-    "container/heap"
-)
-
-type TaskHeap struct {
-    tasks     map[byte]int // task -> count
-    available map[byte]int  // task -> available time
-}
+import "fmt"
 
 func leastInterval(tasks []byte, n int, precedence [][]string) int {
-    // Count frequency of each task
-    freq := make(map[byte]int)
-    for _, task := range tasks {
-        freq[task]++
-    }
+    // TODO: Schedule tasks with cooldown and precedence constraints
+    // Use greedy approach with heap: always pick most frequent available task
+    // Track when each task becomes available after cooldown
+    // Respect precedence constraints (dependencies)
+    return 0
+}
 
-    // Build precedence graph
-    prereq := make(map[string]map[string]bool)
-    for _, p := range precedence {
-        if _, ok := prereq[p[1]]; !ok {
-            prereq[p[1]] = make(map[string]bool)
-        }
-        prereq[p[1]][p[0]] = true
-    }
-
-    time := 0
-    for len(freq) > 0 {
-        // Find available task with highest frequency
-        var maxTask byte
-        maxFreq := 0
-        var availableTask byte
-        hasAvailable := false
-
-        for task, count := range freq {
-            if count > maxFreq {
-                maxFreq = count
-                maxTask = task
-                hasAvailable = true
-            }
-        }
-
-        if hasAvailable && maxFreq > 0 {
-            availableTask = maxTask
-            // Execute task
-            freq[availableTask]--
-            if freq[availableTask] == 0 {
-                delete(freq, availableTask)
-            }
-            time++
-
-            // Update availability - task unavailable for next n time units
-            for task := range freq {
-                // Simple simulation approach
-            }
-        } else {
-            time++
-        }
-    }
-
-    return time
+func main() {
+    tasks := []byte{'A', 'A', 'A', 'B', 'B', 'C'}
+    result := leastInterval(tasks, 2, [][]string{})
+    fmt.Println(result)
 }`,
     testCode: `package main
 
@@ -1823,63 +1517,18 @@ Explanation: "abxyxf" and "baab" + "ba"..."ab" form palindromes
 - Wildcard can appear in any word`,
     code: `package main
 
+import "fmt"
+
 func palindromePairs(words []string, wildcard byte) [][]int {
-    var result [][]int
-    wordMap := make(map[string]int)
-
-    // Build map of word -> index
-    for i, word := range words {
-        wordMap[word] = i
-    }
-
-    for i, word := range words {
-        // Try all possible split positions
-        for j := 0; j <= len(word); j++ {
-            left := word[:j]
-            right := word[j:]
-
-            // Reverse left and check if reverse(left) + word forms palindrome
-            revLeft := reverseString(left)
-            if idx, ok := wordMap[revLeft]; ok && idx != i {
-                // Check if left + word[j:] is palindrome
-                candidate := left + word
-                if isPalindrome(candidate, wildcard) {
-                    result = append(result, []int{i, idx})
-                }
-            }
-
-            // Reverse right and check if word + reverse(right) forms palindrome
-            revRight := reverseString(right)
-            if idx, ok := wordMap[revRight]; ok && idx != i {
-                candidate := word + revRight
-                if isPalindrome(candidate, wildcard) {
-                    result = append(result, []int{idx, i})
-                }
-            }
-        }
-    }
-
-    return result
+    // TODO: Find all pairs forming palindromes with wildcard matching
+    // Preprocess words: for each word, check if reverse exists
+    // For words with wildcards, check if removing wildcard allows palindrome
+    return [][]int{}
 }
 
-func reverseString(s string) string {
-    runes := []rune(s)
-    for i, j := 0, len(runes)-1; i < j; i, j = i+1, j-1 {
-        runes[i], runes[j] = runes[j], runes[i]
-    }
-    return string(runes)
-}
-
-func isPalindrome(s string, wildcard byte) bool {
-    left, right := 0, len(s)-1
-    for left < right {
-        if s[left] != s[right] && s[left] != wildcard && s[right] != wildcard {
-            return false
-        }
-        left++
-        right--
-    }
-    return true
+func main() {
+    words := []string{"abc", "ba", "xyxf", "ab"}
+    fmt.Println(palindromePairs(words, '*'))
 }`,
     testCode: `package main
 
@@ -1998,96 +1647,20 @@ Explanation: MST with constraint that at most 2 edges can be > 2 in weight
 - 1 <= weight <= 100`,
     code: `package main
 
-import (
-    "sort"
-)
-
-type UnionFind struct {
-    parent []int
-    rank   []int
-}
-
-func NewUnionFind(n int) *UnionFind {
-    uf := &UnionFind{
-        parent: make([]int, n),
-        rank:   make([]int, n),
-    }
-    for i := 0; i < n; i++ {
-        uf.parent[i] = i
-    }
-    return uf
-}
-
-func (uf *UnionFind) Find(x int) int {
-    if uf.parent[x] != x {
-        uf.parent[x] = uf.Find(uf.parent[x])
-    }
-    return uf.parent[x]
-}
-
-func (uf *UnionFind) Union(x, y int) bool {
-    px, py := uf.Find(x), uf.Find(y)
-    if px == py {
-        return false
-    }
-    if uf.rank[px] < uf.rank[py] {
-        px, py = py, px
-    }
-    uf.parent[py] = px
-    if uf.rank[px] == uf.rank[py] {
-        uf.rank[px]++
-    }
-    return true
-}
+import "fmt"
 
 func minimumSpanningTreeConstrained(n int, edges [][3]int, k int, threshold int) int {
-    // Separate edges into two groups
-    var lowWeight [][3]int
-    var highWeight [][3]int
+    // TODO: Find MST where at most k edges exceed threshold weight
+    // Use Kruskal's algorithm with Union Find
+    // Prioritize edges with weight <= threshold, then others
+    return 0
+}
 
-    for _, edge := range edges {
-        if edge[2] <= threshold {
-            lowWeight = append(lowWeight, edge)
-        } else {
-            highWeight = append(highWeight, edge)
-        }
-    }
-
-    // Sort both groups by weight
-    sort.Slice(lowWeight, func(i, j int) bool {
-        return lowWeight[i][2] < lowWeight[j][2]
-    })
-    sort.Slice(highWeight, func(i, j int) bool {
-        return highWeight[i][2] < highWeight[j][2]
-    })
-
-    // Kruskal's algorithm with constraint
-    uf := NewUnionFind(n)
-    totalWeight := 0
-    edgesUsed := 0
-    highWeightUsed := 0
-
-    // First use all low-weight edges
-    for _, edge := range lowWeight {
-        if uf.Union(edge[0], edge[1]) {
-            totalWeight += edge[2]
-            edgesUsed++
-        }
-    }
-
-    // Then use high-weight edges up to k limit
-    for _, edge := range highWeight {
-        if highWeightUsed >= k {
-            break
-        }
-        if uf.Union(edge[0], edge[1]) {
-            totalWeight += edge[2]
-            edgesUsed++
-            highWeightUsed++
-        }
-    }
-
-    return totalWeight
+func main() {
+    n := 4
+    edges := [][3]int{{0, 1, 1}, {1, 2, 2}, {2, 3, 4}, {0, 3, 3}}
+    result := minimumSpanningTreeConstrained(n, edges, 2, 2)
+    fmt.Println(result)
 }`,
     testCode: `package main
 
@@ -2610,71 +2183,18 @@ Wait, recalculate...
 - 0 <= k <= nums.length`,
     code: `package main
 
+import "fmt"
+
 func maxSubarrayWithOps(nums []int, k int) int {
-    n := len(nums)
-    maxSum := -(1 << 31)
-
-    // Try all subarrays
-    for i := 0; i < n; i++ {
-        for j := i; j < n; j++ {
-            // For subarray [i, j], find best k flips
-            subarray := nums[i : j+1]
-            sum := bestSumWithFlips(subarray, k)
-            if sum > maxSum {
-                maxSum = sum
-            }
-        }
-    }
-
-    return maxSum
+    // TODO: Find max subarray sum with up to k sign flips allowed
+    // Use DP: dp[i][j][flips] = max sum ending at i with j elements and flips used
+    // Or: for each subarray, calculate max gain from k flips
+    return 0
 }
 
-func bestSumWithFlips(arr []int, k int) int {
-    n := len(arr)
-    if n == 0 {
-        return 0
-    }
-
-    // dp[i][j] = max sum considering first i elements with j flips used
-    dp := make([][]int, n+1)
-    for i := range dp {
-        dp[i] = make([]int, k+1)
-        for j := range dp[i] {
-            dp[i][j] = -(1 << 31)
-        }
-    }
-
-    dp[0][0] = 0
-
-    for i := 1; i <= n; i++ {
-        for j := 0; j <= k; j++ {
-            // Don't flip arr[i-1]
-            if dp[i-1][j] > -(1<<31) {
-                dp[i][j] = max(dp[i][j], dp[i-1][j]+arr[i-1])
-            }
-
-            // Flip arr[i-1] if we have flips left
-            if j > 0 && dp[i-1][j-1] > -(1<<31) {
-                dp[i][j] = max(dp[i][j], dp[i-1][j-1]-arr[i-1])
-            }
-        }
-    }
-
-    maxVal := -(1 << 31)
-    for j := 0; j <= k; j++ {
-        if dp[n][j] > maxVal {
-            maxVal = dp[n][j]
-        }
-    }
-
-    return maxVal
-}
-
-func max(a, b int) int {
-    if a > b {
-        return a
-    }
-    return b
+func main() {
+    nums := []int{-2, 1, -3, 4, -1, 2, 1, -5, 4}
+    fmt.Println(maxSubarrayWithOps(nums, 2))
 }`,
     testCode: `package main
 
@@ -2808,70 +2328,19 @@ Explanation: Cycle detected, no valid ordering
 - Ensure cycle detection`,
     code: `package main
 
-import (
-    "container/heap"
-    "sort"
-)
-
-type StringHeap []string
-
-func (h StringHeap) Len() int           { return len(h) }
-func (h StringHeap) Less(i, j int) bool { return h[i] < h[j] }
-func (h StringHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
-func (h *StringHeap) Push(x interface{}) {
-    *h = append(*h, x.(string))
-}
-func (h *StringHeap) Pop() interface{} {
-    old := *h
-    n := len(old)
-    x := old[n-1]
-    *h = old[0 : n-1]
-    return x
-}
+import "fmt"
 
 func eventOrdering(events []string, dependencies [][]string) []string {
-    // Build graph
-    graph := make(map[string][]string)
-    inDegree := make(map[string]int)
+    // TODO: Find lexicographically smallest topological sort respecting dependencies
+    // Detect cycles and return empty if cycle found
+    // Use Kahn's algorithm with priority queue for lexicographic ordering
+    return []string{}
+}
 
-    for _, event := range events {
-        graph[event] = []string{}
-        inDegree[event] = 0
-    }
-
-    for _, dep := range dependencies {
-        from, to := dep[0], dep[1]
-        graph[from] = append(graph[from], to)
-        inDegree[to]++
-    }
-
-    // Kahn's algorithm with min-heap for lexicographic order
-    pq := &StringHeap{}
-    for _, event := range events {
-        if inDegree[event] == 0 {
-            heap.Push(pq, event)
-        }
-    }
-
-    var result []string
-    for pq.Len() > 0 {
-        current := heap.Pop(pq).(string)
-        result = append(result, current)
-
-        for _, neighbor := range graph[current] {
-            inDegree[neighbor]--
-            if inDegree[neighbor] == 0 {
-                heap.Push(pq, neighbor)
-            }
-        }
-    }
-
-    // Check for cycle
-    if len(result) != len(events) {
-        return []string{}
-    }
-
-    return result
+func main() {
+    events := []string{"A", "B", "C"}
+    deps := [][]string{{"A", "B"}, {"B", "C"}}
+    fmt.Println(eventOrdering(events, deps))
 }`,
     testCode: `package main
 

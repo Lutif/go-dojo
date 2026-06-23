@@ -1447,27 +1447,17 @@ Output: 0
 - 1 <= left <= right <= 10^6`,
     code: `package main
 
-func CountPrimeSetBits(left int, right int) int {
-	// Primes up to 32: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31
-	primes := map[int]bool{2: true, 3: true, 5: true, 7: true, 11: true, 13: true, 17: true, 19: true, 23: true, 29: true, 31: true}
-	count := 0
+import "fmt"
 
-	for i := left; i <= right; i++ {
-		bits := countSetBits(i)
-		if primes[bits] {
-			count++
-		}
-	}
+func CountPrimeSetBits(left int, right int) int {
+	// TODO: Count numbers with prime number of set bits in range
+	count := 0
 	return count
 }
 
-func countSetBits(n int) int {
-	count := 0
-	for n > 0 {
-		count += n & 1
-		n >>= 1
-	}
-	return count
+func main() {
+	fmt.Println(CountPrimeSetBits(6, 10))   // Expected: 4
+	fmt.Println(CountPrimeSetBits(10, 15))  // Expected: 0
 }`,
     testCode: `package main
 

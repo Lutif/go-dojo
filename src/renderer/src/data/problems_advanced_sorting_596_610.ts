@@ -1537,69 +1537,20 @@ Explanation: The array contains less than two elements.
 - 0 <= nums[i] <= 10^9`,
     code: `package main
 
+import "fmt"
+
+// maximumGap returns the maximum difference between successive elements in sorted array.
+// Must run in O(n) time using O(n) space (radix sort or bucket sort).
 func maximumGap(nums []int) int {
-	if len(nums) < 2 {
-		return 0
-	}
-
-	// Use radix sort (base 10)
-	nums = radixSort(nums)
-
-	maxGap := 0
-	for i := 1; i < len(nums); i++ {
-		if nums[i]-nums[i-1] > maxGap {
-			maxGap = nums[i] - nums[i-1]
-		}
-	}
-
-	return maxGap
+	// TODO: Use radix sort to sort in O(n) time
+	// TODO: Find maximum difference between consecutive elements
+	// TODO: Return the maximum gap
+	return 0
 }
 
-func radixSort(nums []int) []int {
-	if len(nums) == 0 {
-		return nums
-	}
-
-	// Find maximum element
-	max := nums[0]
-	for _, num := range nums {
-		if num > max {
-			max = num
-		}
-	}
-
-	// Do counting sort for each digit position
-	for exp := 1; max/exp > 0; exp *= 10 {
-		nums = countingSortByDigit(nums, exp)
-	}
-
-	return nums
-}
-
-func countingSortByDigit(nums []int, exp int) []int {
-	n := len(nums)
-	output := make([]int, n)
-	count := make([]int, 10)
-
-	// Count occurrences
-	for _, num := range nums {
-		digit := (num / exp) % 10
-		count[digit]++
-	}
-
-	// Change count[i] so it contains actual position
-	for i := 1; i < 10; i++ {
-		count[i] += count[i-1]
-	}
-
-	// Place elements
-	for i := n - 1; i >= 0; i-- {
-		digit := (nums[i] / exp) % 10
-		output[count[digit]-1] = nums[i]
-		count[digit]--
-	}
-
-	return output
+func main() {
+	fmt.Println(maximumGap([]int{3, 6, 9, 1})) // 3
+	fmt.Println(maximumGap([]int{10}))          // 0
 }`,
     testCode: `package main
 

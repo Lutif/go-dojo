@@ -389,40 +389,19 @@ Explanation: gcd(6, 9) = 3 ≠ 1, so no inverse exists
 - Return the smallest positive inverse if it exists`,
     code: `package main
 
+import "fmt"
+
 func modularInverse(a, m int) int {
-	// Use extended GCD
-	result := extendedGcd(a, m)
-
-	// Modular inverse exists iff gcd(a, m) = 1
-	if result.GCD != 1 {
-		return -1
-	}
-
-	// Make sure x is positive
-	x := result.X % m
-	if x < 0 {
-		x += m
-	}
-
-	return x
+	// TODO: Use extended GCD to find modular inverse
+	// If gcd(a, m) != 1, return -1
+	// Otherwise, find x such that a*x ≡ 1 (mod m)
+	return -1
 }
 
-func extendedGcd(a, b int) ExtendedGCDResult {
-	if b == 0 {
-		return ExtendedGCDResult{GCD: a, X: 1, Y: 0}
-	}
-
-	result := extendedGcd(b, a%b)
-	x := result.Y
-	y := result.X - (a/b)*result.Y
-
-	return ExtendedGCDResult{GCD: result.GCD, X: x, Y: y}
-}
-
-type ExtendedGCDResult struct {
-	GCD int
-	X   int
-	Y   int
+func main() {
+	fmt.Println(modularInverse(3, 11))   // 4
+	fmt.Println(modularInverse(2, 5))    // 3
+	fmt.Println(modularInverse(6, 9))    // -1
 }`,
     testCode: `package main
 
@@ -1304,48 +1283,19 @@ Explanation: x ≡ 1 (mod 2) and x ≡ 1 (mod 3), solution is x = 1
 - gcd(m1, m2) = 1 is guaranteed`,
     code: `package main
 
-type ExtendedGCDResult struct {
-	GCD int
-	X   int
-	Y   int
-}
+import "fmt"
 
 func chineseRemainderTheorem(a1, m1, a2, m2 int) int {
-	// Find modular inverse of m2 mod m1
-	result1 := extendedGcd(m2, m1)
-	y1 := result1.X
-
-	// Find modular inverse of m1 mod m2
-	result2 := extendedGcd(m1, m2)
-	y2 := result2.X
-
-	// Ensure positive
-	if y1 < 0 {
-		y1 += m1
-	}
-	if y2 < 0 {
-		y2 += m2
-	}
-
-	// Apply CRT formula
-	x := (a1*m2%((m1*m2))*y1 + a2*m1%((m1*m2))*y2) % (m1 * m2)
-	if x < 0 {
-		x += m1 * m2
-	}
-
-	return x
+	// TODO: Solve the system of congruences using CRT
+	// Use extended GCD to find the modular inverse
+	// Formula: x = (a1 * m2 * y1 + a2 * m1 * y2) % (m1 * m2)
+	// where y1 = (m2)^(-1) mod m1 and y2 = (m1)^(-1) mod m2
+	return 0
 }
 
-func extendedGcd(a, b int) ExtendedGCDResult {
-	if b == 0 {
-		return ExtendedGCDResult{GCD: a, X: 1, Y: 0}
-	}
-
-	result := extendedGcd(b, a%b)
-	x := result.Y
-	y := result.X - (a/b)*result.Y
-
-	return ExtendedGCDResult{GCD: result.GCD, X: x, Y: y}
+func main() {
+	fmt.Println(chineseRemainderTheorem(2, 3, 3, 5))  // 8
+	fmt.Println(chineseRemainderTheorem(1, 2, 1, 3))  // 1
 }`,
     testCode: `package main
 
@@ -1686,70 +1636,20 @@ Explanation: 6 = 2 × 3, but 3 - 1 = 2 does not divide 5
 - A Carmichael number must have at least 3 distinct prime factors`,
     code: `package main
 
+import "fmt"
+
 func isCarmichaelNumber(n int) bool {
-	if n < 561 {
-		return false
-	}
-
-	// Check if n is composite
-	if isPrime(n) {
-		return false
-	}
-
-	// Get prime factors and check Carmichael conditions
-	temp := n
-	primeFactors := []int{}
-
-	// Find all prime factors
-	for p := 2; p*p <= temp; p++ {
-		if temp%p == 0 {
-			// Check if p^2 divides n (not square-free)
-			if (n % (p * p)) == 0 {
-				return false
-			}
-			primeFactors = append(primeFactors, p)
-			for temp%p == 0 {
-				temp /= p
-			}
-		}
-	}
-
-	// If temp > 1, it's a prime factor
-	if temp > 1 {
-		primeFactors = append(primeFactors, temp)
-	}
-
-	// Must have at least 3 distinct prime factors
-	if len(primeFactors) < 3 {
-		return false
-	}
-
-	// Check if (p - 1) divides (n - 1) for each prime p
-	for _, p := range primeFactors {
-		if (n-1)%(p-1) != 0 {
-			return false
-		}
-	}
-
-	return true
+	// TODO: Check if n is a Carmichael number
+	// 1. Check if n is composite
+	// 2. Find all prime factors (n must be square-free)
+	// 3. For each prime p, check if (p - 1) divides (n - 1)
+	return false
 }
 
-func isPrime(n int) bool {
-	if n < 2 {
-		return false
-	}
-	if n == 2 {
-		return true
-	}
-	if n%2 == 0 {
-		return false
-	}
-	for i := 3; i*i <= n; i += 2 {
-		if n%i == 0 {
-			return false
-		}
-	}
-	return true
+func main() {
+	fmt.Println(isCarmichaelNumber(561))     // true
+	fmt.Println(isCarmichaelNumber(1105))    // true
+	fmt.Println(isCarmichaelNumber(6))       // false
 }`,
     testCode: `package main
 

@@ -49,86 +49,29 @@ numArray.sumRange(0, 2); // return 1 + 2 + 5 = 8
 - -100 <= val <= 100
 - 0 <= left <= right < nums.length
 - At most 3 * 10^4 calls will be made to update and sumRange.`,
-    code: `class SegmentTreeNode {
-    start: number
-    end: number
-    sum: number
-    left?: SegmentTreeNode
-    right?: SegmentTreeNode
-
-    constructor(start: number, end: number) {
-        this.start = start
-        this.end = end
-        this.sum = 0
-    }
-}
-
-class NumArray {
-    private root: SegmentTreeNode
-
+    code: `class NumArray {
     constructor(nums: number[]) {
-        this.root = this.buildTree(nums, 0, nums.length - 1)
-    }
-
-    private buildTree(nums: number[], start: number, end: number): SegmentTreeNode {
-        const node = new SegmentTreeNode(start, end)
-
-        if (start === end) {
-            node.sum = nums[start]
-        } else {
-            const mid = Math.floor((start + end) / 2)
-            node.left = this.buildTree(nums, start, mid)
-            node.right = this.buildTree(nums, mid + 1, end)
-            node.sum = (node.left?.sum || 0) + (node.right?.sum || 0)
-        }
-
-        return node
+        // TODO: Initialize segment tree or binary indexed tree
+        // Build tree structure for efficient range sum queries
     }
 
     update(index: number, val: number): void {
-        this.updateHelper(this.root, index, val)
-    }
-
-    private updateHelper(node: SegmentTreeNode, index: number, val: number): void {
-        if (node.start === node.end) {
-            node.sum = val
-            return
-        }
-
-        const mid = Math.floor((node.start + node.end) / 2)
-
-        if (index <= mid && node.left) {
-            this.updateHelper(node.left, index, val)
-        } else if (node.right) {
-            this.updateHelper(node.right, index, val)
-        }
-
-        node.sum = (node.left?.sum || 0) + (node.right?.sum || 0)
+        // TODO: Update element at index to val
+        // Propagate changes through the tree - O(log n)
     }
 
     sumRange(left: number, right: number): number {
-        return this.queryHelper(this.root, left, right)
+        // TODO: Query sum of elements from left to right
+        // Use tree to compute sum - O(log n)
+        return 0
     }
+}
 
-    private queryHelper(node: SegmentTreeNode | undefined, left: number, right: number): number {
-        if (!node || left > right) return 0
-        if (left === node.start && right === node.end) {
-            return node.sum
-        }
-
-        const mid = Math.floor((node.start + node.end) / 2)
-        if (right <= mid) {
-            return this.queryHelper(node.left, left, right)
-        } else if (left > mid) {
-            return this.queryHelper(node.right, left, right)
-        } else {
-            return (
-                this.queryHelper(node.left, left, mid) +
-                this.queryHelper(node.right, mid + 1, right)
-            )
-        }
-    }
-}`,
+// Test
+const numArray = new NumArray([1, 3, 5])
+console.log(numArray.sumRange(0, 2))  // Expected: 9
+numArray.update(1, 2)
+console.log(numArray.sumRange(0, 2))  // Expected: 8`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Range Sum Query - Mutable', () => {
@@ -282,154 +225,30 @@ Implement the \`NumMatrix\` class:
 - 0 <= row1 <= row2 < m
 - 0 <= col1 <= col2 < n
 - At most 10^4 calls will be made to update and sumRegion.`,
-    code: `class SegmentTreeNode2D {
-    row1: number
-    row2: number
-    col1: number
-    col2: number
-    sum: number
-    topLeft?: SegmentTreeNode2D
-    topRight?: SegmentTreeNode2D
-    bottomLeft?: SegmentTreeNode2D
-    bottomRight?: SegmentTreeNode2D
-
-    constructor(row1: number, row2: number, col1: number, col2: number) {
-        this.row1 = row1
-        this.row2 = row2
-        this.col1 = col1
-        this.col2 = col2
-        this.sum = 0
-    }
-}
-
-class NumMatrix {
-    private root: SegmentTreeNode2D
-    private matrix: number[][]
-
+    code: `class NumMatrix {
     constructor(matrix: number[][]) {
-        this.matrix = matrix
-        this.root = this.buildTree(0, matrix.length - 1, 0, matrix[0].length - 1)
-    }
-
-    private buildTree(row1: number, row2: number, col1: number, col2: number): SegmentTreeNode2D {
-        const node = new SegmentTreeNode2D(row1, row2, col1, col2)
-
-        if (row1 === row2 && col1 === col2) {
-            node.sum = this.matrix[row1][col1]
-        } else {
-            const midRow = Math.floor((row1 + row2) / 2)
-            const midCol = Math.floor((col1 + col2) / 2)
-
-            node.topLeft = this.buildTree(row1, midRow, col1, midCol)
-            node.topRight = this.buildTree(row1, midRow, midCol + 1, col2)
-            node.bottomLeft = this.buildTree(midRow + 1, row2, col1, midCol)
-            node.bottomRight = this.buildTree(midRow + 1, row2, midCol + 1, col2)
-
-            node.sum =
-                (node.topLeft?.sum || 0) +
-                (node.topRight?.sum || 0) +
-                (node.bottomLeft?.sum || 0) +
-                (node.bottomRight?.sum || 0)
-        }
-
-        return node
+        // TODO: Initialize 2D segment tree or 2D binary indexed tree
+        // Handle 2D range queries and updates
     }
 
     update(row: number, col: number, val: number): void {
-        this.updateHelper(this.root, row, col, val)
-    }
-
-    private updateHelper(node: SegmentTreeNode2D, row: number, col: number, val: number): void {
-        if (node.row1 === node.row2 && node.col1 === node.col2) {
-            node.sum = val
-            return
-        }
-
-        const midRow = Math.floor((node.row1 + node.row2) / 2)
-        const midCol = Math.floor((node.col1 + node.col2) / 2)
-
-        if (row <= midRow && col <= midCol && node.topLeft) {
-            this.updateHelper(node.topLeft, row, col, val)
-        } else if (row <= midRow && col > midCol && node.topRight) {
-            this.updateHelper(node.topRight, row, col, val)
-        } else if (row > midRow && col <= midCol && node.bottomLeft) {
-            this.updateHelper(node.bottomLeft, row, col, val)
-        } else if (node.bottomRight) {
-            this.updateHelper(node.bottomRight, row, col, val)
-        }
-
-        node.sum =
-            (node.topLeft?.sum || 0) +
-            (node.topRight?.sum || 0) +
-            (node.bottomLeft?.sum || 0) +
-            (node.bottomRight?.sum || 0)
+        // TODO: Update cell at (row, col) to val
+        // O(log m * log n) per update
     }
 
     sumRegion(row1: number, col1: number, row2: number, col2: number): number {
-        return this.queryHelper(this.root, row1, col1, row2, col2)
+        // TODO: Query sum of rectangle from (row1, col1) to (row2, col2)
+        // O(log m * log n) per query
+        return 0
     }
+}
 
-    private queryHelper(
-        node: SegmentTreeNode2D | undefined,
-        row1: number,
-        col1: number,
-        row2: number,
-        col2: number
-    ): number {
-        if (!node || row1 > row2 || col1 > col2) return 0
-
-        if (node.row1 === row1 && node.row2 === row2 && node.col1 === col1 && node.col2 === col2) {
-            return node.sum
-        }
-
-        const midRow = Math.floor((node.row1 + node.row2) / 2)
-        const midCol = Math.floor((node.col1 + node.col2) / 2)
-
-        let result = 0
-
-        if (row1 <= midRow && col1 <= midCol) {
-            result += this.queryHelper(
-                node.topLeft,
-                row1,
-                col1,
-                Math.min(row2, midRow),
-                Math.min(col2, midCol)
-            )
-        }
-
-        if (row1 <= midRow && col2 > midCol) {
-            result += this.queryHelper(
-                node.topRight,
-                row1,
-                Math.max(col1, midCol + 1),
-                Math.min(row2, midRow),
-                col2
-            )
-        }
-
-        if (row2 > midRow && col1 <= midCol) {
-            result += this.queryHelper(
-                node.bottomLeft,
-                Math.max(row1, midRow + 1),
-                col1,
-                row2,
-                Math.min(col2, midCol)
-            )
-        }
-
-        if (row2 > midRow && col2 > midCol) {
-            result += this.queryHelper(
-                node.bottomRight,
-                Math.max(row1, midRow + 1),
-                Math.max(col1, midCol + 1),
-                row2,
-                col2
-            )
-        }
-
-        return result
-    }
-}`,
+// Test
+const matrix = [[3, 0, 1, 4, 2], [5, 6, 3, 2, 1], [1, 2, 0, 1, 5], [4, 1, 0, 1, 7], [1, 0, 3, 0, 5]]
+const numMatrix = new NumMatrix(matrix)
+console.log(numMatrix.sumRegion(2, 1, 4, 3))  // Expected: 8
+numMatrix.update(3, 2, 2)
+console.log(numMatrix.sumRegion(2, 1, 4, 3))  // Expected: 10`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Range Sum Query 2D - Mutable', () => {
@@ -735,63 +554,35 @@ queryRange(16, 17)  // returns true
 - 1 <= left < right <= 10^9
 - At most 10^4 calls will be made to addRange, queryRange, removeRange.`,
     code: `class RangeModule {
-    private ranges: Array<[number, number]> = []
+    constructor() {
+        // TODO: Track ranges being added and removed
+        // Use segment tree or similar structure to manage intervals
+    }
 
     addRange(left: number, right: number): void {
-        const newRanges: Array<[number, number]> = []
-        let currentLeft = left
-        let currentRight = right
-        let added = false
-
-        for (const [l, r] of this.ranges) {
-            if (r < currentLeft || l > currentRight) {
-                // No overlap
-                newRanges.push([l, r])
-            } else {
-                // Overlap - merge
-                currentLeft = Math.min(currentLeft, l)
-                currentRight = Math.max(currentRight, r)
-            }
-        }
-
-        newRanges.push([currentLeft, currentRight])
-        newRanges.sort((a, b) => a[0] - b[0])
-        this.ranges = newRanges
+        // TODO: Add range [left, right) to tracked ranges
+        // Merge with overlapping ranges
     }
 
     queryRange(left: number, right: number): boolean {
-        for (const [l, r] of this.ranges) {
-            if (l <= left && right <= r) {
-                return true
-            }
-            if (r >= right) {
-                break
-            }
-        }
+        // TODO: Check if entire range [left, right) is tracked
+        // O(log n) query
         return false
     }
 
     removeRange(left: number, right: number): void {
-        const newRanges: Array<[number, number]> = []
-
-        for (const [l, r] of this.ranges) {
-            if (r <= left || l >= right) {
-                // No overlap
-                newRanges.push([l, r])
-            } else {
-                // Overlap - split
-                if (l < left) {
-                    newRanges.push([l, left])
-                }
-                if (r > right) {
-                    newRanges.push([right, r])
-                }
-            }
-        }
-
-        this.ranges = newRanges
+        // TODO: Remove range [left, right) from tracked ranges
+        // Split overlapping ranges
     }
-}`,
+}
+
+// Test
+const rm = new RangeModule()
+rm.addRange(10, 20)
+rm.removeRange(14, 16)
+console.log(rm.queryRange(10, 14))  // Expected: true
+console.log(rm.queryRange(13, 15))  // Expected: false
+console.log(rm.queryRange(16, 17))  // Expected: true`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Range Module', () => {
@@ -924,59 +715,18 @@ Output: [[0,3],[4,2],[5,3],[7,2],[8,0]]
 - 1 <= height_i <= 2^31 - 1
 - buildings are sorted by left_i in non-decreasing order.`,
     code: `function getSkyline(buildings: number[][]): number[][] {
-    const events: Array<[number, number, number]> = []
+    // TODO: Compute skyline key points
+    // Approach: Use sweep line with segment tree or multiset
+    // Track height changes at each building edge
+    return []
+}
 
-    // Create events for each building start and end
-    for (const [left, right, height] of buildings) {
-        // Start: use negative height for sorting
-        events.push([left, 0, height])
-        // End: use positive height for sorting
-        events.push([right, 1, height])
-    }
+// Test
+console.log(getSkyline([[0,2,3],[2,5,3]]))
+// Expected: [[0,3],[5,0]]
 
-    // Sort events: by x, then by type (start before end at same x)
-    events.sort((a, b) => {
-        if (a[0] !== b[0]) return a[0] - b[0]
-        return a[1] - b[1]
-    })
-
-    const result: number[][] = []
-    const heightMap = new Map<number, number>()
-    heightMap.set(0, 1)
-
-    for (let i = 0; i < events.length; i++) {
-        const [x, type, height] = events[i]
-
-        // Process all events at the same x
-        while (i < events.length && events[i][0] === x) {
-            const [, eventType, h] = events[i]
-            if (eventType === 0) {
-                // Start event
-                heightMap.set(h, (heightMap.get(h) || 0) + 1)
-            } else {
-                // End event
-                const count = heightMap.get(h) || 0
-                if (count === 1) {
-                    heightMap.delete(h)
-                } else {
-                    heightMap.set(h, count - 1)
-                }
-            }
-            i++
-        }
-        i--
-
-        // Get current max height
-        const maxHeight = Math.max(...heightMap.keys())
-
-        // If height changed, add key point
-        if (result.length === 0 || result[result.length - 1][1] !== maxHeight) {
-            result.push([x, maxHeight])
-        }
-    }
-
-    return result
-}`,
+console.log(getSkyline([[0,2,3],[2,4,3],[3,7,3],[5,7,2],[6,8,1],[7,8,2]]))
+// Expected: [[0,3],[4,2],[5,3],[7,2],[8,0]]`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Skyline Problem', () => {
@@ -1182,34 +932,15 @@ Output: 2
 - 1 <= intervals.length <= 10^4
 - 0 <= start_i < end_i <= 10^6`,
     code: `function minMeetingRooms(intervals: number[][]): number {
-    const events: Array<[number, number]> = []
+    // TODO: Find minimum rooms needed
+    // Approach 1: Use heap to track available rooms
+    // Approach 2: Use sweep line algorithm with events
+    return 0
+}
 
-    // Create events: start = 0, end = 1 (end before start if at same time)
-    for (const [start, end] of intervals) {
-        events.push([start, 0])  // start event
-        events.push([end, 1])    // end event
-    }
-
-    // Sort by time, end before start
-    events.sort((a, b) => {
-        if (a[0] !== b[0]) return a[0] - b[0]
-        return a[1] - b[1]
-    })
-
-    let rooms = 0
-    let maxRooms = 0
-
-    for (const [time, type] of events) {
-        if (type === 0) {
-            rooms++
-            maxRooms = Math.max(maxRooms, rooms)
-        } else {
-            rooms--
-        }
-    }
-
-    return maxRooms
-}`,
+// Test
+console.log(minMeetingRooms([[0,30],[5,10],[15,20]]))  // Expected: 1
+console.log(minMeetingRooms([[0,30],[5,10],[15,20],[20,30]]))  // Expected: 2`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Meeting Rooms II', () => {
@@ -1308,34 +1039,14 @@ Explanation:
 - -10^6 <= start_i < end_i <= 10^6
 - No two intervals share the same start point.`,
     code: `function findRightInterval(intervals: number[][]): number[] {
-    const starts = intervals.map((interval, index) => [interval[0], index])
-    starts.sort((a, b) => a[0] - b[0])
+    // TODO: For each interval, find the interval with minimum start >= end
+    // Use binary search for efficiency
+    return []
+}
 
-    const result: number[] = []
-
-    for (const interval of intervals) {
-        const end = interval[1]
-
-        // Binary search for the smallest start >= end
-        let left = 0, right = starts.length
-        while (left < right) {
-            const mid = Math.floor((left + right) / 2)
-            if (starts[mid][0] < end) {
-                left = mid + 1
-            } else {
-                right = mid
-            }
-        }
-
-        if (left < starts.length) {
-            result.push(starts[left][1])
-        } else {
-            result.push(-1)
-        }
-    }
-
-    return result
-}`,
+// Test
+console.log(findRightInterval([[1,2]]))  // Expected: [-1]
+console.log(findRightInterval([[3,4],[2,3],[1,2]]))  // Expected: [0,0,1]`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Find Right Interval', () => {
@@ -1424,40 +1135,22 @@ or returns -1 if no such element exists.
 - threshold <= right - left + 1
 - At most 10^4 calls will be made to query.`,
     code: `class MajorityChecker {
-    private arr: number[]
-    private positions: Map<number, number[]> = new Map()
-
     constructor(arr: number[]) {
-        this.arr = arr
-
-        // Build index of positions for each element
-        for (let i = 0; i < arr.length; i++) {
-            if (!this.positions.has(arr[i])) {
-                this.positions.set(arr[i], [])
-            }
-            this.positions.get(arr[i])!.push(i)
-        }
+        // TODO: Build segment tree tracking majority elements
+        // Store potential majority candidates and their counts
     }
 
     query(left: number, right: number, threshold: number): number {
-        // Candidates are elements that could possibly be majority
-        // Due to Misra-Gries algorithm, we only need to check at most 2-3 candidates
-        const candidates = new Map<number, number>()
-
-        for (let i = left; i <= right; i++) {
-            const num = this.arr[i]
-            candidates.set(num, (candidates.get(num) || 0) + 1)
-        }
-
-        for (const [num, count] of candidates) {
-            if (count >= threshold) {
-                return num
-            }
-        }
-
+        // TODO: Find element occurring >= threshold times in subarray
+        // Use segment tree query
         return -1
     }
-}`,
+}
+
+// Test
+const mc = new MajorityChecker([1, 1, 2, 2, 1, 1])
+console.log(mc.query(0, 5, 4))  // Expected: 1
+console.log(mc.query(0, 3, 3))  // Expected: -1`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Online Majority Element In Subarray', () => {
@@ -1561,37 +1254,14 @@ Output: false
 - 0 <= from_i < to_i <= 1000
 - 1 <= capacity <= 100000`,
     code: `function carPooling(trips: number[][], capacity: number): boolean {
-    const events: Array<[number, number]> = []
-
-    // Create events: pickup (type 0) and dropoff (type 1)
-    for (const [numPassengers, from, to] of trips) {
-        events.push([from, 0, numPassengers])
-        events.push([to, 1, numPassengers])
-    }
-
-    // Sort events: by location, dropoffs before pickups
-    events.sort((a, b) => {
-        if (a[0] !== b[0]) return a[0] - b[0]
-        return a[1] - b[1]
-    })
-
-    let currentPassengers = 0
-
-    for (const [location, type, numPassengers] of events) {
-        if (type === 0) {
-            // Pickup
-            currentPassengers += numPassengers
-            if (currentPassengers > capacity) {
-                return false
-            }
-        } else {
-            // Dropoff
-            currentPassengers -= numPassengers
-        }
-    }
-
+    // TODO: Simulate car journey and check if capacity is exceeded
+    // Use sweep line algorithm or difference array
     return true
-}`,
+}
+
+// Test
+console.log(carPooling([[2,1,5],[3,0,3]], 5))  // Expected: true
+console.log(carPooling([[2,1,5],[3,3,4]], 4))  // Expected: false`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Car Pooling', () => {
@@ -1689,25 +1359,14 @@ Flight 2: 10 + 20 + 25 = 55 seats booked.
 - 1 <= first <= last <= n
 - 1 <= seats <= 10^4`,
     code: `function corpFlightBookings(bookings: number[][], n: number): number[] {
-    const diff = new Array(n + 1).fill(0)
+    // TODO: Process range bookings and return seat counts per flight
+    // Use difference array for efficient range updates
+    return []
+}
 
-    // Build difference array
-    for (const [first, last, seats] of bookings) {
-        diff[first - 1] += seats
-        diff[last] -= seats
-    }
-
-    // Convert difference array to actual seat counts
-    const result: number[] = []
-    let current = 0
-
-    for (let i = 0; i < n; i++) {
-        current += diff[i]
-        result.push(current)
-    }
-
-    return result
-}`,
+// Test
+console.log(corpFlightBookings([[1,2,10],[2,3,20],[2,5,25]], 2))
+// Expected: [10,55]`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Corporate Flight Bookings', () => {
@@ -1986,35 +1645,13 @@ Output: [3,3]
 - 1 <= left_i <= right_i <= 2^31 - 1
 - 1 <= queries[j] <= 2^31 - 1`,
     code: `function minIntervalForEachQuery(intervals: number[][], queries: number[]): number[] {
-    // Create array of [interval_size, left, right]
-    const sorted = intervals.map(([left, right]) => [right - left + 1, left, right]).sort((a, b) => a[0] - b[0])
+    // TODO: For each query, find smallest interval containing it
+    // Use sorting and binary search
+    return []
+}
 
-    // Create array of [query_value, original_index]
-    const queryIndex = queries.map((q, i) => [q, i]).sort((a, b) => a[0] - b[0])
-
-    const result = new Array(queries.length).fill(-1)
-    let i = 0
-
-    for (const [query, idx] of queryIndex) {
-        // Find all intervals that could contain this query
-        const candidates: number[] = []
-
-        for (let j = 0; j < sorted.length; j++) {
-            const [size, left, right] = sorted[j]
-            if (right < query) continue
-            if (left > query) break
-            if (left <= query && query <= right) {
-                candidates.push(size)
-            }
-        }
-
-        if (candidates.length > 0) {
-            result[idx] = Math.min(...candidates)
-        }
-    }
-
-    return result
-}`,
+// Test
+console.log(minIntervalForEachQuery([[1,4],[2,4]], [2,3]))  // Expected: [3,3]`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Minimum Interval to Each Query', () => {
@@ -2102,28 +1739,14 @@ Output: [[1,4]]
 - intervals[i].length == 2
 - 0 <= start_i <= end_i <= 10^4`,
     code: `function merge(intervals: number[][]): number[][] {
-    if (intervals.length === 0) return []
+    // TODO: Merge overlapping intervals
+    // Sort by start, then merge greedily
+    return []
+}
 
-    // Sort by start time
-    intervals.sort((a, b) => a[0] - b[0])
-
-    const merged: number[][] = [intervals[0]]
-
-    for (let i = 1; i < intervals.length; i++) {
-        const last = merged[merged.length - 1]
-        const current = intervals[i]
-
-        // If current overlaps with last, merge them
-        if (current[0] <= last[1]) {
-            last[1] = Math.max(last[1], current[1])
-        } else {
-            // No overlap, add as new interval
-            merged.push(current)
-        }
-    }
-
-    return merged
-}`,
+// Test
+console.log(merge([[1,3],[2,6],[8,10],[15,18]]))  // Expected: [[1,6],[8,10],[15,18]]
+console.log(merge([[1,4]]))  // Expected: [[1,4]]`,
     testCode: `import { describe, it, expect } from 'vitest'
 
 describe('Merge Intervals', () => {
