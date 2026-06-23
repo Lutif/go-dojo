@@ -2045,31 +2045,36 @@ func TestBuildTree(t *testing.T) {
 		name     string
 		preorder []int
 		inorder  []int
-		expected []int
+		expectedInorder []int
+		expectedPreorder []int
 	}{
 		{
 			name:     "single node",
 			preorder: []int{1},
 			inorder:  []int{1},
-			expected: []int{1},
+			expectedInorder: []int{1},
+			expectedPreorder: []int{1},
 		},
 		{
-			name:     "three nodes",
+			name:     "example tree",
 			preorder: []int{3, 9, 20, 15, 7},
 			inorder:  []int{9, 3, 15, 20, 7},
-			expected: []int{3, 9, 20, 15, 7},
+			expectedInorder: []int{9, 3, 15, 20, 7},
+			expectedPreorder: []int{3, 9, 20, 15, 7},
 		},
 		{
 			name:     "left skewed",
 			preorder: []int{1, 2, 3},
 			inorder:  []int{3, 2, 1},
-			expected: []int{1, 2, 3},
+			expectedInorder: []int{3, 2, 1},
+			expectedPreorder: []int{1, 2, 3},
 		},
 		{
 			name:     "right skewed",
 			preorder: []int{1, 2, 3},
 			inorder:  []int{1, 2, 3},
-			expected: []int{1, 2, 3},
+			expectedInorder: []int{1, 2, 3},
+			expectedPreorder: []int{1, 2, 3},
 		},
 	}
 
@@ -2077,8 +2082,12 @@ func TestBuildTree(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			result := buildTree(tt.preorder, tt.inorder)
 			resultInorder := getInorder(result)
-			if !deepEqualInt(resultInorder, tt.expected) {
-				t.Errorf("got %v, want %v", resultInorder, tt.expected)
+			resultPreorder := getPreorder(result)
+			if !deepEqualInt(resultInorder, tt.expectedInorder) {
+				t.Errorf("inorder: got %v, want %v", resultInorder, tt.expectedInorder)
+			}
+			if !deepEqualInt(resultPreorder, tt.expectedPreorder) {
+				t.Errorf("preorder: got %v, want %v", resultPreorder, tt.expectedPreorder)
 			}
 		})
 	}
@@ -2092,6 +2101,16 @@ func getInorder(node *TreeNode) []int {
 	result = append(result, getInorder(node.Left)...)
 	result = append(result, node.Val)
 	result = append(result, getInorder(node.Right)...)
+	return result
+}
+
+func getPreorder(node *TreeNode) []int {
+	if node == nil {
+		return []int{}
+	}
+	result := []int{node.Val}
+	result = append(result, getPreorder(node.Left)...)
+	result = append(result, getPreorder(node.Right)...)
 	return result
 }`,
     solution: `package main
