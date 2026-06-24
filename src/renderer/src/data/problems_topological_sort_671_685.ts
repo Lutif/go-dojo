@@ -2559,6 +2559,12 @@ Output: {valid: true, hasCycle: false, unreachableCount: 0}
 - 0 <= prerequisites.length <= 5000`,
     code: `package main
 
+type ValidationResult struct {
+	Valid            bool
+	HasCycle         bool
+	UnreachableCount int
+}
+
 func validatePrereqGraph(n int, prerequisites [][]int) ValidationResult {
 	// Build graph and track in-degree
 	graph := make([][]int, n)
@@ -3036,6 +3042,18 @@ Output: {order: ["C","B","A"], versions: {A:"1.0", B:"1.0", C:"1.0"}, conflicts:
 - 1 <= modules.length <= 100
 - Dependencies form a DAG (no circular dependencies guaranteed for this problem)`,
     code: `package main
+
+type Module struct {
+	Name     string
+	Version  string
+	Requires []string
+}
+
+type ResolutionResult struct {
+	Order     []string
+	Versions  map[string]string
+	Conflicts []string
+}
 
 func resolveDependencies(modules []Module) ResolutionResult {
 	// Build module index
