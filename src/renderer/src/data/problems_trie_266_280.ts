@@ -1602,6 +1602,12 @@ func (this *FileSystem) Create(path string, value int) bool {
 		}
 	}
 
+	// The node we're about to add children to must either be root or an intermediate (exists: false)
+	// If it's a file (exists: true), we can't add children to it
+	if node != this.root && node.exists {
+		return false
+	}
+
 	// Try to create last path component
 	lastPart := validParts[len(validParts)-1]
 	if _, exists := node.children[lastPart]; exists {
@@ -1711,6 +1717,12 @@ func (this *FileSystem) Create(path string, value int) bool {
 			// Parent either doesn't exist or wasn't explicitly created
 			return false
 		}
+	}
+
+	// The node we're about to add children to must either be root or an intermediate (exists: false)
+	// If it's a file (exists: true), we can't add children to it
+	if node != this.root && node.exists {
+		return false
 	}
 
 	// Try to create last path component
