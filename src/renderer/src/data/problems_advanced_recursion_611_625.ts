@@ -1956,6 +1956,18 @@ import (
 	"strings"
 )
 
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
+type Codec struct{}
+
+func Constructor() *Codec {
+	return &Codec{}
+}
+
 func (this *Codec) serialize(root *TreeNode) string {
 	result := []string{}
 	var dfs func(*TreeNode)
