@@ -58,18 +58,60 @@ Explanation: Pattern found at 5 different positions.
     code: `package main
 
 func KMPSearch(text string, pattern string) []int {
-	// TODO: Implement KMP algorithm to find all pattern occurrences
-	// Step 1: Build LPS (Longest Proper Prefix which is also Suffix) array
-	// Step 2: Use LPS to efficiently search for pattern in text
-	return []int{}
+	if len(pattern) == 0 || len(pattern) > len(text) {
+		return []int{}
+	}
+
+	// Build LPS (Longest Proper Prefix which is also Suffix) array
+	lps := buildLPS(pattern)
+
+	result := []int{}
+	i := 0 // index for text
+	j := 0 // index for pattern
+
+	for i < len(text) {
+		if pattern[j] == text[i] {
+			i++
+			j++
+		}
+
+		if j == len(pattern) {
+			result = append(result, i-j)
+			j = lps[j-1]
+		} else if i < len(text) && pattern[j] != text[i] {
+			if j != 0 {
+				j = lps[j-1]
+			} else {
+				i++
+			}
+		}
+	}
+
+	return result
 }
 
-func main() {
-	result := KMPSearch("ABABDABACDABABCABAB", "ABABCABAB")
-	println(len(result)) // Expected: 1
+func buildLPS(pattern string) []int {
+	m := len(pattern)
+	lps := make([]int, m)
+	length := 0
+	i := 1
 
-	result2 := KMPSearch("AAAA", "AA")
-	println(len(result2)) // Expected: 3
+	for i < m {
+		if pattern[i] == pattern[length] {
+			length++
+			lps[i] = length
+			i++
+		} else {
+			if length != 0 {
+				length = lps[length-1]
+			} else {
+				lps[i] = 0
+				i++
+			}
+		}
+	}
+
+	return lps
 }`,
     testCode: `package main
 
@@ -638,17 +680,60 @@ Explanation: The entire string is a palindrome.
     code: `package main
 
 func LongestPalindrome(s string) string {
-	// TODO: Implement Manacher's Algorithm
-	// Transform string to handle even-length palindromes uniformly
-	// Track expansion radius and center for each position
-	// Return the longest palindrome found
-	return ""
+	if len(s) < 2 {
+		return s
+	}
+
+	// Transform string to handle even-length palindromes
+	// "babad" -> "#b#a#b#a#d#"
+	transformed := "#"
+	for _, c := range s {
+		transformed += string(c) + "#"
+	}
+
+	n := len(transformed)
+	p := make([]int, n) // p[i] = radius of palindrome at i
+	center := 0
+	right := 0
+	maxLen := 0
+	maxCenter := 0
+
+	for i := 0; i < n; i++ {
+		// Mirror of i around center
+		mirror := 2*center - i
+
+		if i < right {
+			p[i] = min(right-i, p[mirror])
+		}
+
+		// Expand around center i
+		for i+1+p[i] < n && i-1-p[i] >= 0 && transformed[i+1+p[i]] == transformed[i-1-p[i]] {
+			p[i]++
+		}
+
+		// Update center and right if palindrome centered at i extends past right
+		if i+p[i] > right {
+			center = i
+			right = i + p[i]
+		}
+
+		// Track the longest palindrome
+		if p[i] > maxLen {
+			maxLen = p[i]
+			maxCenter = i
+		}
+	}
+
+	// Extract the palindrome from original string
+	start := (maxCenter - maxLen) / 2
+	return s[start : start+maxLen]
 }
 
-func main() {
-	println(LongestPalindrome("babad"))    // Expected: "bab" or "aba"
-	println(LongestPalindrome("cbbd"))     // Expected: "bb"
-	println(LongestPalindrome("racecar"))  // Expected: "racecar"
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -793,20 +878,38 @@ Explanation: "issi" occurs at indices 1 and 4.
 - pattern.length <= text.length`,
     code: `package main
 
+import (
+	"sort"
+)
+
 func SuffixArraySearch(text string, pattern string) []int {
-	// TODO: Build suffix array and use it for pattern matching
-	// Step 1: Create all suffixes with their starting indices
-	// Step 2: Sort suffixes lexicographically
-	// Step 3: Binary search to find pattern or check linear scan
-	return []int{}
-}
+	if len(pattern) == 0 || len(pattern) > len(text) {
+		return []int{}
+	}
 
-func main() {
-	result := SuffixArraySearch("banana", "an")
-	println(len(result)) // Expected: 2
+	// Build suffix array
+	n := len(text)
+	suffixes := make([]int, n)
+	for i := 0; i < n; i++ {
+		suffixes[i] = i
+	}
 
-	result2 := SuffixArraySearch("mississippi", "issi")
-	println(len(result2)) // Expected: 2
+	// Sort suffixes lexicographically
+	sort.Slice(suffixes, func(i, j int) bool {
+		return text[suffixes[i]:] < text[suffixes[j]:]
+	})
+
+	// Binary search for pattern or linear search
+	result := []int{}
+	for _, start := range suffixes {
+		if start+len(pattern) <= len(text) && text[start:start+len(pattern)] == pattern {
+			result = append(result, start)
+		}
+	}
+
+	// Sort results by index
+	sort.Ints(result)
+	return result
 }`,
     testCode: `package main
 
@@ -1110,16 +1213,26 @@ Explanation: No valid segmentation found.
     code: `package main
 
 func WordBreak(s string, wordDict []string) bool {
-	// TODO: Determine if string can be segmented using dictionary words
-	// Use DP where dp[i] = true if s[0..i-1] can be segmented
-	// For each position, check if any dictionary word matches
-	return false
-}
+	// Create a set for O(1) lookup
+	wordSet := make(map[string]bool)
+	for _, word := range wordDict {
+		wordSet[word] = true
+	}
 
-func main() {
-	println(WordBreak("leetcode", []string{"leet", "code"}))        // Expected: true
-	println(WordBreak("applepenapple", []string{"apple", "pen"}))   // Expected: true
-	println(WordBreak("catsandog", []string{"cat", "cats", "and", "sand", "dog"})) // Expected: false
+	// dp[i] = true if s[0:i] can be segmented
+	dp := make([]bool, len(s)+1)
+	dp[0] = true // empty string can always be segmented
+
+	for i := 1; i <= len(s); i++ {
+		for j := 0; j < i; j++ {
+			if dp[j] && wordSet[s[j:i]] {
+				dp[i] = true
+				break
+			}
+		}
+	}
+
+	return dp[len(s)]
 }`,
     testCode: `package main
 
@@ -1218,14 +1331,46 @@ Output: 5
     code: `package main
 
 func EditDistance(word1 string, word2 string) int {
-	// TODO: Calculate minimum edit distance (Levenshtein distance)
-	// Use 2D DP where dp[i][j] = edit distance between word1[0..i-1] and word2[0..j-1]
-	return 0
+	m, n := len(word1), len(word2)
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
+
+	// Base cases
+	for i := 0; i <= m; i++ {
+		dp[i][0] = i
+	}
+	for j := 0; j <= n; j++ {
+		dp[0][j] = j
+	}
+
+	// Fill DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if word1[i-1] == word2[j-1] {
+				dp[i][j] = dp[i-1][j-1]
+			} else {
+				dp[i][j] = 1 + min(
+					dp[i-1][j],   // delete
+					dp[i][j-1],   // insert
+					dp[i-1][j-1], // replace
+				)
+			}
+		}
+	}
+
+	return dp[m][n]
 }
 
-func main() {
-	println(EditDistance("horse", "ros"))              // Expected: 3
-	println(EditDistance("intention", "execution"))    // Expected: 5
+func min(a, b, c int) int {
+	if a <= b && a <= c {
+		return a
+	}
+	if b <= c {
+		return b
+	}
+	return c
 }`,
     testCode: `package main
 
@@ -1353,17 +1498,42 @@ Since there is one 'a' in the input string, it matches.
     code: `package main
 
 func IsMatch(s string, p string) bool {
-	// TODO: Implement regex matching with '.' and '*'
-	// Use 2D DP where dp[i][j] = true if s[0..i-1] matches p[0..j-1]
-	// Handle both regular characters and special cases
-	return false
-}
+	m, n := len(s), len(p)
+	dp := make([][]bool, m+1)
+	for i := range dp {
+		dp[i] = make([]bool, n+1)
+	}
 
-func main() {
-	println(IsMatch("aa", "a"))         // Expected: false
-	println(IsMatch("aa", "."))         // Expected: false
-	println(IsMatch("aa", "a*"))        // Expected: true
-	println(IsMatch("aab", "c*a*b"))    // Expected: true
+	// Empty string matches empty pattern
+	dp[0][0] = true
+
+	// Handle patterns like a*, a*b*, a*b*c* which can match empty string
+	for j := 2; j <= n; j++ {
+		if p[j-1] == '*' {
+			dp[0][j] = dp[0][j-2]
+		}
+	}
+
+	// Fill DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if p[j-1] == '*' {
+				// Character before '*'
+				if p[j-2] == '.' || p[j-2] == s[i-1] {
+					// Match one or more, or match zero
+					dp[i][j] = dp[i-1][j] || dp[i][j-2]
+				} else {
+					// Match zero of previous character
+					dp[i][j] = dp[i][j-2]
+				}
+			} else if p[j-1] == '.' || p[j-1] == s[i-1] {
+				// Current characters match
+				dp[i][j] = dp[i-1][j-1]
+			}
+		}
+	}
+
+	return dp[m][n]
 }`,
     testCode: `package main
 
@@ -1488,16 +1658,46 @@ Explanation: '?' matches 'c', 'a' does not match 'b'.
     code: `package main
 
 func IsWildcardMatch(s string, p string) bool {
-	// TODO: Implement wildcard matching with '?' and '*'
-	// Use DP or greedy approach with backtracking
-	return false
-}
+	m, n := len(s), len(p)
 
-func main() {
-	println(IsWildcardMatch("aa", "a"))         // Expected: false
-	println(IsWildcardMatch("aa", "*"))         // Expected: true
-	println(IsWildcardMatch("cb", "?a"))        // Expected: false
-	println(IsWildcardMatch("adceb", "*a*b"))   // Expected: true
+	// Optimize pattern by removing consecutive '*'
+	cleaned := ""
+	for i := 0; i < len(p); i++ {
+		if p[i] != '*' || (i > 0 && p[i-1] != '*') {
+			cleaned += string(p[i])
+		}
+	}
+	p = cleaned
+	n = len(p)
+
+	dp := make([][]bool, m+1)
+	for i := range dp {
+		dp[i] = make([]bool, n+1)
+	}
+
+	dp[0][0] = true
+
+	// Handle patterns like '*', '*a*', etc.
+	for j := 1; j <= n; j++ {
+		if p[j-1] == '*' {
+			dp[0][j] = dp[0][j-1]
+		}
+	}
+
+	// Fill DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if p[j-1] == '*' {
+				// '*' matches zero or more characters
+				dp[i][j] = dp[i-1][j] || dp[i][j-1]
+			} else if p[j-1] == '?' || s[i-1] == p[j-1] {
+				// '?' matches any single character, or characters match
+				dp[i][j] = dp[i-1][j-1]
+			}
+		}
+	}
+
+	return dp[m][n]
 }`,
     testCode: `package main
 
@@ -1619,15 +1819,34 @@ Explanation: The longest substring is "kew" with 2 distinct characters.
     code: `package main
 
 func LengthOfLongestSubstringKDistinct(s string, k int) int {
-	// TODO: Find longest substring with at most k distinct characters
-	// Use sliding window with a frequency map
-	return 0
-}
+	if k == 0 || len(s) == 0 {
+		return 0
+	}
 
-func main() {
-	println(LengthOfLongestSubstringKDistinct("eceba", 2))    // Expected: 3
-	println(LengthOfLongestSubstringKDistinct("aa", 1))       // Expected: 2
-	println(LengthOfLongestSubstringKDistinct("pwwkew", 2))   // Expected: 3
+	windowCounts := make(map[byte]int)
+	left := 0
+	maxLen := 0
+
+	for right := 0; right < len(s); right++ {
+		// Add character to window
+		windowCounts[s[right]]++
+
+		// Shrink window while it has more than k distinct characters
+		for len(windowCounts) > k {
+			windowCounts[s[left]]--
+			if windowCounts[s[left]] == 0 {
+				delete(windowCounts, s[left])
+			}
+			left++
+		}
+
+		// Update max length
+		if right-left+1 > maxLen {
+			maxLen = right - left + 1
+		}
+	}
+
+	return maxLen
 }`,
     testCode: `package main
 
@@ -1726,14 +1945,40 @@ Explanation: Line 1: "listen  to" (0 extra spaces squared)
     code: `package main
 
 func MinimumRaggedness(words []string, maxWidth int) int {
-	// TODO: Implement text justification minimizing raggedness
-	// Use DP to find optimal line breaks
-	return 0
+	n := len(words)
+
+	// dp[i] = minimum raggedness for words[0:i]
+	dp := make([]int, n+1)
+	for i := range dp {
+		dp[i] = 1e9
+	}
+	dp[0] = 0
+
+	// Try all possible line breaks
+	for i := 0; i < n; i++ {
+		length := 0
+		for j := i; j < n; j++ {
+			length += len(words[j])
+			if length+(j-i) > maxWidth {
+				break
+			}
+
+			// Line fits words[i:j+1]
+			spaces := maxWidth - length - (j - i)
+			raggedness := spaces * spaces
+
+			dp[j+1] = min(dp[j+1], dp[i]+raggedness)
+		}
+	}
+
+	return dp[n]
 }
 
-func main() {
-	result := MinimumRaggedness([]string{"listen", "to", "many", "not", "very", "close"}, 10)
-	println(result) // Expected: 1
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1844,14 +2089,45 @@ Output: false
     code: `package main
 
 func IsInterleave(s1 string, s2 string, s3 string) bool {
-	// TODO: Determine if s3 is an interleaving of s1 and s2
-	// Use DP where dp[i][j] = true if s3[0..i+j-1] is interleaving of s1[0..i-1] and s2[0..j-1]
-	return false
-}
+	if len(s1)+len(s2) != len(s3) {
+		return false
+	}
 
-func main() {
-	println(IsInterleave("aabcc", "dbbca", "aadbbcbcac"))  // Expected: true
-	println(IsInterleave("aabcc", "dbbca", "aadbbbaccc"))  // Expected: false
+	m, n := len(s1), len(s2)
+	dp := make([][]bool, m+1)
+	for i := range dp {
+		dp[i] = make([]bool, n+1)
+	}
+
+	dp[0][0] = true
+
+	// Handle s1 with empty s2
+	for i := 1; i <= m; i++ {
+		if s1[i-1] == s3[i-1] {
+			dp[i][0] = dp[i-1][0]
+		}
+	}
+
+	// Handle s2 with empty s1
+	for j := 1; j <= n; j++ {
+		if s2[j-1] == s3[j-1] {
+			dp[0][j] = dp[0][j-1]
+		}
+	}
+
+	// Fill DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if s1[i-1] == s3[i+j-1] {
+				dp[i][j] = dp[i][j] || dp[i-1][j]
+			}
+			if s2[j-1] == s3[i+j-1] {
+				dp[i][j] = dp[i][j] || dp[i][j-1]
+			}
+		}
+	}
+
+	return dp[m][n]
 }`,
     testCode: `package main
 
@@ -1972,15 +2248,24 @@ Explanation: "notrotation" is not a rotation of "waterbottle"
     code: `package main
 
 func FindRotation(original string, check string) int {
-	// TODO: Find rotation count or return -1 if not a rotation
-	// Hint: If check is rotation of original, it appears in original + original
-	return -1
-}
+	if len(original) != len(check) {
+		return -1
+	}
 
-func main() {
-	println(FindRotation("waterbottle", "erbottlewat"))   // Expected: 3
-	println(FindRotation("waterbottle", "bottlewater"))   // Expected: 8
-	println(FindRotation("waterbottle", "notrotation"))   // Expected: -1
+	// Concatenate original with itself
+	doubled := original + original
+
+	// Search for check in doubled
+	if len(check) > 0 {
+		// Use simple string search or KMP
+		for i := 0; i <= len(original); i++ {
+			if i+len(check) <= len(doubled) && doubled[i:i+len(check)] == check {
+				return i
+			}
+		}
+	}
+
+	return -1
 }`,
     testCode: `package main
 

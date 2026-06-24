@@ -43,13 +43,39 @@ Explanation: '?' matches 'c', but the pattern requires 'a' next.
 - s and p only contain lowercase English letters and the characters '?' and '*'.`,
     code: `package main
 
-// isMatch determines if string s matches the wildcard pattern p.
-// '?' matches any single character, '*' matches any sequence (including empty).
-// Returns true if the entire string matches the entire pattern.
+// isMatch implements wildcard pattern matching with greedy backtracking.
+// Time: O(s*p) worst case, Space: O(1)
 func isMatch(s string, p string) bool {
-\t// TODO: Implement wildcard pattern matching using dynamic programming or greedy approach
-\t// Consider two-pointer technique with backtracking for '*' wildcards
-\treturn false
+\tsLen, pLen := len(s), len(p)
+\tsIdx, pIdx := 0, 0
+\tstarIdx, matchIdx := -1, -1
+
+\tfor sIdx < sLen {
+\t\t// Characters match or pattern has '?'
+\t\tif pIdx < pLen && (p[pIdx] == '?' || s[sIdx] == p[pIdx]) {
+\t\t\tsIdx++
+\t\t\tpIdx++
+\t\t} else if pIdx < pLen && p[pIdx] == '*' {
+\t\t\t// Remember star position for potential backtracking
+\t\t\tstarIdx = pIdx
+\t\t\tmatchIdx = sIdx
+\t\t\tpIdx++
+\t\t} else if starIdx != -1 {
+\t\t\t// Backtrack: match one more character with the last '*'
+\t\t\tpIdx = starIdx + 1
+\t\t\tmatchIdx++
+\t\t\tsIdx = matchIdx
+\t\t} else {
+\t\t\treturn false
+\t\t}
+\t}
+
+\t// Check remaining characters in pattern (should all be '*')
+\tfor pIdx < pLen && p[pIdx] == '*' {
+\t\tpIdx++
+\t}
+
+\treturn pIdx == pLen
 }`,
     testCode: `package main
 
@@ -197,13 +223,44 @@ Explanation: ".*" means "zero or more (*) of any character (.)".
 - p contains only lowercase letters, '.', and '*'.`,
     code: `package main
 
-// isMatch determines if string s matches regex pattern p with '.' and '*'.
-// '.' matches any single character, '*' matches zero or more of preceding element.
-// Returns true if entire string matches entire pattern.
+// isMatch uses dynamic programming to match regex patterns.
+// dp[i][j] = true if s[0:i] matches p[0:j]
+// Time: O(s*p), Space: O(s*p)
 func isMatch(s string, p string) bool {
-\t// TODO: Use dynamic programming where dp[i][j] represents if s[0:i] matches p[0:j]
-\t// Handle '*' specially: it can match zero of preceding (dp[i][j-2]) or one/more (dp[i-1][j])
-\treturn false
+\tm, n := len(s), len(p)
+\tdp := make([][]bool, m+1)
+\tfor i := range dp {
+\t\tdp[i] = make([]bool, n+1)
+\t}
+
+\t// Empty pattern matches empty string
+\tdp[0][0] = true
+
+\t// Handle patterns like a*, a*b*, etc. that can match empty string
+\tfor j := 1; j <= n; j++ {
+\t\tif p[j-1] == '*' && dp[0][j-2] {
+\t\t\tdp[0][j] = true
+\t\t}
+\t}
+
+\t// Fill the DP table
+\tfor i := 1; i <= m; i++ {
+\t\tfor j := 1; j <= n; j++ {
+\t\t\tif p[j-1] == '*' {
+\t\t\t\t// '*' can match zero of preceding: dp[i][j-2]
+\t\t\t\t// or one/more of preceding: dp[i-1][j] if s[i-1] matches p[j-2]
+\t\t\t\tdp[i][j] = dp[i][j-2]
+\t\t\t\tif p[j-2] == '.' || p[j-2] == s[i-1] {
+\t\t\t\t\tdp[i][j] = dp[i][j] || dp[i-1][j]
+\t\t\t\t}
+\t\t\t} else if p[j-1] == '.' || p[j-1] == s[i-1] {
+\t\t\t\t// '.' or exact character match
+\t\t\t\tdp[i][j] = dp[i-1][j-1]
+\t\t\t}
+\t\t}
+\t}
+
+\treturn dp[m][n]
 }`,
     testCode: `package main
 
@@ -351,13 +408,49 @@ Output: 0
 - haystack and needle consist of only lowercase English characters.`,
     code: `package main
 
-// strStr finds the index of first occurrence of needle in haystack.
-// Returns -1 if needle is not found, 0 if needle is empty.
-// Time should ideally be O(n + m) using KMP algorithm.
+// strStr implements efficient pattern search using KMP algorithm.
+// Time: O(n + m), Space: O(m) where n = len(haystack), m = len(needle)
 func strStr(haystack string, needle string) int {
-\t// TODO: Implement pattern search - naive O(n*m) is acceptable, KMP O(n+m) is optimal
-\t// Consider building failure function for KMP algorithm for efficiency
+\tif len(needle) == 0 {
+\t\treturn 0
+\t}
+\tif len(haystack) < len(needle) {
+\t\treturn -1
+\t}
+
+\t// Build KMP failure function
+\tfailure := buildFailure(needle)
+
+\tj := 0
+\tfor i := 0; i < len(haystack); i++ {
+\t\tfor j > 0 && haystack[i] != needle[j] {
+\t\t\tj = failure[j-1]
+\t\t}
+\t\tif haystack[i] == needle[j] {
+\t\t\tj++
+\t\t}
+\t\tif j == len(needle) {
+\t\t\treturn i - len(needle) + 1
+\t\t}
+\t}
+
 \treturn -1
+}
+
+// buildFailure constructs the KMP failure function.
+func buildFailure(pattern string) []int {
+\tfailure := make([]int, len(pattern))
+\tj := 0
+\tfor i := 1; i < len(pattern); i++ {
+\t\tfor j > 0 && pattern[i] != pattern[j] {
+\t\t\tj = failure[j-1]
+\t\t}
+\t\tif pattern[i] == pattern[j] {
+\t\t\tj++
+\t\t}
+\t\tfailure[i] = j
+\t}
+\treturn failure
 }`,
     testCode: `package main
 
@@ -508,12 +601,39 @@ The substring with start index 2 is "ab", which is an anagram of "ab".
 - s and p consist of lowercase English letters.`,
     code: `package main
 
-// findAnagrams returns all start indices where an anagram of p occurs in s.
-// Returns a slice of indices where p's anagrams start in s.
+// findAnagrams finds all start indices of anagrams of p in s.
+// Time: O(n) where n = len(s), Space: O(1) (26 lowercase letters max)
 func findAnagrams(s string, p string) []int {
-\t// TODO: Use sliding window with character frequency map
-\t// Maintain a window of size len(p) and check if frequencies match
-\treturn []int{}
+\tif len(p) > len(s) {
+\t\treturn []int{}
+\t}
+
+\tresult := []int{}
+\tpCount := [26]int{}
+\twindowCount := [26]int{}
+
+\t// Count characters in p
+\tfor _, c := range p {
+\t\tpCount[c-'a']++
+\t}
+
+\t// Sliding window
+\tfor i := 0; i < len(s); i++ {
+\t\t// Add new character to window
+\t\twindowCount[s[i]-'a']++
+
+\t\t// Remove character that slid out of window
+\t\tif i >= len(p) {
+\t\t\twindowCount[s[i-len(p)]-'a']--
+\t\t}
+
+\t\t// Check if window matches p's anagram
+\t\tif windowCount == pCount {
+\t\t\tresult = append(result, i-len(p)+1)
+\t\t}
+\t}
+
+\treturn result
 }`,
     testCode: `package main
 
@@ -641,13 +761,51 @@ Explanation: We add "dcb" in front to create "dcbabcd" which is a palindrome.
 - s consists of lowercase English letters only.`,
     code: `package main
 
-// shortestPalindrome adds minimum characters to front of s to make it a palindrome.
-// Returns the shortest palindrome string.
+// shortestPalindrome uses KMP to find longest palindrome prefix.
+// Time: O(n), Space: O(n)
 func shortestPalindrome(s string) string {
-\t// TODO: Find longest palindrome starting from index 0
-\t// Add the reverse of remaining suffix to the front
-\t// Use KMP to efficiently find the longest palindrome prefix
-\treturn ""
+\tif len(s) == 0 {
+\t\treturn ""
+\t}
+
+\t// Create combined string: s + "#" + reverse(s)
+\treverse := ""
+\tfor i := len(s) - 1; i >= 0; i-- {
+\t\treverse += string(s[i])
+\t}
+
+\tcombined := s + "#" + reverse
+
+\t// Build KMP failure function
+\tfailure := buildFailureFunction(combined)
+
+\t// The value at the end tells us the longest palindrome prefix
+\tlongestPalindromePrefix := failure[len(combined)-1]
+
+\t// Add reverse of non-palindrome suffix to front
+\ttoAdd := s[longestPalindromePrefix:]
+\tresult := ""
+\tfor i := len(toAdd) - 1; i >= 0; i-- {
+\t\tresult += string(toAdd[i])
+\t}
+
+\treturn result + s
+}
+
+// buildFailureFunction constructs KMP failure function.
+func buildFailureFunction(s string) []int {
+\tfailure := make([]int, len(s))
+\tj := 0
+\tfor i := 1; i < len(s); i++ {
+\t\tfor j > 0 && s[i] != s[j] {
+\t\t\tj = failure[j-1]
+\t\t}
+\t\tif s[i] == s[j] {
+\t\t\tj++
+\t\t}
+\t\tfailure[i] = j
+\t}
+\treturn failure
 }`,
     testCode: `package main
 
@@ -780,14 +938,72 @@ Output: ["eat","oath"]
 - All the strings of words are unique.`,
     code: `package main
 
-// findWords returns all words from the list that exist in the board.
-// Words are formed by adjacent cells (horizontally or vertically).
-// Each cell can be used only once per word.
+type TrieNode struct {
+\tchildren map[byte]*TrieNode
+\tword     string
+}
+
+// findWords finds all words from board using Trie-based backtracking.
+// Time: O(N * 4^L) where N = board size, L = max word length
+// Space: O(sum of word lengths) for Trie
 func findWords(board [][]byte, words []string) []string {
-\t// TODO: Build a Trie of all words
-\t// Use backtracking DFS from each cell to find words in the Trie
-\t// Mark visited cells during DFS to prevent reuse
-\treturn []string{}
+\t// Build Trie
+\troot := &TrieNode{children: make(map[byte]*TrieNode)}
+\tfor _, word := range words {
+\t\tnode := root
+\t\tfor i := 0; i < len(word); i++ {
+\t\t\tc := word[i]
+\t\t\tif node.children[c] == nil {
+\t\t\t\tnode.children[c] = &TrieNode{children: make(map[byte]*TrieNode)}
+\t\t\t}
+\t\t\tnode = node.children[c]
+\t\t}
+\t\tnode.word = word
+\t}
+
+\tresult := []string{}
+\tvisited := make([][]bool, len(board))
+\tfor i := range visited {
+\t\tvisited[i] = make([]bool, len(board[i]))
+\t}
+
+\tvar dfs func(i, j int, node *TrieNode)
+\tdfs = func(i, j int, node *TrieNode) {
+\t\tif i < 0 || i >= len(board) || j < 0 || j >= len(board[0]) {
+\t\t\treturn
+\t\t}
+\t\tif visited[i][j] {
+\t\t\treturn
+\t\t}
+
+\t\tc := board[i][j]
+\t\tif _, ok := node.children[c]; !ok {
+\t\t\treturn
+\t\t}
+
+\t\tvisited[i][j] = true
+\t\tnode = node.children[c]
+
+\t\tif node.word != "" {
+\t\t\tresult = append(result, node.word)
+\t\t\tnode.word = "" // Avoid duplicates
+\t\t}
+
+\t\tdfs(i+1, j, node)
+\t\tdfs(i-1, j, node)
+\t\tdfs(i, j+1, node)
+\t\tdfs(i, j-1, node)
+
+\t\tvisited[i][j] = false
+\t}
+
+\tfor i := 0; i < len(board); i++ {
+\t\tfor j := 0; j < len(board[i]); j++ {
+\t\t\tdfs(i, j, root)
+\t\t}
+\t}
+
+\treturn result
 }`,
     testCode: `package main
 
@@ -949,12 +1165,23 @@ Explanation: It is the substring "abc" repeated 4 times.
 - s consists of lowercase English letters.`,
     code: `package main
 
-// repeatedSubstringPattern checks if s can be constructed by repeating a substring.
-// Returns true if s is made of a repeating pattern, false otherwise.
+// repeatedSubstringPattern checks if s is made of repeating pattern.
+// Time: O(n) using KMP, Space: O(n)
+// Elegant solution: (s+s)[1:len(s)-1] contains s iff s has repeating pattern
 func repeatedSubstringPattern(s string) bool {
-\t// TODO: Find substring that repeats to form s
-\t// Check divisors of len(s) only to avoid redundant checks
-\t// Or use KMP: (s+s)[1:-1] contains s if s has repeating pattern
+\t// If string is repeated pattern, then (s+s) with middle char removed contains s
+\t// Example: "abab" -> "abab" + "abab" = "abababab", remove first and last -> "babababa" contains "abab" at index 1
+\tdoubled := s + s
+\treturn len(doubled)-1 > len(s) && contains(doubled[1:len(doubled)-1], s)
+}
+
+// contains checks if needle is substring of haystack using naive search
+func contains(haystack, needle string) bool {
+\tfor i := 0; i <= len(haystack)-len(needle); i++ {
+\t\tif haystack[i:i+len(needle)] == needle {
+\t\t\treturn true
+\t\t}
+\t}
 \treturn false
 }`,
     testCode: `package main
@@ -1064,13 +1291,33 @@ Explanation: There is no common prefix among the input strings.
 - strs[i] consists of only lowercase English letters.`,
     code: `package main
 
-// longestCommonPrefix finds the longest common prefix of all strings in strs.
-// Returns empty string if there is no common prefix.
+// longestCommonPrefix finds longest common prefix using vertical scanning.
+// Time: O(n * m) where n = number of strings, m = min string length
+// Space: O(1) if not counting output
 func longestCommonPrefix(strs []string) string {
-\t// TODO: Compare all strings character by character
-\t// Use horizontal scanning: compare strs[0] with each subsequent string
-\t// Or vertical scanning: check each character position across all strings
-\treturn ""
+\tif len(strs) == 0 {
+\t\treturn ""
+\t}
+
+\t// Find minimum length
+\tminLen := len(strs[0])
+\tfor _, s := range strs {
+\t\tif len(s) < minLen {
+\t\t\tminLen = len(s)
+\t\t}
+\t}
+
+\t// Vertical scanning: check each character position
+\tfor i := 0; i < minLen; i++ {
+\t\tc := strs[0][i]
+\t\tfor j := 1; j < len(strs); j++ {
+\t\t\tif strs[j][i] != c {
+\t\t\t\treturn strs[0][:i]
+\t\t\t}
+\t\t}
+\t}
+
+\treturn strs[0][:minLen]
 }`,
     testCode: `package main
 
@@ -1195,11 +1442,28 @@ Output: true
 - s and goal consist of lowercase English letters.`,
     code: `package main
 
-// rotateString checks if s can be rotated to become goal.
-// Returns true if goal is a rotation of s.
+// rotateString checks if goal is a rotation of s.
+// Time: O(n) where n = len(s) + len(goal)
+// Space: O(n)
 func rotateString(s string, goal string) bool {
-\t// TODO: Check if goal appears as a substring in s+s
-\t// This elegantly handles all possible rotations
+\tif len(s) != len(goal) {
+\t\treturn false
+\t}
+
+\t// If goal is a rotation of s, it will appear in s+s
+\t// Example: s = "abcd", s+s = "abcdabcd"
+\t// All rotations "cdab", "dabc", "bcda", "abcd" appear as substrings
+\tdoubled := s + s
+\treturn contains2(doubled, goal)
+}
+
+// contains2 checks if needle is a substring of haystack
+func contains2(haystack, needle string) bool {
+\tfor i := 0; i <= len(haystack)-len(needle); i++ {
+\t\tif haystack[i:i+len(needle)] == needle {
+\t\t\treturn true
+\t\t}
+\t}
 \treturn false
 }`,
     testCode: `package main
@@ -1322,12 +1586,40 @@ Output: false
 - s and t consist of any valid ASCII character.`,
     code: `package main
 
-// isIsomorphic checks if strings s and t are isomorphic.
-// Isomorphic: characters in s map one-to-one to characters in t.
-// No two characters in s map to same character in t.
+// isIsomorphic checks if s and t are isomorphic.
+// Time: O(n), Space: O(k) where k = size of character set (usually 256)
 func isIsomorphic(s string, t string) bool {
-\t// TODO: Maintain bidirectional mapping between characters
-\t// Use two maps: s_to_t and t_to_s to ensure one-to-one mapping
+\tif len(s) != len(t) {
+\t\treturn false
+\t}
+
+\t// Map from s to t
+\ts2t := make(map[byte]byte)
+\t// Map from t to s (ensures one-to-one mapping)
+\tt2s := make(map[byte]byte)
+
+\tfor i := 0; i < len(s); i++ {
+\t\tsc, tc := s[i], t[i]
+
+\t\t// Check if sc already has a mapping
+\t\tif val, exists := s2t[sc]; exists {
+\t\t\tif val != tc {
+\t\t\t\treturn false
+\t\t\t}
+\t\t} else {
+\t\t\ts2t[sc] = tc
+\t\t}
+
+\t\t// Check if tc already has a mapping (prevents multiple chars mapping to same target)
+\t\tif val, exists := t2s[tc]; exists {
+\t\t\tif val != sc {
+\t\t\t\treturn false
+\t\t\t}
+\t\t} else {
+\t\t\tt2s[tc] = sc
+\t\t}
+\t}
+
 \treturn true
 }`,
     testCode: `package main
@@ -1465,12 +1757,45 @@ Explanation: a maps to "asd", but "asdasdasdasd" has repeated word "asd".
 - s consists of lowercase English letters and spaces ' '.`,
     code: `package main
 
-// wordPattern checks if string s matches the pattern with bijection.
-// Each pattern letter maps to exactly one word, each word to exactly one letter.
+import "strings"
+
+// wordPattern checks if string s matches pattern with bijection.
+// Time: O(n + m) where n = len(pattern), m = len(s)
+// Space: O(n + k) where k = number of unique words
 func wordPattern(pattern string, s string) bool {
-\t// TODO: Split s into words, check if len matches pattern length
-\t// Create bidirectional mappings between pattern chars and words
-\treturn false
+\twords := strings.Split(s, " ")
+
+\tif len(pattern) != len(words) {
+\t\treturn false
+\t}
+
+\t// Bidirectional mapping
+\np2w := make(map[rune]string)
+\tw2p := make(map[string]rune)
+
+\tfor i, p := range pattern {
+\t\tword := words[i]
+
+\t\t// Check if pattern char already has a mapping
+\t\tif mapped, exists := p2w[p]; exists {
+\t\t\tif mapped != word {
+\t\t\t\treturn false
+\t\t\t}
+\t\t} else {
+\t\t\tp2w[p] = word
+\t\t}
+
+\t\t// Check if word already has a mapping
+\t\tif mapped, exists := w2p[word]; exists {
+\t\t\tif mapped != p {
+\t\t\t\treturn false
+\t\t\t}
+\t\t} else {
+\t\t\tw2p[word] = p
+\t\t}
+\t}
+
+\treturn true
 }`,
     testCode: `package main
 
@@ -1606,12 +1931,33 @@ Output: [[""]]
 - strs[i] consists of lowercase English letters.`,
     code: `package main
 
-// groupAnagrams groups strings that are anagrams of each other.
-// Returns a slice of slices, where each inner slice contains anagrams.
+import (
+\t"sort"
+)
+
+// groupAnagrams groups anagrams using sorted string as key.
+// Time: O(n * k log k) where n = len(strs), k = max length of string
+// Space: O(n * k) for the hash map
 func groupAnagrams(strs []string) [][]string {
-\t// TODO: Use a hash map with sorted string as key
-\t// Or use character frequency as key (encode as string)
-\treturn [][]string{}
+\tanagramMap := make(map[string][]string)
+
+\tfor _, str := range strs {
+\t\t// Sort characters to get canonical form
+\t\trunes := []rune(str)
+\t\tsort.Slice(runes, func(i, j int) bool {
+\t\t\treturn runes[i] < runes[j]
+\t\t})
+\t\tkey := string(runes)
+
+\t\tanagramMap[key] = append(anagramMap[key], str)
+\t}
+
+\tresult := [][]string{}
+\tfor _, group := range anagramMap {
+\t\tresult = append(result, group)
+\t}
+
+\treturn result
 }`,
     testCode: `package main
 
@@ -1764,12 +2110,26 @@ Explanation: No permutation of "abc" can form a palindrome.
 - s consists of lowercase English letters.`,
     code: `package main
 
-// canPermutePalindrome checks if a permutation of s can form a palindrome.
-// For palindrome permutation: at most one character has odd frequency.
+// canPermutePalindrome checks if s can be rearranged into a palindrome.
+// Time: O(n), Space: O(1) (26 lowercase letters max)
 func canPermutePalindrome(s string) bool {
-\t// TODO: Count character frequencies
-\t// Check if at most one character has odd count
-\treturn false
+\tcharCount := [26]int{}
+
+\t// Count frequencies
+\tfor _, c := range s {
+\t\tcharCount[c-'a']++
+\t}
+
+\t// Count characters with odd frequency
+\toddCount := 0
+\tfor _, count := range charCount {
+\t\tif count%2 == 1 {
+\t\t\toddCount++
+\t\t}
+\t}
+
+\t// At most one character can have odd frequency
+\treturn oddCount <= 1
 }`,
     testCode: `package main
 
@@ -1878,11 +2238,33 @@ Output: false
 - s and t consist of lowercase English letters.`,
     code: `package main
 
-// isAnagram checks if t is an anagram of s.
-// Returns true if t contains exactly the same characters as s with same frequencies.
+// isAnagram checks if t is an anagram of s using frequency counting.
+// Time: O(n), Space: O(1) (26 lowercase letters max)
 func isAnagram(s string, t string) bool {
-\t// TODO: Compare character frequencies or sorted strings
-\treturn false
+\tif len(s) != len(t) {
+\t\treturn false
+\t}
+
+\tcharCount := [26]int{}
+
+\t// Count characters in s
+\tfor _, c := range s {
+\t\tcharCount[c-'a']++
+\t}
+
+\t// Decrement for characters in t
+\tfor _, c := range t {
+\t\tcharCount[c-'a']--
+\t}
+
+\t// All counts should be zero
+\tfor _, count := range charCount {
+\t\tif count != 0 {
+\t\t\treturn false
+\t\t}
+\t}
+
+\treturn true
 }`,
     testCode: `package main
 
@@ -2002,13 +2384,74 @@ Output: "abcabccdcdcdef"
 - It is guaranteed for each pair of square brackets, there is a corresponding number k.`,
     code: `package main
 
-// decodeString decodes an encoded string with pattern k[encoded_string].
-// Returns the fully decoded string.
+// decodeString decodes nested encoded strings using stack-based approach.
+// Time: O(max_k * n) where max_k is largest multiplier, n is decoded length
+// Space: O(sum of all decoded string lengths)
 func decodeString(s string) string {
-\t// TODO: Use stack-based approach to handle nested brackets
-\t// When encountering '[', push current string and number
-\t// When encountering ']', pop and repeat accordingly
-\treturn ""
+\ttype stackItem struct {
+\t\tisNum bool
+\t\tval   interface{}
+\t}
+
+\tstack := []stackItem{}
+\ti := 0
+
+\tfor i < len(s) {
+\t\tc := s[i]
+
+\t\tif c >= '0' && c <= '9' {
+\t\t\t// Parse the number
+\t\t\tnum := 0
+\t\t\tfor i < len(s) && s[i] >= '0' && s[i] <= '9' {
+\t\t\t\tnum = num*10 + int(s[i]-'0')
+\t\t\t\ti++
+\t\t\t}
+\t\t\tstack = append(stack, stackItem{true, num})
+\t\t\tcontinue
+\t\t} else if c == '[' {
+\t\t\ti++
+\t\t} else if c == ']' {
+\t\t\ti++
+\t\t\t// Pop and build string
+\t\t\tvar str string
+\t\t\tfor len(stack) > 0 && !stack[len(stack)-1].isNum {
+\t\t\t\tstr = stack[len(stack)-1].val.(string) + str
+\t\t\t\tstack = stack[:len(stack)-1]
+\t\t\t}
+
+\t\t\t// Pop the number
+\t\t\tvar num int
+\t\t\tif len(stack) > 0 && stack[len(stack)-1].isNum {
+\t\t\t\tnum = stack[len(stack)-1].val.(int)
+\t\t\t\tstack = stack[:len(stack)-1]
+\t\t\t}
+
+\t\t\t// Repeat and push back
+\t\t\tresult := ""
+\t\t\tfor j := 0; j < num; j++ {
+\t\t\t\tresult += str
+\t\t\t}
+\t\t\tstack = append(stack, stackItem{false, result})
+\t\t} else {
+\t\t\t// Regular character
+\t\t\tvar str string
+\t\t\tfor i < len(s) && s[i] != '[' && s[i] != ']' && (s[i] < '0' || s[i] > '9') {
+\t\t\t\tstr += string(s[i])
+\t\t\t\ti++
+\t\t\t}
+\t\t\tstack = append(stack, stackItem{false, str})
+\t\t}
+\t}
+
+\t// Combine all strings in stack
+\tresult := ""
+\tfor _, item := range stack {
+\t\tif !item.isNum {
+\t\t\tresult += item.val.(string)
+\t\t}
+\t}
+
+\treturn result
 }`,
     testCode: `package main
 

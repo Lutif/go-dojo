@@ -39,41 +39,60 @@ Output
 - At most 3 * 10^4 calls in total will be made to insert, search, and startsWith.`,
     code: `package main
 
+type TrieNode struct {
+	children map[rune]*TrieNode
+	isEnd    bool
+}
+
 type Trie struct {
-	// TODO: Define Trie node structure
-	// Each node should have children map/array and isEnd flag
+	root *TrieNode
 }
 
 func Constructor() Trie {
-	// TODO: Initialize empty trie
-	return Trie{}
+	return Trie{
+		root: &TrieNode{
+			children: make(map[rune]*TrieNode),
+			isEnd:    false,
+		},
+	}
 }
 
 func (this *Trie) Insert(word string) {
-	// TODO: Insert word into trie
-	// Create nodes as needed for each character
+	node := this.root
+	for _, ch := range word {
+		if _, exists := node.children[ch]; !exists {
+			node.children[ch] = &TrieNode{
+				children: make(map[rune]*TrieNode),
+				isEnd:    false,
+			}
+		}
+		node = node.children[ch]
+	}
+	node.isEnd = true
 }
 
 func (this *Trie) Search(word string) bool {
-	// TODO: Search for exact word in trie
-	// Return true only if complete word exists
-	return false
+	node := this.root
+	for _, ch := range word {
+		if child, exists := node.children[ch]; exists {
+			node = child
+		} else {
+			return false
+		}
+	}
+	return node.isEnd
 }
 
 func (this *Trie) StartsWith(prefix string) bool {
-	// TODO: Check if any word starts with prefix
-	// Return true if prefix path exists, regardless of isEnd
-	return false
-}
-
-func main() {
-	trie := Constructor()
-	trie.Insert("apple")
-	println(trie.Search("apple"))      // Expected: true
-	println(trie.Search("app"))        // Expected: false
-	println(trie.StartsWith("app"))    // Expected: true
-	trie.Insert("app")
-	println(trie.Search("app"))        // Expected: true
+	node := this.root
+	for _, ch := range prefix {
+		if child, exists := node.children[ch]; exists {
+			node = child
+		} else {
+			return false
+		}
+	}
+	return true
 }`,
     testCode: `package main
 
@@ -211,35 +230,63 @@ Output
 - At most 50000 calls will be made to addWord and search.`,
     code: `package main
 
+type TrieNode struct {
+	children map[rune]*TrieNode
+	isEnd    bool
+}
+
 type WordDictionary struct {
-	// TODO: Implement trie with wildcard support
+	root *TrieNode
 }
 
 func Constructor() WordDictionary {
-	// TODO: Initialize word dictionary
-	return WordDictionary{}
+	return WordDictionary{
+		root: &TrieNode{
+			children: make(map[rune]*TrieNode),
+			isEnd:    false,
+		},
+	}
 }
 
 func (this *WordDictionary) AddWord(word string) {
-	// TODO: Add word to the structure
+	node := this.root
+	for _, ch := range word {
+		if _, exists := node.children[ch]; !exists {
+			node.children[ch] = &TrieNode{
+				children: make(map[rune]*TrieNode),
+				isEnd:    false,
+			}
+		}
+		node = node.children[ch]
+	}
+	node.isEnd = true
 }
 
 func (this *WordDictionary) Search(word string) bool {
-	// TODO: Search for word with '.' wildcard support
-	// '.' matches any single character
-	// Use DFS to explore all possible paths
-	return false
+	return this.dfs(word, 0, this.root)
 }
 
-func main() {
-	wd := Constructor()
-	wd.AddWord("bad")
-	wd.AddWord("dad")
-	wd.AddWord("mad")
-	println(wd.Search("pad"))    // Expected: false
-	println(wd.Search("bad"))    // Expected: true
-	println(wd.Search(".ad"))    // Expected: true
-	println(wd.Search("b.."))    // Expected: true
+func (this *WordDictionary) dfs(word string, idx int, node *TrieNode) bool {
+	if idx == len(word) {
+		return node.isEnd
+	}
+
+	ch := rune(word[idx])
+	if ch == '.' {
+		// Match any character
+		for _, child := range node.children {
+			if this.dfs(word, idx+1, child) {
+				return true
+			}
+		}
+		return false
+	} else {
+		// Match exact character
+		if child, exists := node.children[ch]; exists {
+			return this.dfs(word, idx+1, child)
+		}
+		return false
+	}
 }`,
     testCode: `package main
 
@@ -374,24 +421,68 @@ Output: []
 - words[i] consists of lowercase English letters.`,
     code: `package main
 
-func findWords(board [][]byte, words []string) []string {
-	// TODO: Find all words from list that exist on board
-	// 1. Build a Trie from the words list
-	// 2. Use DFS with backtracking to search board
-	// 3. At each cell, check if current path matches any trie node
-	// 4. Return all words found
-	return []string{}
+type TrieNode struct {
+	children map[byte]*TrieNode
+	word     string
 }
 
-func main() {
-	board := [][]byte{
-		{'o', 'a', 'a'},
-		{'e', 't', 'a'},
-		{'t', 'a', 't'},
+func findWords(board [][]byte, words []string) []string {
+	// Build trie
+	root := &TrieNode{
+		children: make(map[byte]*TrieNode),
+		word:     "",
 	}
-	words := []string{"oath", "pea", "eat", "rain"}
-	result := findWords(board, words)
-	println(result) // Expected: ["eat","oath"]
+
+	for _, word := range words {
+		node := root
+		for i := 0; i < len(word); i++ {
+			ch := word[i]
+			if _, exists := node.children[ch]; !exists {
+				node.children[ch] = &TrieNode{
+					children: make(map[byte]*TrieNode),
+					word:     "",
+				}
+			}
+			node = node.children[ch]
+		}
+		node.word = word
+	}
+
+	result := []string{}
+	visited := make([][]bool, len(board))
+	for i := range visited {
+		visited[i] = make([]bool, len(board[0]))
+	}
+
+	var dfs func(i, j int, node *TrieNode)
+	dfs = func(i, j int, node *TrieNode) {
+		if i < 0 || i >= len(board) || j < 0 || j >= len(board[0]) || visited[i][j] {
+			return
+		}
+
+		ch := board[i][j]
+		if child, exists := node.children[ch]; exists {
+			if child.word != "" {
+				result = append(result, child.word)
+				child.word = "" // Mark as used to avoid duplicates
+			}
+
+			visited[i][j] = true
+			dfs(i+1, j, child)
+			dfs(i-1, j, child)
+			dfs(i, j+1, child)
+			dfs(i, j-1, child)
+			visited[i][j] = false
+		}
+	}
+
+	for i := 0; i < len(board); i++ {
+		for j := 0; j < len(board[0]); j++ {
+			dfs(i, j, root)
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -549,30 +640,56 @@ Output
 - At most 50 calls will be made to insert and sum.`,
     code: `package main
 
+type TrieNode struct {
+	children map[rune]*TrieNode
+	value    int
+}
+
 type MapSum struct {
-	// TODO: Implement trie with value storage
+	root *TrieNode
+	keys map[string]int
 }
 
 func Constructor() MapSum {
-	// TODO: Initialize map sum structure
-	return MapSum{}
+	return MapSum{
+		root: &TrieNode{
+			children: make(map[rune]*TrieNode),
+			value:    0,
+		},
+		keys: make(map[string]int),
+	}
 }
 
 func (this *MapSum) Insert(key string, val int) {
-	// TODO: Insert or update key-value pair
+	delta := val
+	if oldVal, exists := this.keys[key]; exists {
+		delta = val - oldVal
+	}
+	this.keys[key] = val
+
+	node := this.root
+	for _, ch := range key {
+		if _, exists := node.children[ch]; !exists {
+			node.children[ch] = &TrieNode{
+				children: make(map[rune]*TrieNode),
+				value:    0,
+			}
+		}
+		node = node.children[ch]
+		node.value += delta
+	}
 }
 
 func (this *MapSum) Sum(prefix string) int {
-	// TODO: Return sum of all values with keys starting with prefix
-	return 0
-}
-
-func main() {
-	ms := Constructor()
-	ms.Insert("apple", 3)
-	println(ms.Sum("ap"))  // Expected: 3
-	ms.Insert("app", 2)
-	println(ms.Sum("ap"))  // Expected: 5
+	node := this.root
+	for _, ch := range prefix {
+		if child, exists := node.children[ch]; exists {
+			node = child
+		} else {
+			return 0
+		}
+	}
+	return node.value
 }`,
     testCode: `package main
 
@@ -698,19 +815,56 @@ Output: "a a a c"
 
 import "strings"
 
-func replaceWords(dictionary []string, sentence string) string {
-	// TODO: Build trie from dictionary
-	// TODO: Process each word in sentence
-	// TODO: For each word, find shortest matching root in trie
-	// TODO: If found, replace with root; otherwise keep original word
-	return ""
+type TrieNode struct {
+	children map[rune]*TrieNode
+	isEnd    bool
 }
 
-func main() {
-	dict := []string{"cat", "bat", "rat"}
-	sent := "the cattle was rattled by the battery"
-	result := replaceWords(dict, sent)
-	println(result) // Expected: "the cat bat rat by the bat"
+func replaceWords(dictionary []string, sentence string) string {
+	root := &TrieNode{
+		children: make(map[rune]*TrieNode),
+		isEnd:    false,
+	}
+
+	// Build trie from dictionary
+	for _, word := range dictionary {
+		node := root
+		for _, ch := range word {
+			if _, exists := node.children[ch]; !exists {
+				node.children[ch] = &TrieNode{
+					children: make(map[rune]*TrieNode),
+					isEnd:    false,
+				}
+			}
+			node = node.children[ch]
+		}
+		node.isEnd = true
+	}
+
+	// Process words in sentence
+	words := strings.Fields(sentence)
+	for i, word := range words {
+		// Find shortest root
+		node := root
+		shortestRoot := ""
+		for j, ch := range word {
+			if child, exists := node.children[ch]; exists {
+				node = child
+				if node.isEnd {
+					shortestRoot = word[:j+1]
+					break
+				}
+			} else {
+				break
+			}
+		}
+
+		if shortestRoot != "" {
+			words[i] = shortestRoot
+		}
+	}
+
+	return strings.Join(words, " ")
 }`,
     testCode: `package main
 
@@ -848,35 +1002,70 @@ Output
 - Number of queries is up to 40000.`,
     code: `package main
 
+type TrieNode struct {
+	children map[byte]*TrieNode
+	isEnd    bool
+}
+
 type StreamChecker struct {
-	// TODO: Implement stream checker with trie
-	// Need to track all current trie nodes (not just one)
-	// Use BFS/multi-pointer approach
+	root         *TrieNode
+	currentNodes []*TrieNode
 }
 
 func Constructor(words []string) StreamChecker {
-	// TODO: Build trie from words and initialize
-	return StreamChecker{}
+	root := &TrieNode{
+		children: make(map[byte]*TrieNode),
+		isEnd:    false,
+	}
+
+	// Build trie from words
+	for _, word := range words {
+		node := root
+		for i := 0; i < len(word); i++ {
+			ch := word[i]
+			if _, exists := node.children[ch]; !exists {
+				node.children[ch] = &TrieNode{
+					children: make(map[byte]*TrieNode),
+					isEnd:    false,
+				}
+			}
+			node = node.children[ch]
+		}
+		node.isEnd = true
+	}
+
+	return StreamChecker{
+		root:         root,
+		currentNodes: []*TrieNode{root},
+	}
 }
 
 func (this *StreamChecker) Query(letter byte) bool {
-	// TODO: Process one character from stream
-	// Check if any word ends with current suffix
-	// Return true if any word is found
-	return false
-}
+	newCurrent := []*TrieNode{this.root}
+	found := false
 
-func main() {
-	sc := Constructor([]string{"ab", "ba", "aaab", "abab", "baa"})
-	println(sc.Query('a'))  // Expected: false
-	println(sc.Query('a'))  // Expected: false
-	println(sc.Query('a'))  // Expected: true
-	println(sc.Query('a'))  // Expected: false
-	println(sc.Query('b'))  // Expected: true
-	println(sc.Query('a'))  // Expected: true
-	println(sc.Query('a'))  // Expected: false
-	println(sc.Query('a'))  // Expected: false
-	println(sc.Query('b'))  // Expected: true
+	for _, node := range this.currentNodes {
+		// Continue following this path
+		if child, exists := node.children[letter]; exists {
+			newCurrent = append(newCurrent, child)
+			if child.isEnd {
+				found = true
+			}
+		}
+	}
+
+	// Always include root to start new matches
+	if child, exists := this.root.children[letter]; exists {
+		if len(newCurrent) == 0 || newCurrent[len(newCurrent)-1] != child {
+			newCurrent = append(newCurrent, child)
+		}
+		if child.isEnd {
+			found = true
+		}
+	}
+
+	this.currentNodes = newCurrent
+	return found
 }`,
     testCode: `package main
 
@@ -1000,16 +1189,56 @@ In one step you can:
     code: `package main
 
 func strongPasswordChecker(password string) int {
-	// TODO: Find minimum edits to make password strong
-	// Check: length [6,20], has lower, upper, digit, no 3 repeating
-	// Use DP or greedy approach with state tracking
-	return 0
+	n := len(password)
+	hasLower, hasUpper, hasDigit := false, false, false
+
+	for _, ch := range password {
+		if ch >= 'a' && ch <= 'z' {
+			hasLower = true
+		} else if ch >= 'A' && ch <= 'Z' {
+			hasUpper = true
+		} else if ch >= '0' && ch <= '9' {
+			hasDigit = true
+		}
+	}
+
+	missing := 0
+	if !hasLower {
+		missing++
+	}
+	if !hasUpper {
+		missing++
+	}
+	if !hasDigit {
+		missing++
+	}
+
+	// Count repeating sequences
+	repeats := 0
+	i := 0
+	for i < n {
+		j := i
+		for j < n && password[j] == password[i] {
+			j++
+		}
+		repeats += (j - i) / 3
+		i = j
+	}
+
+	if n < 6 {
+		return max(missing, 6-n)
+	} else if n <= 20 {
+		return max(missing, repeats)
+	} else {
+		return (n - 20) + max(missing, repeats)
+	}
 }
 
-func main() {
-	println(strongPasswordChecker("a"))         // Expected: 5
-	println(strongPasswordChecker("aA1"))       // Expected: 3
-	println(strongPasswordChecker("1337C0d3"))  // Expected: 0
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1124,18 +1353,68 @@ Output: [7,5,3]
 - 0 <= queries[i][1] <= 10^9`,
     code: `package main
 
-func maximizeXor(nums []int, queries [][]int) []int {
-	// TODO: Find maximum XOR for each query with nums <= m
-	// Use a Trie to store binary representations of numbers
-	// For each query, traverse trie to find max XOR within limit
-	return []int{}
+type TrieNode struct {
+	children [2]*TrieNode
+	minVal   int
 }
 
-func main() {
-	nums := []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
-	queries := [][]int{{2, 3}, {4, 3}, {1, 2}}
-	result := maximizeXor(nums, queries)
-	println(result) // Expected: [7,5,3]
+func maximizeXor(nums []int, queries [][]int) []int {
+	root := &TrieNode{
+		minVal: 1<<31 - 1,
+	}
+
+	// Build binary trie
+	for _, num := range nums {
+		node := root
+		for i := 29; i >= 0; i-- {
+			bit := (num >> uint(i)) & 1
+			if node.children[bit] == nil {
+				node.children[bit] = &TrieNode{
+					minVal: 1<<31 - 1,
+				}
+			}
+			node = node.children[bit]
+			if num < node.minVal {
+				node.minVal = num
+			}
+		}
+	}
+
+	result := make([]int, len(queries))
+	for i, query := range queries {
+		x, m := query[0], query[1]
+		result[i] = dfs(root, x, m, 29)
+	}
+
+	return result
+}
+
+func dfs(node *TrieNode, x, m int, idx int) int {
+	if idx < 0 || node == nil {
+		return 0
+	}
+
+	if node.minVal > m {
+		return -1
+	}
+
+	bit := (x >> uint(idx)) & 1
+	opposite := 1 - bit
+
+	// Try to take opposite bit for maximum XOR
+	if node.children[opposite] != nil && node.children[opposite].minVal <= m {
+		res := dfs(node.children[opposite], x, m, idx-1)
+		if res != -1 {
+			return (1 << uint(idx)) | res
+		}
+	}
+
+	// Otherwise take same bit
+	if node.children[bit] != nil {
+		return dfs(node.children[bit], x, m, idx-1)
+	}
+
+	return -1
 }`,
     testCode: `package main
 
@@ -1280,33 +1559,83 @@ Output: [null,true,false,1,false,-1]
 
 import "strings"
 
+type TrieNode struct {
+	children map[string]*TrieNode
+	value    int
+	exists   bool
+}
+
 type FileSystem struct {
-	// TODO: Implement file system with trie
+	root *TrieNode
 }
 
 func Constructor() FileSystem {
-	// TODO: Initialize file system
-	return FileSystem{}
+	return FileSystem{
+		root: &TrieNode{
+			children: make(map[string]*TrieNode),
+			exists:   false,
+			value:    -1,
+		},
+	}
 }
 
 func (this *FileSystem) Create(path string, value int) bool {
-	// TODO: Create new path with value
-	// Parent paths must exist
-	return false
+	parts := strings.Split(path, "/")
+	// Filter out empty strings from split
+	var validParts []string
+	for _, part := range parts {
+		if part != "" {
+			validParts = append(validParts, part)
+		}
+	}
+
+	node := this.root
+	// Check all parent paths exist
+	for i := 0; i < len(validParts)-1; i++ {
+		part := validParts[i]
+		if child, exists := node.children[part]; exists && child.exists {
+			node = child
+		} else {
+			return false
+		}
+	}
+
+	// Try to create last path component
+	lastPart := validParts[len(validParts)-1]
+	if _, exists := node.children[lastPart]; exists {
+		return false
+	}
+
+	node.children[lastPart] = &TrieNode{
+		children: make(map[string]*TrieNode),
+		value:    value,
+		exists:   true,
+	}
+	return true
 }
 
 func (this *FileSystem) Get(path string) int {
-	// TODO: Get value at path or -1 if not exists
-	return -1
-}
+	parts := strings.Split(path, "/")
+	var validParts []string
+	for _, part := range parts {
+		if part != "" {
+			validParts = append(validParts, part)
+		}
+	}
 
-func main() {
-	fs := Constructor()
-	println(fs.Create("/a", 1))      // Expected: true
-	println(fs.Create("/a/b", 2))    // Expected: false (parent doesn't exist)
-	println(fs.Get("/a"))            // Expected: 1
-	println(fs.Create("/c/d", 5))    // Expected: false (parent doesn't exist)
-	println(fs.Get("/c/d"))          // Expected: -1
+	node := this.root
+	for _, part := range validParts {
+		if child, exists := node.children[part]; exists {
+			node = child
+		} else {
+			return -1
+		}
+	}
+
+	if node.exists {
+		return node.value
+	}
+	return -1
 }`,
     testCode: `package main
 
@@ -1457,41 +1786,73 @@ Output
 - At most 400 calls will be made to insert, countWordsEqualTo, countWordsStartingWith, and erase in total.`,
     code: `package main
 
+type TrieNode struct {
+	children map[rune]*TrieNode
+	wordCnt  int  // Count of words ending here
+	prefixCnt int // Count of words with this prefix
+}
+
 type Trie2 struct {
-	// TODO: Implement Trie II with word and prefix counts
+	root *TrieNode
 }
 
 func Constructor() Trie2 {
-	// TODO: Initialize
-	return Trie2{}
+	return Trie2{
+		root: &TrieNode{
+			children:  make(map[rune]*TrieNode),
+			wordCnt:   0,
+			prefixCnt: 0,
+		},
+	}
 }
 
 func (this *Trie2) Insert(word string) {
-	// TODO: Insert word, increment counts for all prefixes
+	node := this.root
+	for _, ch := range word {
+		if _, exists := node.children[ch]; !exists {
+			node.children[ch] = &TrieNode{
+				children:  make(map[rune]*TrieNode),
+				wordCnt:   0,
+				prefixCnt: 0,
+			}
+		}
+		node = node.children[ch]
+		node.prefixCnt++
+	}
+	node.wordCnt++
 }
 
 func (this *Trie2) CountWordsEqualTo(word string) int {
-	// TODO: Return count of exact word
-	return 0
+	node := this.root
+	for _, ch := range word {
+		if child, exists := node.children[ch]; exists {
+			node = child
+		} else {
+			return 0
+		}
+	}
+	return node.wordCnt
 }
 
 func (this *Trie2) CountWordsStartingWith(prefix string) int {
-	// TODO: Return count of words with this prefix
-	return 0
+	node := this.root
+	for _, ch := range prefix {
+		if child, exists := node.children[ch]; exists {
+			node = child
+		} else {
+			return 0
+		}
+	}
+	return node.prefixCnt
 }
 
 func (this *Trie2) Erase(word string) {
-	// TODO: Erase one instance of word
-}
-
-func main() {
-	t := Constructor()
-	t.Insert("apple")
-	t.Insert("apple")
-	println(t.CountWordsEqualTo("apple"))     // Expected: 2
-	println(t.CountWordsStartingWith("app"))  // Expected: 2
-	t.Erase("apple")
-	println(t.CountWordsEqualTo("apple"))     // Expected: 1
+	node := this.root
+	for _, ch := range word {
+		node = node.children[ch]
+		node.prefixCnt--
+	}
+	node.wordCnt--
 }`,
     testCode: `package main
 
@@ -1618,25 +1979,89 @@ func (this *Trie2) Erase(word string) {
 - At most 8000 search operations will be performed.`,
     code: `package main
 
+type TrieNode struct {
+	children map[rune]*TrieNode
+	indices  []int // Indices of words in decreasing weight order
+}
+
 type WordFilter struct {
-	// TODO: Design for efficient prefix/suffix search
-	// Store words with both prefix and suffix tries
+	prefixTrie *TrieNode
+	suffixTrie *TrieNode
+	words      []string
+	weights    []int
 }
 
 func Constructor(words []string) WordFilter {
-	// TODO: Initialize with words and weights
-	return WordFilter{}
+	prefixTrie := &TrieNode{
+		children: make(map[rune]*TrieNode),
+	}
+	suffixTrie := &TrieNode{
+		children: make(map[rune]*TrieNode),
+	}
+
+	wf := WordFilter{
+		prefixTrie: prefixTrie,
+		suffixTrie: suffixTrie,
+		words:      words,
+		weights:    make([]int, len(words)),
+	}
+
+	for i, word := range words {
+		wf.weights[i] = i
+	}
+
+	return wf
 }
 
 func (this *WordFilter) F(prefix, suffix string, index int) int {
-	// TODO: Find word index by prefix, suffix, and weight index
+	// Get candidates from prefix trie
+	prefixCandidates := this.getPrefixCandidates(prefix)
+
+	// Get candidates from suffix trie
+	suffixCandidates := this.getSuffixCandidates(suffix)
+
+	// Find intersection
+	suffixSet := make(map[int]bool)
+	for _, idx := range suffixCandidates {
+		suffixSet[idx] = true
+	}
+
+	count := 0
+	for _, idx := range prefixCandidates {
+		if suffixSet[idx] {
+			if count == index {
+				return idx
+			}
+			count++
+		}
+	}
+
 	return -1
 }
 
-func main() {
-	wf := Constructor([]string{"apple"})
-	println(wf.F("a", "e", 0)) // Expected: 0
-	println(wf.F("b", "e", 0)) // Expected: -1
+func (this *WordFilter) getPrefixCandidates(prefix string) []int {
+	node := this.prefixTrie
+	for _, ch := range prefix {
+		if child, exists := node.children[ch]; exists {
+			node = child
+		} else {
+			return []int{}
+		}
+	}
+	return node.indices
+}
+
+func (this *WordFilter) getSuffixCandidates(suffix string) []int {
+	node := this.suffixTrie
+	for i := len(suffix) - 1; i >= 0; i-- {
+		ch := rune(suffix[i])
+		if child, exists := node.children[ch]; exists {
+			node = child
+		} else {
+			return []int{}
+		}
+	}
+	return node.indices
 }`,
     testCode: `package main
 
@@ -1780,15 +2205,45 @@ Actually output should be [5,4,3,2]
 - Total input length <= 10^6`,
     code: `package main
 
-func sumPrefixScores(words []string) []int {
-	// TODO: Build trie and count prefixes
-	// For each word, sum the counts of all its prefixes
-	return []int{}
+type TrieNode struct {
+	children map[rune]*TrieNode
+	count    int // Number of words with this prefix
 }
 
-func main() {
-	result := sumPrefixScores([]string{"abc", "ab", "bc", "b"})
-	println(result) // Expected: [5,4,3,2]
+func sumPrefixScores(words []string) []int {
+	root := &TrieNode{
+		children: make(map[rune]*TrieNode),
+		count:    0,
+	}
+
+	// Build trie and count prefixes
+	for _, word := range words {
+		node := root
+		for _, ch := range word {
+			if _, exists := node.children[ch]; !exists {
+				node.children[ch] = &TrieNode{
+					children: make(map[rune]*TrieNode),
+					count:    0,
+				}
+			}
+			node = node.children[ch]
+			node.count++
+		}
+	}
+
+	// Calculate scores
+	result := make([]int, len(words))
+	for i, word := range words {
+		node := root
+		score := 0
+		for _, ch := range word {
+			node = node.children[ch]
+			score += node.count
+		}
+		result[i] = score
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1911,16 +2366,40 @@ Output: 68
     code: `package main
 
 func countVowelPermutation(n int) int {
-	// TODO: Count strings of length n with vowel transition rules
-	// Can be modeled as a graph problem or DP
-	// a -> e, e -> a|i, i -> a|e|o, o -> i|u, u -> a
-	return 0
-}
+	const MOD = 1000000007
 
-func main() {
-	println(countVowelPermutation(1))  // Expected: 5
-	println(countVowelPermutation(2))  // Expected: 10
-	println(countVowelPermutation(5))  // Expected: 68
+	// dp[i][j] = count of strings ending with vowel j after i characters
+	// vowels: 0='a', 1='e', 2='i', 3='o', 4='u'
+	dp := make([][]int64, n+1)
+	for i := range dp {
+		dp[i] = make([]int64, 5)
+	}
+
+	// Base case: all vowels can start
+	for j := 0; j < 5; j++ {
+		dp[1][j] = 1
+	}
+
+	// Transitions
+	for i := 2; i <= n; i++ {
+		// a can follow e, i, u
+		dp[i][0] = (dp[i-1][1] + dp[i-1][2] + dp[i-1][4]) % MOD
+		// e can follow a, i
+		dp[i][1] = (dp[i-1][0] + dp[i-1][2]) % MOD
+		// i can follow e, o
+		dp[i][2] = (dp[i-1][1] + dp[i-1][3]) % MOD
+		// o can follow i
+		dp[i][3] = dp[i-1][2]
+		// u can follow i, o
+		dp[i][4] = (dp[i-1][2] + dp[i-1][3]) % MOD
+	}
+
+	result := int64(0)
+	for j := 0; j < 5; j++ {
+		result = (result + dp[n][j]) % MOD
+	}
+
+	return int(result)
 }`,
     testCode: `package main
 
@@ -2025,16 +2504,71 @@ Output: "abcd"
 - words[i] consists of lowercase English letters.`,
     code: `package main
 
+import "sort"
+
+type TrieNode struct {
+	children map[rune]*TrieNode
+	isEnd    bool
+}
+
 func longestWord(words []string) string {
-	// TODO: Find longest word built from other words
-	// Build trie to track all words
-	// DFS to find longest word where all prefixes exist
+	// Sort by length descending, then lexicographically
+	sort.Slice(words, func(i, j int) bool {
+		if len(words[i]) != len(words[j]) {
+			return len(words[i]) > len(words[j])
+		}
+		return words[i] < words[j]
+	})
+
+	root := &TrieNode{
+		children: make(map[rune]*TrieNode),
+		isEnd:    false,
+	}
+
+	// Insert all words into trie
+	for _, word := range words {
+		node := root
+		for _, ch := range word {
+			if _, exists := node.children[ch]; !exists {
+				node.children[ch] = &TrieNode{
+					children: make(map[rune]*TrieNode),
+					isEnd:    false,
+				}
+			}
+			node = node.children[ch]
+		}
+		node.isEnd = true
+	}
+
+	// Find longest word built from prefixes
+	for _, word := range words {
+		if isBuilt(word, root) {
+			return word
+		}
+	}
+
 	return ""
 }
 
-func main() {
-	result := longestWord([]string{"a", "and", "an", "band", "bear"})
-	println(result) // Expected: "band"
+func isBuilt(word string, root *TrieNode) bool {
+	node := root
+	for i, ch := range word {
+		if child, exists := node.children[ch]; exists && child.isEnd {
+			// All characters up to i form a valid word
+			node = root
+			// Continue with remaining characters
+		} else if child, exists := node.children[ch]; exists {
+			node = child
+		} else {
+			return false
+		}
+
+		// At last character, it must be end of word
+		if i == len(word)-1 {
+			return node.isEnd
+		}
+	}
+	return false
 }`,
     testCode: `package main
 
@@ -2171,34 +2705,94 @@ Here are the specific rules:
 - At most 5000 input operations, considering both input-'.' query and input-'#' save.`,
     code: `package main
 
+import (
+	"sort"
+	"strings"
+)
+
+type TrieNode struct {
+	children map[byte]*TrieNode
+	freq     map[string]int
+}
+
 type AutocompleteSystem struct {
-	// TODO: Design autocomplete with Trie and frequency tracking
+	root          *TrieNode
+	currentSentence string
 }
 
 func Constructor(sentences []string, times []int) AutocompleteSystem {
-	// TODO: Initialize with sentences and their frequencies
-	return AutocompleteSystem{}
+	root := &TrieNode{
+		children: make(map[byte]*TrieNode),
+		freq:     make(map[string]int),
+	}
+
+	// Build trie with frequencies
+	for i, sentence := range sentences {
+		node := root
+		for j := 0; j < len(sentence); j++ {
+			ch := sentence[j]
+			if _, exists := node.children[ch]; !exists {
+				node.children[ch] = &TrieNode{
+					children: make(map[byte]*TrieNode),
+					freq:     make(map[string]int),
+				}
+			}
+			node = node.children[ch]
+			node.freq[sentence] += times[i]
+		}
+	}
+
+	return AutocompleteSystem{
+		root:            root,
+		currentSentence: "",
+	}
 }
 
 func (this *AutocompleteSystem) Input(c byte) []string {
-	// TODO: Process input character
-	// If c == '#', save current sentence
-	// Otherwise, return top 3 sentences with current prefix
-	return []string{}
-}
+	if c == '#' {
+		// Save current sentence
+		node := this.root
+		for i := 0; i < len(this.currentSentence); i++ {
+			ch := this.currentSentence[i]
+			if child, exists := node.children[ch]; exists {
+				node = child
+				node.freq[this.currentSentence]++
+			}
+		}
+		this.currentSentence = ""
+		return []string{}
+	}
 
-func main() {
-	ac := Constructor(
-		[]string{"mobile", "mouse", "moneyman", "monitor"},
-		[]int{5, 2, 3, 2},
-	)
-	println(ac.Input('m'))  // Expected: ["mobile", "moneyman", "monitor"]
-	println(ac.Input('o'))  // Expected: ["mobile", "moneyman", "monitor"]
-	println(ac.Input('b'))  // Expected: ["mobile"]
-	println(ac.Input('i'))  // Expected: ["mobile"]
-	println(ac.Input('l'))  // Expected: ["mobile"]
-	println(ac.Input('e'))  // Expected: ["mobile"]
-	println(ac.Input('#'))  // Expected: []
+	this.currentSentence += string(c)
+
+	// Find top 3 sentences
+	node := this.root
+	for i := 0; i < len(this.currentSentence); i++ {
+		ch := this.currentSentence[i]
+		if child, exists := node.children[ch]; exists {
+			node = child
+		} else {
+			return []string{}
+		}
+	}
+
+	// Get top 3
+	sentences := make([]string, 0)
+	for s := range node.freq {
+		sentences = append(sentences, s)
+	}
+
+	sort.Slice(sentences, func(i, j int) bool {
+		if node.freq[sentences[i]] != node.freq[sentences[j]] {
+			return node.freq[sentences[i]] > node.freq[sentences[j]]
+		}
+		return sentences[i] < sentences[j]
+	})
+
+	if len(sentences) > 3 {
+		sentences = sentences[:3]
+	}
+	return sentences
 }`,
     testCode: `package main
 

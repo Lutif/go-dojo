@@ -52,19 +52,29 @@ Explanation: 97 is prime
 - The result should always be sorted in ascending order`,
     code: `package main
 
-import "fmt"
-
 func primeFactorization(n int) []int {
-	// TODO: Find all prime factors of n
-	// Divide out each prime starting from 2
-	// Continue until n becomes 1
-	return []int{}
-}
+	var factors []int
 
-func main() {
-	fmt.Println(primeFactorization(12))   // [2, 2, 3]
-	fmt.Println(primeFactorization(28))   // [2, 2, 7]
-	fmt.Println(primeFactorization(97))   // [97]
+	// Check for factor 2
+	for n%2 == 0 {
+		factors = append(factors, 2)
+		n /= 2
+	}
+
+	// Check for odd factors from 3 onwards
+	for i := 3; i*i <= n; i += 2 {
+		for n%i == 0 {
+			factors = append(factors, i)
+			n /= i
+		}
+	}
+
+	// If n is still greater than 1, it's a prime factor
+	if n > 1 {
+		factors = append(factors, n)
+	}
+
+	return factors
 }`,
     testCode: `package main
 
@@ -163,22 +173,24 @@ Output: {GCD: 7, LCM: 42}
 - Use Euclidean algorithm for efficiency`,
     code: `package main
 
-import "fmt"
-
 type GCDLCMResult struct {
 	GCD int
 	LCM int
 }
 
 func gcdAndLcm(a, b int) GCDLCMResult {
-	// TODO: Compute GCD using Euclidean algorithm
-	// Then use formula: LCM(a, b) = (a * b) / GCD(a, b)
-	return GCDLCMResult{}
-}
+	// Compute GCD using Euclidean algorithm
+	gcd := func(x, y int) int {
+		for y != 0 {
+			x, y = y, x%y
+		}
+		return x
+	}
 
-func main() {
-	result := gcdAndLcm(12, 18)
-	fmt.Printf("GCD: %d, LCM: %d\\n", result.GCD, result.LCM)
+	g := gcd(a, b)
+	l := (a * b) / g
+
+	return GCDLCMResult{GCD: g, LCM: l}
 }`,
     testCode: `package main
 
@@ -267,8 +279,6 @@ Explanation: 35(1) + 15(-2) = 35 - 30 = 5
 - The coefficients x and y may be negative`,
     code: `package main
 
-import "fmt"
-
 type ExtendedGCDResult struct {
 	GCD int
 	X   int
@@ -276,17 +286,19 @@ type ExtendedGCDResult struct {
 }
 
 func extendedGcd(a, b int) ExtendedGCDResult {
-	// TODO: Implement extended Euclidean algorithm
-	// Maintain coefficients x and y while computing GCD
-	// Base case: when b = 0, gcd = a, x = 1, y = 0
-	// Recursive step: work backwards from gcd computation
-	return ExtendedGCDResult{}
-}
+	if b == 0 {
+		return ExtendedGCDResult{GCD: a, X: 1, Y: 0}
+	}
 
-func main() {
-	result := extendedGcd(10, 6)
-	fmt.Printf("GCD: %d, X: %d, Y: %d\\n", result.GCD, result.X, result.Y)
-	fmt.Printf("Verify: %d*%d + %d*%d = %d\\n", 10, result.X, 6, result.Y, 10*result.X+6*result.Y)
+	result := extendedGcd(b, a%b)
+
+	// Work backwards: if b*x1 + (a%b)*y1 = gcd
+	// Then: b*x1 + (a - (a/b)*b)*y1 = gcd
+	// Which gives: a*y1 + b*(x1 - (a/b)*y1) = gcd
+	x := result.Y
+	y := result.X - (a/b)*result.Y
+
+	return ExtendedGCDResult{GCD: result.GCD, X: x, Y: y}
 }`,
     testCode: `package main
 
@@ -389,19 +401,40 @@ Explanation: gcd(6, 9) = 3 ≠ 1, so no inverse exists
 - Return the smallest positive inverse if it exists`,
     code: `package main
 
-import "fmt"
-
 func modularInverse(a, m int) int {
-	// TODO: Use extended GCD to find modular inverse
-	// If gcd(a, m) != 1, return -1
-	// Otherwise, find x such that a*x ≡ 1 (mod m)
-	return -1
+	// Use extended GCD
+	result := extendedGcd(a, m)
+
+	// Modular inverse exists iff gcd(a, m) = 1
+	if result.GCD != 1 {
+		return -1
+	}
+
+	// Make sure x is positive
+	x := result.X % m
+	if x < 0 {
+		x += m
+	}
+
+	return x
 }
 
-func main() {
-	fmt.Println(modularInverse(3, 11))   // 4
-	fmt.Println(modularInverse(2, 5))    // 3
-	fmt.Println(modularInverse(6, 9))    // -1
+func extendedGcd(a, b int) ExtendedGCDResult {
+	if b == 0 {
+		return ExtendedGCDResult{GCD: a, X: 1, Y: 0}
+	}
+
+	result := extendedGcd(b, a%b)
+	x := result.Y
+	y := result.X - (a/b)*result.Y
+
+	return ExtendedGCDResult{GCD: result.GCD, X: x, Y: y}
+}
+
+type ExtendedGCDResult struct {
+	GCD int
+	X   int
+	Y   int
 }`,
     testCode: `package main
 
@@ -516,20 +549,30 @@ Explanation: 13 is prime, so all numbers 1-12 are coprime with it. φ(13) = 12
 - 1 <= n <= 10^6`,
     code: `package main
 
-import "fmt"
-
 func eulerTotient(n int) int {
-	// TODO: Compute Euler's totient function
-	// Find all prime factors of n
-	// Apply formula: φ(n) = n × ∏(1 - 1/p)
-	// Or equivalently: φ(n) = n × ∏((p - 1) / p)
-	return 0
-}
+	result := n
+	p := 2
 
-func main() {
-	fmt.Println(eulerTotient(6))    // 2
-	fmt.Println(eulerTotient(12))   // 4
-	fmt.Println(eulerTotient(13))   // 12
+	// For each prime factor p of n, multiply result by (1 - 1/p)
+	// Which is equivalent to: result = result - result/p
+	for p*p <= n {
+		if n%p == 0 {
+			// Remove all factors of p
+			for n%p == 0 {
+				n /= p
+			}
+			// Update result: φ(n) *= (p - 1) / p
+			result -= result / p
+		}
+		p++
+	}
+
+	// If n > 1, then it's a prime factor
+	if n > 1 {
+		result -= result / n
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -628,19 +671,22 @@ Explanation: 3^5 = 243, 243 % 7 = 5
 - Use binary exponentiation (fast exponentiation) for O(log exponent) time`,
     code: `package main
 
-import "fmt"
-
 func modularExponentiation(base, exponent, modulus int) int {
-	// TODO: Compute (base^exponent) % modulus efficiently
-	// Use binary exponentiation to avoid overflow
-	// Process exponent bit by bit from right to left
-	return 0
-}
+	result := 1
+	base %= modulus
 
-func main() {
-	fmt.Println(modularExponentiation(2, 10, 1000))              // 24
-	fmt.Println(modularExponentiation(3, 5, 7))                  // 5
-	fmt.Println(modularExponentiation(2147483647, 2147483647, 2147483647)) // 0
+	for exponent > 0 {
+		// If exponent is odd, multiply result by base
+		if exponent%2 == 1 {
+			result = (result * base) % modulus
+		}
+
+		// Square the base and halve the exponent
+		base = (base * base) % modulus
+		exponent /= 2
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -732,19 +778,21 @@ Output: 2
 - Time complexity should be O(sqrt(n))`,
     code: `package main
 
-import "fmt"
-
 func smallestPrimeDivisor(n int) int {
-	// TODO: Find the smallest prime divisor
-	// Check if n is divisible by 2
-	// Then check odd numbers from 3 up to sqrt(n)
-	return 0
-}
+	// Check if 2 divides n
+	if n%2 == 0 {
+		return 2
+	}
 
-func main() {
-	fmt.Println(smallestPrimeDivisor(15))   // 3
-	fmt.Println(smallestPrimeDivisor(97))   // 97
-	fmt.Println(smallestPrimeDivisor(2))    // 2
+	// Check odd numbers from 3 up to sqrt(n)
+	for i := 3; i*i <= n; i += 2 {
+		if n%i == 0 {
+			return i
+		}
+	}
+
+	// If no divisor found, n itself is prime
+	return n
 }`,
     testCode: `package main
 
@@ -839,19 +887,35 @@ Output: []
 - Space complexity: O(n)`,
     code: `package main
 
-import "fmt"
-
 func sieveOfEratosthenes(n int) []int {
-	// TODO: Create a boolean array and mark all non-primes
-	// Start with 2, mark all multiples of 2 as non-prime
-	// Repeat for next unmarked number up to sqrt(n)
-	return []int{}
-}
+	if n < 2 {
+		return []int{}
+	}
 
-func main() {
-	fmt.Println(sieveOfEratosthenes(10))   // [2, 3, 5, 7]
-	fmt.Println(sieveOfEratosthenes(20))   // [2, 3, 5, 7, 11, 13, 17, 19]
-	fmt.Println(sieveOfEratosthenes(1))    // []
+	// Create boolean array, assume all are prime initially
+	isPrime := make([]bool, n+1)
+	for i := 2; i <= n; i++ {
+		isPrime[i] = true
+	}
+
+	// Mark multiples of each prime as non-prime
+	for i := 2; i*i <= n; i++ {
+		if isPrime[i] {
+			for j := i * i; j <= n; j += i {
+				isPrime[j] = false
+			}
+		}
+	}
+
+	// Collect all primes
+	var primes []int
+	for i := 2; i <= n; i++ {
+		if isPrime[i] {
+			primes = append(primes, i)
+		}
+	}
+
+	return primes
 }`,
     testCode: `package main
 
@@ -958,18 +1022,12 @@ Explanation: 15 ≡ 1 (mod 7), and 0 <= 1 < 7
 - -10^9 <= a <= 10^9`,
     code: `package main
 
-import "fmt"
-
 func modularReduction(a, m int) int {
-	// TODO: Return x such that x ≡ a (mod m) and 0 <= x < m
-	// Handle negative remainders by adding m
-	return 0
-}
-
-func main() {
-	fmt.Println(modularReduction(7, 3))     // 1
-	fmt.Println(modularReduction(-5, 3))    // 1
-	fmt.Println(modularReduction(15, 7))    // 1
+	result := a % m
+	if result < 0 {
+		result += m
+	}
+	return result
 }`,
     testCode: `package main
 
@@ -1060,19 +1118,30 @@ Explanation: 1 * 1 = 1
 - Do not use built-in sqrt function; use binary search or Newton's method`,
     code: `package main
 
-import "fmt"
-
 func isPerfectSquare(n int64) bool {
-	// TODO: Check if n is a perfect square
-	// Use binary search to find if there exists x where x*x = n
-	// OR use Newton's method to compute integer square root
-	return false
-}
+	if n < 0 {
+		return false
+	}
+	if n == 0 {
+		return true
+	}
 
-func main() {
-	fmt.Println(isPerfectSquare(16))    // true
-	fmt.Println(isPerfectSquare(17))    // false
-	fmt.Println(isPerfectSquare(1))     // true
+	// Binary search for the square root
+	left, right := int64(1), n
+	for left <= right {
+		mid := left + (right-left)/2
+		square := mid * mid
+
+		if square == n {
+			return true
+		} else if square < n {
+			left = mid + 1
+		} else {
+			right = mid - 1
+		}
+	}
+
+	return false
 }`,
     testCode: `package main
 
@@ -1171,22 +1240,25 @@ Explanation: digit sum = 1 + 9 = 10, 19 % 10 = 9 ≠ 0
 - 1 <= n <= 10^9`,
     code: `package main
 
-import "fmt"
-
 type DigitSumResult struct {
 	DigitSum   int
 	IsDivisible bool
 }
 
 func digitSumDivisibility(n int) DigitSumResult {
-	// TODO: Compute the sum of digits of n
-	// Check if n is divisible by that sum
-	return DigitSumResult{}
-}
+	digitSum := 0
+	temp := n
 
-func main() {
-	result := digitSumDivisibility(12)
-	fmt.Printf("Digit Sum: %d, Divisible: %v\\n", result.DigitSum, result.IsDivisible)
+	// Calculate sum of digits
+	for temp > 0 {
+		digitSum += temp % 10
+		temp /= 10
+	}
+
+	// Check divisibility
+	isDivisible := (n % digitSum) == 0
+
+	return DigitSumResult{DigitSum: digitSum, IsDivisible: isDivisible}
 }`,
     testCode: `package main
 
@@ -1283,19 +1355,48 @@ Explanation: x ≡ 1 (mod 2) and x ≡ 1 (mod 3), solution is x = 1
 - gcd(m1, m2) = 1 is guaranteed`,
     code: `package main
 
-import "fmt"
-
-func chineseRemainderTheorem(a1, m1, a2, m2 int) int {
-	// TODO: Solve the system of congruences using CRT
-	// Use extended GCD to find the modular inverse
-	// Formula: x = (a1 * m2 * y1 + a2 * m1 * y2) % (m1 * m2)
-	// where y1 = (m2)^(-1) mod m1 and y2 = (m1)^(-1) mod m2
-	return 0
+type ExtendedGCDResult struct {
+	GCD int
+	X   int
+	Y   int
 }
 
-func main() {
-	fmt.Println(chineseRemainderTheorem(2, 3, 3, 5))  // 8
-	fmt.Println(chineseRemainderTheorem(1, 2, 1, 3))  // 1
+func chineseRemainderTheorem(a1, m1, a2, m2 int) int {
+	// Find modular inverse of m2 mod m1
+	result1 := extendedGcd(m2, m1)
+	y1 := result1.X
+
+	// Find modular inverse of m1 mod m2
+	result2 := extendedGcd(m1, m2)
+	y2 := result2.X
+
+	// Ensure positive
+	if y1 < 0 {
+		y1 += m1
+	}
+	if y2 < 0 {
+		y2 += m2
+	}
+
+	// Apply CRT formula
+	x := (a1*m2%((m1*m2))*y1 + a2*m1%((m1*m2))*y2) % (m1 * m2)
+	if x < 0 {
+		x += m1 * m2
+	}
+
+	return x
+}
+
+func extendedGcd(a, b int) ExtendedGCDResult {
+	if b == 0 {
+		return ExtendedGCDResult{GCD: a, X: 1, Y: 0}
+	}
+
+	result := extendedGcd(b, a%b)
+	x := result.Y
+	y := result.X - (a/b)*result.Y
+
+	return ExtendedGCDResult{GCD: result.GCD, X: x, Y: y}
 }`,
     testCode: `package main
 
@@ -1419,19 +1520,25 @@ Output: 1
 - 1 <= n <= 10^9`,
     code: `package main
 
-import "fmt"
-
 func countDivisors(n int) int {
-	// TODO: Count total number of divisors
-	// Use prime factorization and the formula
-	// Or iterate up to sqrt(n) and count pairs
-	return 0
-}
+	count := 0
+	i := 1
 
-func main() {
-	fmt.Println(countDivisors(12))    // 6
-	fmt.Println(countDivisors(16))    // 5
-	fmt.Println(countDivisors(1))     // 1
+	// Iterate up to sqrt(n)
+	for i*i <= n {
+		if n%i == 0 {
+			if i*i == n {
+				// i is the square root, count it once
+				count++
+			} else {
+				// Count both i and n/i
+				count += 2
+			}
+		}
+		i++
+	}
+
+	return count
 }`,
     testCode: `package main
 
@@ -1525,19 +1632,23 @@ Output: 1
 - 1 <= n <= 10^8`,
     code: `package main
 
-import "fmt"
-
 func sumOfDivisors(n int) int {
-	// TODO: Find sum of all divisors
-	// Use prime factorization and multiplicative formula
-	// Or iterate and add divisors
-	return 0
-}
+	sum := 0
+	i := 1
 
-func main() {
-	fmt.Println(sumOfDivisors(12))    // 28
-	fmt.Println(sumOfDivisors(6))     // 12
-	fmt.Println(sumOfDivisors(1))     // 1
+	// Iterate up to sqrt(n)
+	for i*i <= n {
+		if n%i == 0 {
+			sum += i
+			if i != n/i {
+				// Add the complement divisor
+				sum += n / i
+			}
+		}
+		i++
+	}
+
+	return sum
 }`,
     testCode: `package main
 
@@ -1636,20 +1747,70 @@ Explanation: 6 = 2 × 3, but 3 - 1 = 2 does not divide 5
 - A Carmichael number must have at least 3 distinct prime factors`,
     code: `package main
 
-import "fmt"
-
 func isCarmichaelNumber(n int) bool {
-	// TODO: Check if n is a Carmichael number
-	// 1. Check if n is composite
-	// 2. Find all prime factors (n must be square-free)
-	// 3. For each prime p, check if (p - 1) divides (n - 1)
-	return false
+	if n < 561 {
+		return false
+	}
+
+	// Check if n is composite
+	if isPrime(n) {
+		return false
+	}
+
+	// Get prime factors and check Carmichael conditions
+	temp := n
+	primeFactors := []int{}
+
+	// Find all prime factors
+	for p := 2; p*p <= temp; p++ {
+		if temp%p == 0 {
+			// Check if p^2 divides n (not square-free)
+			if (n % (p * p)) == 0 {
+				return false
+			}
+			primeFactors = append(primeFactors, p)
+			for temp%p == 0 {
+				temp /= p
+			}
+		}
+	}
+
+	// If temp > 1, it's a prime factor
+	if temp > 1 {
+		primeFactors = append(primeFactors, temp)
+	}
+
+	// Must have at least 3 distinct prime factors
+	if len(primeFactors) < 3 {
+		return false
+	}
+
+	// Check if (p - 1) divides (n - 1) for each prime p
+	for _, p := range primeFactors {
+		if (n-1)%(p-1) != 0 {
+			return false
+		}
+	}
+
+	return true
 }
 
-func main() {
-	fmt.Println(isCarmichaelNumber(561))     // true
-	fmt.Println(isCarmichaelNumber(1105))    // true
-	fmt.Println(isCarmichaelNumber(6))       // false
+func isPrime(n int) bool {
+	if n < 2 {
+		return false
+	}
+	if n == 2 {
+		return true
+	}
+	if n%2 == 0 {
+		return false
+	}
+	for i := 3; i*i <= n; i += 2 {
+		if n%i == 0 {
+			return false
+		}
+	}
+	return true
 }`,
     testCode: `package main
 

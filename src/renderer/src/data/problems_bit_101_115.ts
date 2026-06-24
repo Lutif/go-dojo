@@ -45,18 +45,12 @@ Output: 1
 - Each element in the array appears twice except for one element which appears once.`,
     code: `package main
 
-import "fmt"
-
 func SingleNumber(nums []int) int {
-	// TODO: Find element that appears once while others appear twice
-	// Hint: Use XOR operation where a ^ a = 0 and a ^ 0 = a
-	return 0
-}
-
-func main() {
-	fmt.Println(SingleNumber([]int{2, 2, 1}))      // Expected: 1
-	fmt.Println(SingleNumber([]int{4, 1, 2, 1, 2})) // Expected: 4
-	fmt.Println(SingleNumber([]int{1}))             // Expected: 1
+	result := 0
+	for _, num := range nums {
+		result ^= num
+	}
+	return result
 }`,
     testCode: `package main
 
@@ -157,18 +151,13 @@ Output: 32
 **Note:** In Go, use uint32 for unsigned 32-bit integers.`,
     code: `package main
 
-import "fmt"
-
 func HammingWeight(n uint32) int {
-	// TODO: Count number of 1 bits in binary representation
-	// Approach: Check each bit or use bit manipulation tricks
-	return 0
-}
-
-func main() {
-	fmt.Println(HammingWeight(11))         // Expected: 3
-	fmt.Println(HammingWeight(128))        // Expected: 1
-	fmt.Println(HammingWeight(4294967295)) // Expected: 32
+	count := 0
+	for n > 0 {
+		count += int(n & 1)
+		n >>= 1
+	}
+	return count
 }`,
     testCode: `package main
 
@@ -273,20 +262,14 @@ Output: false
 - -2^31 <= n <= 2^31 - 1`,
     code: `package main
 
-import "fmt"
-
 func IsPowerOfTwo(n int) bool {
-	// TODO: Check if n is a power of two
-	// Hint: Powers of two have exactly one 1 bit in binary
-	// Use bit manipulation trick: n & (n - 1) == 0
-	return false
-}
-
-func main() {
-	fmt.Println(IsPowerOfTwo(1))     // Expected: true
-	fmt.Println(IsPowerOfTwo(16))    // Expected: true
-	fmt.Println(IsPowerOfTwo(3))     // Expected: false
-	fmt.Println(IsPowerOfTwo(-16))   // Expected: false
+	if n <= 0 {
+		return false
+	}
+	// A power of two has exactly one 1 bit
+	// n & (n-1) removes the rightmost 1 bit
+	// For powers of two, this results in 0
+	return (n & (n - 1)) == 0
 }`,
     testCode: `package main
 
@@ -398,18 +381,14 @@ Output: 8
 - All numbers in nums are unique.`,
     code: `package main
 
-import "fmt"
-
 func MissingNumber(nums []int) int {
-	// TODO: Find missing number in range [0, n]
-	// Approach: Use XOR to find the missing number with O(1) space
-	return 0
-}
+	n := len(nums)
+	result := n // Start with n (the expected XOR of 0 to n)
 
-func main() {
-	fmt.Println(MissingNumber([]int{3, 0, 1}))           // Expected: 2
-	fmt.Println(MissingNumber([]int{0, 1}))              // Expected: 2
-	fmt.Println(MissingNumber([]int{9, 6, 4, 2, 3, 5, 7, 0, 1})) // Expected: 8
+	for i := 0; i < n; i++ {
+		result ^= i ^ nums[i]
+	}
+	return result
 }`,
     testCode: `package main
 
@@ -510,19 +489,16 @@ Output: 0
 - 0 <= left <= right <= 2^31 - 1`,
     code: `package main
 
-import "fmt"
-
 func RangeBitwiseAnd(left int, right int) int {
-	// TODO: Find bitwise AND of all numbers in range [left, right]
-	// Approach: Find common prefix of binary representations
-	// Shift both numbers until they become equal
-	return 0
-}
-
-func main() {
-	fmt.Println(RangeBitwiseAnd(5, 7))               // Expected: 4
-	fmt.Println(RangeBitwiseAnd(1, 2147483647))      // Expected: 0
-	fmt.Println(RangeBitwiseAnd(8, 10))              // Expected: 8
+	// Find the common prefix of left and right
+	shift := 0
+	for left != right {
+		left >>= 1
+		right >>= 1
+		shift++
+	}
+	// Shift back to original position
+	return left << shift
 }`,
     testCode: `package main
 
@@ -638,18 +614,12 @@ Output: [0,1,3,2,6,7,5,4]
 - 1 <= n <= 16`,
     code: `package main
 
-import "fmt"
-
 func GrayCode(n int) []int {
-	// TODO: Generate n-bit gray code sequence
-	// Approach: gray = i XOR (i >> 1)
 	result := make([]int, 1<<uint(n))
+	for i := 0; i < len(result); i++ {
+		result[i] = i ^ (i >> 1)
+	}
 	return result
-}
-
-func main() {
-	fmt.Println(GrayCode(2)) // Expected: [0,1,3,2]
-	fmt.Println(GrayCode(3)) // Expected: [0,1,3,2,6,7,5,4]
 }`,
     testCode: `package main
 
@@ -740,18 +710,13 @@ Output: 3221225471
 **Note:** Use uint32 for unsigned 32-bit integer.`,
     code: `package main
 
-import "fmt"
-
 func ReverseBits(num uint32) uint32 {
-	// TODO: Reverse bits of 32-bit unsigned integer
-	// Approach: Extract rightmost bit and build result from left
 	var result uint32
+	for i := 0; i < 32; i++ {
+		result = (result << 1) | (num & 1)
+		num >>= 1
+	}
 	return result
-}
-
-func main() {
-	fmt.Println(ReverseBits(43261596))   // Expected: 964176192
-	fmt.Println(ReverseBits(4294967293)) // Expected: 3221225471
 }`,
     testCode: `package main
 
@@ -842,18 +807,27 @@ Output: 0
 **Follow-up:** How would you count the digit one in a different digit position (e.g., digit 2)?`,
     code: `package main
 
-import "fmt"
-
 func CountDigitOne(n int) int {
-	// TODO: Count total digit 1 in all numbers from 0 to n
-	// Approach: Digit DP - count by position
-	return 0
-}
+	count := 0
+	factor := 1
 
-func main() {
-	fmt.Println(CountDigitOne(13))  // Expected: 6
-	fmt.Println(CountDigitOne(0))   // Expected: 0
-	fmt.Println(CountDigitOne(100)) // Expected: 21
+	for factor <= n {
+		higher := n / (factor * 10)
+		current := (n / factor) % 10
+		lower := n % factor
+
+		if current == 0 {
+			count += higher * factor
+		} else if current == 1 {
+			count += higher*factor + lower + 1
+		} else {
+			count += (higher + 1) * factor
+		}
+
+		factor *= 10
+	}
+
+	return count
 }`,
     testCode: `package main
 
@@ -1192,21 +1166,18 @@ Explanation: (-2)^1 + (-2)^0 = -2 + 1 = -1
 - -10^9 <= n <= 10^9`,
     code: `package main
 
-import "fmt"
+import "strconv"
 
 func BaseNegTwo(n int) string {
-	// TODO: Convert integer to base -2 representation
 	if n == 0 {
 		return "0"
 	}
 	result := ""
+	for n != 0 {
+		result = strconv.Itoa(n&1) + result
+		n = -(n >> 1)
+	}
 	return result
-}
-
-func main() {
-	fmt.Println(BaseNegTwo(2))   // Expected: "110"
-	fmt.Println(BaseNegTwo(-1))  // Expected: "11"
-	fmt.Println(BaseNegTwo(0))   // Expected: "0"
 }`,
     testCode: `package main
 
@@ -1310,10 +1281,7 @@ Actually: a AND b should equal c. Let's verify with solution.
 - 1 <= c.length <= 10^5`,
     code: `package main
 
-import "fmt"
-
 func MinFlips(a int, b int, c int) int {
-	// TODO: Find minimum flips in a and b to make (a AND b == c)
 	flips := 0
 	for i := 0; i < 30; i++ {
 		bitA := (a >> uint(i)) & 1
@@ -1323,19 +1291,15 @@ func MinFlips(a int, b int, c int) int {
 
 		if andBit != bitC {
 			if bitC == 1 {
-				// Need both a[i] and b[i] to be 1
-				flips += 2
+				// Need both a[i] and b[i] to be 1, count how many need flips
+				flips += (1 - bitA) + (1 - bitB)
 			} else {
-				// Need at least one to be 0
+				// At least one needs to be 0, current AND is 1, so both are 1
 				flips += 1
 			}
 		}
 	}
 	return flips
-}
-
-func main() {
-	fmt.Println(MinFlips(2, 4, 7)) // Expected result
 }`,
     testCode: `package main
 
@@ -1447,17 +1411,27 @@ Output: 0
 - 1 <= left <= right <= 10^6`,
     code: `package main
 
-import "fmt"
-
 func CountPrimeSetBits(left int, right int) int {
-	// TODO: Count numbers with prime number of set bits in range
+	// Primes up to 32: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31
+	primes := map[int]bool{2: true, 3: true, 5: true, 7: true, 11: true, 13: true, 17: true, 19: true, 23: true, 29: true, 31: true}
 	count := 0
+
+	for i := left; i <= right; i++ {
+		bits := countSetBits(i)
+		if primes[bits] {
+			count++
+		}
+	}
 	return count
 }
 
-func main() {
-	fmt.Println(CountPrimeSetBits(6, 10))   // Expected: 4
-	fmt.Println(CountPrimeSetBits(10, 15))  // Expected: 0
+func countSetBits(n int) int {
+	count := 0
+	for n > 0 {
+		count += n & 1
+		n >>= 1
+	}
+	return count
 }`,
     testCode: `package main
 
@@ -1569,22 +1543,28 @@ Explanation: Each element has only 1 bit, so arrange by value.
 - 0 <= arr[i] <= 10^4`,
     code: `package main
 
-import (
-	"fmt"
-	"sort"
-)
+import "sort"
 
 func SortByBits(arr []int) []int {
-	// TODO: Sort by number of set bits, then by value
 	sort.SliceStable(arr, func(i, j int) bool {
-		return false
+		bitsI := countSetBits(arr[i])
+		bitsJ := countSetBits(arr[j])
+
+		if bitsI != bitsJ {
+			return bitsI < bitsJ
+		}
+		return arr[i] < arr[j]
 	})
 	return arr
 }
 
-func main() {
-	arr := []int{0, 1, 2, 3, 4, 5, 6, 7, 8}
-	fmt.Println(SortByBits(arr)) // Expected: [0,1,2,4,8,3,5,6,7]
+func countSetBits(n int) int {
+	count := 0
+	for n > 0 {
+		count += n & 1
+		n >>= 1
+	}
+	return count
 }`,
     testCode: `package main
 
@@ -1697,22 +1677,13 @@ Output: 0
 **Note:** In Go, integer overflow wraps around. This works in our favor for negative numbers.`,
     code: `package main
 
-import "fmt"
-
 func GetSum(a int, b int) int {
-	// TODO: Add two integers without using + or - operators
-	// Use XOR (sum without carry) and AND + left shift (carry)
 	for b != 0 {
-		// Implement addition logic
-		b = 0 // TODO: fix this
+		carry := (a & b) << 1
+		a = a ^ b
+		b = carry
 	}
 	return a
-}
-
-func main() {
-	fmt.Println(GetSum(1, 2))   // Expected: 3
-	fmt.Println(GetSum(4, 5))   // Expected: 9
-	fmt.Println(GetSum(-1, 1))  // Expected: 0
 }`,
     testCode: `package main
 

@@ -45,18 +45,51 @@ Output: false
     code: `package main
 
 func checkInclusion(s1 string, s2 string) bool {
-	// TODO: Check if s2 contains a permutation of s1
-	// Use sliding window with frequency map comparison
-	// Maintain a window of size len(s1) and compare character frequencies
-	// Time: O(n), Space: O(26)
+	if len(s1) > len(s2) {
+		return false
+	}
+
+	// Count frequencies of characters in s1
+	s1Freq := make([]int, 26)
+	for _, ch := range s1 {
+		s1Freq[ch-'a']++
+	}
+
+	// Sliding window of size len(s1)
+	windowFreq := make([]int, 26)
+	for i := 0; i < len(s1); i++ {
+		windowFreq[s2[i]-'a']++
+	}
+
+	// Check if initial window matches
+	if arraysEqual(s1Freq, windowFreq) {
+		return true
+	}
+
+	// Slide the window
+	for i := len(s1); i < len(s2); i++ {
+		// Add new character
+		windowFreq[s2[i]-'a']++
+
+		// Remove leftmost character
+		windowFreq[s2[i-len(s1)]-'a']--
+
+		// Check if current window matches
+		if arraysEqual(s1Freq, windowFreq) {
+			return true
+		}
+	}
+
 	return false
 }
 
-func main() {
-	println(checkInclusion("ab", "eidbaooo"))  // Expected: true
-	println(checkInclusion("ab", "ab"))        // Expected: true
-	println(checkInclusion("ab", "a"))         // Expected: false
-	println(checkInclusion("aab", "baa"))      // Expected: true
+func arraysEqual(a, b []int) bool {
+	for i := 0; i < len(a); i++ {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
 }`,
     testCode: `package main
 
@@ -208,19 +241,51 @@ Explanation:
     code: `package main
 
 func findAnagrams(s string, p string) []int {
-	// TODO: Find all start indices where anagrams of p occur in s
-	// Use sliding window with frequency comparison
-	// Return list of all starting positions
-	// Time: O(n), Space: O(1) for fixed alphabet size
-	return []int{}
+	if len(p) > len(s) {
+		return []int{}
+	}
+
+	result := []int{}
+
+	// Frequency maps
+	pFreq := make([]int, 26)
+	for _, ch := range p {
+		pFreq[ch-'a']++
+	}
+
+	windowFreq := make([]int, 26)
+	for i := 0; i < len(p); i++ {
+		windowFreq[s[i]-'a']++
+	}
+
+	if arraysEqual(pFreq, windowFreq) {
+		result = append(result, 0)
+	}
+
+	// Slide the window
+	for i := len(p); i < len(s); i++ {
+		// Add new character
+		windowFreq[s[i]-'a']++
+
+		// Remove leftmost character
+		windowFreq[s[i-len(p)]-'a']--
+
+		// Check if current window is anagram
+		if arraysEqual(pFreq, windowFreq) {
+			result = append(result, i-len(p)+1)
+		}
+	}
+
+	return result
 }
 
-func main() {
-	result := findAnagrams("cbaebabacd", "abc")
-	println(result) // Expected: [0 6]
-
-	result2 := findAnagrams("abab", "ab")
-	println(result2) // Expected: [0 1 2]
+func arraysEqual(a, b []int) bool {
+	for i := 0; i < len(a); i++ {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
 }`,
     testCode: `package main
 
@@ -359,17 +424,21 @@ Output: 2
     code: `package main
 
 func findMaxConsecutiveOnes(nums []int) int {
-	// TODO: Find the maximum count of consecutive 1's in array
-	// Simple linear scan with counter
-	// Time: O(n), Space: O(1)
-	return 0
-}
+	maxCount := 0
+	currentCount := 0
 
-func main() {
-	println(findMaxConsecutiveOnes([]int{1, 1, 0, 1, 1, 1}))  // Expected: 3
-	println(findMaxConsecutiveOnes([]int{1, 0, 1, 1, 0, 1}))  // Expected: 2
-	println(findMaxConsecutiveOnes([]int{0}))                  // Expected: 0
-	println(findMaxConsecutiveOnes([]int{1, 1, 1}))            // Expected: 3
+	for _, num := range nums {
+		if num == 1 {
+			currentCount++
+			if currentCount > maxCount {
+				maxCount = currentCount
+			}
+		} else {
+			currentCount = 0
+		}
+	}
+
+	return maxCount
 }`,
     testCode: `package main
 
@@ -486,18 +555,35 @@ Explanation: You must delete one element.
     code: `package main
 
 func longestSubarray(nums []int) int {
-	// TODO: Find longest subarray of 1's after removing exactly one element
-	// Use sliding window to track longest sequence with at most one 0
-	// Then subtract 1 for the mandatory removal
-	// Time: O(n), Space: O(1)
-	return 0
+	left := 0
+	zeroCount := 0
+	maxLength := 0
+
+	for right := 0; right < len(nums); right++ {
+		if nums[right] == 0 {
+			zeroCount++
+		}
+
+		// Shrink window if more than one zero
+		for zeroCount > 1 {
+			if nums[left] == 0 {
+				zeroCount--
+			}
+			left++
+		}
+
+		// Track the longest window (subtract 1 for mandatory removal)
+		maxLength = max(maxLength, right-left)
+	}
+
+	return maxLength
 }
 
-func main() {
-	println(longestSubarray([]int{1, 1, 0, 1}))                    // Expected: 3
-	println(longestSubarray([]int{0, 1, 1, 1, 0, 1, 1, 0, 1}))    // Expected: 5
-	println(longestSubarray([]int{1, 1, 1}))                       // Expected: 2
-	println(longestSubarray([]int{0, 0}))                          // Expected: 0
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -627,19 +713,31 @@ Notice that the answer must be a substring, "pwke" is a subsequence and not a su
     code: `package main
 
 func lengthOfLongestSubstring(s string) int {
-	// TODO: Find longest substring without repeating characters
-	// Use sliding window with character position map
-	// When duplicate found, move left pointer to skip previous occurrence
-	// Time: O(n), Space: O(min(n, charset))
-	return 0
-}
+	if len(s) == 0 {
+		return 0
+	}
 
-func main() {
-	println(lengthOfLongestSubstring("abcabcbb"))  // Expected: 3
-	println(lengthOfLongestSubstring("bbbbb"))     // Expected: 1
-	println(lengthOfLongestSubstring("pwwkew"))    // Expected: 3
-	println(lengthOfLongestSubstring(""))          // Expected: 0
-	println(lengthOfLongestSubstring("au"))        // Expected: 2
+	charIndex := make(map[rune]int)
+	maxLength := 0
+	left := 0
+
+	for right, char := range s {
+		// If character already in window, move left pointer
+		if idx, exists := charIndex[char]; exists && idx >= left {
+			left = idx + 1
+		}
+
+		// Update character position
+		charIndex[char] = right
+
+		// Update max length
+		length := right - left + 1
+		if length > maxLength {
+			maxLength = length
+		}
+	}
+
+	return maxLength
 }`,
     testCode: `package main
 
@@ -762,17 +860,31 @@ Explanation: t is "aabbb" which its length is 5.
     code: `package main
 
 func lengthOfLongestSubstringTwoDistinct(s string) int {
-	// TODO: Find longest substring with at most 2 distinct characters
-	// Use sliding window with character frequency map
-	// Track number of distinct characters in current window
-	// Time: O(n), Space: O(1) (max 2 distinct chars)
-	return 0
-}
+	charFreq := make(map[rune]int)
+	maxLength := 0
+	left := 0
 
-func main() {
-	println(lengthOfLongestSubstringTwoDistinct("eceba"))    // Expected: 3
-	println(lengthOfLongestSubstringTwoDistinct("ccaabbb"))  // Expected: 5
-	println(lengthOfLongestSubstringTwoDistinct("a"))        // Expected: 1
+	for right, char := range s {
+		charFreq[char]++
+
+		// Shrink window if more than 2 distinct characters
+		for len(charFreq) > 2 {
+			leftChar := rune(s[left])
+			charFreq[leftChar]--
+			if charFreq[leftChar] == 0 {
+				delete(charFreq, leftChar)
+			}
+			left++
+		}
+
+		// Update max length
+		length := right - left + 1
+		if length > maxLength {
+			maxLength = length
+		}
+	}
+
+	return maxLength
 }`,
     testCode: `package main
 
@@ -886,18 +998,31 @@ Explanation: Flip all three 0s in the last subarray to get ones from index 3 to 
     code: `package main
 
 func longestOnes(nums []int, k int) int {
-	// TODO: Find longest subarray of 1's after flipping at most k zeros
-	// Use sliding window with zero counter
-	// Track maximum window where zeros <= k
-	// Time: O(n), Space: O(1)
-	return 0
-}
+	left := 0
+	zeroCount := 0
+	maxLength := 0
 
-func main() {
-	println(longestOnes([]int{1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0}, 2))  // Expected: 6
-	println(longestOnes([]int{0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1}, 3)) // Expected: 10
-	println(longestOnes([]int{0}, 0))                                   // Expected: 0
-	println(longestOnes([]int{1, 1, 1}, 0))                             // Expected: 3
+	for right := 0; right < len(nums); right++ {
+		if nums[right] == 0 {
+			zeroCount++
+		}
+
+		// Shrink window if zeros exceed k
+		for zeroCount > k {
+			if nums[left] == 0 {
+				zeroCount--
+			}
+			left++
+		}
+
+		// Update max length
+		length := right - left + 1
+		if length > maxLength {
+			maxLength = length
+		}
+	}
+
+	return maxLength
 }`,
     testCode: `package main
 
@@ -1022,17 +1147,33 @@ Output: 1
     code: `package main
 
 func numberOfSubstrings(s string) int {
-	// TODO: Count substrings containing all three characters a, b, c
-	// Use sliding window with character last position tracking
-	// For each right pointer position, count valid substrings ending there
-	// Time: O(n), Space: O(1)
-	return 0
+	lastPos := make(map[byte]int)
+	lastPos['a'] = -1
+	lastPos['b'] = -1
+	lastPos['c'] = -1
+
+	count := 0
+
+	for i := 0; i < len(s); i++ {
+		// Update last position of current character
+		lastPos[s[i]] = i
+
+		// Find the minimum of all last positions
+		minPos := min(lastPos['a'], min(lastPos['b'], lastPos['c']))
+
+		// All substrings ending at i and starting at or after minPos contain all three chars
+		// Valid starting positions: 0 to minPos
+		count += minPos + 1
+	}
+
+	return count
 }
 
-func main() {
-	println(numberOfSubstrings("abcabc"))  // Expected: 10
-	println(numberOfSubstrings("aaacb"))   // Expected: 3
-	println(numberOfSubstrings("abc"))     // Expected: 1
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1151,17 +1292,35 @@ The substring "BBBB" has the longest repeating letter, which is 4.
     code: `package main
 
 func characterReplacement(s string, k int) int {
-	// TODO: Find longest substring after replacing at most k characters
-	// Use sliding window with character frequency tracking
-	// Formula: maxLength where (length - maxFreq <= k)
-	// Time: O(n), Space: O(26)
-	return 0
-}
+	charFreq := make(map[rune]int)
+	maxFreq := 0
+	maxLength := 0
+	left := 0
 
-func main() {
-	println(characterReplacement("ABAB", 2))      // Expected: 4
-	println(characterReplacement("AABABBA", 1))   // Expected: 4
-	println(characterReplacement("ABCDA", 2))     // Expected: 3
+	for right, char := range s {
+		charFreq[char]++
+
+		// Update max frequency of any character
+		if charFreq[char] > maxFreq {
+			maxFreq = charFreq[char]
+		}
+
+		// If current window needs more than k replacements, shrink it
+		windowSize := right - left + 1
+		if windowSize-maxFreq > k {
+			leftChar := rune(s[left])
+			charFreq[leftChar]--
+			left++
+		}
+
+		// Update max length
+		length := right - left + 1
+		if length > maxLength {
+			maxLength = length
+		}
+	}
+
+	return maxLength
 }`,
     testCode: `package main
 
@@ -1292,18 +1451,58 @@ Output: ""
     code: `package main
 
 func minWindow(s string, t string) string {
-	// TODO: Find minimum window in s containing all characters of t
-	// Use sliding window with character requirement tracking
-	// Expand window until all requirements met, then shrink to minimize
-	// Time: O(m + n), Space: O(26)
-	return ""
-}
+	if len(s) < len(t) {
+		return ""
+	}
 
-func main() {
-	println(minWindow("ADOBECODEBANC", "ABC"))  // Expected: "ADOBEC"
-	println(minWindow("a", "a"))                // Expected: "a"
-	println(minWindow("a", "aa"))               // Expected: ""
-	println(minWindow("ab", "b"))               // Expected: "b"
+	// Build requirement map for t
+	required := make(map[byte]int)
+	for i := 0; i < len(t); i++ {
+		required[t[i]]++
+	}
+
+	// Sliding window
+	left := 0
+	formed := 0 // Number of unique characters in t with desired frequency in window
+	windowCounts := make(map[byte]int)
+
+	minLength := int(^uint(0) >> 1) // Max int
+	minLeft := 0
+
+	for right := 0; right < len(s); right++ {
+		// Add character from right
+		char := s[right]
+		windowCounts[char]++
+
+		// If frequency of current character matches required frequency
+		if required[char] > 0 && windowCounts[char] == required[char] {
+			formed++
+		}
+
+		// Try to shrink window from left
+		for left <= right && formed == len(required) {
+			// Update result if current window is smaller
+			if right-left+1 < minLength {
+				minLength = right - left + 1
+				minLeft = left
+			}
+
+			// Remove character from left
+			char := s[left]
+			windowCounts[char]--
+
+			if required[char] > 0 && windowCounts[char] < required[char] {
+				formed--
+			}
+
+			left++
+		}
+	}
+
+	if minLength == int(^uint(0)>>1) {
+		return ""
+	}
+	return s[minLeft : minLeft+minLength]
 }`,
     testCode: `package main
 
@@ -1450,17 +1649,29 @@ Output: 0
     code: `package main
 
 func minSubArrayLen(target int, nums []int) int {
-	// TODO: Find minimum length subarray with sum >= target
-	// Use sliding window to track cumulative sum
-	// Expand right and shrink left when sum >= target
-	// Time: O(n), Space: O(1)
-	return 0
-}
+	minLength := int(^uint(0) >> 1) // Max int
+	left := 0
+	sum := 0
 
-func main() {
-	println(minSubArrayLen(7, []int{2, 3, 1, 2, 4, 3}))   // Expected: 2
-	println(minSubArrayLen(4, []int{1, 4, 4}))            // Expected: 1
-	println(minSubArrayLen(11, []int{1, 1, 1, 1, 1, 1, 1, 1})) // Expected: 0
+	for right := 0; right < len(nums); right++ {
+		sum += nums[right]
+
+		// Shrink window from left while sum >= target
+		for sum >= target {
+			// Update minimum length
+			if right-left+1 < minLength {
+				minLength = right - left + 1
+			}
+
+			sum -= nums[left]
+			left++
+		}
+	}
+
+	if minLength == int(^uint(0)>>1) {
+		return 0
+	}
+	return minLength
 }`,
     testCode: `package main
 
@@ -1579,17 +1790,53 @@ Output: 2
     code: `package main
 
 func minOperations(nums []int, x int) int {
-	// TODO: Minimum operations to reduce x to zero
-	// Transform into: find maximum middle subarray with sum = totalSum - x
-	// Use sliding window to find longest subarray with target sum
-	// Time: O(n), Space: O(1)
-	return -1
+	// Calculate total sum
+	totalSum := 0
+	for _, num := range nums {
+		totalSum += num
+	}
+
+	// Find maximum subarray with sum = totalSum - x
+	target := totalSum - x
+
+	if target < 0 {
+		return -1
+	}
+
+	if target == 0 {
+		return len(nums)
+	}
+
+	// Sliding window to find longest subarray with target sum
+	left := 0
+	sum := 0
+	maxLength := -1
+
+	for right := 0; right < len(nums); right++ {
+		sum += nums[right]
+
+		for sum > target {
+			sum -= nums[left]
+			left++
+		}
+
+		if sum == target {
+			maxLength = max(maxLength, right-left+1)
+		}
+	}
+
+	if maxLength == -1 {
+		return -1
+	}
+
+	return len(nums) - maxLength
 }
 
-func main() {
-	println(minOperations([]int{1, 1, 4, 2, 3}, 5))              // Expected: 2
-	println(minOperations([]int{5, 6, 7, 8, 9}, 4))              // Expected: -1
-	println(minOperations([]int{3, 2, 20, 15, 100, 100, 6}, 150)) // Expected: 2
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1726,17 +1973,39 @@ Output: 0
     code: `package main
 
 func maxVowels(s string, k int) int {
-	// TODO: Find maximum vowels in any substring of length k
-	// Use fixed-size sliding window
-	// Count vowels in first window, then slide
-	// Time: O(n), Space: O(1)
-	return 0
-}
+	isVowel := func(ch byte) bool {
+		return ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u'
+	}
 
-func main() {
-	println(maxVowels("abciiidef", 3))  // Expected: 3
-	println(maxVowels("aeiou", 2))      // Expected: 2
-	println(maxVowels("zzzzz", 2))      // Expected: 0
+	// Count vowels in first window
+	count := 0
+	for i := 0; i < k; i++ {
+		if isVowel(s[i]) {
+			count++
+		}
+	}
+
+	maxCount := count
+
+	// Slide the window
+	for i := k; i < len(s); i++ {
+		// Add new character
+		if isVowel(s[i]) {
+			count++
+		}
+
+		// Remove leftmost character
+		if isVowel(s[i-k]) {
+			count--
+		}
+
+		// Update max
+		if count > maxCount {
+			maxCount = count
+		}
+	}
+
+	return maxCount
 }`,
     testCode: `package main
 
@@ -1861,17 +2130,46 @@ Explanation: One choice of subarrays is [5] (sum = 5) and [8] (sum = 8).
     code: `package main
 
 func maxSumTwoNoOverlap(nums []int, firstLen int, secondLen int) int {
-	// TODO: Find max sum of two non-overlapping subarrays
-	// Use sliding windows for both lengths
-	// Track max sum seen so far for each position
-	// Combine results ensuring no overlap
-	// Time: O(n), Space: O(n)
-	return 0
+	// Precompute max sum of firstLen subarray up to each position
+	maxFirstUpTo := make([]int, len(nums))
+	sum := 0
+	for i := 0; i < firstLen; i++ {
+		sum += nums[i]
+	}
+	maxFirstUpTo[firstLen-1] = sum
+
+	for i := firstLen; i < len(nums); i++ {
+		sum = sum - nums[i-firstLen] + nums[i]
+		maxFirstUpTo[i] = max(maxFirstUpTo[i-1], sum)
+	}
+
+	// Precompute max sum of secondLen subarray from each position onwards
+	maxSecondFrom := make([]int, len(nums))
+	sum = 0
+	for i := len(nums) - 1; i >= len(nums)-secondLen; i-- {
+		sum += nums[i]
+	}
+	maxSecondFrom[len(nums)-secondLen] = sum
+
+	for i := len(nums) - secondLen - 1; i >= 0; i-- {
+		sum = sum - nums[i+secondLen] + nums[i]
+		maxSecondFrom[i] = max(maxSecondFrom[i+1], sum)
+	}
+
+	// Find max sum combining both
+	result := 0
+	for i := firstLen - 1; i < len(nums)-secondLen; i++ {
+		result = max(result, maxFirstUpTo[i]+maxSecondFrom[i+1])
+	}
+
+	return result
 }
 
-func main() {
-	println(maxSumTwoNoOverlap([]int{0, 6, 5, 2, 2, 5, 1, 9, 4}, 1, 2))  // Expected: 20
-	println(maxSumTwoNoOverlap([]int{3, 2, 1, 5, 8}, 1, 1))              // Expected: 13
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1991,17 +2289,31 @@ Explanation: Subarrays with exactly 3 different integers: [1,2,1,3], [2,1,3], [1
     code: `package main
 
 func subarraysWithKDistinct(nums []int, k int) int {
-	// TODO: Count subarrays with exactly k distinct integers
-	// Use: atMostK(k) - atMostK(k-1)
-	// atMostK finds subarrays with at most k distinct integers
-	// Difference gives exactly k distinct integers
-	// Time: O(n), Space: O(k)
-	return 0
+	return atMostKDistinct(nums, k) - atMostKDistinct(nums, k-1)
 }
 
-func main() {
-	println(subarraysWithKDistinct([]int{1, 2, 1, 2, 3}, 2))  // Expected: 7
-	println(subarraysWithKDistinct([]int{1, 2, 1, 3, 4}, 3))  // Expected: 3
+func atMostKDistinct(nums []int, k int) int {
+	count := make(map[int]int)
+	left := 0
+	result := 0
+
+	for right := 0; right < len(nums); right++ {
+		count[nums[right]]++
+
+		// Shrink window if more than k distinct
+		for len(count) > k {
+			count[nums[left]]--
+			if count[nums[left]] == 0 {
+				delete(count, nums[left])
+			}
+			left++
+		}
+
+		// All subarrays ending at right with distinct <= k
+		result += right - left + 1
+	}
+
+	return result
 }`,
     testCode: `package main
 

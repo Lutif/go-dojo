@@ -59,15 +59,30 @@ Explanation: There is no such common subsequence, so the result is 0.
     code: `package main
 
 func LongestCommonSubsequence(text1 string, text2 string) int {
-	// TODO: Return the length of the longest common subsequence
-	// Use 2D DP where dp[i][j] = LCS length of text1[0..i-1] and text2[0..j-1]
-	return 0
+	m, n := len(text1), len(text2)
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
+
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if text1[i-1] == text2[j-1] {
+				dp[i][j] = dp[i-1][j-1] + 1
+			} else {
+				dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+			}
+		}
+	}
+
+	return dp[m][n]
 }
 
-func main() {
-	println(LongestCommonSubsequence("abcde", "ace"))    // Expected: 3
-	println(LongestCommonSubsequence("abc", "abc"))      // Expected: 3
-	println(LongestCommonSubsequence("abc", "def"))      // Expected: 0
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -166,14 +181,60 @@ Explanation: Both strings are subsequences of "acbaca".
     code: `package main
 
 func ShortestCommonSupersequence(str1 string, str2 string) string {
-	// TODO: Find shortest supersequence containing both str1 and str2 as subsequences
-	// First find LCS, then build result by merging both strings using LCS
-	return ""
+	m, n := len(str1), len(str2)
+
+	// Build LCS DP table
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
+
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if str1[i-1] == str2[j-1] {
+				dp[i][j] = dp[i-1][j-1] + 1
+			} else {
+				dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+			}
+		}
+	}
+
+	// Reconstruct shortest supersequence by backtracking through DP table
+	var result []byte
+	i, j := m, n
+
+	for i > 0 && j > 0 {
+		if str1[i-1] == str2[j-1] {
+			result = append([]byte{str1[i-1]}, result...)
+			i--
+			j--
+		} else if dp[i-1][j] > dp[i][j-1] {
+			result = append([]byte{str1[i-1]}, result...)
+			i--
+		} else {
+			result = append([]byte{str2[j-1]}, result...)
+			j--
+		}
+	}
+
+	// Add remaining characters
+	for i > 0 {
+		result = append([]byte{str1[i-1]}, result...)
+		i--
+	}
+	for j > 0 {
+		result = append([]byte{str2[j-1]}, result...)
+		j--
+	}
+
+	return string(result)
 }
 
-func main() {
-	println(ShortestCommonSupersequence("abac", "cab"))    // Expected: "cabac"
-	println(ShortestCommonSupersequence("aca", "cba"))     // Expected: "acbaca"
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -317,14 +378,43 @@ Explanation: We add "ecar" in front of "race" to make it "ecarace", which is a p
     code: `package main
 
 func ShortestPalindrome(s string) string {
-	// TODO: Add minimum characters in front to make palindrome
-	// Find longest palindrome prefix using KMP algorithm
-	return ""
-}
+	if len(s) == 0 {
+		return s
+	}
 
-func main() {
-	println(ShortestPalindrome("bab"))      // Expected: "bab"
-	println(ShortestPalindrome("race"))     // Expected: "ecarace"
+	// Create a combined string: s + "#" + reverse(s)
+	rev := ""
+	for i := len(s) - 1; i >= 0; i-- {
+		rev += string(s[i])
+	}
+
+	combined := s + "#" + rev
+
+	// Build KMP failure function
+	n := len(combined)
+	lps := make([]int, n)
+
+	for i := 1; i < n; i++ {
+		j := lps[i-1]
+		for j > 0 && combined[i] != combined[j] {
+			j = lps[j-1]
+		}
+		if combined[i] == combined[j] {
+			j++
+		}
+		lps[i] = j
+	}
+
+	// lps[n-1] gives length of longest palindrome prefix
+	palindromeLen := lps[n-1]
+
+	// Add reverse of suffix to front
+	toAdd := s[palindromeLen:]
+	for i := len(toAdd) - 1; i >= 0; i-- {
+		s = string(toAdd[i]) + s
+	}
+
+	return s
 }`,
     testCode: `package main
 
@@ -453,15 +543,31 @@ Output: "0"
     code: `package main
 
 func AddStrings(num1 string, num2 string) string {
-	// TODO: Add two number strings without converting to integers
-	// Process from right to left, managing carry
-	return ""
-}
+	result := []byte{}
+	carry := 0
+	i := len(num1) - 1
+	j := len(num2) - 1
 
-func main() {
-	println(AddStrings("11", "123"))      // Expected: "134"
-	println(AddStrings("456", "77"))      // Expected: "533"
-	println(AddStrings("0", "0"))         // Expected: "0"
+	for i >= 0 || j >= 0 || carry > 0 {
+		digit1 := 0
+		digit2 := 0
+
+		if i >= 0 {
+			digit1 = int(num1[i] - '0')
+			i--
+		}
+
+		if j >= 0 {
+			digit2 = int(num2[j] - '0')
+			j--
+		}
+
+		sum := digit1 + digit2 + carry
+		carry = sum / 10
+		result = append([]byte{byte(sum%10 + '0')}, result...)
+	}
+
+	return string(result)
 }`,
     testCode: `package main
 
@@ -564,16 +670,37 @@ Output: "6"
     code: `package main
 
 func Multiply(num1 string, num2 string) string {
-	// TODO: Multiply two number strings
-	// Result can have at most len(num1) + len(num2) digits
-	// Use array to store intermediate results
-	return ""
-}
+	if num1 == "0" || num2 == "0" {
+		return "0"
+	}
 
-func main() {
-	println(Multiply("123", "456"))      // Expected: "56088"
-	println(Multiply("0", "0"))          // Expected: "0"
-	println(Multiply("2", "3"))          // Expected: "6"
+	m, n := len(num1), len(num2)
+	result := make([]int, m+n)
+
+	// Multiply each digit
+	for i := m - 1; i >= 0; i-- {
+		for j := n - 1; j >= 0; j-- {
+			mul := (int(num1[i]-'0')) * (int(num2[j]-'0'))
+			p1, p2 := i+j, i+j+1
+			sum := mul + result[p2]
+
+			result[p2] = sum % 10
+			result[p1] += sum / 10
+		}
+	}
+
+	// Convert to string
+	str := ""
+	for _, digit := range result {
+		if !(len(str) == 0 && digit == 0) {
+			str += string(rune(digit + '0'))
+		}
+	}
+
+	if str == "" {
+		return "0"
+	}
+	return str
 }`,
     testCode: `package main
 
@@ -684,16 +811,25 @@ Output: "/c"
 - path consists of English letters, digits, '.', '/', and '_'`,
     code: `package main
 
-func SimplifyPath(path string) string {
-	// TODO: Simplify Unix-style path
-	// Use stack to handle '.', '..', and multiple slashes
-	return ""
-}
+import "strings"
 
-func main() {
-	println(SimplifyPath("/a/./b/../../c/"))           // Expected: "/c"
-	println(SimplifyPath("/a//b////c/d//././/.."))    // Expected: "/a/b/c"
-	println(SimplifyPath("/a/../../b/../c//.//"))     // Expected: "/c"
+func SimplifyPath(path string) string {
+	parts := strings.Split(path, "/")
+	stack := []string{}
+
+	for _, part := range parts {
+		if part == "" || part == "." {
+			continue
+		} else if part == ".." {
+			if len(stack) > 0 {
+				stack = stack[:len(stack)-1]
+			}
+		} else {
+			stack = append(stack, part)
+		}
+	}
+
+	return "/" + strings.Join(stack, "/")
 }`,
     testCode: `package main
 
@@ -794,15 +930,59 @@ Explanation: Both 'a's from t must be included in the window, so the complete st
     code: `package main
 
 func MinWindow(s string, t string) string {
-	// TODO: Find minimum window substring in s containing all chars from t
-	// Use sliding window with character frequency maps
-	return ""
-}
+	if len(s) < len(t) {
+		return ""
+	}
 
-func main() {
-	println(MinWindow("ADOBECODEBANC", "ABC"))    // Expected: "ADOBEC"
-	println(MinWindow("a", "a"))                  // Expected: "a"
-	println(MinWindow("a", "aa"))                 // Expected: ""
+	// Count characters in t
+	dictT := make(map[rune]int)
+	for _, c := range t {
+		dictT[c]++
+	}
+
+	required := len(dictT)
+	formed := 0
+	windowCounts := make(map[rune]int)
+
+	left, right := 0, 0
+	minLen := len(s) + 1
+	minStart := 0
+
+	for right < len(s) {
+		c := rune(s[right])
+		windowCounts[c]++
+
+		// If count equals target count for this character
+		if count, ok := dictT[c]; ok && windowCounts[c] == count {
+			formed++
+		}
+
+		// Try to contract window
+		for left <= right && formed == required {
+			// Update result if this window is smaller
+			if right-left+1 < minLen {
+				minLen = right - left + 1
+				minStart = left
+			}
+
+			c := rune(s[left])
+			windowCounts[c]--
+
+			if count, ok := dictT[c]; ok && windowCounts[c] < count {
+				formed--
+			}
+
+			left++
+		}
+
+		right++
+	}
+
+	if minLen == len(s)+1 {
+		return ""
+	}
+
+	return s[minStart : minStart+minLen]
 }`,
     testCode: `package main
 
@@ -942,18 +1122,62 @@ Output:
 - 1 <= maxWidth <= 300`,
     code: `package main
 
-func FullJustify(words []string, maxWidth int) []string {
-	// TODO: Justify text to exactly maxWidth characters per line
-	// Pack words, distribute spaces evenly, left-justify last line
-	return []string{}
-}
+import "strings"
 
-func main() {
-	words := []string{"This", "is", "an", "example", "of", "text", "justification."}
-	result := FullJustify(words, 16)
-	for _, line := range result {
-		println("\"" + line + "\"")
+func FullJustify(words []string, maxWidth int) []string {
+	result := []string{}
+	i := 0
+
+	for i < len(words) {
+		// Find words that fit in current line
+		lineLength := 0
+		lineWords := []string{}
+
+		for i < len(words) && lineLength+len(words[i]) <= maxWidth {
+			lineLength += len(words[i])
+			lineWords = append(lineWords, words[i])
+			i++
+			if i < len(words) {
+				lineLength++ // Account for space between words
+			}
+		}
+
+		// Format line
+		line := ""
+		if i == len(words) {
+			// Last line: left-justify
+			line = strings.Join(lineWords, " ")
+			line += strings.Repeat(" ", maxWidth-len(line))
+		} else {
+			// Middle lines: full justify
+			if len(lineWords) == 1 {
+				line = lineWords[0] + strings.Repeat(" ", maxWidth-len(lineWords[0]))
+			} else {
+				totalChars := 0
+				for _, w := range lineWords {
+					totalChars += len(w)
+				}
+				totalSpaces := maxWidth - totalChars
+				gaps := len(lineWords) - 1
+				spacesPerGap := totalSpaces / gaps
+				extraSpaces := totalSpaces % gaps
+
+				for j, w := range lineWords {
+					line += w
+					if j < len(lineWords)-1 {
+						line += strings.Repeat(" ", spacesPerGap)
+						if j < extraSpaces {
+							line += " "
+						}
+					}
+				}
+			}
+		}
+
+		result = append(result, line)
 	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1111,15 +1335,38 @@ Output: "A"
     code: `package main
 
 func Convert(s string, numRows int) string {
-	// TODO: Convert string to zigzag pattern and read off rows
-	// Track which row each character belongs to
-	return ""
-}
+	if numRows == 1 {
+		return s
+	}
 
-func main() {
-	println(Convert("PAYPALISHIRING", 3))      // Expected: "PAHNAPLSIIGYI"
-	println(Convert("PAYPALISHIRING", 4))      // Expected: "PINALSIGYAHRPI"
-	println(Convert("A", 1))                   // Expected: "A"
+	// Create arrays for each row
+	rows := make([][]rune, numRows)
+
+	curRow := 0
+	direction := 1 // 1 for down, -1 for up
+
+	for _, c := range s {
+		rows[curRow] = append(rows[curRow], c)
+
+		// Change direction at top and bottom
+		if curRow == 0 {
+			direction = 1
+		} else if curRow == numRows-1 {
+			direction = -1
+		}
+
+		curRow += direction
+	}
+
+	// Read off all rows
+	result := ""
+	for _, row := range rows {
+		for _, c := range row {
+			result += string(c)
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1222,14 +1469,20 @@ Explanation: "leeto" did not occur in "leetcode", so we return -1.
     code: `package main
 
 func StrStr(haystack string, needle string) int {
-	// TODO: Find first occurrence of needle in haystack
-	// Can use simple loop or KMP for better complexity
-	return -1
-}
+	if len(needle) == 0 {
+		return 0
+	}
+	if len(needle) > len(haystack) {
+		return -1
+	}
 
-func main() {
-	println(StrStr("sadbutsad", "sad"))      // Expected: 0
-	println(StrStr("leetcode", "leeto"))     // Expected: -1
+	for i := 0; i <= len(haystack)-len(needle); i++ {
+		if haystack[i:i+len(needle)] == needle {
+			return i
+		}
+	}
+
+	return -1
 }`,
     testCode: `package main
 
@@ -1328,15 +1581,47 @@ Output: 4193
 import "math"
 
 func MyAtoi(s string) int {
-	// TODO: Convert string to 32-bit signed integer following atoi rules
-	// Handle leading whitespace, sign, and boundary conditions
-	return 0
-}
+	const INT_MAX = math.MaxInt32
+	const INT_MIN = math.MinInt32
 
-func main() {
-	println(MyAtoi("42"))              // Expected: 42
-	println(MyAtoi("   -42"))          // Expected: -42
-	println(MyAtoi("4193 with words")) // Expected: 4193
+	i := 0
+	sign := 1
+	result := 0
+
+	// Skip leading whitespace
+	for i < len(s) && s[i] == ' ' {
+		i++
+	}
+
+	if i >= len(s) {
+		return 0
+	}
+
+	// Read sign
+	if s[i] == '+' || s[i] == '-' {
+		if s[i] == '-' {
+			sign = -1
+		}
+		i++
+	}
+
+	// Read digits
+	for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+		digit := int(s[i] - '0')
+
+		// Check for overflow before adding
+		if result > INT_MAX/10 || (result == INT_MAX/10 && digit > 7) {
+			if sign == 1 {
+				return INT_MAX
+			}
+			return INT_MIN
+		}
+
+		result = result*10 + digit
+		i++
+	}
+
+	return sign * result
 }`,
     testCode: `package main
 
@@ -1470,15 +1755,28 @@ Explanation: M = 1000, CM = 900, XC = 90, IV = 4.
     code: `package main
 
 func RomanToInt(s string) int {
-	// TODO: Convert Roman numeral string to integer
-	// Handle subtractive cases like IV (4), IX (9), XL (40), etc.
-	return 0
-}
+	romanValues := map[byte]int{
+		'I': 1,
+		'V': 5,
+		'X': 10,
+		'L': 50,
+		'C': 100,
+		'D': 500,
+		'M': 1000,
+	}
 
-func main() {
-	println(RomanToInt("III"))         // Expected: 3
-	println(RomanToInt("LVIII"))       // Expected: 58
-	println(RomanToInt("MCMXCIV"))     // Expected: 1994
+	total := 0
+
+	for i := 0; i < len(s); i++ {
+		// If current value is less than next value, subtract it (subtractive case)
+		if i+1 < len(s) && romanValues[s[i]] < romanValues[s[i+1]] {
+			total -= romanValues[s[i]]
+		} else {
+			total += romanValues[s[i]]
+		}
+	}
+
+	return total
 }`,
     testCode: `package main
 
@@ -1594,15 +1892,19 @@ Explanation: M = 1000, CM = 900, XC = 90, IV = 4.
     code: `package main
 
 func IntToRoman(num int) string {
-	// TODO: Convert integer to Roman numeral
-	// Use greedy approach with value-symbol pairs in descending order
-	return ""
-}
+	values := []int{1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1}
+	symbols := []string{"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"}
 
-func main() {
-	println(IntToRoman(3))       // Expected: "III"
-	println(IntToRoman(58))      // Expected: "LVIII"
-	println(IntToRoman(1994))    // Expected: "MCMXCIV"
+	result := ""
+
+	for i := 0; i < len(values); i++ {
+		for num >= values[i] {
+			result += symbols[i]
+			num -= values[i]
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1687,16 +1989,45 @@ Explanation: Two "00:00" means the difference is 0 minutes.
 - All given times are unique and valid times in a 24-hour format`,
     code: `package main
 
+import (
+	"sort"
+	"strconv"
+	"strings"
+)
+
 func FindMinDifference(timePoints []string) int {
-	// TODO: Find minimum difference between any two time points
-	// Convert times to minutes, sort, and find minimum adjacent difference
-	// Consider circular difference (midnight wrap-around)
-	return 0
+	// Convert all times to minutes
+	minutes := make([]int, len(timePoints))
+	for i, time := range timePoints {
+		parts := strings.Split(time, ":")
+		h, _ := strconv.Atoi(parts[0])
+		m, _ := strconv.Atoi(parts[1])
+		minutes[i] = h*60 + m
+	}
+
+	// Sort the times
+	sort.Ints(minutes)
+
+	minDiff := 24 * 60 // Maximum possible difference
+
+	// Find minimum difference between adjacent times
+	for i := 1; i < len(minutes); i++ {
+		diff := minutes[i] - minutes[i-1]
+		minDiff = min(minDiff, diff)
+	}
+
+	// Consider wrap-around from 23:59 to 00:00
+	wrapAroundDiff := (24*60 - minutes[len(minutes)-1]) + minutes[0]
+	minDiff = min(minDiff, wrapAroundDiff)
+
+	return minDiff
 }
 
-func main() {
-	println(FindMinDifference([]string{"23:59", "00:00"}))        // Expected: 1
-	println(FindMinDifference([]string{"00:00", "23:59", "00:00"})) // Expected: 0
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1814,14 +2145,41 @@ Explanation: The minimum window containing all characters of s2 is "aab".
     code: `package main
 
 func MinWindow(s1 string, s2 string) string {
-	// TODO: Find minimum window in s1 that contains all chars of s2 as subsequence
-	// Use two pointers: one for s1, one for s2
-	return ""
-}
+	m, n := len(s1), len(s2)
 
-func main() {
-	println(MinWindow("abcd", "ac"))          // Expected: "ac"
-	println(MinWindow("aaab", "ab"))          // Expected: "aab"
+	// dp[i][j] = starting index of minimum window in s1[0..i-1] containing s2[0..j-1] as subsequence
+	// -1 means no such window exists
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+		for j := range dp[i] {
+			dp[i][j] = -1
+		}
+	}
+
+	// Base case: empty s2 always has a window
+	for i := 0; i <= m; i++ {
+		dp[i][0] = i
+	}
+
+	// Fill DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if s1[i-1] == s2[j-1] {
+				dp[i][j] = dp[i-1][j-1]
+			} else {
+				dp[i][j] = dp[i-1][j]
+			}
+		}
+	}
+
+	if dp[m][n] == -1 {
+		return ""
+	}
+
+	// Find the shortest window
+	start := dp[m][n]
+	return s1[start : start+(m-dp[m][n])]
 }`,
     testCode: `package main
 

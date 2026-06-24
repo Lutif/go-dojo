@@ -44,18 +44,44 @@ Explanation: Circular dependency - cannot complete either course.
 - ai != bi`,
     code: `package main
 
-import "fmt"
-
 func canFinish(numCourses int, prerequisites [][]int) bool {
-	// TODO: Determine if all courses can be completed
-	// Use DFS to detect cycles in the prerequisite graph
-	// Return false if cycle exists, true otherwise
-	return false
-}
+	// Build adjacency list representation of the graph
+	graph := make([][]int, numCourses)
+	inDegree := make([]int, numCourses)
 
-func main() {
-	fmt.Println(canFinish(2, [][]int{{1, 0}}))
-	fmt.Println(canFinish(2, [][]int{{1, 0}, {0, 1}}))
+	for _, prereq := range prerequisites {
+		course := prereq[0]
+		prereqCourse := prereq[1]
+		graph[prereqCourse] = append(graph[prereqCourse], course)
+		inDegree[course]++
+	}
+
+	// Kahn's algorithm: topological sort using BFS
+	queue := []int{}
+	for i := 0; i < numCourses; i++ {
+		if inDegree[i] == 0 {
+			queue = append(queue, i)
+		}
+	}
+
+	count := 0
+	for len(queue) > 0 {
+		// Dequeue
+		course := queue[0]
+		queue = queue[1:]
+		count++
+
+		// Remove edges
+		for _, nextCourse := range graph[course] {
+			inDegree[nextCourse]--
+			if inDegree[nextCourse] == 0 {
+				queue = append(queue, nextCourse)
+			}
+		}
+	}
+
+	// If all courses processed, no cycle exists
+	return count == numCourses
 }`,
     testCode: `package main
 
@@ -743,17 +769,68 @@ Explanation: This is the only valid topological ordering.
 - 1 <= seqs[i].length <= 10^5`,
     code: `package main
 
-import "fmt"
-
 func sequenceReconstruction(org []int, seqs [][]int) bool {
-	// TODO: Verify if org is the only valid topological ordering
-	// Check if all seqs are consistent with exactly one ordering
-	return false
-}
+	// Build graph and in-degree map
+	graph := make(map[int]map[int]bool)
+	inDegree := make(map[int]int)
 
-func main() {
-	fmt.Println(sequenceReconstruction([]int{1, 2, 3}, [][]int{{1, 2}, {1, 3}}))
-	fmt.Println(sequenceReconstruction([]int{1, 2, 3}, [][]int{{1, 2}, {1, 3}, {2, 3}}))
+	// Initialize all numbers from org
+	for _, num := range org {
+		graph[num] = make(map[int]bool)
+		inDegree[num] = 0
+	}
+
+	// Build graph from sequences
+	for _, seq := range seqs {
+		for i := 0; i < len(seq)-1; i++ {
+			from, to := seq[i], seq[i+1]
+			// Add edge if not already present
+			if !graph[from][to] {
+				graph[from][to] = true
+				inDegree[to]++
+			}
+		}
+	}
+
+	// Topological sort to verify unique ordering
+	queue := []int{}
+	for _, num := range org {
+		if inDegree[num] == 0 {
+			queue = append(queue, num)
+		}
+	}
+
+	result := []int{}
+	for len(queue) > 0 {
+		// Must have exactly one node with in-degree 0 at each step
+		if len(queue) != 1 {
+			return false // Multiple valid orderings exist
+		}
+
+		current := queue[0]
+		queue = queue[1:]
+		result = append(result, current)
+
+		for neighbor := range graph[current] {
+			inDegree[neighbor]--
+			if inDegree[neighbor] == 0 {
+				queue = append(queue, neighbor)
+			}
+		}
+	}
+
+	// Check if result matches org exactly
+	if len(result) != len(org) {
+		return false
+	}
+
+	for i := 0; i < len(result); i++ {
+		if result[i] != org[i] {
+			return false
+		}
+	}
+
+	return true
 }`,
     testCode: `package main
 
@@ -912,17 +989,60 @@ Explanation: Task 0 takes 1 unit. Then tasks 1,2 can run in parallel (total 2 un
 - prerequisites[i].length == 2`,
     code: `package main
 
-import "fmt"
-
 func taskScheduling(numTasks int, prerequisites [][]int) int {
-	// TODO: Find minimum time to complete all tasks with dependencies
-	// Each task takes 1 unit of time; parallel execution allowed for independent tasks
-	// Return the critical path length
-	return 0
+	// Build graph and calculate in-degree
+	graph := make([][]int, numTasks)
+	inDegree := make([]int, numTasks)
+
+	for _, prereq := range prerequisites {
+		task := prereq[0]
+		prereqTask := prereq[1]
+		graph[prereqTask] = append(graph[prereqTask], task)
+		inDegree[task]++
+	}
+
+	// Find longest path using topological sort
+	// level[i] = earliest time at which task i can complete
+	level := make([]int, numTasks)
+
+	queue := []int{}
+	for i := 0; i < numTasks; i++ {
+		if inDegree[i] == 0 {
+			queue = append(queue, i)
+			level[i] = 1 // Task takes 1 unit of time
+		}
+	}
+
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+
+		for _, neighbor := range graph[current] {
+			// Neighbor can start after current completes
+			level[neighbor] = maxInt(level[neighbor], level[current]+1)
+			inDegree[neighbor]--
+			if inDegree[neighbor] == 0 {
+				queue = append(queue, neighbor)
+			}
+		}
+	}
+
+	// Find maximum level
+	maxTime := 0
+	for _, l := range level {
+		if l > maxTime {
+			maxTime = l
+		}
+	}
+
+	return maxTime
 }
 
-func main() {
-	fmt.Println(taskScheduling(4, [][]int{{1, 0}, {2, 0}, {3, 1}, {3, 2}}))
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1075,16 +1195,67 @@ Explanation: At time 0, node 2 sends signal. At time 1, nodes 1 and 3 receive si
 - 1 <= k <= n`,
     code: `package main
 
-import "fmt"
-
 func networkDelayTime(times [][]int, n int, k int) int {
-	// TODO: Return minimum time for all nodes to receive signal from node k
-	// Use Dijkstra's algorithm or topological sort with distances
-	return -1
-}
+	// Build adjacency list
+	graph := make([][]pair, n+1)
+	type pair struct {
+		node, time int
+	}
 
-func main() {
-	fmt.Println(networkDelayTime([][]int{{2, 1, 1}, {2, 3, 1}, {3, 4, 1}}, 4, 2))
+	for _, time := range times {
+		from, to, weight := time[0], time[1], time[2]
+		graph[from] = append(graph[from], pair{to, weight})
+	}
+
+	// Dijkstra's algorithm
+	dist := make([]int, n+1)
+	for i := range dist {
+		dist[i] = 1<<31 - 1 // Max int
+	}
+	dist[k] = 0
+
+	// Simulate without priority queue for simplicity (n <= 100)
+	for _ = range make([]int, n) {
+		minDist := 1<<31 - 1
+		minNode := -1
+
+		for i := 1; i <= n; i++ {
+			if dist[i] < minDist {
+				minDist = dist[i]
+				minNode = i
+			}
+		}
+
+		if minNode == -1 {
+			break
+		}
+
+		// Mark as visited by setting to processed state
+		if dist[minNode] == 1<<31-1 {
+			break // Unreachable node
+		}
+
+		// Update neighbors
+		for _, edge := range graph[minNode] {
+			neighbor, weight := edge.node, edge.time
+			if dist[minNode]+weight < dist[neighbor] {
+				dist[neighbor] = dist[minNode] + weight
+			}
+		}
+	}
+
+	// Find max distance
+	maxDist := 0
+	for i := 1; i <= n; i++ {
+		if dist[i] == 1<<31-1 {
+			return -1 // Unreachable
+		}
+		if dist[i] > maxDist {
+			maxDist = dist[i]
+		}
+	}
+
+	return maxDist
 }`,
     testCode: `package main
 
@@ -1245,16 +1416,62 @@ Explanation: Group 1: [4,2,0,1,3]. Wait, let me reconsider... Actually there are
 - 0 <= edges[i][0], edges[i][1] < n`,
     code: `package main
 
-import "fmt"
-
 func countStronglyConnectedComponents(n int, edges [][]int) int {
-	// TODO: Find number of strongly connected components
-	// Use Tarjan's or Kosaraju's algorithm
-	return 0
-}
+	// Build adjacency list and reverse graph
+	graph := make([][]int, n)
+	revGraph := make([][]int, n)
 
-func main() {
-	fmt.Println(countStronglyConnectedComponents(5, [][]int{{1, 0}, {0, 2}, {1, 3}, {4, 2}}))
+	for _, edge := range edges {
+		from, to := edge[0], edge[1]
+		graph[from] = append(graph[from], to)
+		revGraph[to] = append(revGraph[to], from)
+	}
+
+	// Kosaraju's algorithm
+	visited := make([]bool, n)
+	stack := []int{}
+
+	// Step 1: Fill stack with finishing times (DFS on original graph)
+	var dfs1 func(int)
+	dfs1 = func(node int) {
+		visited[node] = true
+		for _, neighbor := range graph[node] {
+			if !visited[neighbor] {
+				dfs1(neighbor)
+			}
+		}
+		stack = append(stack, node)
+	}
+
+	for i := 0; i < n; i++ {
+		if !visited[i] {
+			dfs1(i)
+		}
+	}
+
+	// Step 2: DFS on reversed graph in reverse finishing time order
+	visited = make([]bool, n)
+	sccCount := 0
+
+	var dfs2 func(int)
+	dfs2 = func(node int) {
+		visited[node] = true
+		for _, neighbor := range revGraph[node] {
+			if !visited[neighbor] {
+				dfs2(neighbor)
+			}
+		}
+	}
+
+	for i := len(stack) - 1; i >= 0; i-- {
+		node := stack[i]
+		if !visited[node] {
+			dfs2(node)
+			sccCount++
+		}
+	}
+
+	return sccCount
 }`,
     testCode: `package main
 
@@ -1408,17 +1625,62 @@ Explanation: If u and v are not connected, there's no LCA.
 - No cycles (DAG property guaranteed)`,
     code: `package main
 
-import "fmt"
-
 func lcaInDAG(n int, edges [][]int, u int, v int) int {
-	// TODO: Find lowest common ancestor of u and v in DAG
-	// Return -1 if no LCA exists (not connected)
-	return -1
-}
+	// Build adjacency list and reverse graph
+	graph := make([][]int, n)
+	inDegree := make([]int, n)
 
-func main() {
-	edges := [][]int{{3, 7}, {3, 8}, {8, 9}, {3, 4}, {1, 2}, {2, 3}}
-	fmt.Println(lcaInDAG(10, edges, 5, 0))
+	for _, edge := range edges {
+		from, to := edge[0], edge[1]
+		graph[from] = append(graph[from], to)
+		inDegree[to]++
+	}
+
+	// Find all ancestors of u using DFS/BFS on reverse graph
+	ancestors := make([][]int, n)
+
+	// Build reverse graph for ancestor tracking
+	revGraph := make([][]int, n)
+	for _, edge := range edges {
+		from, to := edge[0], edge[1]
+		revGraph[to] = append(revGraph[to], from)
+	}
+
+	// DFS to find all ancestors of a node
+	var findAncestors func(int, int)
+	findAncestors = func(node int, target int) {
+		for _, ancestor := range revGraph[node] {
+			if ancestor != target {
+				ancestors[target] = append(ancestors[target], ancestor)
+				findAncestors(ancestor, target)
+			}
+		}
+	}
+
+	findAncestors(u, u)
+	findAncestors(v, v)
+
+	// Find common ancestors and return farthest one
+	ancestorsU := make(map[int]bool)
+	for _, a := range ancestors[u] {
+		ancestorsU[a] = true
+	}
+	ancestorsU[u] = true
+
+	// Check if v and its ancestors are in u's ancestors
+	maxLCA := -1
+	for _, a := range ancestors[v] {
+		if ancestorsU[a] {
+			maxLCA = a
+			break
+		}
+	}
+
+	if ancestorsU[v] {
+		maxLCA = v
+	}
+
+	return maxLCA
 }`,
     testCode: `package main
 
@@ -1584,16 +1846,52 @@ Explanation: When node 1 is root, height is 1. For any other root, height is 2.
 - 0 <= edges[i][0], edges[i][1] < n`,
     code: `package main
 
-import "fmt"
-
 func findMHT(n int, edges [][]int) []int {
-	// TODO: Find all nodes that can be root of minimum height tree
-	// Use topological sort (leaf removal) to find candidates
-	return []int{}
-}
+	// Special case: single node
+	if n == 1 {
+		return []int{0}
+	}
 
-func main() {
-	fmt.Println(findMHT(4, [][]int{{1, 0}, {1, 2}, {1, 3}}))
+	// Build adjacency list
+	graph := make([][]int, n)
+	degree := make([]int, n)
+
+	for _, edge := range edges {
+		from, to := edge[0], edge[1]
+		graph[from] = append(graph[from], to)
+		graph[to] = append(graph[to], from)
+		degree[from]++
+		degree[to]++
+	}
+
+	// Find all leaves (degree 1 nodes)
+	leaves := []int{}
+	for i := 0; i < n; i++ {
+		if degree[i] <= 1 {
+			leaves = append(leaves, i)
+		}
+	}
+
+	// Remove leaves layer by layer using topological sort
+	remaining := n
+	for remaining > 2 {
+		leavesCount := len(leaves)
+		remaining -= leavesCount
+		newLeaves := []int{}
+
+		for _, leaf := range leaves {
+			for _, neighbor := range graph[leaf] {
+				degree[neighbor]--
+				if degree[neighbor] == 1 {
+					newLeaves = append(newLeaves, neighbor)
+				}
+			}
+		}
+
+		leaves = newLeaves
+	}
+
+	return leaves
 }`,
     testCode: `package main
 
@@ -1740,17 +2038,61 @@ Explanation: Semester 1: take courses 1 and 2. Semester 2: take course 3.
 - time[i].length == 2`,
     code: `package main
 
-import "fmt"
-
 func minimumTime(n int, relations [][]int, time [][]int) int {
-	// TODO: Find minimum semesters to complete all courses
-	// Courses with same relation can be taken simultaneously
-	// Use topological sort to find critical path length
-	return 0
+	// Build graph
+	graph := make([][]int, n+1)
+	inDegree := make([]int, n+1)
+
+	for _, relation := range relations {
+		from, to := relation[0], relation[1]
+		graph[from] = append(graph[from], to)
+		inDegree[to]++
+	}
+
+	// Track completion time for each course
+	finishTime := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		finishTime[i] = time[i-1][0] // time[i-1][0] is duration of course i
+	}
+
+	// Topological sort with time tracking
+	queue := []int{}
+	for i := 1; i <= n; i++ {
+		if inDegree[i] == 0 {
+			queue = append(queue, i)
+		}
+	}
+
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+
+		for _, next := range graph[current] {
+			// Update earliest time to start next course
+			finishTime[next] = maxInt(finishTime[next], finishTime[current]+time[next-1][0])
+			inDegree[next]--
+			if inDegree[next] == 0 {
+				queue = append(queue, next)
+			}
+		}
+	}
+
+	// Find maximum finish time
+	maxTime := 0
+	for i := 1; i <= n; i++ {
+		if finishTime[i] > maxTime {
+			maxTime = finishTime[i]
+		}
+	}
+
+	return maxTime
 }
 
-func main() {
-	fmt.Println(minimumTime(3, [][]int{{1, 3}, {2, 3}}, [][]int{{1, 3}, {2, 3}}))
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -2213,23 +2555,105 @@ Output: {duration: 19, criticalPath: [0,1,3], slack: {0:0, 1:0, 2:1, 3:0}}
 - 0 <= dependencies.length <= 1000`,
     code: `package main
 
-import "fmt"
-
-type CriticalPathResult struct {
-	Duration     int
-	CriticalPath []int
-	SlackTime    map[int]int
-}
-
 func findCriticalPath(n int, durations []int, dependencies [][]int) CriticalPathResult {
-	// TODO: Find critical path in project network
-	// Use two-pass algorithm: forward pass for earliest times, backward for latest times
-	return CriticalPathResult{}
-}
+	// Build graph
+	graph := make([][]int, n)
+	revGraph := make([][]int, n)
+	inDegree := make([]int, n)
 
-func main() {
-	result := findCriticalPath(4, []int{5, 10, 8, 6}, [][]int{{0, 1}, {0, 2}, {1, 3}, {2, 3}})
-	fmt.Printf("%+v\\n", result)
+	for _, dep := range dependencies {
+		from, to := dep[0], dep[1]
+		graph[from] = append(graph[from], to)
+		revGraph[to] = append(revGraph[to], from)
+		inDegree[to]++
+	}
+
+	// Forward pass: earliest start/finish times
+	earliest := make([]int, n)
+	queue := []int{}
+
+	for i := 0; i < n; i++ {
+		if inDegree[i] == 0 {
+			queue = append(queue, i)
+			earliest[i] = 0
+		}
+	}
+
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+
+		for _, neighbor := range graph[current] {
+			if earliest[neighbor] < earliest[current]+durations[current] {
+				earliest[neighbor] = earliest[current] + durations[current]
+			}
+			inDegree[neighbor]--
+			if inDegree[neighbor] == 0 {
+				queue = append(queue, neighbor)
+			}
+		}
+	}
+
+	// Find project completion time
+	projectDuration := 0
+	for i := 0; i < n; i++ {
+		if earliest[i]+durations[i] > projectDuration {
+			projectDuration = earliest[i] + durations[i]
+		}
+	}
+
+	// Backward pass: latest start/finish times
+	latest := make([]int, n)
+	for i := 0; i < n; i++ {
+		latest[i] = projectDuration
+	}
+
+	// Find end nodes
+	outDegree := make([]int, n)
+	for i := 0; i < n; i++ {
+		outDegree[i] = len(graph[i])
+	}
+
+	queue = []int{}
+	for i := 0; i < n; i++ {
+		if outDegree[i] == 0 {
+			queue = append(queue, i)
+			latest[i] = earliest[i] + durations[i]
+		}
+	}
+
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+
+		for _, prev := range revGraph[current] {
+			if latest[prev] > latest[current]-durations[prev] {
+				latest[prev] = latest[current] - durations[prev]
+			}
+			outDegree[prev]--
+			if outDegree[prev] == 0 {
+				queue = append(queue, prev)
+			}
+		}
+	}
+
+	// Find critical path
+	criticalPath := []int{}
+	slackTime := make(map[int]int)
+
+	for i := 0; i < n; i++ {
+		slack := latest[i] - earliest[i]
+		slackTime[i] = slack
+		if slack == 0 {
+			criticalPath = append(criticalPath, i)
+		}
+	}
+
+	return CriticalPathResult{
+		Duration:     projectDuration,
+		CriticalPath: criticalPath,
+		SlackTime:    slackTime,
+	}
 }`,
     testCode: `package main
 
@@ -2417,35 +2841,62 @@ Output: {order: ["C","B","A"], versions: {A:"1.0", B:"1.0", C:"1.0"}, conflicts:
 - Dependencies form a DAG (no circular dependencies guaranteed for this problem)`,
     code: `package main
 
-import "fmt"
-
-type Module struct {
-	Name     string
-	Version  string
-	Requires []string
-}
-
-type ResolutionResult struct {
-	Order     []string
-	Versions  map[string]string
-	Conflicts []string
-}
-
 func resolveDependencies(modules []Module) ResolutionResult {
-	// TODO: Resolve module dependencies and determine install order
-	// Use topological sort to find valid ordering
-	// Return resolution order and version mappings
-	return ResolutionResult{}
-}
+	// Build module index
+	moduleMap := make(map[string]*Module)
+	graph := make(map[string][]string)
+	inDegree := make(map[string]int)
 
-func main() {
-	modules := []Module{
-		{Name: "A", Version: "1.0", Requires: []string{"B"}},
-		{Name: "B", Version: "1.0", Requires: []string{"C"}},
-		{Name: "C", Version: "1.0", Requires: []string{}},
+	for i := range modules {
+		name := modules[i].Name
+		moduleMap[name] = &modules[i]
+		graph[name] = []string{}
+		inDegree[name] = 0
 	}
-	result := resolveDependencies(modules)
-	fmt.Printf("%+v\\n", result)
+
+	// Build dependency graph
+	for _, module := range modules {
+		for _, req := range module.Requires {
+			graph[req] = append(graph[req], module.Name)
+			inDegree[module.Name]++
+		}
+	}
+
+	// Topological sort to find installation order
+	queue := []string{}
+	for name, degree := range inDegree {
+		if degree == 0 {
+			queue = append(queue, name)
+		}
+	}
+
+	order := []string{}
+	versions := make(map[string]string)
+
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+		order = append(order, current)
+		versions[current] = moduleMap[current].Version
+
+		for _, dependent := range graph[current] {
+			inDegree[dependent]--
+			if inDegree[dependent] == 0 {
+				queue = append(queue, dependent)
+			}
+		}
+	}
+
+	conflicts := []string{}
+	if len(order) != len(modules) {
+		conflicts = append(conflicts, "Circular dependency detected")
+	}
+
+	return ResolutionResult{
+		Order:     order,
+		Versions:  versions,
+		Conflicts: conflicts,
+	}
 }`,
     testCode: `package main
 

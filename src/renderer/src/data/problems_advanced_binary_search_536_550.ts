@@ -52,24 +52,29 @@ Output: 1
 - 0 <= x <= 2^31 - 1`,
     code: `package main
 
-import "fmt"
-
-// MySqrt computes the integer square root of x (truncated).
-// Returns the largest integer whose square is <= x.
 func MySqrt(x int) int {
-	// TODO: Use binary search to find sqrt
-	// Find largest mid where mid * mid <= x
-	// Handle edge cases: x=0, x=1
-	// Watch for overflow: consider mid*mid overflow
-	return 0
-}
+	if x == 0 {
+		return 0
+	}
+	if x == 1 {
+		return 1
+	}
 
-func main() {
-	fmt.Println(MySqrt(4))    // Expected: 2
-	fmt.Println(MySqrt(8))    // Expected: 2
-	fmt.Println(MySqrt(1))    // Expected: 1
-	fmt.Println(MySqrt(0))    // Expected: 0
-	fmt.Println(MySqrt(2147483647)) // Expected: 46340
+	left, right := 0, x
+	result := 0
+
+	for left <= right {
+		mid := left + (right-left)/2
+		// Use mid/x to avoid overflow instead of mid*mid
+		if mid <= x/mid {
+			result = mid
+			left = mid + 1
+		} else {
+			right = mid - 1
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -205,23 +210,23 @@ Explanation: Your function can return either index number 1 where the peak eleme
 - nums[i] != nums[i + 1] for all valid i`,
     code: `package main
 
-import "fmt"
-
-// FindPeakElement finds index of a peak element in nums.
-// Peak element is strictly greater than both neighbors.
 func FindPeakElement(nums []int) int {
-	// TODO: Use binary search to find peak
-	// Compare mid with neighbors to decide search direction
-	// If nums[mid] > nums[mid+1], peak is on left or mid
-	// If nums[mid] < nums[mid+1], peak is on right
-	return 0
-}
+	left, right := 0, len(nums)-1
 
-func main() {
-	fmt.Println(FindPeakElement([]int{1, 2, 3, 1}))       // Expected: 2
-	fmt.Println(FindPeakElement([]int{1, 2, 1, 3, 5, 6, 4})) // Expected: 1 or 5
-	fmt.Println(FindPeakElement([]int{1}))                  // Expected: 0
-	fmt.Println(FindPeakElement([]int{1, 3, 2}))            // Expected: 1
+	for left < right {
+		mid := left + (right-left)/2
+
+		// Compare mid with right neighbor
+		if nums[mid] > nums[mid+1] {
+			// Peak is in left half (or at mid)
+			right = mid
+		} else {
+			// Peak is in right half
+			left = mid + 1
+		}
+	}
+
+	return left
 }`,
     testCode: `package main
 
@@ -359,36 +364,25 @@ Output: 1
 - 1 <= pick <= n`,
     code: `package main
 
-import "fmt"
-
-// This function is predefined by the API.
-// Do not modify it directly in your code.
-// In real problem, guess() is provided by the system.
-var guess func(num int) int
-
-// GuessNumber returns the secret number using binary search.
-// Uses the predefined guess(num) API which returns -1, 0, or 1.
 func GuessNumber(n int) int {
-	// TODO: Use binary search with the guess() API
-	// If guess(mid) == 0, you found it
-	// If guess(mid) == 1, secret is lower, search left
-	// If guess(mid) == -1, secret is higher, search right
-	return 0
-}
+	left, right := 1, n
 
-func main() {
-	// Mock implementation for testing
-	secret := 6
-	guess = func(num int) int {
-		if num == secret {
-			return 0
-		} else if num > secret {
-			return 1
+	for left <= right {
+		mid := left + (right-left)/2
+		res := guess(mid)
+
+		if res == 0 {
+			return mid
+		} else if res == 1 {
+			// My guess is too high, secret is lower
+			right = mid - 1
 		} else {
-			return -1
+			// My guess is too low, secret is higher
+			left = mid + 1
 		}
 	}
-	fmt.Println(GuessNumber(10)) // Expected: 6
+
+	return -1 // Should not reach here
 }`,
     testCode: `package main
 
@@ -519,25 +513,29 @@ Explanation: target 13 is not in the array so return -1.
 - The array length is between 1 and 10^4.`,
     code: `package main
 
-import "fmt"
-
-// ArrayReader simulates the API to read from unknown size array
-type ArrayReader interface {
-	Get(index int) int
-}
-
-// SearchUnknownSizeArray finds target in array of unknown size.
-// Returns index if found, -1 otherwise.
 func SearchUnknownSizeArray(reader ArrayReader, target int) int {
-	// TODO: First find the right boundary (where array ends)
-	// Start at index 0, exponentially expand until reader.Get returns MAX_INT
-	// Then binary search in the valid range [0, right]
-	return -1
-}
+	// Step 1: Find the right boundary
+	right := 1
+	for reader.Get(right) < target {
+		right *= 2
+	}
 
-func main() {
-	// Example will be tested below
-	fmt.Println("See test cases")
+	// Step 2: Binary search in [0, right]
+	left := 0
+	for left <= right {
+		mid := left + (right-left)/2
+		val := reader.Get(mid)
+
+		if val == target {
+			return mid
+		} else if val < target {
+			left = mid + 1
+		} else {
+			right = mid - 1
+		}
+	}
+
+	return -1
 }`,
     testCode: `package main
 
@@ -683,21 +681,38 @@ Output: true
 - nums is sorted in non-decreasing order before rotation.`,
     code: `package main
 
-import "fmt"
-
-// SearchRotatedArrayII searches for target in rotated sorted array with duplicates.
 func SearchRotatedArrayII(nums []int, target int) bool {
-	// TODO: Handle duplicates carefully
-	// When nums[left] == nums[mid] == nums[right], can't determine which half
-	// In this case, shrink left++
-	// Otherwise, determine which half is sorted and check if target is there
-	return false
-}
+	left, right := 0, len(nums)-1
 
-func main() {
-	fmt.Println(SearchRotatedArrayII([]int{1, 0, 1, 1, 1}, 0))     // Expected: true
-	fmt.Println(SearchRotatedArrayII([]int{1, 3}, 3))               // Expected: true
-	fmt.Println(SearchRotatedArrayII([]int{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1}, 2)) // Expected: true
+	for left <= right {
+		mid := left + (right-left)/2
+
+		if nums[mid] == target {
+			return true
+		}
+
+		// Handle duplicates: shrink left when nums[left] == nums[mid] == nums[right]
+		if nums[left] == nums[mid] && nums[mid] == nums[right] {
+			left++
+			right--
+		} else if nums[left] <= nums[mid] {
+			// Left half is sorted
+			if nums[left] <= target && target < nums[mid] {
+				right = mid - 1
+			} else {
+				left = mid + 1
+			}
+		} else {
+			// Right half is sorted
+			if nums[mid] < target && target <= nums[right] {
+				left = mid + 1
+			} else {
+				right = mid - 1
+			}
+		}
+	}
+
+	return false
 }`,
     testCode: `package main
 
@@ -841,22 +856,34 @@ Output: 9
 - 1 <= k <= n^2`,
     code: `package main
 
-import "fmt"
-
-// KthSmallestMatrixElement finds kth smallest element in sorted matrix.
 func KthSmallestMatrixElement(matrix [][]int, k int) int {
-	// TODO: Binary search on answer space
-	// For candidate value mid, count elements <= mid
-	// Use countLessOrEqual helper starting from top-right corner
-	// If count < k, search higher values
-	// Otherwise, search lower values
-	return 0
-}
+	n := len(matrix)
+	left, right := matrix[0][0], matrix[n-1][n-1]
 
-func main() {
-	fmt.Println(KthSmallestMatrixElement([][]int{{1, 2}, {1, 4}}, 1))                // Expected: 1
-	fmt.Println(KthSmallestMatrixElement([][]int{{1, 2}, {1, 4}}, 4))                // Expected: 4
-	fmt.Println(KthSmallestMatrixElement([][]int{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}, 9)) // Expected: 9
+	countLessOrEqual := func(mid int) int {
+		count := 0
+		row, col := n-1, 0 // Start from bottom-left
+		for row >= 0 && col < n {
+			if matrix[row][col] <= mid {
+				count += row + 1 // All elements above in this column
+				col++
+			} else {
+				row--
+			}
+		}
+		return count
+	}
+
+	for left < right {
+		mid := left + (right-left)/2
+		if countLessOrEqual(mid) < k {
+			left = mid + 1
+		} else {
+			right = mid
+		}
+	}
+
+	return left
 }`,
     testCode: `package main
 
@@ -999,22 +1026,25 @@ Output: false
 - -10^9 <= matrix[i][j] <= 10^9`,
     code: `package main
 
-import "fmt"
-
-// SearchMatrix2D searches for target in 2D sorted matrix.
-// Each row is sorted left to right, each column is sorted top to bottom.
 func SearchMatrix2D(matrix [][]int, target int) bool {
-	// TODO: Start from top-right or bottom-left
-	// If target > current, eliminate row (move down/right)
-	// If target < current, eliminate column (move up/left)
-	// If target == current, found
-	return false
-}
+	if len(matrix) == 0 || len(matrix[0]) == 0 {
+		return false
+	}
 
-func main() {
-	fmt.Println(SearchMatrix2D([][]int{{1, 4, 7, 11}, {2, 5, 8, 12}, {3, 6, 9, 16}, {10, 13, 14, 17}}, 5))  // Expected: true
-	fmt.Println(SearchMatrix2D([][]int{{1, 4, 7, 11}, {2, 5, 8, 12}, {3, 6, 9, 16}, {10, 13, 14, 17}}, 13)) // Expected: true
-	fmt.Println(SearchMatrix2D([][]int{{1, 4, 7, 11}, {2, 5, 8, 12}, {3, 6, 9, 16}, {10, 13, 14, 17}}, 18)) // Expected: false
+	// Start from top-right corner
+	row, col := 0, len(matrix[0])-1
+
+	for row < len(matrix) && col >= 0 {
+		if matrix[row][col] == target {
+			return true
+		} else if matrix[row][col] > target {
+			col-- // Eliminate current column (all below are larger)
+		} else {
+			row++ // Eliminate current row (all to left are smaller)
+		}
+	}
+
+	return false
 }`,
     testCode: `package main
 
@@ -1148,21 +1178,34 @@ Explanation: Rotated once: [1, 2].
 - 1 <= nums[i] <= 100`,
     code: `package main
 
-import "fmt"
-
-// MinimumRotations finds minimum rotations to sort the array.
 func MinimumRotations(nums []int) int {
-	// TODO: Find the index of minimum element using binary search
-	// Rotation count = index of minimum element
-	// In a rotated array, minimum is the pivot point
-	return 0
-}
+	if len(nums) == 0 {
+		return 0
+	}
 
-func main() {
-	fmt.Println(MinimumRotations([]int{3, 4, 5, 1, 2})) // Expected: 3
-	fmt.Println(MinimumRotations([]int{1, 2, 3}))       // Expected: 0
-	fmt.Println(MinimumRotations([]int{2, 1}))          // Expected: 1
-	fmt.Println(MinimumRotations([]int{4, 5, 6, 7, 0, 1, 2})) // Expected: 4
+	left, right := 0, len(nums)-1
+	minIdx := 0
+
+	// Binary search to find index of minimum element
+	for left <= right {
+		// If array is already sorted
+		if nums[left] < nums[right] {
+			break
+		}
+
+		mid := left + (right-left)/2
+
+		// Find which half is sorted and which contains the pivot
+		if nums[mid] > nums[right] {
+			// Right half is unsorted, minimum is in right
+			left = mid + 1
+		} else {
+			// Left half is unsorted (or mid is the minimum)
+			right = mid
+		}
+	}
+
+	return left
 }`,
     testCode: `package main
 
@@ -1296,20 +1339,25 @@ Output: 2
 - Every element appears exactly twice except for one element which appears once.`,
     code: `package main
 
-import "fmt"
-
-// SingleElementSortedArrayII finds single element appearing once in sorted array.
 func SingleElementSortedArrayII(nums []int) int {
-	// TODO: Use binary search with pair analysis
-	// At even index i, if nums[i] == nums[i+1], left half is complete pairs
-	// Check if mid is at even or odd position to decide search direction
-	return 0
-}
+	left, right := 0, len(nums)-1
 
-func main() {
-	fmt.Println(SingleElementSortedArrayII([]int{1, 1, 2, 3, 3, 4, 4, 8, 8})) // Expected: 2
-	fmt.Println(SingleElementSortedArrayII([]int{3, 3, 8, 8, 8}))             // Expected: 8
-	fmt.Println(SingleElementSortedArrayII([]int{1, 1, 2, 2, 2, 3, 3}))       // Expected: 2
+	for left < right {
+		mid := left + (right-left)/2
+		// Adjust mid to even index
+		if mid%2 == 1 {
+			mid--
+		}
+
+		// If nums[mid] == nums[mid+1], left half is complete pairs
+		if nums[mid] == nums[mid+1] {
+			left = mid + 2
+		} else {
+			right = mid
+		}
+	}
+
+	return nums[left]
 }`,
     testCode: `package main
 
@@ -1432,23 +1480,67 @@ Explanation: merged array = [1,2,3,4], median = (2 + 3) / 2 = 2.5
 - -10^6 <= nums1[i], nums2[i] <= 10^6`,
     code: `package main
 
-import "fmt"
 import "math"
 
-// MedianOfTwoSortedArrays returns median of two sorted arrays.
 func MedianOfTwoSortedArrays(nums1 []int, nums2 []int) float64 {
-	// TODO: Binary search to find correct partition
-	// Ensure: left_partition_size = right_partition_size
-	// And max(left) <= min(right)
-	// Median is found at partition boundary
+	if len(nums1) > len(nums2) {
+		return MedianOfTwoSortedArrays(nums2, nums1)
+	}
+
+	left, right := 0, len(nums1)
+	totalLen := len(nums1) + len(nums2)
+	halfLen := (totalLen + 1) / 2
+
+	for left <= right {
+		cut1 := left + (right-left)/2
+		cut2 := halfLen - cut1
+
+		leftMax1 := math.MinInt
+		if cut1 > 0 {
+			leftMax1 = nums1[cut1-1]
+		}
+		rightMin1 := math.MaxInt
+		if cut1 < len(nums1) {
+			rightMin1 = nums1[cut1]
+		}
+
+		leftMax2 := math.MinInt
+		if cut2 > 0 {
+			leftMax2 = nums2[cut2-1]
+		}
+		rightMin2 := math.MaxInt
+		if cut2 < len(nums2) {
+			rightMin2 = nums2[cut2]
+		}
+
+		if leftMax1 <= rightMin2 && leftMax2 <= rightMin1 {
+			// Found correct partition
+			if totalLen%2 == 0 {
+				return float64(max(leftMax1, leftMax2)+min(rightMin1, rightMin2)) / 2
+			}
+			return float64(max(leftMax1, leftMax2))
+		} else if leftMax1 > rightMin2 {
+			right = cut1 - 1
+		} else {
+			left = cut1 + 1
+		}
+	}
+
 	return 0.0
 }
 
-func main() {
-	fmt.Println(MedianOfTwoSortedArrays([]int{1, 3}, []int{2}))          // Expected: 2.0
-	fmt.Println(MedianOfTwoSortedArrays([]int{1, 2}, []int{3, 4}))       // Expected: 2.5
-	fmt.Println(MedianOfTwoSortedArrays([]int{}, []int{1}))              // Expected: 1.0
-	fmt.Println(MedianOfTwoSortedArrays([]int{1, 3}, []int{2, 7}))       // Expected: 2.5
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1615,26 +1707,21 @@ Peak at x = 0
 - -10000 <= x <= 10000`,
     code: `package main
 
-import (
-	"fmt"
-	"math"
-)
-
-// TernarySearchPeak finds the peak using ternary search.
 func TernarySearchPeak(f func(int) float64, left, right int) int {
-	// TODO: Ternary search divides range into 3 parts
-	// mid1 = left + (right - left) / 3
-	// mid2 = right - (right - left) / 3
-	// Compare f(mid1) and f(mid2) to eliminate 1/3 of search space
-	return 0
-}
+	for left < right {
+		mid1 := left + (right-left)/3
+		mid2 := right - (right-left)/3
 
-func main() {
-	// Example: f(x) = -(x-5)^2, peak at x=5
-	f := func(x int) float64 {
-		return -(math.Pow(float64(x-5), 2))
+		if f(mid1) < f(mid2) {
+			// Peak is in right 2/3, eliminate left 1/3
+			left = mid1 + 1
+		} else {
+			// Peak is in left 2/3, eliminate right 1/3
+			right = mid2 - 1
+		}
 	}
-	fmt.Println(TernarySearchPeak(f, 0, 10)) // Expected: 5
+
+	return left
 }`,
     testCode: `package main
 
@@ -1759,20 +1846,47 @@ Explanation:
 - -10^6 <= start_i <= end_i <= 10^6`,
     code: `package main
 
-import "fmt"
+import (
+	"sort"
+)
 
-// FindRightInterval finds the index of the interval with smallest start >= end.
 func FindRightInterval(intervals [][]int) []int {
-	// TODO: Extract all starts and sort them
-	// For each interval, binary search for smallest start >= its end
-	// Map the start value back to original interval index
-	return nil
-}
+	n := len(intervals)
+	// Create [start, original_index] pairs
+	starts := make([][2]int, n)
+	for i := 0; i < n; i++ {
+		starts[i] = [2]int{intervals[i][0], i}
+	}
+	// Sort by start value
+	sort.Slice(starts, func(i, j int) bool {
+		return starts[i][0] < starts[j][0]
+	})
 
-func main() {
-	fmt.Println(FindRightInterval([][]int{{1, 2}}))                     // Expected: [-1]
-	fmt.Println(FindRightInterval([][]int{{3, 4}, {2, 3}, {1, 2}}))     // Expected: [0,0,1]
-	fmt.Println(FindRightInterval([][]int{{1, 4}, {2, 3}}))             // Expected: [1,-1]
+	result := make([]int, n)
+
+	// For each interval, find smallest start >= its end
+	for i := 0; i < n; i++ {
+		end := intervals[i][1]
+
+		// Binary search for smallest start >= end
+		left, right := 0, n
+		for left < right {
+			mid := (left + right) / 2
+			if starts[mid][0] < end {
+				left = mid + 1
+			} else {
+				right = mid
+			}
+		}
+
+		if left == n {
+			result[i] = -1
+		} else {
+			result[i] = starts[left][1]
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1911,20 +2025,40 @@ Explanation: A ship capacity of 6 is the minimum to ship all packages in 3 days.
 - 1 <= weights[i] <= 500`,
     code: `package main
 
-import "fmt"
-
-// ShipPackages finds minimum capacity needed to ship all packages in days.
 func ShipPackages(weights []int, days int) int {
-	// TODO: Binary search on capacity range [max(weights), sum(weights)]
-	// For each capacity, calculate days needed using greedy approach
-	// Find minimum capacity where days_needed <= days
-	return 0
-}
+	canShip := func(capacity int) bool {
+		daysNeeded := 1
+		currentWeight := 0
+		for i := 0; i < len(weights); i++ {
+			if currentWeight+weights[i] <= capacity {
+				currentWeight += weights[i]
+			} else {
+				daysNeeded++
+				currentWeight = weights[i]
+			}
+		}
+		return daysNeeded <= days
+	}
 
-func main() {
-	fmt.Println(ShipPackages([]int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, 5))  // Expected: 15
-	fmt.Println(ShipPackages([]int{3, 2, 2, 4, 1, 4}, 3))               // Expected: 6
-	fmt.Println(ShipPackages([]int{1, 2, 3, 1, 1}, 4))                  // Expected: 3
+	// Binary search on capacity
+	left, right := 0, 0
+	for i := 0; i < len(weights); i++ {
+		if weights[i] > left {
+			left = weights[i]
+		}
+		right += weights[i]
+	}
+
+	for left < right {
+		mid := left + (right-left)/2
+		if canShip(mid) {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+
+	return left
 }`,
     testCode: `package main
 
@@ -2061,23 +2195,34 @@ Explanation: Already all at same position.
 - stations is sorted in ascending order.`,
     code: `package main
 
-import (
-	"fmt"
-	"math"
-)
+import "math"
 
-// MinimizeMaxDistance finds minimum possible maximum distance with k gas stations added.
 func MinimizeMaxDistance(stations []int, k int) float64 {
-	// TODO: Binary search on answer (the maximum distance)
-	// For candidate distance mid, count how many stations needed to achieve it
-	// If needed <= k, we can achieve this distance, search for smaller
-	// Otherwise, search for larger
-	return 0.0
-}
+	canAchieve := func(maxDist float64) bool {
+		needed := 0
+		for i := 1; i < len(stations); i++ {
+			gap := float64(stations[i] - stations[i-1])
+			// How many stations needed to divide this gap?
+			needed += int(math.Ceil(gap/maxDist)) - 1
+			if needed > k {
+				return false
+			}
+		}
+		return needed <= k
+	}
 
-func main() {
-	fmt.Println(MinimizeMaxDistance([]int{1, 2, 3, 4, 5, 9, 10, 14, 19}, 2)) // Expected: 2.0
-	fmt.Println(MinimizeMaxDistance([]int{9, 9, 9, 9, 9}, 2))                 // Expected: 0.0
+	left, right := 0.0, float64(stations[len(stations)-1]-stations[0])
+
+	for right-left > 1e-6 {
+		mid := (left + right) / 2
+		if canAchieve(mid) {
+			right = mid
+		} else {
+			left = mid
+		}
+	}
+
+	return right
 }`,
     testCode: `package main
 
@@ -2207,21 +2352,27 @@ Output: 1
 - Every element appears exactly twice except for one element which appears once.`,
     code: `package main
 
-import "fmt"
-
-// SingleElementUnique finds single element appearing once in sorted array (unique version).
 func SingleElementUnique(nums []int) int {
-	// TODO: Binary search with XOR properties
-	// XOR all elements where left side is "complete" (even number of each value)
-	// Once you find incomplete side, recurse or binary search there
-	return 0
-}
+	left, right := 0, len(nums)-1
 
-func main() {
-	fmt.Println(SingleElementUnique([]int{1, 1, 2, 3, 3, 4, 4, 8, 8})) // Expected: 2
-	fmt.Println(SingleElementUnique([]int{3, 3, 4, 7, 7, 11, 11}))      // Expected: 4
-	fmt.Println(SingleElementUnique([]int{1}))                          // Expected: 1
-	fmt.Println(SingleElementUnique([]int{1, 1, 2, 2, 3}))              // Expected: 3
+	for left < right {
+		// Normalize mid to even index
+		mid := left + (right-left)/2
+		if mid%2 == 1 {
+			mid--
+		}
+
+		// Check if left half is complete pairs
+		if nums[mid] == nums[mid+1] {
+			// Left half is complete, single element is in right half
+			left = mid + 2
+		} else {
+			// Left half has the single element (or mid is the single)
+			right = mid
+		}
+	}
+
+	return nums[left]
 }`,
     testCode: `package main
 

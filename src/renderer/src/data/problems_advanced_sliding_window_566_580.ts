@@ -39,18 +39,26 @@ Explanation: The subarray [300,400] has the maximum sum of 700.
     code: `package main
 
 func maxSumWindow(nums []int, k int) int {
-	// TODO: Find the maximum sum of any contiguous subarray of size k
-	// Build initial window sum for first k elements
-	// Slide window right: add new element, remove leftmost
-	// Track maximum sum seen
-	// Time: O(n), Space: O(1)
-	return 0
-}
+	// Initialize window sum with first k elements
+	windowSum := 0
+	for i := 0; i < k; i++ {
+		windowSum += nums[i]
+	}
 
-func main() {
-	println(maxSumWindow([]int{1, 3, 2, 6, -1, 4, 1, 8, 2}, 3))  // Expected: 16
-	println(maxSumWindow([]int{100, 200, 300, 400}, 2))          // Expected: 700
-	println(maxSumWindow([]int{1, 2, 3, 4, 5}, 1))               // Expected: 5
+	maxSum := windowSum
+
+	// Slide the window
+	for i := k; i < len(nums); i++ {
+		// Remove leftmost element, add new rightmost element
+		windowSum = windowSum - nums[i-k] + nums[i]
+
+		// Update maximum
+		if windowSum > maxSum {
+			maxSum = windowSum
+		}
+	}
+
+	return maxSum
 }`,
     testCode: `package main
 
@@ -170,18 +178,55 @@ Output: "a"
     code: `package main
 
 func minWindowSubstring(s string, t string) string {
-	// TODO: Find the minimum window in s containing all chars of t
-	// Use two-pointer sliding window with frequency tracking
-	// Expand window until all t's chars are included
-	// Contract window while maintaining all chars, track minimum
-	// Time: O(m + n), Space: O(1) for fixed alphabet
-	return ""
-}
+	if len(s) < len(t) {
+		return ""
+	}
 
-func main() {
-	println(minWindowSubstring("ADOBECODEBANC", "ABC"))  // Expected: "BANC"
-	println(minWindowSubstring("a", "a"))                 // Expected: "a"
-	println(minWindowSubstring("a", "aa"))                // Expected: ""
+	// Count characters in t
+	tFreq := make(map[rune]int)
+	for _, ch := range t {
+		tFreq[ch]++
+	}
+
+	required := len(tFreq)
+	formed := 0
+
+	windowCounts := make(map[rune]int)
+
+	left := 0
+	minLen := len(s) + 1
+	minLeft := 0
+
+	for right := 0; right < len(s); right++ {
+		ch := rune(s[right])
+		windowCounts[ch]++
+
+		if count, ok := tFreq[ch]; ok && windowCounts[ch] == count {
+			formed++
+		}
+
+		for left <= right && formed == required {
+			if right-left+1 < minLen {
+				minLen = right - left + 1
+				minLeft = left
+			}
+
+			leftCh := rune(s[left])
+			windowCounts[leftCh]--
+
+			if count, ok := tFreq[leftCh]; ok && windowCounts[leftCh] < count {
+				formed--
+			}
+
+			left++
+		}
+	}
+
+	if minLen == len(s)+1 {
+		return ""
+	}
+
+	return s[minLeft : minLeft+minLen]
 }`,
     testCode: `package main
 
@@ -331,18 +376,29 @@ Explanation: The answer is "wke", with the length of 3.
     code: `package main
 
 func lengthOfLongestSubstring(s string) int {
-	// TODO: Find length of longest substring without repeating chars
-	// Use sliding window with character index map
-	// When duplicate found, move left pointer to skip previous occurrence
-	// Track maximum window size
-	// Time: O(n), Space: O(min(n, charset))
-	return 0
-}
+	// Map of character to its last seen index
+	charIndex := make(map[rune]int)
+	left := 0
+	maxLen := 0
 
-func main() {
-	println(lengthOfLongestSubstring("abcabcbb"))  // Expected: 3
-	println(lengthOfLongestSubstring("bbbbb"))     // Expected: 1
-	println(lengthOfLongestSubstring("pwwkew"))    // Expected: 3
+	for right := 0; right < len(s); right++ {
+		ch := rune(s[right])
+
+		// If character was seen and is in current window, move left
+		if idx, exists := charIndex[ch]; exists && idx >= left {
+			left = idx + 1
+		}
+
+		// Update character's last seen index
+		charIndex[ch] = right
+
+		// Update maximum length
+		if right-left+1 > maxLen {
+			maxLen = right - left + 1
+		}
+	}
+
+	return maxLen
 }`,
     testCode: `package main
 
@@ -458,20 +514,100 @@ Output: 5
 - target is a valid configuration reachable from board`,
     code: `package main
 
+import "fmt"
+
 func slidingPuzzle(board [][]int, target [][]int) int {
-	// TODO: Find minimum moves to transform board to target
-	// Use BFS with state representation and visited set
-	// Each state is a configuration of the board
-	// Explore neighbors by swapping empty space with adjacent tiles
-	// Return minimum moves when target is reached
-	// Time: O(8!), Space: O(8!)
-	return 0
+	start := boardToString(board)
+	end := boardToString(target)
+
+	if start == end {
+		return 0
+	}
+
+	queue := []string{start}
+	visited := make(map[string]bool)
+	visited[start] = true
+
+	moves := 0
+
+	for len(queue) > 0 {
+		size := len(queue)
+
+		for i := 0; i < size; i++ {
+			current := queue[0]
+			queue = queue[1:]
+
+			if current == end {
+				return moves
+			}
+
+			neighbors := getNeighbors(current)
+			for _, neighbor := range neighbors {
+				if !visited[neighbor] {
+					visited[neighbor] = true
+					queue = append(queue, neighbor)
+				}
+			}
+		}
+
+		moves++
+	}
+
+	return -1
 }
 
-func main() {
-	board := [][]int{{1, 2, 3}, {4, 0, 5}, {7, 8, 6}}
-	target := [][]int{{1, 2, 3}, {4, 5, 0}, {7, 8, 6}}
-	println(slidingPuzzle(board, target))  // Expected: 1
+func boardToString(board [][]int) string {
+	s := ""
+	for i := 0; i < 3; i++ {
+		for j := 0; j < 3; j++ {
+			s += fmt.Sprintf("%d", board[i][j])
+		}
+	}
+	return s
+}
+
+func stringToBoard(s string) [][]int {
+	board := make([][]int, 3)
+	for i := 0; i < 3; i++ {
+		board[i] = make([]int, 3)
+		for j := 0; j < 3; j++ {
+			board[i][j] = int(s[i*3+j] - '0')
+		}
+	}
+	return board
+}
+
+func getNeighbors(state string) []string {
+	board := stringToBoard(state)
+	neighbors := []string{}
+
+	// Find 0 position
+	var zeroRow, zeroCol int
+	for i := 0; i < 3; i++ {
+		for j := 0; j < 3; j++ {
+			if board[i][j] == 0 {
+				zeroRow, zeroCol = i, j
+				break
+			}
+		}
+	}
+
+	// Try all four directions
+	directions := [][]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
+	for _, dir := range directions {
+		newRow := zeroRow + dir[0]
+		newCol := zeroCol + dir[1]
+
+		if newRow >= 0 && newRow < 3 && newCol >= 0 && newCol < 3 {
+			// Swap and create new state
+			board[zeroRow][zeroCol], board[newRow][newCol] = board[newRow][newCol], board[zeroRow][zeroCol]
+			neighbors = append(neighbors, boardToString(board))
+			// Swap back
+			board[zeroRow][zeroCol], board[newRow][newCol] = board[newRow][newCol], board[zeroRow][zeroCol]
+		}
+	}
+
+	return neighbors
 }`,
     testCode: `package main
 
@@ -647,19 +783,35 @@ Explanation: The longest substring is "aa" with length 2.
     code: `package main
 
 func longestSubstringWithKDistinct(s string, k int) int {
-	// TODO: Find longest substring with at most k distinct characters
-	// Use sliding window with character frequency map
-	// Expand window by moving right pointer
-	// Shrink from left when more than k distinct chars exist
-	// Track maximum window size
-	// Time: O(n), Space: O(k)
-	return 0
-}
+	if k == 0 {
+		return 0
+	}
 
-func main() {
-	println(longestSubstringWithKDistinct("eceba", 2))  // Expected: 3
-	println(longestSubstringWithKDistinct("aa", 1))     // Expected: 2
-	println(longestSubstringWithKDistinct("abcabcabcabc", 3))  // Expected: 12
+	charCount := make(map[rune]int)
+	left := 0
+	maxLen := 0
+
+	for right := 0; right < len(s); right++ {
+		ch := rune(s[right])
+		charCount[ch]++
+
+		// Shrink window when more than k distinct characters
+		for len(charCount) > k {
+			leftCh := rune(s[left])
+			charCount[leftCh]--
+			if charCount[leftCh] == 0 {
+				delete(charCount, leftCh)
+			}
+			left++
+		}
+
+		// Update maximum length
+		if right-left+1 > maxLen {
+			maxLen = right - left + 1
+		}
+	}
+
+	return maxLen
 }`,
     testCode: `package main
 
@@ -783,20 +935,20 @@ Output: 2
 - a and b consist of lowercase English letters`,
     code: `package main
 
-func repeatedStringMatch(a string, b string) int {
-	// TODO: Find minimum repetitions of a to contain b
-	// Key insight: if b is contained in repeated a, it occurs within 2-3 repetitions
-	// Concatenate a enough times (estimate upper bound)
-	// Use string search to find b in repeated string
-	// Return count of repetitions needed
-	// Time: O(n), Space: O(n) for string building
-	return -1
-}
+import "strings"
 
-func main() {
-	println(repeatedStringMatch("abcd", "cdcdcdcd"))  // Expected: 3
-	println(repeatedStringMatch("a", "aa"))           // Expected: 2
-	println(repeatedStringMatch("a", "b"))            // Expected: -1
+func repeatedStringMatch(a string, b string) int {
+	// Upper bound: if b can be found in repeated a, it takes at most len(b)/len(a) + 2 repetitions
+	count := (len(b) / len(a)) + 2
+
+	for i := 1; i <= count; i++ {
+		repeated := strings.Repeat(a, i)
+		if strings.Contains(repeated, b) {
+			return i
+		}
+	}
+
+	return -1
 }`,
     testCode: `package main
 
@@ -908,19 +1060,26 @@ Explanation: The subarray [4] has the minimal length.
     code: `package main
 
 func minSubArrayLen(target int, nums []int) int {
-	// TODO: Find minimum length subarray with sum > target
-	// Use sliding window with two pointers
-	// Expand window by moving right pointer
-	// Once sum > target, try shrinking from left
-	// Track minimum length found
-	// Time: O(n), Space: O(1)
-	return 0
-}
+	left := 0
+	minLen := 0
+	sum := 0
 
-func main() {
-	println(minSubArrayLen(7, []int{2, 3, 1, 2, 4, 3}))  // Expected: 2
-	println(minSubArrayLen(4, []int{1, 4, 4}))           // Expected: 1
-	println(minSubArrayLen(11, []int{1, 1, 1, 1, 1, 1, 1, 1}))  // Expected: 0
+	for right := 0; right < len(nums); right++ {
+		sum += nums[right]
+
+		for sum >= target {
+			// Update minimum length if found
+			if minLen == 0 || right-left+1 < minLen {
+				minLen = right - left + 1
+			}
+
+			// Try shrinking from left
+			sum -= nums[left]
+			left++
+		}
+	}
+
+	return minLen
 }`,
     testCode: `package main
 
@@ -1154,19 +1313,36 @@ Output: 4
     code: `package main
 
 func longestSubstringFrequencyConstraint(s string) int {
-	// TODO: Find longest substring with balanced character frequencies
-	// Use sliding window with frequency tracking
-	// Maintain constraint: max_freq - min_freq <= 1
-	// Expand right, shrink left when constraint violated
-	// Track maximum valid window size
-	// Time: O(n), Space: O(26)
-	return 0
-}
+	maxLen := 0
 
-func main() {
-	println(longestSubstringFrequencyConstraint("aabbbcc"))  // Expected: 5
-	println(longestSubstringFrequencyConstraint("aaaa"))     // Expected: 4
-	println(longestSubstringFrequencyConstraint("abc"))      // Expected: 3
+	for left := 0; left < len(s); left++ {
+		freq := make(map[rune]int)
+
+		for right := left; right < len(s); right++ {
+			freq[rune(s[right])]++
+
+			// Check if constraint is satisfied
+			minFreq := int(^uint(0) >> 1)
+			maxFreq := 0
+
+			for _, f := range freq {
+				if f < minFreq {
+					minFreq = f
+				}
+				if f > maxFreq {
+					maxFreq = f
+				}
+			}
+
+			if maxFreq-minFreq <= 1 {
+				if right-left+1 > maxLen {
+					maxLen = right - left + 1
+				}
+			}
+		}
+	}
+
+	return maxLen
 }`,
     testCode: `package main
 
@@ -1284,18 +1460,28 @@ Output: 10
     code: `package main
 
 func maxConsecutiveOnesWithFlip(nums []int, k int) int {
-	// TODO: Find max consecutive 1s after flipping at most k 0s
-	// Use sliding window tracking number of zeros
-	// Expand right pointer to include more elements
-	// When zeros exceed k, shrink from left
-	// Track maximum window size
-	// Time: O(n), Space: O(1)
-	return 0
-}
+	left := 0
+	zeroCount := 0
+	maxLen := 0
 
-func main() {
-	println(maxConsecutiveOnesWithFlip([]int{1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0}, 2))  // Expected: 6
-	println(maxConsecutiveOnesWithFlip([]int{0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1}, 3))  // Expected: 10
+	for right := 0; right < len(nums); right++ {
+		if nums[right] == 0 {
+			zeroCount++
+		}
+
+		for zeroCount > k {
+			if nums[left] == 0 {
+				zeroCount--
+			}
+			left++
+		}
+
+		if right-left+1 > maxLen {
+			maxLen = right - left + 1
+		}
+	}
+
+	return maxLen
 }`,
     testCode: `package main
 
@@ -1413,19 +1599,27 @@ Explanation: Fruits [1,2,2] can be picked.
     code: `package main
 
 func fruitIntoBaskets(fruits []int) int {
-	// TODO: Find max contiguous fruits with at most 2 distinct types
-	// Use sliding window with frequency map for at most 2 types
-	// Expand right pointer to include new fruits
-	// When more than 2 types, shrink from left
-	// Track maximum window size
-	// Time: O(n), Space: O(1) for fixed 2 types
-	return 0
-}
+	fruitCount := make(map[int]int)
+	left := 0
+	maxLen := 0
 
-func main() {
-	println(fruitIntoBaskets([]int{1, 2, 1}))        // Expected: 3
-	println(fruitIntoBaskets([]int{0, 1, 2, 2}))     // Expected: 3
-	println(fruitIntoBaskets([]int{1, 2, 3, 2, 2}))  // Expected: 4
+	for right := 0; right < len(fruits); right++ {
+		fruitCount[fruits[right]]++
+
+		for len(fruitCount) > 2 {
+			fruitCount[fruits[left]]--
+			if fruitCount[fruits[left]] == 0 {
+				delete(fruitCount, fruits[left])
+			}
+			left++
+		}
+
+		if right-left+1 > maxLen {
+			maxLen = right - left + 1
+		}
+	}
+
+	return maxLen
 }`,
     testCode: `package main
 
@@ -1537,17 +1731,36 @@ Explanation: [1,2,3,5,8] is a valid Fibonacci subsequence.
     code: `package main
 
 func longestFibonacciSubsequence(arr []int) int {
-	// TODO: Find longest Fibonacci subsequence
-	// For each pair (i,j), try extending with next elements
-	// Track if arr[k] == arr[i] + arr[j]
-	// Use sliding window/two-pointer to optimize search
-	// Time: O(n^2), Space: O(n)
-	return 0
-}
+	// Convert to set for O(1) lookup
+	numSet := make(map[int]bool)
+	for _, num := range arr {
+		numSet[num] = true
+	}
 
-func main() {
-	println(longestFibonacciSubsequence([]int{1, 3, 5, 7, 9}))      // Expected: 0
-	println(longestFibonacciSubsequence([]int{1, 2, 3, 4, 5, 6, 8}))  // Expected: 5
+	maxLen := 0
+
+	// Try all pairs as first two elements
+	for i := 0; i < len(arr); i++ {
+		for j := i + 1; j < len(arr); j++ {
+			prev := arr[i]
+			curr := arr[j]
+			length := 2
+
+			// Extend the Fibonacci sequence
+			for numSet[prev+curr] {
+				next := prev + curr
+				prev = curr
+				curr = next
+				length++
+			}
+
+			if length > 2 && length > maxLen {
+				maxLen = length
+			}
+		}
+	}
+
+	return maxLen
 }`,
     testCode: `package main
 
@@ -1657,21 +1870,89 @@ Medians: 1, -1, -1, 3, 5, 6
 - -10^4 <= nums[i] <= 10^4`,
     code: `package main
 
-func medianSlidingWindow(nums []int, k int) []float64 {
-	// TODO: Find median of each window of size k
-	// Use two heaps: max heap for smaller half, min heap for larger half
-	// For each new element, add to appropriate heap
-	// Remove elements leaving the window
-	// Calculate median based on k (odd/even)
-	// Time: O(n log k), Space: O(k)
-	return []float64{}
+import "container/heap"
+
+type minHeap []int
+func (h minHeap) Len() int           { return len(h) }
+func (h minHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h minHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *minHeap) Push(x interface{}) { *h = append(*h, x.(int)) }
+func (h *minHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
 }
 
-func main() {
-	result := medianSlidingWindow([]int{1, 3, -1, -3, 5, 3, 6, 7}, 3)
-	for _, v := range result {
-		println(v)
+type maxHeap []int
+func (h maxHeap) Len() int           { return len(h) }
+func (h maxHeap) Less(i, j int) bool { return h[i] > h[j] }
+func (h maxHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *maxHeap) Push(x interface{}) { *h = append(*h, x.(int)) }
+func (h *maxHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func medianSlidingWindow(nums []int, k int) []float64 {
+	result := []float64{}
+	small := &maxHeap{} // max heap for smaller half
+	large := &minHeap{} // min heap for larger half
+	removed := make(map[int]int)
+
+	for i := 0; i < len(nums); i++ {
+		// Add new element
+		if small.Len() == 0 || nums[i] <= (*small)[0] {
+			heap.Push(small, nums[i])
+		} else {
+			heap.Push(large, nums[i])
+		}
+
+		// Balance heaps
+		if small.Len() > large.Len()+1 {
+			heap.Push(large, heap.Pop(small))
+		} else if large.Len() > small.Len() {
+			heap.Push(small, heap.Pop(large))
+		}
+
+		// Remove element outside window
+		if i >= k {
+			toRemove := nums[i-k]
+			removed[toRemove]++
+
+			// Lazy deletion: mark as removed
+			for small.Len() > 0 && removed[(*small)[0]] > 0 {
+				removed[(*small)[0]]--
+				heap.Pop(small)
+			}
+			for large.Len() > 0 && removed[(*large)[0]] > 0 {
+				removed[(*large)[0]]--
+				heap.Pop(large)
+			}
+
+			// Rebalance
+			if small.Len() > large.Len()+1 {
+				heap.Push(large, heap.Pop(small))
+			} else if large.Len() > small.Len() {
+				heap.Push(small, heap.Pop(large))
+			}
+		}
+
+		// Get median
+		if i >= k-1 {
+			if k%2 == 1 {
+				result = append(result, float64((*small)[0]))
+			} else {
+				result = append(result, float64((*small)[0]+(*large)[0])/2.0)
+			}
+		}
 	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1848,19 +2129,37 @@ Explanation: transactions = [buy, sell, cooldown, buy, sell]
     code: `package main
 
 func maxProfitWithCooldown(prices []int) int {
-	// TODO: Find max profit with cooldown constraint
-	// Use DP with states: hold, sold, cooldown
-	// For each day, track best profit in each state
-	// hold: profit if currently holding stock
-	// sold: profit if just sold
-	// cooldown: profit if in cooldown period
-	// Time: O(n), Space: O(1)
-	return 0
+	if len(prices) <= 1 {
+		return 0
+	}
+
+	hold := -prices[0]
+	sold := 0
+	cooldown := 0
+
+	for i := 1; i < len(prices); i++ {
+		prevHold := hold
+		prevSold := sold
+		prevCooldown := cooldown
+
+		// Hold: either was holding or buy today
+		hold = max(prevHold, prevCooldown-prices[i])
+
+		// Sold: sell today
+		sold = prevHold + prices[i]
+
+		// Cooldown: was in cooldown or just sold
+		cooldown = max(prevCooldown, prevSold)
+	}
+
+	return max(sold, cooldown)
 }
 
-func main() {
-	println(maxProfitWithCooldown([]int{3, 1, 4}))       // Expected: 3
-	println(maxProfitWithCooldown([]int{1, 2, 3, 0, 2}))  // Expected: 3
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1981,17 +2280,24 @@ Output: 5.0
     code: `package main
 
 func findMaxAverage(nums []int, k int) float64 {
-	// TODO: Find maximum average of subarray with length >= k
-	// Build prefix sum array for quick range sum calculation
-	// For each starting position, calculate average of subarrays
-	// Use sliding window to optimize computation
-	// Time: O(n), Space: O(1)
-	return 0.0
-}
+	// Calculate sum of first k elements
+	windowSum := 0
+	for i := 0; i < k; i++ {
+		windowSum += nums[i]
+	}
 
-func main() {
-	println(findMaxAverage([]int{1, 12, -5, -6, 50, 3}, 4))  // Expected: 12.75
-	println(findMaxAverage([]int{5}, 1))                       // Expected: 5.0
+	maxSum := windowSum
+
+	// Slide the window and track maximum sum
+	for i := k; i < len(nums); i++ {
+		windowSum = windowSum - nums[i-k] + nums[i]
+		if windowSum > maxSum {
+			maxSum = windowSum
+		}
+	}
+
+	// Return maximum average
+	return float64(maxSum) / float64(k)
 }`,
     testCode: `package main
 

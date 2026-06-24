@@ -29,22 +29,93 @@ Explanation: From node 0, shortest to 1 is 3 (0→2→1), to 2 is 1 (direct), to
 - Source and destination are valid vertices`,
     code: `package main
 
-import "fmt"
+import (
+	"container/heap"
+	"math"
+)
 
-// DijkstraShortestPath returns shortest distances from src to all vertices
-// Edges are provided as (from, to, weight)
-func DijkstraShortestPath(n int, edges [][]int, src int) []int {
-	// TODO: Build adjacency list
-	// TODO: Use min-heap priority queue
-	// TODO: Dijkstra's algorithm: repeatedly pick unvisited vertex with min distance
-	// TODO: Return distances array (dist[i] = shortest distance from src to i, or -1 if unreachable)
-	return make([]int, n)
+type minHeapItem struct {
+	dist int
+	node int
 }
 
-func main() {
-	edges := [][]int{{0, 1, 4}, {0, 2, 1}, {2, 1, 2}, {1, 3, 1}, {2, 3, 5}}
-	result := DijkstraShortestPath(4, edges, 0)
-	fmt.Println(result)
+type minHeap []minHeapItem
+
+func (h minHeap) Len() int           { return len(h) }
+func (h minHeap) Less(i, j int) bool { return h[i].dist < h[j].dist }
+func (h minHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *minHeap) Push(x interface{}) {
+	*h = append(*h, x.(minHeapItem))
+}
+func (h *minHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func DijkstraShortestPath(n int, edges [][]int, src int) []int {
+	// Build adjacency list
+	graph := make([][]struct {
+		node   int
+		weight int
+	}, n)
+	for _, edge := range edges {
+		u, v, w := edge[0], edge[1], edge[2]
+		graph[u] = append(graph[u], struct {
+			node   int
+			weight int
+		}{v, w})
+		graph[v] = append(graph[v], struct {
+			node   int
+			weight int
+		}{u, w})
+	}
+
+	// Initialize distances
+	dist := make([]int, n)
+	for i := range dist {
+		if i == src {
+			dist[i] = 0
+		} else {
+			dist[i] = math.MaxInt32
+		}
+	}
+
+	// Min-heap: (distance, node)
+	pq := &minHeap{minHeapItem{0, src}}
+	heap.Init(pq)
+
+	visited := make([]bool, n)
+
+	for pq.Len() > 0 {
+		item := heap.Pop(pq).(minHeapItem)
+		_, u := item.dist, item.node
+
+		if visited[u] {
+			continue
+		}
+		visited[u] = true
+
+		// Relax edges
+		for _, edge := range graph[u] {
+			v, w := edge.node, edge.weight
+			if dist[u]+w < dist[v] {
+				dist[v] = dist[u] + w
+				heap.Push(pq, minHeapItem{dist[v], v})
+			}
+		}
+	}
+
+	// Convert unreachable to -1
+	for i := range dist {
+		if dist[i] == math.MaxInt32 {
+			dist[i] = -1
+		}
+	}
+
+	return dist
 }`,
     testCode: `package main
 
@@ -241,23 +312,87 @@ Explanation: At time t=0, node 2 sends the signal. At t=1, nodes 1 and 3 receive
 - 1 <= k <= n`,
     code: `package main
 
-import "fmt"
+import (
+	"container/heap"
+	"math"
+)
 
-// NetworkDelayTime returns the time it takes for all nodes to receive a signal
-// times[i] = (u, v, w) means it takes w time to go from u to v
-// k is the starting node (1-indexed)
-func NetworkDelayTime(times [][]int, n int, k int) int {
-	// TODO: Build adjacency list from edges
-	// TODO: Use Dijkstra's algorithm from node k
-	// TODO: Find the maximum distance to any node
-	// TODO: Return max distance, or -1 if any node is unreachable
-	return -1
+type delayItem struct {
+	dist int
+	node int
 }
 
-func main() {
-	times := [][]int{{2, 1, 1}, {2, 3, 1}, {3, 4, 1}}
-	result := NetworkDelayTime(times, 4, 2)
-	fmt.Println(result)
+type delayHeap []delayItem
+
+func (h delayHeap) Len() int           { return len(h) }
+func (h delayHeap) Less(i, j int) bool { return h[i].dist < h[j].dist }
+func (h delayHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *delayHeap) Push(x interface{}) {
+	*h = append(*h, x.(delayItem))
+}
+func (h *delayHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func NetworkDelayTime(times [][]int, n int, k int) int {
+	// Build adjacency list (1-indexed)
+	graph := make([][]struct {
+		node   int
+		weight int
+	}, n+1)
+	for _, t := range times {
+		u, v, w := t[0], t[1], t[2]
+		graph[u] = append(graph[u], struct {
+			node   int
+			weight int
+		}{v, w})
+	}
+
+	// Dijkstra from k
+	dist := make([]int, n+1)
+	for i := range dist {
+		dist[i] = math.MaxInt32
+	}
+	dist[k] = 0
+
+	pq := &delayHeap{delayItem{0, k}}
+	heap.Init(pq)
+	visited := make([]bool, n+1)
+
+	for pq.Len() > 0 {
+		item := heap.Pop(pq).(delayItem)
+		_, u := item.dist, item.node
+
+		if visited[u] {
+			continue
+		}
+		visited[u] = true
+
+		for _, edge := range graph[u] {
+			v, w := edge.node, edge.weight
+			if dist[u]+w < dist[v] {
+				dist[v] = dist[u] + w
+				heap.Push(pq, delayItem{dist[v], v})
+			}
+		}
+	}
+
+	// Find max distance to any node (1 to n)
+	maxDist := 0
+	for i := 1; i <= n; i++ {
+		if dist[i] == math.MaxInt32 {
+			return -1
+		}
+		if dist[i] > maxDist {
+			maxDist = dist[i]
+		}
+	}
+
+	return maxDist
 }`,
     testCode: `package main
 
@@ -441,22 +576,102 @@ Explanation: The cheapest path with at most 1 stop: 0 → 1 → 3 (cost 100 + 60
 - src != dst`,
     code: `package main
 
-import "fmt"
+import (
+	"container/heap"
+	"math"
+)
 
-// CheapestFlightsKStops returns the cheapest price from src to dst with at most k stops
-// Each flight has a source, destination, and price
-func CheapestFlightsKStops(n int, flights [][]int, src int, dst int, k int) int {
-	// TODO: Use modified Dijkstra tracking stops as well as cost
-	// TODO: State: (cost, node, stops_used)
-	// TODO: Explore nodes with fewer stops first using priority queue
-	// TODO: Return minimum cost reaching dst within k stops, or -1 if impossible
-	return -1
+type flightItem struct {
+	cost  int
+	node  int
+	stops int
 }
 
-func main() {
-	flights := [][]int{{0, 1, 100}, {1, 2, 100}, {2, 0, 100}, {1, 3, 600}, {2, 3, 200}}
-	result := CheapestFlightsKStops(4, flights, 0, 3, 1)
-	fmt.Println(result)
+type flightHeap []flightItem
+
+func (h flightHeap) Len() int           { return len(h) }
+func (h flightHeap) Less(i, j int) bool { return h[i].cost < h[j].cost }
+func (h flightHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *flightHeap) Push(x interface{}) {
+	*h = append(*h, x.(flightItem))
+}
+func (h *flightHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func CheapestFlightsKStops(n int, flights [][]int, src int, dst int, k int) int {
+	// Build adjacency list
+	graph := make([][]struct {
+		node int
+		cost int
+	}, n)
+	for _, f := range flights {
+		u, v, c := f[0], f[1], f[2]
+		graph[u] = append(graph[u], struct {
+			node int
+			cost int
+		}{v, c})
+	}
+
+	// minCost[i][j] = minimum cost to reach node i with j stops
+	minCost := make([][]int, n)
+	for i := range minCost {
+		minCost[i] = make([]int, k+2)
+		for j := range minCost[i] {
+			minCost[i][j] = math.MaxInt32
+		}
+	}
+	minCost[src][0] = 0
+
+	// Priority queue: (cost, node, stops_used)
+	pq := &flightHeap{flightItem{0, src, 0}}
+	heap.Init(pq)
+
+	for pq.Len() > 0 {
+		item := heap.Pop(pq).(flightItem)
+		cost, u, stops := item.cost, item.node, item.stops
+
+		// Skip if we've found a better path
+		if cost > minCost[u][stops] {
+			continue
+		}
+
+		// Explore neighbors
+		if stops <= k {
+			for _, edge := range graph[u] {
+				v, edgeCost := edge.node, edge.cost
+				newCost := cost + edgeCost
+				newStops := stops + 1
+
+				if newCost < minCost[v][newStops] {
+					minCost[v][newStops] = newCost
+					heap.Push(pq, flightItem{newCost, v, newStops})
+				}
+			}
+		}
+	}
+
+	// Find minimum cost to reach dst with any number of stops <= k
+	result := math.MaxInt32
+	for stops := 0; stops <= k; stops++ {
+		result = min(result, minCost[dst][stops])
+	}
+
+	if result == math.MaxInt32 {
+		return -1
+	}
+	return result
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -664,24 +879,88 @@ Explanation: The best path is 0 -> 1 -> 2 with probability 0.9 * 0.9 = 0.81
 - 0 < succProb.length == edges.length <= n * (n - 1) / 2`,
     code: `package main
 
-import "fmt"
+import (
+	"container/heap"
+)
 
-// MaxPathProbability returns the maximum probability from start to end
-// edges[i] = [a, b] with success probability succProb[i]
-func MaxPathProbability(n int, edges [][]int, succProb []float64, start int, end int) float64 {
-	// TODO: Build adjacency list with probabilities
-	// TODO: Use modified Dijkstra: maximize probability instead of minimizing distance
-	// TODO: State: (probability, node)
-	// TODO: Max-heap to always explore highest probability first
-	// TODO: Return maximum probability to reach end, or 0 if unreachable
-	return 0.0
+type probItem struct {
+	prob float64
+	node int
 }
 
-func main() {
-	edges := [][]int{{0, 1}, {1, 2}}
-	succProb := []float64{0.9, 0.9}
-	result := MaxPathProbability(3, edges, succProb, 0, 2)
-	fmt.Println(result)
+type maxProbHeap []probItem
+
+func (h maxProbHeap) Len() int           { return len(h) }
+func (h maxProbHeap) Less(i, j int) bool { return h[i].prob > h[j].prob }
+func (h maxProbHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *maxProbHeap) Push(x interface{}) {
+	*h = append(*h, x.(probItem))
+}
+func (h *maxProbHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func MaxPathProbability(n int, edges [][]int, succProb []float64, start int, end int) float64 {
+	// Build adjacency list
+	graph := make([][]struct {
+		node int
+		prob float64
+	}, n)
+	for i, e := range edges {
+		u, v := e[0], e[1]
+		p := succProb[i]
+		graph[u] = append(graph[u], struct {
+			node int
+			prob float64
+		}{v, p})
+		graph[v] = append(graph[v], struct {
+			node int
+			prob float64
+		}{u, p})
+	}
+
+	// Maximum probability to reach each node
+	maxProb := make([]float64, n)
+	for i := range maxProb {
+		maxProb[i] = 0.0
+	}
+	maxProb[start] = 1.0
+
+	// Max-heap: (probability, node)
+	pq := &maxProbHeap{probItem{1.0, start}}
+	heap.Init(pq)
+
+	for pq.Len() > 0 {
+		item := heap.Pop(pq).(probItem)
+		prob, u := item.prob, item.node
+
+		// Skip if we've found a better path
+		if prob < maxProb[u] {
+			continue
+		}
+
+		// Early termination if we reached destination
+		if u == end {
+			return prob
+		}
+
+		// Explore neighbors
+		for _, edge := range graph[u] {
+			v, edgeProb := edge.node, edge.prob
+			newProb := prob * edgeProb
+
+			if newProb > maxProb[v] {
+				maxProb[v] = newProb
+				heap.Push(pq, probItem{newProb, v})
+			}
+		}
+	}
+
+	return maxProb[end]
 }`,
     testCode: `package main
 
@@ -871,26 +1150,46 @@ dist[0][3] = 4 (0→1→2→3)
 - All weights are positive or -1e9 < weight < 1e9`,
     code: `package main
 
-import "fmt"
+import "math"
 
-// FloydWarshall returns shortest distances between all pairs of vertices
-// Input: adjacency matrix (dist[i][j] = weight of edge i->j, or infinity if no edge)
 func FloydWarshall(n int, edges [][]int) [][]int {
-	// TODO: Initialize distance matrix
-	// TODO: dist[i][i] = 0, dist[i][j] = weight or infinity
-	// TODO: For each intermediate vertex k:
-	//   For each pair (i,j):
-	//     dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])
-	// TODO: Return final distance matrix
-	return [][]int{}
-}
+	const INF = math.MaxInt32
 
-func main() {
-	edges := [][]int{{0, 1, 5}, {0, 3, 10}, {1, 2, 3}, {2, 3, 1}}
-	result := FloydWarshall(4, edges)
-	for _, row := range result {
-		fmt.Println(row)
+	// Initialize distance matrix
+	dist := make([][]int, n)
+	for i := range dist {
+		dist[i] = make([]int, n)
+		for j := range dist[i] {
+			if i == j {
+				dist[i][j] = 0
+			} else {
+				dist[i][j] = INF
+			}
+		}
 	}
+
+	// Add edges
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]
+		if w < dist[u][v] {
+			dist[u][v] = w
+		}
+	}
+
+	// Floyd-Warshall: try each node k as intermediate
+	for k := 0; k < n; k++ {
+		for i := 0; i < n; i++ {
+			for j := 0; j < n; j++ {
+				if dist[i][k] != INF && dist[k][j] != INF {
+					if dist[i][k]+dist[k][j] < dist[i][j] {
+						dist[i][j] = dist[i][k] + dist[k][j]
+					}
+				}
+			}
+		}
+	}
+
+	return dist
 }`,
     testCode: `package main
 
@@ -1039,22 +1338,32 @@ Explanation: dist[1] = -1 (0→2→1)
 - No negative cycles`,
     code: `package main
 
-import "fmt"
+import "math"
 
-// BellmanFord returns shortest distances from src to all vertices
-// Can handle negative edge weights (but not negative cycles)
 func BellmanFord(n int, edges [][]int, src int) []int {
-	// TODO: Initialize distances (infinity except src = 0)
-	// TODO: Relax all edges n-1 times
-	// TODO: On each iteration, check each edge: dist[u] + weight < dist[v], then update dist[v]
-	// TODO: Return distances array
-	return make([]int, n)
-}
+	const INF = math.MaxInt32
 
-func main() {
-	edges := [][]int{{0, 1, 4}, {0, 2, 1}, {2, 1, -2}, {1, 3, 1}, {2, 3, 5}}
-	result := BellmanFord(4, edges, 0)
-	fmt.Println(result)
+	// Initialize distances
+	dist := make([]int, n)
+	for i := range dist {
+		if i == src {
+			dist[i] = 0
+		} else {
+			dist[i] = INF
+		}
+	}
+
+	// Relax edges n-1 times
+	for i := 0; i < n-1; i++ {
+		for _, e := range edges {
+			u, v, w := e[0], e[1], e[2]
+			if dist[u] != INF && dist[u]+w < dist[v] {
+				dist[v] = dist[u] + w
+			}
+		}
+	}
+
+	return dist
 }`,
     testCode: `package main
 
@@ -1193,24 +1502,53 @@ Explanation: "hit" → "hot" → "dot" → "dog" → "cog"
 - beginWord != endWord`,
     code: `package main
 
-import (
-	"fmt"
-	"strings"
-)
-
-// LadderLength returns the shortest word ladder length from beginWord to endWord
-// Two words are neighbors if they differ by exactly one letter
 func LadderLength(beginWord string, endWord string, wordList []string) int {
-	// TODO: Build graph of word neighbors (words differing by 1 letter)
-	// TODO: Use BFS from beginWord
-	// TODO: Return shortest path length (including beginWord), or 0 if endWord unreachable
-	return 0
-}
+	// Check if endWord is in the list
+	wordSet := make(map[string]bool)
+	for _, w := range wordList {
+		wordSet[w] = true
+	}
+	if !wordSet[endWord] {
+		return 0
+	}
 
-func main() {
-	wordList := []string{"hot", "dot", "dog", "lot", "log", "cog"}
-	result := LadderLength("hit", "cog", wordList)
-	fmt.Println(result)
+	// Helper: check if two words differ by exactly one letter
+	isNeighbor := func(w1, w2 string) bool {
+		if len(w1) != len(w2) {
+			return false
+		}
+		diff := 0
+		for i := 0; i < len(w1); i++ {
+			if w1[i] != w2[i] {
+				diff++
+			}
+		}
+		return diff == 1
+	}
+
+	// BFS
+	queue := []string{beginWord}
+	distance := make(map[string]int)
+	distance[beginWord] = 1
+
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+
+		if current == endWord {
+			return distance[current]
+		}
+
+		// Check all words in wordList
+		for _, word := range wordList {
+			if isNeighbor(current, word) && distance[word] == 0 {
+				distance[word] = distance[current] + 1
+				queue = append(queue, word)
+			}
+		}
+	}
+
+	return 0
 }`,
     testCode: `package main
 
@@ -1351,22 +1689,50 @@ Explanation: Make all equal to 3: decrease 5→3 (cost 2), increase 1→3 (cost 
 - 1 <= nums[i], cost[i] <= 10^6`,
     code: `package main
 
-import "fmt"
+import (
+	"sort"
+)
 
-// MinCostArrayEqual returns minimum cost to make all array elements equal
 func MinCostArrayEqual(nums []int, cost []int) int64 {
-	// TODO: All elements must converge to a single value
-	// TODO: The optimal target is likely near the median (weighted by cost)
-	// TODO: Try different target values and compute cost to change all elements to that value
-	// TODO: Use prefix sums to efficiently compute total cost for a given target
-	return 0
-}
+	n := len(nums)
 
-func main() {
-	nums := []int{1, 3, 5, 2}
-	cost := []int{2, 3, 1, 14}
-	result := MinCostArrayEqual(nums, cost)
-	fmt.Println(result)
+	// Create array of (value, cost) pairs and sort by value
+	type pair struct {
+		val  int
+		cost int64
+	}
+	pairs := make([]pair, n)
+	for i := 0; i < n; i++ {
+		pairs[i] = pair{nums[i], int64(cost[i])}
+	}
+	sort.Slice(pairs, func(i, j int) bool {
+		return pairs[i].val < pairs[j].val
+	})
+
+	// Compute prefix sums of costs and weighted values
+	prefixCost := make([]int64, n+1)
+	prefixSum := make([]int64, n+1)
+	for i := 0; i < n; i++ {
+		prefixCost[i+1] = prefixCost[i] + pairs[i].cost
+		prefixSum[i+1] = prefixSum[i] + int64(pairs[i].val)*pairs[i].cost
+	}
+
+	minCost := int64(1e18)
+
+	// Try each unique value in nums as target
+	for i := 0; i < n; i++ {
+		target := int64(pairs[i].val)
+
+		// Cost = sum of (target - val) * cost for all elements < target
+		//        + sum of (val - target) * cost for all elements > target
+		cost := target*prefixCost[i] - prefixSum[i] + (prefixSum[n] - prefixSum[i+1]) - target*(prefixCost[n]-prefixCost[i+1])
+
+		if cost < minCost {
+			minCost = cost
+		}
+	}
+
+	return minCost
 }`,
     testCode: `package main
 
@@ -1490,22 +1856,111 @@ Now, you are given an integer maxMoves and can move along the edges, passing thr
 - 0 <= maxMoves <= 2 * 10^9`,
     code: `package main
 
-import "fmt"
+import (
+	"container/heap"
+	"math"
+)
 
-// ReachableNodes returns the number of reachable nodes with at most maxMoves moves
-// Each edge (u, v, count) means u-v are connected with 'count' subdivided nodes between them
-func ReachableNodes(edges [][]int, maxMoves int, n int) int {
-	// TODO: Build adjacency list
-	// TODO: Dijkstra from node 0, counting both original nodes and subdivided nodes
-	// TODO: For each edge, count how many subdivided nodes you can traverse (limited by maxMoves)
-	// TODO: Return total count of reachable nodes
-	return 0
+type nodeItem struct {
+	dist int
+	node int
 }
 
-func main() {
-	edges := [][]int{{0, 1, 10}, {0, 2, 1}, {1, 2, 2}}
-	result := ReachableNodes(edges, 6, 3)
-	fmt.Println(result)
+type nodeHeap []nodeItem
+
+func (h nodeHeap) Len() int           { return len(h) }
+func (h nodeHeap) Less(i, j int) bool { return h[i].dist < h[j].dist }
+func (h nodeHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *nodeHeap) Push(x interface{}) {
+	*h = append(*h, x.(nodeItem))
+}
+func (h *nodeHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func ReachableNodes(edges [][]int, maxMoves int, n int) int {
+	// Build adjacency list
+	graph := make([][]struct {
+		node int
+		cnt  int
+	}, n)
+	for _, e := range edges {
+		u, v, cnt := e[0], e[1], e[2]
+		graph[u] = append(graph[u], struct {
+			node int
+			cnt  int
+		}{v, cnt})
+		graph[v] = append(graph[v], struct {
+			node int
+			cnt  int
+		}{u, cnt})
+	}
+
+	// Dijkstra from node 0
+	dist := make([]int, n)
+	for i := range dist {
+		dist[i] = math.MaxInt32
+	}
+	dist[0] = 0
+
+	pq := &nodeHeap{nodeItem{0, 0}}
+	heap.Init(pq)
+
+	for pq.Len() > 0 {
+		item := heap.Pop(pq).(nodeItem)
+		d, u := item.dist, item.node
+
+		if d > dist[u] {
+			continue
+		}
+
+		for _, edge := range graph[u] {
+			v, cnt := edge.node, edge.cnt
+			newDist := d + cnt + 1
+
+			if newDist < dist[v] && newDist <= maxMoves {
+				dist[v] = newDist
+				heap.Push(pq, nodeItem{newDist, v})
+			}
+		}
+	}
+
+	// Count reachable nodes
+	count := 0
+	for i := 0; i < n; i++ {
+		if dist[i] <= maxMoves {
+			count++
+		}
+	}
+
+	// Count subdivided nodes
+	for _, e := range edges {
+		u, v, cnt := e[0], e[1], e[2]
+		// How many subdivided nodes can we reach on this edge?
+		reachable := 0
+		if dist[u] < maxMoves {
+			reachable += min(cnt, maxMoves-dist[u])
+		}
+		if dist[v] < maxMoves {
+			reachable += min(cnt, maxMoves-dist[v])
+		}
+		// Can't count more than cnt subdivided nodes
+		reachable = min(reachable, cnt)
+		count += reachable
+	}
+
+	return count
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1697,22 +2152,99 @@ Explanation: Paths with 3 edges from 1 to 4
 - 1 <= k <= n - 1`,
     code: `package main
 
-import "fmt"
+import (
+	"container/heap"
+	"math"
+)
 
-// SecondShortestPathKEdges returns second shortest path distance with exactly k edges
-func SecondShortestPathKEdges(n int, edges [][]int, k int) int {
-	// TODO: Build adjacency list
-	// TODO: Use modified Dijkstra tracking path count as third dimension
-	// TODO: State: (distance, node, edges_used)
-	// TODO: Keep track of 1st and 2nd shortest distance to each node with fixed edges
-	// TODO: Return second shortest distance to node n after exactly k edges
-	return -1
+type kEdgeItem struct {
+	dist  int
+	node  int
+	edges int
 }
 
-func main() {
-	edges := [][]int{{1, 3, 5}, {2, 1, 8}, {1, 2, 5}, {3, 4, 15}, {4, 2, 20}, {2, 4, 5}, {3, 2, 3}}
-	result := SecondShortestPathKEdges(4, edges, 3)
-	fmt.Println(result)
+type kEdgeHeap []kEdgeItem
+
+func (h kEdgeHeap) Len() int           { return len(h) }
+func (h kEdgeHeap) Less(i, j int) bool { return h[i].dist < h[j].dist }
+func (h kEdgeHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *kEdgeHeap) Push(x interface{}) {
+	*h = append(*h, x.(kEdgeItem))
+}
+func (h *kEdgeHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func SecondShortestPathKEdges(n int, edges [][]int, k int) int {
+	// Build adjacency list
+	graph := make([][]struct {
+		node int
+		cost int
+	}, n+1)
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]
+		graph[u] = append(graph[u], struct {
+			node int
+			cost int
+		}{v, w})
+	}
+
+	// best[node][edges_used] = [shortest, second_shortest]
+	best := make([][][]int, n+1)
+	for i := range best {
+		best[i] = make([][]int, k+1)
+		for j := range best[i] {
+			best[i][j] = []int{math.MaxInt32, math.MaxInt32}
+		}
+	}
+	best[1][0][0] = 0
+
+	// Priority queue
+	pq := &kEdgeHeap{kEdgeItem{0, 1, 0}}
+	heap.Init(pq)
+
+	for pq.Len() > 0 {
+		item := heap.Pop(pq).(kEdgeItem)
+		dist, u, edgesCnt := item.dist, item.node, item.edges
+
+		if edgesCnt > k {
+			continue
+		}
+
+		// Skip if this distance is not one of the best two
+		if dist > best[u][edgesCnt][1] {
+			continue
+		}
+
+		for _, edge := range graph[u] {
+			v, cost := edge.node, edge.cost
+			newDist := dist + cost
+			newEdges := edgesCnt + 1
+
+			if newEdges > k {
+				continue
+			}
+
+			// Update best distances for v with newEdges
+			if newDist < best[v][newEdges][0] {
+				best[v][newEdges][1] = best[v][newEdges][0]
+				best[v][newEdges][0] = newDist
+				heap.Push(pq, kEdgeItem{newDist, v, newEdges})
+			} else if newDist < best[v][newEdges][1] && newDist != best[v][newEdges][0] {
+				best[v][newEdges][1] = newDist
+				heap.Push(pq, kEdgeItem{newDist, v, newEdges})
+			}
+		}
+	}
+
+	if best[n][k][1] == math.MaxInt32 {
+		return -1
+	}
+	return best[n][k][1]
 }`,
     testCode: `package main
 
@@ -2041,22 +2573,104 @@ Explanation: 1→2 (cost 5) → 4 (cost 3), total 8. Or 1→2 (cost 5/2=2) → 4
 - 0 <= k <= n`,
     code: `package main
 
-import "fmt"
+import (
+	"container/heap"
+	"math"
+)
 
-// MinCostDiscounts returns minimum cost with at most k discount coupons
-func MinCostDiscounts(n int, edges [][]int, k int) int {
-	// TODO: Build adjacency list
-	// TODO: Use modified Dijkstra tracking coupons used
-	// TODO: State: (cost, node, coupons_used)
-	// TODO: For each edge, consider path with and without using a coupon
-	// TODO: Return minimum cost to reach node n
-	return -1
+type discountItem struct {
+	cost     int
+	node     int
+	coupons  int
 }
 
-func main() {
-	edges := [][]int{{1, 2, 5}, {1, 3, 10}, {2, 4, 3}, {3, 4, 4}}
-	result := MinCostDiscounts(4, edges, 1)
-	fmt.Println(result)
+type discountHeap []discountItem
+
+func (h discountHeap) Len() int           { return len(h) }
+func (h discountHeap) Less(i, j int) bool { return h[i].cost < h[j].cost }
+func (h discountHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *discountHeap) Push(x interface{}) {
+	*h = append(*h, x.(discountItem))
+}
+func (h *discountHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func MinCostDiscounts(n int, edges [][]int, k int) int {
+	// Build adjacency list (1-indexed)
+	graph := make([][]struct {
+		node int
+		cost int
+	}, n+1)
+	for _, e := range edges {
+		u, v, c := e[0], e[1], e[2]
+		graph[u] = append(graph[u], struct {
+			node int
+			cost int
+		}{v, c})
+	}
+
+	// minCost[node][coupons_used]
+	minCost := make([][]int, n+1)
+	for i := range minCost {
+		minCost[i] = make([]int, k+1)
+		for j := range minCost[i] {
+			minCost[i][j] = math.MaxInt32
+		}
+	}
+	minCost[1][0] = 0
+
+	pq := &discountHeap{discountItem{0, 1, 0}}
+	heap.Init(pq)
+
+	for pq.Len() > 0 {
+		item := heap.Pop(pq).(discountItem)
+		cost, u, coupons := item.cost, item.node, item.coupons
+
+		if cost > minCost[u][coupons] {
+			continue
+		}
+
+		for _, edge := range graph[u] {
+			v, edgeCost := edge.node, edge.cost
+
+			// Path without using coupon
+			newCost := cost + edgeCost
+			if newCost < minCost[v][coupons] {
+				minCost[v][coupons] = newCost
+				heap.Push(pq, discountItem{newCost, v, coupons})
+			}
+
+			// Path using coupon (if available)
+			if coupons < k {
+				discountedCost := edgeCost / 2
+				newCost = cost + discountedCost
+				if newCost < minCost[v][coupons+1] {
+					minCost[v][coupons+1] = newCost
+					heap.Push(pq, discountItem{newCost, v, coupons + 1})
+				}
+			}
+		}
+	}
+
+	// Find minimum cost to reach node n with any number of coupons <= k
+	result := math.MaxInt32
+	for c := 0; c <= k; c++ {
+		result = min(result, minCost[n][c])
+	}
+
+	return result
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -2399,22 +3013,80 @@ Explanation: Paths: 0→1→3 (5+3=8), 0→2→3 (10+1=11)
 - src != dst`,
     code: `package main
 
-import "fmt"
+import (
+	"container/heap"
+)
 
-// KShortestPaths returns k shortest path distances from src to dst
-func KShortestPaths(n int, edges [][]int, src int, dst int, k int) []int {
-	// TODO: Build adjacency list
-	// TODO: Use modified Dijkstra that stores multiple paths per node
-	// TODO: State: (distance, node)
-	// TODO: For each node, keep list of k smallest distances to reach it
-	// TODO: Return k shortest distances to dst
-	return []int{}
+type kPathItem struct {
+	dist int
+	node int
 }
 
-func main() {
-	edges := [][]int{{0, 1, 5}, {0, 2, 10}, {1, 3, 3}, {2, 3, 1}}
-	result := KShortestPaths(4, edges, 0, 3, 2)
-	fmt.Println(result)
+type kPathHeap []kPathItem
+
+func (h kPathHeap) Len() int           { return len(h) }
+func (h kPathHeap) Less(i, j int) bool { return h[i].dist < h[j].dist }
+func (h kPathHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *kPathHeap) Push(x interface{}) {
+	*h = append(*h, x.(kPathItem))
+}
+func (h *kPathHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func KShortestPaths(n int, edges [][]int, src int, dst int, k int) []int {
+	// Build adjacency list
+	graph := make([][]struct {
+		node int
+		cost int
+	}, n)
+	for _, e := range edges {
+		u, v, c := e[0], e[1], e[2]
+		graph[u] = append(graph[u], struct {
+			node int
+			cost int
+		}{v, c})
+	}
+
+	// paths[i] = list of k shortest distances to reach node i
+	paths := make([][]int, n)
+
+	pq := &kPathHeap{kPathItem{0, src}}
+	heap.Init(pq)
+
+	for pq.Len() > 0 {
+		item := heap.Pop(pq).(kPathItem)
+		dist, u := item.dist, item.node
+
+		// Add distance to paths[u]
+		paths[u] = append(paths[u], dist)
+
+		// If we've found k paths to dst, we're done
+		if len(paths[dst]) == k {
+			return paths[dst]
+		}
+
+		// If this node has k paths and this is not one of them, skip
+		if len(paths[u]) > k {
+			continue
+		}
+
+		// Explore neighbors
+		for _, edge := range graph[u] {
+			v, cost := edge.node, edge.cost
+			heap.Push(pq, kPathItem{dist + cost, v})
+		}
+	}
+
+	// Return found paths to dst (may be fewer than k)
+	if len(paths[dst]) > k {
+		return paths[dst][:k]
+	}
+	return paths[dst]
 }`,
     testCode: `package main
 

@@ -43,17 +43,31 @@ Explanation: The array cannot be partitioned into equal sum subsets.
     code: `package main
 
 func CanPartition(nums []int) bool {
-	// TODO: Determine if array can be partitioned into two equal-sum subsets
-	// Key insight: sum must be even, then find if subset with sum/2 exists
-	// Use dp[i] = true if sum i is achievable using some subset
-	return false
-}
+	sum := 0
+	for _, num := range nums {
+		sum += num
+	}
 
-func main() {
-	println(CanPartition([]int{1, 5, 11, 5}))     // Expected: true
-	println(CanPartition([]int{2, 2, 1, 1}))      // Expected: true
-	println(CanPartition([]int{1, 2, 5}))         // Expected: false
-	println(CanPartition([]int{2, 4, 6, 8}))      // Expected: true
+	// If total sum is odd, cannot partition into equal halves
+	if sum%2 != 0 {
+		return false
+	}
+
+	target := sum / 2
+	// dp[i] = true if we can achieve sum i using subset of nums
+	dp := make([]bool, target+1)
+	dp[0] = true // We can always make sum 0 with empty subset
+
+	// For each number in nums
+	for _, num := range nums {
+		// Traverse backwards to avoid using same element twice
+		for i := target; i >= num; i-- {
+			// If we can make sum (i-num), we can make sum i
+			dp[i] = dp[i] || dp[i-num]
+		}
+	}
+
+	return dp[target]
 }`,
     testCode: `package main
 
@@ -184,17 +198,45 @@ Explanation: "a" itself is a palindrome.
     code: `package main
 
 func LongestPalindromeSubseq(s string) int {
-	// TODO: Return length of longest palindromic subsequence
-	// Key insight: longest palindromic subseq of s = longest common subseq of s and reverse(s)
-	// Use dp[i][j] = length of LPS in s[i:j+1]
-	return 0
+	// Longest palindromic subsequence of s = LCS(s, reverse(s))
+	reversed := reverseString(s)
+	return LCS(s, reversed)
 }
 
-func main() {
-	println(LongestPalindromeSubseq("bbbab"))    // Expected: 4
-	println(LongestPalindromeSubseq("cbbd"))     // Expected: 2
-	println(LongestPalindromeSubseq("a"))        // Expected: 1
-	println(LongestPalindromeSubseq("ac"))       // Expected: 1
+func LCS(text1, text2 string) int {
+	m, n := len(text1), len(text2)
+	// dp[i][j] = length of LCS of text1[0:i] and text2[0:j]
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
+
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if text1[i-1] == text2[j-1] {
+				dp[i][j] = dp[i-1][j-1] + 1
+			} else {
+				dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+			}
+		}
+	}
+
+	return dp[m][n]
+}
+
+func reverseString(s string) string {
+	runes := []rune(s)
+	for i, j := 0, len(runes)-1; i < j; i, j = i+1, j-1 {
+		runes[i], runes[j] = runes[j], runes[i]
+	}
+	return string(runes)
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -487,17 +529,41 @@ Output: false
     code: `package main
 
 func IsInterleave(s1 string, s2 string, s3 string) bool {
-	// TODO: Determine if s3 is an interleaving of s1 and s2
-	// Use dp[i][j] = true if first i+j chars of s3 can be interleaved from first i chars of s1 and j chars of s2
-	// At each position, try extending from previous s1 or previous s2 char
-	return false
-}
+	if len(s1)+len(s2) != len(s3) {
+		return false
+	}
 
-func main() {
-	println(IsInterleave("aabcc", "dbbca", "aadbbcbcac"))   // Expected: true
-	println(IsInterleave("aabcc", "dbbca", "aadbbbaccc"))   // Expected: false
-	println(IsInterleave("a", "b", "ab"))                  // Expected: true
-	println(IsInterleave("a", "b", "ba"))                  // Expected: true
+	m, n := len(s1), len(s2)
+	// dp[i][j] = true if first i+j chars of s3 can be formed from first i chars of s1 and j chars of s2
+	dp := make([][]bool, m+1)
+	for i := range dp {
+		dp[i] = make([]bool, n+1)
+	}
+
+	dp[0][0] = true
+
+	// Fill first column (only s1 chars)
+	for i := 1; i <= m; i++ {
+		dp[i][0] = dp[i-1][0] && s1[i-1] == s3[i-1]
+	}
+
+	// Fill first row (only s2 chars)
+	for j := 1; j <= n; j++ {
+		dp[0][j] = dp[0][j-1] && s2[j-1] == s3[j-1]
+	}
+
+	// Fill the rest
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			// Check if we can extend from previous s1 position
+			canFromS1 := dp[i-1][j] && s1[i-1] == s3[i+j-1]
+			// Check if we can extend from previous s2 position
+			canFromS2 := dp[i][j-1] && s2[j-1] == s3[i+j-1]
+			dp[i][j] = canFromS1 || canFromS2
+		}
+	}
+
+	return dp[m][n]
 }`,
     testCode: `package main
 
@@ -648,17 +714,45 @@ Explanation: intention -> enention -> exention -> exection -> executon -> execut
     code: `package main
 
 func MinDistance(word1 string, word2 string) int {
-	// TODO: Return minimum edit distance (Levenshtein distance)
-	// Use dp[i][j] = min ops to convert word1[0..i-1] to word2[0..j-1]
-	// Three operations: insert, delete, replace
-	return 0
+	m, n := len(word1), len(word2)
+	// dp[i][j] = min operations to convert word1[0:i] to word2[0:j]
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
+
+	// Base cases: converting from/to empty string
+	for i := 0; i <= m; i++ {
+		dp[i][0] = i // Delete i characters
+	}
+	for j := 0; j <= n; j++ {
+		dp[0][j] = j // Insert j characters
+	}
+
+	// Fill the dp table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if word1[i-1] == word2[j-1] {
+				// Characters match, no operation needed
+				dp[i][j] = dp[i-1][j-1]
+			} else {
+				// Three operations: replace, delete, insert
+				dp[i][j] = 1 + min(
+					dp[i-1][j-1], // Replace
+					min(dp[i-1][j], dp[i][j-1]), // Delete or Insert
+				)
+			}
+		}
+	}
+
+	return dp[m][n]
 }
 
-func main() {
-	println(MinDistance("horse", "ros"))           // Expected: 3
-	println(MinDistance("intention", "execution")) // Expected: 5
-	println(MinDistance("a", ""))                  // Expected: 1
-	println(MinDistance("", "a"))                  // Expected: 1
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -808,21 +902,71 @@ Output: 1
     code: `package main
 
 func MaximalRectangle(matrix [][]string) int {
-	// TODO: Find largest rectangle containing only 1s
-	// Convert to heights problem: treat each row as base of histogram
-	// Use largestRectangleArea for each row's histogram
-	return 0
+	if len(matrix) == 0 || len(matrix[0]) == 0 {
+		return 0
+	}
+
+	rows := len(matrix)
+	cols := len(matrix[0])
+	heights := make([]int, cols)
+	maxArea := 0
+
+	// Process each row
+	for i := 0; i < rows; i++ {
+		// Update heights based on current row
+		for j := 0; j < cols; j++ {
+			if matrix[i][j] == "0" {
+				heights[j] = 0
+			} else {
+				heights[j]++
+			}
+		}
+		// Find largest rectangle in this histogram
+		area := largestRectangleArea(heights)
+		if area > maxArea {
+			maxArea = area
+		}
+	}
+
+	return maxArea
 }
 
-func main() {
-	matrix1 := [][]string{{"1", "0", "1", "0", "0"}, {"1", "0", "1", "1", "1"}, {"1", "1", "1", "1", "1"}, {"1", "0", "0", "1", "0"}}
-	println(MaximalRectangle(matrix1))  // Expected: 6
+func largestRectangleArea(heights []int) int {
+	maxArea := 0
+	stack := []int{} // Stack of indices
 
-	matrix2 := [][]string{{"0"}}
-	println(MaximalRectangle(matrix2))  // Expected: 0
+	for i := 0; i < len(heights); i++ {
+		// Pop from stack while current height is less than stack top
+		for len(stack) > 0 && heights[i] < heights[stack[len(stack)-1]] {
+			h := heights[stack[len(stack)-1]]
+			stack = stack[:len(stack)-1]
+			w := i
+			if len(stack) > 0 {
+				w = i - stack[len(stack)-1] - 1
+			}
+			area := h * w
+			if area > maxArea {
+				maxArea = area
+			}
+		}
+		stack = append(stack, i)
+	}
 
-	matrix3 := [][]string{{"1"}}
-	println(MaximalRectangle(matrix3))  // Expected: 1
+	// Process remaining elements in stack
+	for len(stack) > 0 {
+		h := heights[stack[len(stack)-1]]
+		stack = stack[:len(stack)-1]
+		w := len(heights)
+		if len(stack) > 0 {
+			w = len(heights) - stack[len(stack)-1] - 1
+		}
+		area := h * w
+		if area > maxArea {
+			maxArea = area
+		}
+	}
+
+	return maxArea
 }`,
     testCode: `package main
 
@@ -989,19 +1133,39 @@ Explanation: Buy on day 1, sell on day 2 (profit 1), then buy on day 4, sell on 
     code: `package main
 
 func MaxProfitCooldown(prices []int) int {
-	// TODO: Return max profit with cooldown constraint after selling
-	// Use dp with three states: buy, sell, cooldown
-	// buy[i] = max profit after buying at most at day i
-	// sell[i] = max profit after selling at most at day i
-	// cooldown[i] = max profit after cooldown at day i
-	return 0
+	if len(prices) <= 1 {
+		return 0
+	}
+
+	n := len(prices)
+	// buy[i] = max profit after potentially buying at or before day i (currently holding)
+	// sell[i] = max profit after potentially selling at or before day i (not holding)
+	// cooldown[i] = max profit at day i (must cooldown, just sold)
+	buy := make([]int, n)
+	sell := make([]int, n)
+	cooldown := make([]int, n)
+
+	buy[0] = -prices[0] // Must buy on first day if we have any transaction
+	sell[0] = 0
+	cooldown[0] = 0
+
+	for i := 1; i < n; i++ {
+		// To buy: either we were holding before, or we cooldown and now buy
+		buy[i] = max(buy[i-1], cooldown[i-1]-prices[i])
+		// To be in cooldown (just sold): sell today at current price
+		cooldown[i] = buy[i-1] + prices[i]
+		// To sell/rest: either we don't sell (keep previous sell/cooldown max), or we just sold
+		sell[i] = max(sell[i-1], cooldown[i])
+	}
+
+	return sell[n-1]
 }
 
-func main() {
-	println(MaxProfitCooldown([]int{3, 1, 4}))       // Expected: 0
-	println(MaxProfitCooldown([]int{1, 2, 3, 0, 2})) // Expected: 3
-	println(MaxProfitCooldown([]int{1}))             // Expected: 0
-	println(MaxProfitCooldown([]int{2, 4}))          // Expected: 2
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1134,20 +1298,57 @@ Explanation: Buy on day 1 and sell on day 5, profit = 5-1 = 4.
     code: `package main
 
 func MaxProfitIV(k int, prices []int) int {
-	// TODO: Return max profit with at most k transactions
-	// Use dp[i][j][0/1] where:
-	//   i = day index
-	//   j = number of transactions completed
-	//   0/1 = not holding / holding stock
-	// If k >= n/2, can do unlimited transactions (greedy approach)
-	return 0
+	if len(prices) <= 1 || k == 0 {
+		return 0
+	}
+
+	n := len(prices)
+	// If k >= n/2, we can do unlimited transactions
+	if 2*k >= n {
+		return maxProfitUnlimited(prices)
+	}
+
+	// dp[j][0] = max profit using at most j transactions, currently not holding
+	// dp[j][1] = max profit using at most j transactions, currently holding
+	dp := make([][]int, k+1)
+	for i := range dp {
+		dp[i] = make([]int, 2)
+	}
+
+	// Initialize: if holding, we must have bought, so negative profit
+	for j := 0; j <= k; j++ {
+		dp[j][1] = -prices[0]
+	}
+
+	// Process each day
+	for i := 1; i < n; i++ {
+		// Process transactions in reverse to avoid using same transaction twice
+		for j := k; j >= 1; j-- {
+			// Selling completes a transaction
+			dp[j][0] = max(dp[j][0], dp[j][1]+prices[i])
+			// Buying starts a new transaction (uses one of our k transactions)
+			dp[j][1] = max(dp[j][1], dp[j-1][0]-prices[i])
+		}
+	}
+
+	return dp[k][0]
 }
 
-func main() {
-	println(MaxProfitIV(2, []int{3, 2, 6, 5, 0, 3}))  // Expected: 7
-	println(MaxProfitIV(2, []int{1, 2, 3, 4, 5}))     // Expected: 4
-	println(MaxProfitIV(1, []int{3, 2, 6, 5, 0, 3}))  // Expected: 4
-	println(MaxProfitIV(1, []int{1}))                 // Expected: 0
+func maxProfitUnlimited(prices []int) int {
+	profit := 0
+	for i := 1; i < len(prices); i++ {
+		if prices[i] > prices[i-1] {
+			profit += prices[i] - prices[i-1]
+		}
+	}
+	return profit
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1299,32 +1500,42 @@ Actually, a better strategy is: remove [1] first -> 1 point. Then remove [2,2,2]
     code: `package main
 
 func RemoveBoxes(boxes []int) int {
-	// TODO: Return maximum points by removing boxes strategically
-	// Use memoization with dp[i][j][k] = max points removing boxes[i:j+1] with k extra boxes of same color as boxes[j]
-	// Key insight: we can combine boxes with same color separated by other boxes
-	memo := make(map[string]int)
-	var dp func(int, int, int) int
-	dp = func(i, j, k int) int {
+	n := len(boxes)
+	// dp[i][j][k] = max points removing boxes[i:j+1] with k extra boxes of same color as boxes[j]
+	dp := make([][][]int, n)
+	for i := range dp {
+		dp[i] = make([][]int, n)
+		for j := range dp[i] {
+			dp[i][j] = make([]int, n)
+		}
+	}
+
+	var solve func(int, int, int) int
+	solve = func(i, j, k int) int {
 		if i > j {
 			return 0
 		}
-		key := string(rune(i)) + "," + string(rune(j)) + "," + string(rune(k))
-		if v, ok := memo[key]; ok {
-			return v
+
+		if dp[i][j][k] > 0 {
+			return dp[i][j][k]
 		}
-		result := 0
-		// Option 1: remove boxes[j] with its k extra boxes
-		result = dp(i, j-1, 0) + (k+1)*(k+1)
-		// Option 2: combine boxes[j] with boxes[r] (same color), skip middle boxes
+
+		// Option 1: remove boxes[j] with its k extra matching boxes immediately
+		result := solve(i, j-1, 0) + (k+1)*(k+1)
+
+		// Option 2: combine boxes[j] with boxes[r] of same color
+		// Remove all boxes between r and j-1 first, then combine r with j and their accumulated matches
 		for r := i; r < j; r++ {
 			if boxes[r] == boxes[j] {
-				result = max(result, dp(i, r, k+1) + dp(r+1, j-1, 0))
+				result = max(result, solve(i, r, k+1)+solve(r+1, j-1, 0))
 			}
 		}
-		memo[key] = result
+
+		dp[i][j][k] = result
 		return result
 	}
-	return dp(0, len(boxes)-1, 0)
+
+	return solve(0, n-1, 0)
 }
 
 func max(a, b int) int {
@@ -1332,12 +1543,6 @@ func max(a, b int) int {
 		return a
 	}
 	return b
-}
-
-func main() {
-	println(RemoveBoxes([]int{1, 3, 2, 2, 2}))   // Expected: 8
-	println(RemoveBoxes([]int{1, 1, 1}))         // Expected: 9
-	println(RemoveBoxes([]int{1}))               // Expected: 1
 }`,
     testCode: `package main
 
@@ -1486,18 +1691,60 @@ Explanation: "nitik" -> ["n", "i", "t", "i", "k"]. Each is palindrome.
     code: `package main
 
 func MinCut(s string) int {
-	// TODO: Return minimum cuts to partition string into palindromes
-	// Use two DPs:
-	//   1. isPalin[i][j] = true if s[i:j+1] is palindrome
-	//   2. dp[i] = minimum cuts for s[0:i+1]
-	return 0
+	n := len(s)
+
+	// isPalin[i][j] = true if s[i:j+1] is palindrome
+	isPalin := make([][]bool, n)
+	for i := range isPalin {
+		isPalin[i] = make([]bool, n)
+	}
+
+	// Every single character is a palindrome
+	for i := 0; i < n; i++ {
+		isPalin[i][i] = true
+	}
+
+	// Check for palindromes of length 2 and more
+	for len := 2; len <= n; len++ {
+		for i := 0; i <= n-len; i++ {
+			j := i + len - 1
+			if s[i] == s[j] {
+				if len == 2 {
+					isPalin[i][j] = true
+				} else {
+					isPalin[i][j] = isPalin[i+1][j-1]
+				}
+			}
+		}
+	}
+
+	// dp[i] = minimum cuts for s[0:i+1]
+	dp := make([]int, n)
+
+	for i := 0; i < n; i++ {
+		// If s[0:i+1] is already a palindrome
+		if isPalin[0][i] {
+			dp[i] = 0
+		} else {
+			// Try all possible last palindromes
+			dp[i] = i // Worst case: each character is a palindrome
+			for j := 0; j < i; j++ {
+				// If s[j+1:i+1] is palindrome, use cuts from s[0:j+1]
+				if isPalin[j+1][i] {
+					dp[i] = min(dp[i], dp[j]+1)
+				}
+			}
+		}
+	}
+
+	return dp[n-1]
 }
 
-func main() {
-	println(MinCut("nitin"))    // Expected: 0
-	println(MinCut("ababa"))    // Expected: 1
-	println(MinCut("nitik"))    // Expected: 2
-	println(MinCut("a"))        // Expected: 0
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1649,21 +1896,55 @@ Explanation: Enter with 7, go through room (0,0) -> health becomes 4. (0,1) -> h
     code: `package main
 
 func CalculateMinimumHP(dungeon [][]int) int {
-	// TODO: Return minimum initial health to reach exit with health >= 1
-	// Key insight: work backwards from exit to start
-	// dp[i][j] = minimum health required entering cell (i,j) to reach exit with health 1
-	return 0
+	if len(dungeon) == 0 || len(dungeon[0]) == 0 {
+		return 1
+	}
+
+	m, n := len(dungeon), len(dungeon[0])
+	// dp[i][j] = minimum health entering (i,j) to reach exit with health 1
+	dp := make([][]int, m)
+	for i := range dp {
+		dp[i] = make([]int, n)
+	}
+
+	// Base case: at exit, need enough health to survive the last room
+	dp[m-1][n-1] = max(1, 1-dungeon[m-1][n-1])
+
+	// Fill last column (can only go down)
+	for i := m - 2; i >= 0; i-- {
+		dp[i][n-1] = max(1, dp[i+1][n-1]-dungeon[i][n-1])
+	}
+
+	// Fill last row (can only go right)
+	for j := n - 2; j >= 0; j-- {
+		dp[m-1][j] = max(1, dp[m-1][j+1]-dungeon[m-1][j])
+	}
+
+	// Fill the rest bottom-up, right-to-left
+	for i := m - 2; i >= 0; i-- {
+		for j := n - 2; j >= 0; j-- {
+			// Minimum health needed after this room (going down or right)
+			minHealthOnExit := min(dp[i+1][j], dp[i][j+1])
+			// Minimum health needed entering this room
+			dp[i][j] = max(1, minHealthOnExit-dungeon[i][j])
+		}
+	}
+
+	return dp[0][0]
 }
 
-func main() {
-	dungeon1 := [][]int{{-3, 5, -4}, {2, 0, -1}, {5, -10, 8}}
-	println(CalculateMinimumHP(dungeon1))  // Expected: 7
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
 
-	dungeon2 := [][]int{{0}}
-	println(CalculateMinimumHP(dungeon2))  // Expected: 1
-
-	dungeon3 := [][]int{{1}}
-	println(CalculateMinimumHP(dungeon3))  // Expected: 1
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1812,18 +2093,36 @@ Output: 12
     code: `package main
 
 func NumberOfArithmeticSlices(nums []int) int {
-	// TODO: Count arithmetic subsequences of length >= 3
-	// Use dp[i][diff] = count of arithmetic subsequences ending at index i with difference diff
-	// When processing element at index i, for each previous j:
-	//   - Extend existing subsequences ending at j with diff (nums[i] - nums[j])
-	//   - Start new 2-element subsequence (j, i) which can be extended later
-	return 0
-}
+	n := len(nums)
+	if n < 3 {
+		return 0
+	}
 
-func main() {
-	println(NumberOfArithmeticSlices([]int{2, 4, 6, 8, 10}))      // Expected: 7
-	println(NumberOfArithmeticSlices([]int{7, 10, 13, 14, 15, 16, 20}))  // Expected: 12
-	println(NumberOfArithmeticSlices([]int{1, 2, 3}))              // Expected: 1
+	// dp[i] is a map where dp[i][diff] = count of arithmetic sequences ending at index i with difference diff
+	dp := make([]map[int64]int, n)
+	for i := range dp {
+		dp[i] = make(map[int64]int)
+	}
+
+	count := 0
+
+	for i := 1; i < n; i++ {
+		for j := 0; j < i; j++ {
+			diff := int64(nums[i]) - int64(nums[j])
+
+			// Extend existing sequences ending at j with this difference
+			if cnt, exists := dp[j][diff]; exists {
+				// All sequences of length >= 2 with this diff can be extended
+				count += cnt
+				dp[i][diff] += cnt
+			}
+
+			// Start a new 2-element sequence (j, i)
+			dp[i][diff]++
+		}
+	}
+
+	return count
 }`,
     testCode: `package main
 
@@ -1962,17 +2261,47 @@ Explanation: Inserting 5 characters the string becomes "leetcodocteel".
     code: `package main
 
 func MinInsertions(s string) int {
-	// TODO: Return minimum insertions to make string palindrome
-	// Key insight: min insertions = len(s) - longest palindromic subsequence
-	// Use LCS approach: LCS(s, reverse(s)) gives longest palindromic subsequence
-	return 0
+	// The minimum number of insertions = length - LPS
+	// where LPS is the longest palindromic subsequence
+	// LPS(s) = LCS(s, reverse(s))
+	reversed := reverseString(s)
+	lps := longestCommonSubsequenceLength(s, reversed)
+	return len(s) - lps
 }
 
-func main() {
-	println(MinInsertions("zzazz"))     // Expected: 0
-	println(MinInsertions("mbadm"))     // Expected: 2
-	println(MinInsertions("leetcode"))  // Expected: 5
-	println(MinInsertions("a"))         // Expected: 0
+func longestCommonSubsequenceLength(s1, s2 string) int {
+	m, n := len(s1), len(s2)
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
+
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if s1[i-1] == s2[j-1] {
+				dp[i][j] = dp[i-1][j-1] + 1
+			} else {
+				dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+			}
+		}
+	}
+
+	return dp[m][n]
+}
+
+func reverseString(s string) string {
+	runes := []rune(s)
+	for i, j := 0, len(runes)-1; i < j; i, j = i+1, j-1 {
+		runes[i], runes[j] = runes[j], runes[i]
+	}
+	return string(runes)
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -2112,6 +2441,37 @@ Explanation: After any merge, there are 2 piles left. We cannot merge exactly 3 
 - 1 <= n <= 30
 - 1 <= k <= n
 - 1 <= stones[i] <= 100`,
+    code: `'lc_1000_minimum_cost_to_merge_stones',
+    title: 'Minimum Cost to Merge Stones',
+    category: 'Dynamic Programming',
+    difficulty: 'hard',
+    order: 429,
+    acceptanceRate: 48,
+    totalAttempts: 1500,
+    tags: ['Dynamic Programming', 'Interval DP', 'Memoization'],
+    description: `There are n piles of stones arranged in a row. The cost of merging a group of consecutive piles into one pile is the sum of stones in those piles.
+
+Merge the stones so that there is only 1 pile remaining. But you are only allowed to merge \`k\` consecutive piles at a time. Return the minimum cost to merge all piles of stones into one pile. If it is impossible, return -1.
+
+**Example 1:**
+\`\`\`
+Input: stones = [3,2,4,1], k = 2
+Output: 20
+Explanation: Merge [3,2] -> cost 5. Merge [4,1] -> cost 5. Merge [5,5] -> cost 10. Total cost 20.
+\`\`\`
+
+**Example 2:**
+\`\`\`
+Input: stones = [3,2,4,1], k = 3
+Output: -1
+Explanation: After any merge, there are 2 piles left. We cannot merge exactly 3 piles, so it's impossible to merge to 1 pile.
+\`\`\`
+
+**Constraints:**
+- n == stones.length
+- 1 <= n <= 30
+- 1 <= k <= n
+- 1 <= stones[i] <= 100`,
     code: `package main
 
 func MergeStones(stones []int, k int) int {
@@ -2127,6 +2487,65 @@ func main() {
 	println(MergeStones([]int{1}, 1))            // Expected: 0
 	println(MergeStones([]int{1, 1}, 2))         // Expected: 2
 }`,
+    testCode: `package main
+
+import "testing"
+
+func TestMergeStones(t *testing.T) {
+	tests := []struct {
+		name   string
+		stones []int
+		k      int
+		want   int
+	}{
+		{
+			name:   "example 1",
+			stones: []int{3, 2, 4, 1},
+			k:      2,
+			want:   20,
+		},
+		{
+			name:   "example 2",
+			stones: []int{3, 2, 4, 1},
+			k:      3,
+			want:   -1,
+		},
+		{
+			name:   "single stone",
+			stones: []int{1},
+			k:      1,
+			want:   0,
+		},
+		{
+			name:   "two stones k=2",
+			stones: []int{1, 1},
+			k:      2,
+			want:   2,
+		},
+		{
+			name:   "all same",
+			stones: []int{1, 1, 1},
+			k:      3,
+			want:   3,
+		},
+		{
+			name:   "impossible merge",
+			stones: []int{1, 2, 3},
+			k:      2,
+			want:   -1,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := MergeStones(tt.stones, tt.k)
+			if got != tt.want {
+				t.Errorf("MergeStones(%v, %d) = %d, want %d", tt.stones, tt.k, got, tt.want)
+			}
+		})
+	}
+}`,
+    solution: ``,
     testCode: `package main
 
 import "testing"
@@ -2299,41 +2718,48 @@ Output: false
     code: `package main
 
 func ParseBoolExpr(expression string) bool {
-	// TODO: Evaluate boolean expression recursively
-	// Parse from start position, return (result, next position)
-	// Variables -> true, operators apply recursion to subexpressions
 	var parse func(int) (bool, int)
+
 	parse = func(i int) (bool, int) {
+		// Base case: variable (a-z always evaluates to true)
 		if expression[i] >= 'a' && expression[i] <= 'z' {
 			return true, i + 1
 		}
 
+		// Operator: !, &, |
 		op := expression[i]
-		i += 2 // Skip operator and '('
+		i += 2 // Skip operator and opening '('
 
-		var subResults []bool
+		var results []bool
+
+		// Parse subexpressions until we hit ')'
 		for expression[i] != ')' {
 			if expression[i] == ',' {
 				i++
 				continue
 			}
+
 			var result bool
 			result, i = parse(i)
-			subResults = append(subResults, result)
+			results = append(results, result)
 		}
-		i++ // Skip ')'
 
+		i++ // Skip closing ')'
+
+		// Apply operator
 		if op == '!' {
-			return !subResults[0], i
+			return !results[0], i
 		} else if op == '&' {
-			for _, r := range subResults {
+			// AND: all must be true
+			for _, r := range results {
 				if !r {
 					return false, i
 				}
 			}
 			return true, i
 		} else { // op == '|'
-			for _, r := range subResults {
+			// OR: at least one must be true
+			for _, r := range results {
 				if r {
 					return true, i
 				}
@@ -2344,12 +2770,6 @@ func ParseBoolExpr(expression string) bool {
 
 	result, _ := parse(0)
 	return result
-}
-
-func main() {
-	println(ParseBoolExpr("!(f)"))                           // Expected: true
-	println(ParseBoolExpr("|(f,t)"))                         // Expected: true
-	println(ParseBoolExpr("&(|(f,f,t),!(r,f,t))"))          // Expected: false
 }`,
     testCode: `package main
 

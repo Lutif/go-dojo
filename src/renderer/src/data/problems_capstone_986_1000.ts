@@ -53,17 +53,42 @@ Output: []
     code: `package main
 
 func intervalIntersection(firstList [][]int, secondList [][]int) [][]int {
-	// TODO: Find all intersections between two interval lists
-	// Use two pointers to traverse both lists efficiently
-	// For each pair of intervals, compute the intersection if it exists
-	return [][]int{}
+	result := [][]int{}
+	i, j := 0, 0
+
+	for i < len(firstList) && j < len(secondList) {
+		// Find the intersection
+		start := max(firstList[i][0], secondList[j][0])
+		end := min(firstList[i][1], secondList[j][1])
+
+		// If intersection exists, add it
+		if start <= end {
+			result = append(result, []int{start, end})
+		}
+
+		// Move the pointer of the interval that ends first
+		if firstList[i][1] < secondList[j][1] {
+			i++
+		} else {
+			j++
+		}
+	}
+
+	return result
 }
 
-func main() {
-	firstList := [][]int{{0, 2}, {5, 10}, {13, 23}, {24, 25}}
-	secondList := [][]int{{1, 5}, {8, 12}, {15, 24}, {25, 26}}
-	result := intervalIntersection(firstList, secondList)
-	println(len(result)) // Expected: 6
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -195,32 +220,64 @@ Output: [[4],[2],[1,5,6],[3],[7]]
 - 0 <= Node.val <= 1000`,
     code: `package main
 
-type TreeNode struct {
-	Val   int
-	Left  *TreeNode
-	Right *TreeNode
-}
+import "sort"
 
 func verticalTraversal(root *TreeNode) [][]int {
-	// TODO: Perform vertical order traversal
-	// Track column and row for each node using DFS
-	// Sort nodes by column, then by row, then by value
-	return [][]int{}
+	// Map: column -> [][]int{row, value}
+	columnMap := make(map[int][][]int)
+	minCol, maxCol := 0, 0
+
+	// DFS to traverse tree and collect nodes with their positions
+	var dfs func(*TreeNode, int, int)
+	dfs = func(node *TreeNode, col, row int) {
+		if node == nil {
+			return
+		}
+
+		columnMap[col] = append(columnMap[col], []int{row, node.Val})
+		minCol = min(minCol, col)
+		maxCol = max(maxCol, col)
+
+		dfs(node.Left, col-1, row+1)
+		dfs(node.Right, col+1, row+1)
+	}
+
+	dfs(root, 0, 0)
+
+	// Sort and build result
+	result := [][]int{}
+	for col := minCol; col <= maxCol; col++ {
+		positions := columnMap[col]
+		// Sort by row first, then by value
+		sort.Slice(positions, func(i, j int) bool {
+			if positions[i][0] == positions[j][0] {
+				return positions[i][1] < positions[j][1]
+			}
+			return positions[i][0] < positions[j][0]
+		})
+
+		column := make([]int, len(positions))
+		for i, pos := range positions {
+			column[i] = pos[1]
+		}
+		result = append(result, column)
+	}
+
+	return result
 }
 
-func main() {
-	// Example: [3,9,20,null,null,15,7]
-	root := &TreeNode{
-		Val: 3,
-		Left: &TreeNode{Val: 9},
-		Right: &TreeNode{
-			Val:   20,
-			Left:  &TreeNode{Val: 15},
-			Right: &TreeNode{Val: 7},
-		},
+func min(a, b int) int {
+	if a < b {
+		return a
 	}
-	result := verticalTraversal(root)
-	println(len(result)) // Expected: 4
+	return b
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -387,31 +444,32 @@ For example, if you are given the tree [0, 1, 2, null, 3, 4], then the path "dba
 - 0 <= Node.val <= 25`,
     code: `package main
 
-type TreeNode struct {
-	Val   int
-	Left  *TreeNode
-	Right *TreeNode
-}
-
 func smallestFromLeaf(root *TreeNode) string {
-	// TODO: Find the lexicographically smallest path from leaf to root
-	// Use DFS to traverse all paths from leaves
-	// Build strings from leaf to root
-	// Return the smallest string
-	return ""
-}
+	result := ""
+	var dfs func(*TreeNode, string)
 
-func main() {
-	root := &TreeNode{
-		Val: 0,
-		Left: &TreeNode{
-			Val:   1,
-			Right: &TreeNode{Val: 3},
-		},
-		Right: &TreeNode{Val: 2, Left: &TreeNode{Val: 4}},
+	dfs = func(node *TreeNode, path string) {
+		if node == nil {
+			return
+		}
+
+		// Add current node's value to the beginning (since we build from leaf to root)
+		path = string(rune('a'+rune(node.Val))) + path
+
+		// If leaf node, update result
+		if node.Left == nil && node.Right == nil {
+			if result == "" || path < result {
+				result = path
+			}
+			return
+		}
+
+		dfs(node.Left, path)
+		dfs(node.Right, path)
 	}
-	result := smallestFromLeaf(root)
-	println(result) // Expected: "dba"
+
+	dfs(root, "")
+	return result
 }`,
     testCode: `package main
 
@@ -549,16 +607,21 @@ Explanation: 2169999 + 1 = 2170000
     code: `package main
 
 func addToArrayForm(num []int, k int) []int {
-	// TODO: Add k to the number represented as array
-	// Process from right to left, handling carry
-	// Prepend remaining k digits if necessary
-	return []int{}
-}
+	result := []int{}
+	carry := k
+	idx := len(num) - 1
 
-func main() {
-	num := []int{1, 2, 0, 0}
-	result := addToArrayForm(num, 34)
-	println(len(result)) // Expected: 4
+	for idx >= 0 || carry > 0 {
+		if idx >= 0 {
+			carry += num[idx]
+			idx--
+		}
+
+		result = append([]int{carry % 10}, result...)
+		carry /= 10
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -662,17 +725,65 @@ Explanation: We can assign a = 1 and b = 1 to satisfy both equations.
 - equations[i][3] is a lowercase letter`,
     code: `package main
 
-func equationsPossible(equations []string) bool {
-	// TODO: Determine if the equality/inequality equations can be satisfied
-	// Process equality equations first using Union-Find
-	// Then verify inequality equations against the union-find structure
-	return false
+type UnionFind struct {
+	parent []int
+	rank   []int
 }
 
-func main() {
-	equations := []string{"a==b", "b!=a"}
-	result := equationsPossible(equations)
-	println(result) // Expected: false
+func NewUnionFind(n int) *UnionFind {
+	parent := make([]int, n)
+	rank := make([]int, n)
+	for i := 0; i < n; i++ {
+		parent[i] = i
+	}
+	return &UnionFind{parent, rank}
+}
+
+func (uf *UnionFind) Find(x int) int {
+	if uf.parent[x] != x {
+		uf.parent[x] = uf.Find(uf.parent[x])
+	}
+	return uf.parent[x]
+}
+
+func (uf *UnionFind) Union(x, y int) {
+	px, py := uf.Find(x), uf.Find(y)
+	if px == py {
+		return
+	}
+	if uf.rank[px] < uf.rank[py] {
+		px, py = py, px
+	}
+	uf.parent[py] = px
+	if uf.rank[px] == uf.rank[py] {
+		uf.rank[px]++
+	}
+}
+
+func equationsPossible(equations []string) bool {
+	uf := NewUnionFind(26)
+
+	// First pass: process all equality equations
+	for _, eq := range equations {
+		if eq[1] == '=' {
+			x := int(eq[0] - 'a')
+			y := int(eq[3] - 'a')
+			uf.Union(x, y)
+		}
+	}
+
+	// Second pass: verify all inequality equations
+	for _, eq := range equations {
+		if eq[1] == '!' {
+			x := int(eq[0] - 'a')
+			y := int(eq[3] - 'a')
+			if uf.Find(x) == uf.Find(y) {
+				return false
+			}
+		}
+	}
+
+	return true
 }`,
     testCode: `package main
 
@@ -804,15 +915,24 @@ Explanation: 5 * 2 - 1 = 9, 9 - 1 = 8
     code: `package main
 
 func brokenCalc(x int, target int) int {
-	// TODO: Find minimum operations to transform x to target
-	// Can double or subtract 1
-	// BFS or reverse thinking from target to x may work
-	return 0
-}
+	// Work backwards from target to x
+	// If going forward: can double or subtract 1
+	// If going backward: can divide by 2 (if even) or add 1
+	ops := 0
 
-func main() {
-	result := brokenCalc(1, 8)
-	println(result) // Expected: 3
+	for target > x {
+		if target%2 == 0 {
+			target /= 2
+		} else {
+			target++
+		}
+		ops++
+	}
+
+	// Now target <= x, need to subtract difference
+	ops += x - target
+
+	return ops
 }`,
     testCode: `package main
 
@@ -903,16 +1023,29 @@ Explanation: Subarrays formed with exactly 3 different integers: [1,2,1,3], [2,1
     code: `package main
 
 func subarraysWithKDistinct(nums []int, k int) int {
-	// TODO: Count subarrays with exactly k distinct integers
-	// Use sliding window technique with at most k and at most k-1 trick
-	// Count(exactly k) = Count(at most k) - Count(at most k-1)
-	return 0
+	return atMostKDistinct(nums, k) - atMostKDistinct(nums, k-1)
 }
 
-func main() {
-	nums := []int{1, 2, 1, 2, 3}
-	result := subarraysWithKDistinct(nums, 2)
-	println(result) // Expected: 7
+func atMostKDistinct(nums []int, k int) int {
+	count := make(map[int]int)
+	left := 0
+	result := 0
+
+	for right := 0; right < len(nums); right++ {
+		count[nums[right]]++
+
+		for len(count) > k {
+			count[nums[left]]--
+			if count[nums[left]] == 0 {
+				delete(count, nums[left])
+			}
+			left++
+		}
+
+		result += right - left + 1
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1016,27 +1149,32 @@ Output: false
 - x and y are guaranteed to exist in the tree`,
     code: `package main
 
-type TreeNode struct {
-	Val   int
-	Left  *TreeNode
-	Right *TreeNode
-}
-
 func isCousins(root *TreeNode, x int, y int) bool {
-	// TODO: Determine if nodes with values x and y are cousins
-	// Two nodes are cousins if same depth but different parents
-	// Use DFS to find depth and parent of each node
-	return false
-}
+	var xParent, yParent *TreeNode
+	var xDepth, yDepth int
 
-func main() {
-	root := &TreeNode{
-		Val:   1,
-		Left:  &TreeNode{Val: 2, Left: &TreeNode{Val: 4}},
-		Right: &TreeNode{Val: 3},
+	var dfs func(*TreeNode, int, *TreeNode)
+	dfs = func(node *TreeNode, depth int, parent *TreeNode) {
+		if node == nil {
+			return
+		}
+
+		if node.Val == x {
+			xParent = parent
+			xDepth = depth
+		}
+		if node.Val == y {
+			yParent = parent
+			yDepth = depth
+		}
+
+		dfs(node.Left, depth+1, node)
+		dfs(node.Right, depth+1, node)
 	}
-	result := isCousins(root, 4, 3)
-	println(result) // Expected: false
+
+	dfs(root, 0, nil)
+
+	return xDepth == yDepth && xParent != yParent
 }`,
     testCode: `package main
 
@@ -1173,16 +1311,52 @@ Output: 0
     code: `package main
 
 func orangesRotting(grid [][]int) int {
-	// TODO: Find minimum time for all oranges to rot via adjacent rotten oranges
-	// Use multi-source BFS starting from all rotten oranges
-	// Track minutes elapsed and fresh oranges remaining
-	return 0
-}
+	m, n := len(grid), len(grid[0])
+	queue := [][]int{}
+	freshCount := 0
 
-func main() {
-	grid := [][]int{{2, 1, 1}, {1, 1, 0}, {0, 1, 1}}
-	result := orangesRotting(grid)
-	println(result) // Expected: 4
+	// Find all initially rotten oranges and count fresh ones
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 2 {
+				queue = append(queue, []int{i, j})
+			} else if grid[i][j] == 1 {
+				freshCount++
+			}
+		}
+	}
+
+	// If no fresh oranges, return 0
+	if freshCount == 0 {
+		return 0
+	}
+
+	minutes := 0
+	directions := [][]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
+
+	for len(queue) > 0 && freshCount > 0 {
+		minutes++
+		nextQueue := [][]int{}
+
+		for _, pos := range queue {
+			i, j := pos[0], pos[1]
+			for _, dir := range directions {
+				ni, nj := i+dir[0], j+dir[1]
+				if ni >= 0 && ni < m && nj >= 0 && nj < n && grid[ni][nj] == 1 {
+					grid[ni][nj] = 2
+					freshCount--
+					nextQueue = append(nextQueue, []int{ni, nj})
+				}
+			}
+		}
+
+		queue = nextQueue
+	}
+
+	if freshCount > 0 {
+		return -1
+	}
+	return minutes
 }`,
     testCode: `package main
 
@@ -1308,16 +1482,32 @@ Output: 3
     code: `package main
 
 func minKBitFlips(A []int, K int) int {
-	// TODO: Find minimum K-bit flips to make all elements 1
-	// Use greedy approach: scan left to right
-	// Track flipped state without modifying array
-	return 0
-}
+	flips := 0
+	flipped := 0 // Number of flips affecting current position
 
-func main() {
-	A := []int{0, 1, 0}
-	result := minKBitFlips(A, 1)
-	println(result) // Expected: 2
+	for i := 0; i < len(A); i++ {
+		// Remove flips that no longer affect this position
+		if flipped > 0 && i >= K {
+			// Simulate: track if position i-K had a flip that started there
+			if (A[i-K] ^ flipped) == 0 {
+				flipped--
+			}
+		}
+
+		// Calculate current value after flips
+		currentVal := A[i] ^ (flipped % 2)
+
+		if currentVal == 0 {
+			// Need to flip starting at position i
+			if i+K > len(A) {
+				return -1
+			}
+			flips++
+			flipped++
+		}
+	}
+
+	return flips
 }`,
     testCode: `package main
 
@@ -1415,17 +1605,59 @@ Output: 1
 - 0 <= A[i] <= 10^9`,
     code: `package main
 
+import "math"
+
 func numSquarefulPerms(A []int) int {
-	// TODO: Count permutations where sum of adjacent pairs is perfect square
-	// Use backtracking to generate permutations
-	// Check if each permutation is squareful
-	return 0
+	count := 0
+	used := make([]bool, len(A))
+
+	var backtrack func([]int)
+	backtrack = func(perm []int) {
+		if len(perm) == len(A) {
+			if isSquareful(perm) {
+				count++
+			}
+			return
+		}
+
+		for i := 0; i < len(A); i++ {
+			if used[i] {
+				continue
+			}
+
+			// Prune: if not first element and sum with last is not perfect square
+			if len(perm) > 0 {
+				sum := perm[len(perm)-1] + A[i]
+				if !isPerfectSquare(sum) {
+					continue
+				}
+			}
+
+			used[i] = true
+			backtrack(append(perm, A[i]))
+			used[i] = false
+		}
+	}
+
+	backtrack([]int{})
+	return count
 }
 
-func main() {
-	A := []int{1, 17, 8}
-	result := numSquarefulPerms(A)
-	println(result) // Expected: 2
+func isPerfectSquare(n int) bool {
+	if n < 0 {
+		return false
+	}
+	sqrt := int(math.Sqrt(float64(n)))
+	return sqrt*sqrt == n
+}
+
+func isSquareful(perm []int) bool {
+	for i := 0; i < len(perm)-1; i++ {
+		if !isPerfectSquare(perm[i] + perm[i+1]) {
+			return false
+		}
+	}
+	return true
 }`,
     testCode: `package main
 
@@ -1551,22 +1783,31 @@ Explanation: The celebrity is person with label 1 because:
 - graph[a][a] == 0 (a person does not know himself)`,
     code: `package main
 
-// Helper function to check if a knows b
-func knows(a int, b int, graph [][]int) bool {
-	return graph[a][b] == 1
-}
-
 func findCelebrity(n int, graph [][]int) int {
-	// TODO: Find the celebrity using minimum knows() calls
-	// Eliminate candidates using two pointers approach
-	// Verify the final candidate
-	return -1
-}
+	// Use two pointers to eliminate non-celebrities
+	left, right := 0, n-1
 
-func main() {
-	graph := [][]int{{1, 0, 1}, {0, 0, 0}, {1, 1, 0}}
-	result := findCelebrity(3, graph)
-	println(result) // Expected: 1
+	for left < right {
+		if knows(left, right, graph) {
+			// left knows right, so left is not celebrity
+			left++
+		} else {
+			// left doesn't know right, so right is not celebrity
+			right--
+		}
+	}
+
+	// Verify the remaining candidate
+	candidate := left
+	for i := 0; i < n; i++ {
+		if i != candidate {
+			if knows(candidate, i, graph) || !knows(i, candidate, graph) {
+				return -1
+			}
+		}
+	}
+
+	return candidate
 }`,
     testCode: `package main
 
@@ -1664,23 +1905,19 @@ Output: [5,4,null,1,3,null,null,2]
 - 1 <= val <= 100`,
     code: `package main
 
-type TreeNode struct {
-	Val   int
-	Left  *TreeNode
-	Right *TreeNode
-}
-
 func insertIntoMaxTree(root *TreeNode, val int) *TreeNode {
-	// TODO: Insert val into maximum binary tree
-	// If val > current node, val becomes new root
-	// Otherwise insert into appropriate subtree
-	return nil
-}
+	if root == nil {
+		return &TreeNode{Val: val}
+	}
 
-func main() {
-	root := &TreeNode{Val: 4, Left: &TreeNode{Val: 1}, Right: &TreeNode{Val: 3, Left: &TreeNode{Val: 2}}}
-	result := insertIntoMaxTree(root, 5)
-	println(result.Val) // Expected: 5
+	if val > root.Val {
+		newNode := &TreeNode{Val: val, Left: root}
+		return newNode
+	}
+
+	// val <= root.Val, insert into right subtree
+	root.Right = insertIntoMaxTree(root.Right, val)
+	return root
 }`,
     testCode: `package main
 
@@ -1776,25 +2013,42 @@ Given a 2D 8 x 8 array board, find out the number of squares the rook can move t
     code: `package main
 
 func numRookCaptures(board [][]byte) int {
-	// TODO: Count squares where rook can move to capture the king
-	// Find rook position, then check four directions
-	// Stop at first piece in each direction
-	return 0
-}
-
-func main() {
-	board := [][]byte{
-		{'.', '.', '.', '.', '.', '.', '.', '.'},
-		{'.', '.', '.', 'p', '.', '.', '.', '.'},
-		{'.', '.', '.', 'R', '.', '.', 'p', '.'},
-		{'.', '.', '.', '.', '.', '.', '.', '.'},
-		{'.', '.', '.', '.', '.', '.', '.', '.'},
-		{'.', '.', '.', '.', '.', '.', '.', '.'},
-		{'.', '.', '.', '.', '.', '.', '.', '.'},
-		{'.', '.', '.', '.', '.', '.', '.', '.'},
+	// Find rook position
+	var rookRow, rookCol int
+	for i := 0; i < 8; i++ {
+		for j := 0; j < 8; j++ {
+			if board[i][j] == 'R' {
+				rookRow, rookCol = i, j
+				break
+			}
+		}
 	}
-	result := numRookCaptures(board)
-	println(result)
+
+	captures := 0
+	directions := [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
+
+	for _, dir := range directions {
+		r, c := rookRow, rookCol
+		for {
+			r += dir[0]
+			c += dir[1]
+
+			// Out of bounds
+			if r < 0 || r >= 8 || c < 0 || c >= 8 {
+				break
+			}
+
+			// Hit a piece
+			if board[r][c] != '.' {
+				if board[r][c] == 'p' {
+					captures++
+				}
+				break
+			}
+		}
+	}
+
+	return captures
 }`,
     testCode: `package main
 
@@ -1941,17 +2195,66 @@ Output: 9
     code: `package main
 
 func mergeStones(stones []int, K int) int {
-	// TODO: Find minimum cost to merge stones into K piles
-	// Use interval DP: dp[i][j][p] = min cost to merge stones[i:j+1] into p piles
-	// Base case: 1 pile costs sum of all stones
-	// Transition: try splitting into 2 piles, then combine
-	return -1
+	n := len(stones)
+
+	// Check if it's possible to merge n piles into K piles
+	// Each merge reduces piles by (K-1)
+	if (n-K)%(K-1) != 0 {
+		return -1
+	}
+
+	// Prefix sum for quick range sum calculation
+	prefixSum := make([]int, n+1)
+	for i := 0; i < n; i++ {
+		prefixSum[i+1] = prefixSum[i] + stones[i]
+	}
+
+	// dp[i][j][p] = minimum cost to merge stones[i:j+1] into p piles
+	dp := make([][][]int, n)
+	for i := 0; i < n; i++ {
+		dp[i] = make([][]int, n)
+		for j := 0; j < n; j++ {
+			dp[i][j] = make([]int, K+1)
+			for p := 0; p <= K; p++ {
+				dp[i][j][p] = 1e9
+			}
+		}
+	}
+
+	// Base case: single pile costs 0
+	for i := 0; i < n; i++ {
+		dp[i][i][1] = 0
+	}
+
+	// Iterate over different lengths
+	for length := 2; length <= n; length++ {
+		for i := 0; i <= n-length; i++ {
+			j := i + length - 1
+
+			// Try to split into p piles
+			for p := 2; p <= K; p++ {
+				for mid := i; mid < j; mid += K - 1 {
+					// Cost to merge left part into 1 pile + right part into p-1 piles
+					dp[i][j][p] = min(
+						dp[i][j][p],
+						dp[i][mid][1]+dp[mid+1][j][p-1],
+					)
+				}
+			}
+
+			// Cost to merge into 1 pile = cost to merge into K piles + sum of range
+			dp[i][j][1] = dp[i][j][K] + (prefixSum[j+1] - prefixSum[i])
+		}
+	}
+
+	return dp[0][n-1][1]
 }
 
-func main() {
-	stones := []int{3, 2, 4, 1}
-	result := mergeStones(stones, 3)
-	println(result)
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 

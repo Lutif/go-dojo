@@ -40,34 +40,39 @@ third
 
 import (
 	"fmt"
+	"sync"
 )
 
 // Printer holds the necessary synchronization primitives
 type Printer struct {
-	// TODO: Add channels or mutexes to coordinate execution order
+	firstDone  chan struct{}
+	secondDone chan struct{}
 }
 
 // NewPrinter creates a new Printer instance
 func NewPrinter() *Printer {
-	// TODO: Initialize synchronization primitives
-	return &Printer{}
+	return &Printer{
+		firstDone:  make(chan struct{}),
+		secondDone: make(chan struct{}),
+	}
 }
 
-// First prints "first" and must be called first
+// First prints "first" and signals that it's done
 func (p *Printer) First() {
-	// TODO: Print "first" and signal that first is done
 	fmt.Println("first")
+	close(p.firstDone)
 }
 
-// Second prints "second" and must be called second
+// Second waits for First to complete, then prints "second"
 func (p *Printer) Second() {
-	// TODO: Wait for First to complete, then print "second"
+	<-p.firstDone  // Wait for First to complete
 	fmt.Println("second")
+	close(p.secondDone)
 }
 
-// Third prints "third" and must be called third
+// Third waits for Second to complete, then prints "third"
 func (p *Printer) Third() {
-	// TODO: Wait for Second to complete, then print "third"
+	<-p.secondDone  // Wait for Second to complete
 	fmt.Println("third")
 }`,
     testCode: `package main
@@ -280,33 +285,47 @@ Output: foofoobarbar  // Note: NOT foobarfoobar
 
 import (
 	"fmt"
+	"sync"
 )
 
 // FooBar coordinates alternating foo and bar method calls
 type FooBar struct {
-	n int // number of times Foo should be called
-	m int // number of times Bar should be called
-	// TODO: Add synchronization primitives
+	n       int
+	m       int
+	fooOnce sync.Once
+	barOnce sync.Once
+	fooDone chan struct{}
+	barDone chan struct{}
 }
 
 // NewFooBar creates a FooBar instance with n foo calls and m bar calls
 func NewFooBar(n, m int) *FooBar {
-	// TODO: Initialize synchronization primitives
-	return &FooBar{n: n, m: m}
-}
-
-// Foo prints "foo" and should be called before each Bar
-func (fb *FooBar) Foo() {
-	for i := 1; i <= fb.n; i++ {
-		// TODO: Ensure only one Foo printed before each Bar
-		fmt.Print("foo")
+	return &FooBar{
+		n:       n,
+		m:       m,
+		fooDone: make(chan struct{}),
+		barDone: make(chan struct{}),
 	}
 }
 
-// Bar prints "bar" and should be called after each Foo
+// Foo prints "foo" and signals Bar can proceed
+func (fb *FooBar) Foo() {
+	for i := 1; i <= fb.n; i++ {
+		fmt.Print("foo")
+		// Signal to Bar that one foo is done
+		select {
+		case fb.fooDone <- struct{}{}:
+		default:
+		}
+	}
+	close(fb.fooDone)
+}
+
+// Bar prints "bar" and must wait for each Foo
 func (fb *FooBar) Bar() {
 	for i := 1; i <= fb.m; i++ {
-		// TODO: Wait for Foo, then print bar
+		// Wait for a foo to be printed
+		<-fb.fooDone
 		fmt.Print("bar")
 	}
 }`,
@@ -521,44 +540,59 @@ Query Current() -> Returns GREEN
 
 import (
 	"fmt"
-)
-
-type TrafficLightState string
-
-const (
-	RED    TrafficLightState = "red"
-	YELLOW TrafficLightState = "yellow"
-	GREEN  TrafficLightState = "green"
+	"sync"
 )
 
 // TrafficLight manages traffic light state and synchronization
 type TrafficLight struct {
-	// TODO: Add fields for current state and synchronization primitives
+	mu       sync.Mutex
+	state    TrafficLightState
+	cond     *sync.Cond
 }
 
 // NewTrafficLight creates a new traffic light starting at RED
 func NewTrafficLight() *TrafficLight {
-	// TODO: Initialize traffic light
-	return &TrafficLight{}
+	tl := &TrafficLight{
+		state: RED,
+	}
+	tl.cond = sync.NewCond(&tl.mu)
+	return tl
 }
 
 // Current returns the current light state
 func (tl *TrafficLight) Current() TrafficLightState {
-	// TODO: Return current state in thread-safe manner
-	return RED
+	tl.mu.Lock()
+	defer tl.mu.Unlock()
+	return tl.state
 }
 
 // Next advances the light to the next state
 func (tl *TrafficLight) Next() {
-	// TODO: Advance state: RED->YELLOW->GREEN->RED
-	// TODO: Signal all waiting goroutines that state changed
+	tl.mu.Lock()
+	defer tl.mu.Unlock()
+
+	switch tl.state {
+	case RED:
+		tl.state = YELLOW
+	case YELLOW:
+		tl.state = GREEN
+	case GREEN:
+		tl.state = RED
+	}
+
+	// Signal all waiting goroutines
+	tl.cond.Broadcast()
 }
 
 // WaitForChange blocks until the light state changes
 func (tl *TrafficLight) WaitForChange() TrafficLightState {
-	// TODO: Block until Next() is called
-	// TODO: Return new state after change
-	return RED
+	tl.mu.Lock()
+	defer tl.mu.Unlock()
+
+	// Wait for the state to change
+	tl.cond.Wait()
+
+	return tl.state
 }`,
     testCode: `package main
 
@@ -779,41 +813,63 @@ Output: "0102030405"
 
 import (
 	"fmt"
+	"sync"
 )
 
 // ZeroEvenOdd coordinates three functions to print a sequence
 type ZeroEvenOdd struct {
-	n int
-	// TODO: Add synchronization primitives
+	n       int
+	zeroDone chan struct{}
+	oddDone  chan struct{}
+	evenDone chan struct{}
+	counter  int
+	mu      sync.Mutex
 }
 
 // NewZeroEvenOdd creates a coordinator for n iterations
 func NewZeroEvenOdd(n int) *ZeroEvenOdd {
-	// TODO: Initialize synchronization primitives
-	return &ZeroEvenOdd{n: n}
+	return &ZeroEvenOdd{
+		n:        n,
+		zeroDone: make(chan struct{}),
+		oddDone:  make(chan struct{}),
+		evenDone: make(chan struct{}),
+		counter:  0,
+	}
 }
 
 // Zero prints 0
 func (zeo *ZeroEvenOdd) Zero(print func(int)) {
 	for i := 1; i <= zeo.n; i++ {
-		// TODO: Ensure only one zero printed before each even/odd
 		print(0)
+		// Signal that zero was printed
+		select {
+		case zeo.zeroDone <- struct{}{}:
+		default:
+		}
 	}
 }
 
 // Even prints even numbers 2, 4, 6, ...
 func (zeo *ZeroEvenOdd) Even(print func(int)) {
 	for i := 2; i <= zeo.n; i += 2 {
-		// TODO: Synchronize: wait for zero, print even
+		<-zeo.zeroDone  // Wait for zero
 		print(i)
+		select {
+		case zeo.evenDone <- struct{}{}:
+		default:
+		}
 	}
 }
 
 // Odd prints odd numbers 1, 3, 5, ...
 func (zeo *ZeroEvenOdd) Odd(print func(int)) {
 	for i := 1; i <= zeo.n; i += 2 {
-		// TODO: Synchronize: wait for zero, print odd
+		<-zeo.zeroDone  // Wait for zero
 		print(i)
+		select {
+		case zeo.oddDone <- struct{}{}:
+		default:
+		}
 	}
 }`,
     testCode: `package main
@@ -1043,37 +1099,75 @@ T4: Read lock -> blocks until T3 finishes
 
 import (
 	"fmt"
+	"sync"
 )
 
 // ReaderWriterLock provides safe concurrent access for readers and writer
 type ReaderWriterLock struct {
-	// TODO: Add fields for reader count, writer state, and synchronization
+	mu           sync.Mutex
+	readCond     *sync.Cond
+	writeCond    *sync.Cond
+	readers      int
+	writers      int
+	activeWriter bool
 }
 
 // NewReaderWriterLock creates a new reader-writer lock
 func NewReaderWriterLock() *ReaderWriterLock {
-	// TODO: Initialize lock
-	return &ReaderWriterLock{}
+	rwl := &ReaderWriterLock{}
+	rwl.readCond = sync.NewCond(&rwl.mu)
+	rwl.writeCond = sync.NewCond(&rwl.mu)
+	return rwl
 }
 
 // ReadLock acquires a read lock (multiple allowed)
 func (rwl *ReaderWriterLock) ReadLock() {
-	// TODO: Increment reader count, allow multiple concurrent readers
+	rwl.mu.Lock()
+	defer rwl.mu.Unlock()
+
+	// Wait if writer is active or waiting
+	for rwl.activeWriter || rwl.writers > 0 {
+		rwl.readCond.Wait()
+	}
+
+	rwl.readers++
 }
 
 // ReadUnlock releases a read lock
 func (rwl *ReaderWriterLock) ReadUnlock() {
-	// TODO: Decrement reader count, signal writer if no readers remain
+	rwl.mu.Lock()
+	defer rwl.mu.Unlock()
+
+	rwl.readers--
+	if rwl.readers == 0 {
+		rwl.writeCond.Broadcast()
+	}
 }
 
 // WriteLock acquires exclusive write lock
 func (rwl *ReaderWriterLock) WriteLock() {
-	// TODO: Block until all readers finish and no other writer is active
+	rwl.mu.Lock()
+	defer rwl.mu.Unlock()
+
+	rwl.writers++
+
+	// Wait for all readers to finish
+	for rwl.readers > 0 || rwl.activeWriter {
+		rwl.writeCond.Wait()
+	}
+
+	rwl.activeWriter = true
+	rwl.writers--
 }
 
 // WriteUnlock releases the write lock
 func (rwl *ReaderWriterLock) WriteUnlock() {
-	// TODO: Signal waiting readers and writers
+	rwl.mu.Lock()
+	defer rwl.mu.Unlock()
+
+	rwl.activeWriter = false
+	rwl.writeCond.Broadcast()
+	rwl.readCond.Broadcast()
 }`,
     testCode: `package main
 
@@ -1319,27 +1413,43 @@ T1: Release() -> T3 wakes (counter=0 again)
 
 import (
 	"fmt"
+	"sync"
 )
 
 // Semaphore limits concurrent access to a resource
 type Semaphore struct {
-	// TODO: Add field for capacity/counter
+	mu      sync.Mutex
+	cond    *sync.Cond
+	counter int
 }
 
 // NewSemaphore creates a semaphore with given capacity
 func NewSemaphore(capacity int) *Semaphore {
-	// TODO: Initialize with capacity
-	return &Semaphore{}
+	s := &Semaphore{
+		counter: capacity,
+	}
+	s.cond = sync.NewCond(&s.mu)
+	return s
 }
 
 // Acquire attempts to acquire a resource slot
 func (s *Semaphore) Acquire() {
-	// TODO: Decrement counter; block if counter is 0
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	for s.counter == 0 {
+		s.cond.Wait()
+	}
+	s.counter--
 }
 
 // Release frees a resource slot
 func (s *Semaphore) Release() {
-	// TODO: Increment counter and wake waiting goroutine
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.counter++
+	s.cond.Signal()
 }`,
     testCode: `package main
 
@@ -1513,25 +1623,50 @@ T3: Await() -> All 3 reached, all wake (return int for generation)
 
 import (
 	"fmt"
+	"sync"
 )
 
 // Barrier synchronizes N goroutines
 type Barrier struct {
-	// TODO: Add fields for count, and synchronization primitives
+	n        int
+	mu       sync.Mutex
+	cond     *sync.Cond
+	count    int
+	generation int
 }
 
 // NewBarrier creates a barrier for N goroutines
 func NewBarrier(n int) *Barrier {
-	// TODO: Initialize barrier with count n
-	return &Barrier{}
+	b := &Barrier{
+		n:     n,
+		count: 0,
+		generation: 0,
+	}
+	b.cond = sync.NewCond(&b.mu)
+	return b
 }
 
 // Await blocks until all N goroutines reach this point
-// Returns the generation number (which cycle we're in)
 func (b *Barrier) Await() int {
-	// TODO: Increment counter, wait if not all have arrived
-	// TODO: Return generation/phase number
-	return 0
+	b.mu.Lock()
+	defer b.mu.Unlock()
+
+	gen := b.generation
+	b.count++
+
+	if b.count < b.n {
+		// Not all arrived yet, wait
+		for b.generation == gen {
+			b.cond.Wait()
+		}
+	} else {
+		// All arrived, wake everyone and prepare for next phase
+		b.count = 0
+		b.generation++
+		b.cond.Broadcast()
+	}
+
+	return gen
 }`,
     testCode: `package main
 
@@ -1999,6 +2134,7 @@ pool.Shutdown()  // Wait for all tasks to complete
 
 import (
 	"fmt"
+	"sync"
 )
 
 // Task is a function to be executed by the pool
@@ -2006,26 +2142,45 @@ type Task func()
 
 // Pool manages worker goroutines
 type Pool struct {
-	// TODO: Add fields for worker count, task queue, and shutdown signal
+	taskQueue chan Task
+	wg        sync.WaitGroup
+	done      chan struct{}
 }
 
 // NewPool creates a thread pool with N workers
 func NewPool(size int) *Pool {
-	// TODO: Initialize pool with size workers
-	// TODO: Start worker goroutines reading from task channel
-	return &Pool{}
+	p := &Pool{
+		taskQueue: make(chan Task, size),
+		done:      make(chan struct{}),
+	}
+
+	// Start worker goroutines
+	for i := 0; i < size; i++ {
+		p.wg.Add(1)
+		go p.worker()
+	}
+
+	return p
+}
+
+// worker processes tasks from the queue
+func (p *Pool) worker() {
+	defer p.wg.Done()
+
+	for task := range p.taskQueue {
+		task()
+	}
 }
 
 // Submit queues a task for execution
 func (p *Pool) Submit(task Task) {
-	// TODO: Send task to worker channel
-	// TODO: Handle case where pool is shut down
+	p.taskQueue <- task
 }
 
 // Shutdown waits for all pending tasks to complete
 func (p *Pool) Shutdown() {
-	// TODO: Close task channel
-	// TODO: Wait for all workers to finish
+	close(p.taskQueue)
+	p.wg.Wait()
 }`,
     testCode: `package main
 
@@ -2205,37 +2360,84 @@ T1.0s: Allow() -> OK (1 new token generated)
 
 import (
 	"fmt"
+	"sync"
+	"time"
 )
 
 // TokenBucket rate limits operations using token bucket algorithm
 type TokenBucket struct {
-	// TODO: Add fields for capacity, rate, current tokens, and timing
+	mu       sync.Mutex
+	capacity int
+	tokens   float64
+	rate     int
+	ticker   *time.Ticker
+	done     chan struct{}
 }
 
 // NewTokenBucket creates a token bucket with capacity C and rate R tokens/sec
 func NewTokenBucket(capacity int, rate int) *TokenBucket {
-	// TODO: Initialize bucket with given capacity and rate
-	// TODO: Start background goroutine to generate tokens
-	return &TokenBucket{}
+	tb := &TokenBucket{
+		capacity: capacity,
+		tokens:   float64(capacity),
+		rate:     rate,
+		done:     make(chan struct{}),
+	}
+
+	// Start background goroutine to generate tokens
+	tb.ticker = time.NewTicker(time.Second / time.Duration(rate))
+	go tb.generateTokens()
+
+	return tb
+}
+
+// generateTokens adds tokens at specified rate
+func (tb *TokenBucket) generateTokens() {
+	for {
+		select {
+		case <-tb.ticker.C:
+			tb.mu.Lock()
+			tb.tokens = min(float64(tb.capacity), tb.tokens+1.0)
+			tb.mu.Unlock()
+		case <-tb.done:
+			return
+		}
+	}
 }
 
 // Allow blocks until a token is available, then consumes it
 func (tb *TokenBucket) Allow() bool {
-	// TODO: Try to consume a token
-	// TODO: Block if no tokens available
-	// TODO: Wait for next token generation
+	tb.mu.Lock()
+	defer tb.mu.Unlock()
+
+	// Wait until token is available
+	for tb.tokens < 1.0 {
+		tb.mu.Unlock()
+		time.Sleep(10 * time.Millisecond)
+		tb.mu.Lock()
+	}
+
+	tb.tokens--
 	return true
 }
 
 // AvailableTokens returns current number of available tokens
 func (tb *TokenBucket) AvailableTokens() int {
-	// TODO: Return tokens count in thread-safe manner
-	return 0
+	tb.mu.Lock()
+	defer tb.mu.Unlock()
+	return int(tb.tokens)
 }
 
-// Stop closes the token bucket (for cleanup)
+// Stop closes the token bucket
 func (tb *TokenBucket) Stop() {
-	// TODO: Stop token generation
+	tb.ticker.Stop()
+	close(tb.done)
+}
+
+func min(a, b float64) float64 {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -2461,39 +2663,90 @@ C2: Dequeue() -> 2
 
 import (
 	"fmt"
+	"sync"
+	"errors"
 )
 
 // BoundedQueue is a thread-safe queue with fixed capacity
 type BoundedQueue struct {
-	// TODO: Add fields for queue storage, capacity, and synchronization
+	mu       sync.Mutex
+	notFull  *sync.Cond
+	notEmpty *sync.Cond
+	items    []interface{}
+	head     int
+	tail     int
+	size     int
+	capacity int
+	closed   bool
 }
 
 // NewBoundedQueue creates a queue with given capacity
 func NewBoundedQueue(capacity int) *BoundedQueue {
-	// TODO: Initialize queue
-	return &BoundedQueue{}
+	q := &BoundedQueue{
+		items:    make([]interface{}, capacity),
+		capacity: capacity,
+		head:     0,
+		tail:     0,
+		size:     0,
+		closed:   false,
+	}
+	q.notFull = sync.NewCond(&q.mu)
+	q.notEmpty = sync.NewCond(&q.mu)
+	return q
 }
 
 // Enqueue adds an item to the queue (blocks if full)
 func (q *BoundedQueue) Enqueue(item interface{}) error {
-	// TODO: Add item to queue
-	// TODO: Block if queue is full
-	// TODO: Signal waiting consumers
+	q.mu.Lock()
+	defer q.mu.Unlock()
+
+	// Wait until queue is not full
+	for q.size == q.capacity && !q.closed {
+		q.notFull.Wait()
+	}
+
+	if q.closed {
+		return errors.New("queue closed")
+	}
+
+	q.items[q.tail] = item
+	q.tail = (q.tail + 1) % q.capacity
+	q.size++
+
+	q.notEmpty.Signal()
 	return nil
 }
 
 // Dequeue removes and returns an item (blocks if empty)
 func (q *BoundedQueue) Dequeue() (interface{}, error) {
-	// TODO: Remove item from queue
-	// TODO: Block if queue is empty
-	// TODO: Signal waiting producers
-	return nil, nil
+	q.mu.Lock()
+	defer q.mu.Unlock()
+
+	// Wait until queue is not empty
+	for q.size == 0 && !q.closed {
+		q.notEmpty.Wait()
+	}
+
+	if q.size == 0 {
+		return nil, errors.New("queue empty")
+	}
+
+	item := q.items[q.head]
+	q.head = (q.head + 1) % q.capacity
+	q.size--
+
+	q.notFull.Signal()
+	return item, nil
 }
 
 // Close signals that no more items will be added
 func (q *BoundedQueue) Close() error {
-	// TODO: Mark as closed
-	// TODO: Wake all waiting consumers
+	q.mu.Lock()
+	defer q.mu.Unlock()
+
+	q.closed = true
+	q.notEmpty.Broadcast()
+	q.notFull.Broadcast()
 	return nil
 }`,
     testCode: `package main
@@ -2732,42 +2985,50 @@ m.Delete("a")
 
 import (
 	"fmt"
+	"sync"
 )
 
 // ConcurrentMap is a thread-safe map implementation
 type ConcurrentMap struct {
-	// TODO: Add fields for data storage and synchronization
+	mu    sync.RWMutex
+	items map[string]interface{}
 }
 
 // NewConcurrentMap creates a new thread-safe map
 func NewConcurrentMap() *ConcurrentMap {
-	// TODO: Initialize map with synchronization primitives
-	return &ConcurrentMap{}
+	return &ConcurrentMap{
+		items: make(map[string]interface{}),
+	}
 }
 
 // Set adds or updates a key-value pair
 func (m *ConcurrentMap) Set(key string, value interface{}) {
-	// TODO: Add key-value to map
-	// TODO: Ensure thread-safety
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.items[key] = value
 }
 
 // Get retrieves a value by key
 func (m *ConcurrentMap) Get(key string) (interface{}, bool) {
-	// TODO: Retrieve value for key
-	// TODO: Return (value, true) if found, (nil, false) if not
-	return nil, false
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	val, ok := m.items[key]
+	return val, ok
 }
 
 // Delete removes a key
 func (m *ConcurrentMap) Delete(key string) {
-	// TODO: Remove key from map
-	// TODO: Ensure thread-safety
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	delete(m.items, key)
 }
 
 // Contains checks if key exists
 func (m *ConcurrentMap) Contains(key string) bool {
-	// TODO: Check if key exists
-	return false
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	_, ok := m.items[key]
+	return ok
 }`,
     testCode: `package main
 
@@ -2970,23 +3231,37 @@ for i := 0; i < 100; i++ {
 
 import (
 	"fmt"
+	"sync"
 )
 
 // CallOnce ensures a function is executed exactly once
 type CallOnce struct {
-	// TODO: Add synchronization primitives
+	mu      sync.Mutex
+	done    bool
 }
 
 // NewCallOnce creates a new CallOnce instance
 func NewCallOnce() *CallOnce {
-	// TODO: Initialize
-	return &CallOnce{}
+	return &CallOnce{
+		done: false,
+	}
 }
 
 // Do calls f if and only if Do is being called for the first time for this instance
 func (o *CallOnce) Do(f func()) {
-	// TODO: Execute f exactly once
-	// TODO: Block other goroutines until f completes
+	o.mu.Lock()
+
+	if o.done {
+		o.mu.Unlock()
+		return
+	}
+
+	defer func() {
+		o.done = true
+		o.mu.Unlock()
+	}()
+
+	f()
 }`,
     testCode: `package main
 
@@ -3159,15 +3434,58 @@ type LockRequest struct {
 
 // DetectDeadlock checks if there's a cycle in lock dependency graph
 func DetectDeadlock(requests []LockRequest) bool {
-	// TODO: Build lock dependency graph
-	// TODO: Use DFS to detect cycles
-	// TODO: Return true if cycle found, false otherwise
+	// Build wait-for graph: lock -> locks that depend on it
+	graph := make(map[string][]string)
+	lockToHolder := make(map[string]int) // which goroutine holds each lock
+
+	// First pass: record who holds what
+	for _, req := range requests {
+		for _, lock := range req.HeldLocks {
+			lockToHolder[lock] = req.GoroutineID
+		}
+	}
+
+	// Build graph: if G1 holds A and waits for B, add edge A -> B
+	for _, req := range requests {
+		if req.WaitingFor != "" {
+			for _, held := range req.HeldLocks {
+				graph[held] = append(graph[held], req.WaitingFor)
+			}
+		}
+	}
+
+	// Cycle detection using DFS
+	visited := make(map[string]bool)
+	recStack := make(map[string]bool)
+
+	for lock := range graph {
+		if !visited[lock] {
+			if dfs(graph, lock, visited, recStack) {
+				return true
+			}
+		}
+	}
+
 	return false
 }
 
-// Helper function for DFS
+// Helper function for DFS cycle detection
 func dfs(graph map[string][]string, node string, visited map[string]bool, recStack map[string]bool) bool {
-	// TODO: Implement DFS cycle detection
+	visited[node] = true
+	recStack[node] = true
+
+	for _, neighbor := range graph[node] {
+		if !visited[neighbor] {
+			if dfs(graph, neighbor, visited, recStack) {
+				return true
+			}
+		} else if recStack[neighbor] {
+			// Back edge found (cycle)
+			return true
+		}
+	}
+
+	recStack[node] = false
 	return false
 }`,
     testCode: `package main
@@ -3353,34 +3671,34 @@ import (
 
 // AtomicCounter provides thread-safe counter using atomic operations
 type AtomicCounter struct {
-	// TODO: Add field for counter using int64
+	value int64
 }
 
 // NewAtomicCounter creates a new atomic counter
 func NewAtomicCounter() *AtomicCounter {
-	// TODO: Initialize counter
-	return &AtomicCounter{}
+	return &AtomicCounter{
+		value: 0,
+	}
 }
 
 // Increment atomically increments the counter
 func (c *AtomicCounter) Increment() {
-	// TODO: Atomically add 1
+	atomic.AddInt64(&c.value, 1)
 }
 
 // Decrement atomically decrements the counter
 func (c *AtomicCounter) Decrement() {
-	// TODO: Atomically subtract 1
+	atomic.AddInt64(&c.value, -1)
 }
 
 // Get returns the current counter value
 func (c *AtomicCounter) Get() int64 {
-	// TODO: Atomically read and return value
-	return 0
+	return atomic.LoadInt64(&c.value)
 }
 
 // Set sets the counter to a specific value
 func (c *AtomicCounter) Set(value int64) {
-	// TODO: Atomically set value
+	atomic.StoreInt64(&c.value, value)
 }`,
     testCode: `package main
 

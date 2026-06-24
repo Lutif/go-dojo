@@ -47,28 +47,21 @@ type ListNode struct {
 	Next *ListNode
 }
 
-// ReverseList reverses a singly linked list iteratively.
-// Returns the head of the reversed list.
 func ReverseList(head *ListNode) *ListNode {
-	// TODO: Reverse the linked list by reversing pointers
-	// Track prev, curr, next to safely reverse direction
-	return nil
-}
+	var prev *ListNode
+	curr := head
 
-func main() {
-	// Test case 1: [1,2,3,4,5] -> [5,4,3,2,1]
-	head1 := &ListNode{Val: 1, Next: &ListNode{Val: 2, Next: &ListNode{Val: 3, Next: &ListNode{Val: 4, Next: &ListNode{Val: 5}}}}}
-	result1 := ReverseList(head1)
-	// Expected: 5,4,3,2,1
+	for curr != nil {
+		// Save next node before we change curr.Next
+		next := curr.Next
+		// Reverse the pointer
+		curr.Next = prev
+		// Move prev and curr forward
+		prev = curr
+		curr = next
+	}
 
-	// Test case 2: [1,2] -> [2,1]
-	head2 := &ListNode{Val: 1, Next: &ListNode{Val: 2}}
-	result2 := ReverseList(head2)
-	// Expected: 2,1
-
-	// Test case 3: [] -> []
-	result3 := ReverseList(nil)
-	// Expected: nil
+	return prev
 }`,
     testCode: `package main
 
@@ -195,25 +188,23 @@ Output: [2,1]
 - Recursive depth should not exceed 5000`,
     code: `package main
 
-type ListNode struct {
-	Val  int
-	Next *ListNode
-}
-
-// ReverseListRecursive reverses a singly linked list recursively.
-// Returns the head of the reversed list.
 func ReverseListRecursive(head *ListNode) *ListNode {
-	// TODO: Implement recursive reversal
 	// Base case: empty or single node
-	// Recursive case: reverse rest of list, then fix pointers
-	return nil
-}
+	if head == nil || head.Next == nil {
+		return head
+	}
 
-func main() {
-	// Test case 1: [1,2,3,4,5] -> [5,4,3,2,1]
-	head1 := &ListNode{Val: 1, Next: &ListNode{Val: 2, Next: &ListNode{Val: 3, Next: &ListNode{Val: 4, Next: &ListNode{Val: 5}}}}}
-	result1 := ReverseListRecursive(head1)
-	// Expected: 5,4,3,2,1
+	// Recursively reverse the rest of the list
+	// newHead will be the last node (new head of reversed list)
+	newHead := ReverseListRecursive(head.Next)
+
+	// Reverse the pointer between head and head.Next
+	// head.Next.Next points back to head
+	head.Next.Next = head
+	// head.Next becomes nil (will be last node)
+	head.Next = nil
+
+	return newHead
 }`,
     testCode: `package main
 
@@ -850,24 +841,44 @@ Output: [1,5,2,4,3]
 - 1 <= Node.Val <= 1000`,
     code: `package main
 
-type ListNode struct {
-	Val  int
-	Next *ListNode
-}
-
-// ReorderList reorders a list from [L0, L1, ..., Ln] to [L0, Ln, L1, Ln-1, ...].
-// Modifies the list in place.
 func ReorderList(head *ListNode) {
-	// TODO: Find middle using slow/fast pointers
-	// Reverse second half
-	// Merge first half and reversed second half alternately
-}
+	if head == nil || head.Next == nil {
+		return
+	}
 
-func main() {
-	// Test case 1: [1,2,3,4] -> [1,4,2,3]
-	head1 := &ListNode{Val: 1, Next: &ListNode{Val: 2, Next: &ListNode{Val: 3, Next: &ListNode{Val: 4}}}}
-	ReorderList(head1)
-	// Expected: 1,4,2,3
+	// Find middle using slow/fast pointers
+	slow, fast := head, head
+	for fast != nil && fast.Next != nil {
+		slow = slow.Next
+		fast = fast.Next.Next
+	}
+
+	// Reverse second half
+	var prev *ListNode
+	curr := slow
+	for curr != nil {
+		next := curr.Next
+		curr.Next = prev
+		prev = curr
+		curr = next
+	}
+
+	// Merge first half and reversed second half
+	first := head
+	second := prev
+	for second.Next != nil { // second has fewer or equal nodes
+		// Save next pointers
+		firstNext := first.Next
+		secondNext := second.Next
+
+		// Interleave
+		first.Next = second
+		second.Next = firstNext
+
+		// Move forward
+		first = firstNext
+		second = secondNext
+	}
 }`,
     testCode: `package main
 
@@ -1210,25 +1221,42 @@ Output: [-1,0,3,4,5]
 - -5000 <= Node.Val <= 5000`,
     code: `package main
 
-type ListNode struct {
-	Val  int
-	Next *ListNode
-}
-
-// InsertionSortList sorts a linked list using insertion sort.
-// Returns the head of the sorted list.
 func InsertionSortList(head *ListNode) *ListNode {
-	// TODO: Iterate through list starting from second node
-	// For each node, find correct position in sorted portion (before it)
-	// Insert the node at that position
-	return nil
-}
+	if head == nil || head.Next == nil {
+		return head
+	}
 
-func main() {
-	// Test case 1: [4,2,1,3] -> [1,2,3,4]
-	head1 := &ListNode{Val: 4, Next: &ListNode{Val: 2, Next: &ListNode{Val: 1, Next: &ListNode{Val: 3}}}}
-	result1 := InsertionSortList(head1)
-	// Expected: 1,2,3,4
+	// Create a dummy node to simplify insertion at the beginning
+	dummy := &ListNode{Val: 0, Next: head}
+
+	// Start from the second node
+	curr := head.Next
+	prev := head
+
+	for curr != nil {
+		// If current node is already in order, move forward
+		if prev.Val <= curr.Val {
+			prev = curr
+			curr = curr.Next
+			continue
+		}
+
+		// Find the correct position to insert curr
+		pos := dummy
+		for pos.Next.Val <= curr.Val {
+			pos = pos.Next
+		}
+
+		// Insert curr after pos
+		prev.Next = curr.Next
+		curr.Next = pos.Next
+		pos.Next = curr
+
+		// Move to next node
+		curr = prev.Next
+	}
+
+	return dummy.Next
 }`,
     testCode: `package main
 
@@ -1713,23 +1741,34 @@ Output: [[7,null],[13,0],[11,4],[10,2],[1,0]]
 - -10000 <= Node.val <= 10000`,
     code: `package main
 
-type Node struct {
-	Val    int
-	Next   *Node
-	Random *Node
-}
-
-// CopyRandomList creates a deep copy of a linked list with random pointers.
-// Returns the head of the copied list.
 func CopyRandomList(head *Node) *Node {
-	// TODO: Map old nodes to new nodes
-	// First pass: create all nodes and map them
-	// Second pass: set Next and Random pointers using the map
-	return nil
-}
+	if head == nil {
+		return nil
+	}
 
-func main() {
-	// Test case: [[7,null],[13,0],[11,4],[10,2],[1,0]]
+	// Map old nodes to new nodes
+	mapping := make(map[*Node]*Node)
+
+	// First pass: create all nodes
+	curr := head
+	for curr != nil {
+		mapping[curr] = &Node{Val: curr.Val}
+		curr = curr.Next
+	}
+
+	// Second pass: set Next and Random pointers
+	curr = head
+	for curr != nil {
+		if curr.Next != nil {
+			mapping[curr].Next = mapping[curr.Next]
+		}
+		if curr.Random != nil {
+			mapping[curr].Random = mapping[curr.Random]
+		}
+		curr = curr.Next
+	}
+
+	return mapping[head]
 }`,
     testCode: `package main
 
@@ -2275,30 +2314,39 @@ Output: false
 **Follow-up:** Can you do it in O(n) time and O(1) space (ignoring the output)?`,
     code: `package main
 
-type ListNode struct {
-	Val  int
-	Next *ListNode
-}
-
-// IsPalindrome checks if a linked list is a palindrome.
-// Returns true if the list reads the same forwards and backwards.
 func IsPalindrome(head *ListNode) bool {
-	// TODO: Find middle using slow/fast pointers
+	if head == nil || head.Next == nil {
+		return true
+	}
+
+	// Find middle using slow/fast pointers
+	slow, fast := head, head
+	for fast != nil && fast.Next != nil {
+		slow = slow.Next
+		fast = fast.Next.Next
+	}
+
 	// Reverse second half
+	var prev *ListNode
+	curr := slow
+	for curr != nil {
+		next := curr.Next
+		curr.Next = prev
+		prev = curr
+		curr = next
+	}
+
 	// Compare first half and reversed second half
-	return false
-}
+	left, right := head, prev
+	for right != nil { // right has fewer or equal nodes
+		if left.Val != right.Val {
+			return false
+		}
+		left = left.Next
+		right = right.Next
+	}
 
-func main() {
-	// Test case 1: [1,2,2,1] -> true
-	head1 := &ListNode{Val: 1, Next: &ListNode{Val: 2, Next: &ListNode{Val: 2, Next: &ListNode{Val: 1}}}}
-	result1 := IsPalindrome(head1)
-	// Expected: true
-
-	// Test case 2: [1,2] -> false
-	head2 := &ListNode{Val: 1, Next: &ListNode{Val: 2}}
-	result2 := IsPalindrome(head2)
-	// Expected: false
+	return true
 }`,
     testCode: `package main
 
@@ -2446,33 +2494,24 @@ Output: false
 **Follow-up:** Can you solve it using O(1) space (not counting the input/output)?`,
     code: `package main
 
-type ListNode struct {
-	Val  int
-	Next *ListNode
-}
-
-// HasCycle detects if there is a cycle in a linked list.
-// Returns true if a cycle exists, false otherwise.
 func HasCycle(head *ListNode) bool {
-	// TODO: Use fast and slow pointers (Floyd's cycle detection)
-	// If they meet, there is a cycle
+	if head == nil || head.Next == nil {
+		return false
+	}
+
+	// Floyd's cycle detection: fast and slow pointers
+	slow := head
+	fast := head.Next
+
+	for slow != nil && fast != nil && fast.Next != nil {
+		if slow == fast {
+			return true
+		}
+		slow = slow.Next
+		fast = fast.Next.Next
+	}
+
 	return false
-}
-
-func main() {
-	// Test case 1: [3,2,0,-4] with cycle at index 1
-	head1 := &ListNode{Val: 3}
-	head1.Next = &ListNode{Val: 2}
-	head1.Next.Next = &ListNode{Val: 0}
-	head1.Next.Next.Next = &ListNode{Val: -4}
-	head1.Next.Next.Next.Next = head1.Next // Cycle back to index 1
-	result1 := HasCycle(head1)
-	// Expected: true
-
-	// Test case 2: [1,2] with no cycle
-	head2 := &ListNode{Val: 1, Next: &ListNode{Val: 2}}
-	result2 := HasCycle(head2)
-	// Expected: false
 }`,
     testCode: `package main
 

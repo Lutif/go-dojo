@@ -39,17 +39,67 @@ Output: true (they intersect at (1, 1))
 - All points are distinct`,
     code: `package main
 
-// Point represents a 2D coordinate
 type Point struct {
     X, Y int
 }
 
-// LineSegmentsIntersect determines if two line segments intersect.
-// Returns true if segments [p1, p2] and [p3, p4] intersect (including endpoint touches).
+// Orientation: 0 = collinear, 1 = clockwise, 2 = counterclockwise
+func orientation(p, q, r Point) int {
+    val := (q.Y-p.Y)*(r.X-q.X) - (q.X-p.X)*(r.Y-q.Y)
+    if val == 0 {
+        return 0
+    }
+    if val > 0 {
+        return 1
+    }
+    return 2
+}
+
+// onSegment checks if point q lies on segment pr (when collinear)
+func onSegment(p, q, r Point) bool {
+    return q.X <= max(p.X, r.X) && q.X >= min(p.X, r.X) &&
+        q.Y <= max(p.Y, r.Y) && q.Y >= min(p.Y, r.Y)
+}
+
+func max(a, b int) int {
+    if a > b {
+        return a
+    }
+    return b
+}
+
+func min(a, b int) int {
+    if a < b {
+        return a
+    }
+    return b
+}
+
 func LineSegmentsIntersect(p1, p2, p3, p4 Point) bool {
-    // TODO: Use orientation method to detect intersection
-    // Calculate cross products to determine if segments intersect
-    // Handle collinear case and endpoint touches
+    o1 := orientation(p1, p2, p3)
+    o2 := orientation(p1, p2, p4)
+    o3 := orientation(p3, p4, p1)
+    o4 := orientation(p3, p4, p2)
+
+    // General case: different orientations
+    if o1 != o2 && o3 != o4 {
+        return true
+    }
+
+    // Special case: collinear points
+    if o1 == 0 && onSegment(p1, p3, p2) {
+        return true
+    }
+    if o2 == 0 && onSegment(p1, p4, p2) {
+        return true
+    }
+    if o3 == 0 && onSegment(p3, p1, p4) {
+        return true
+    }
+    if o4 == 0 && onSegment(p3, p2, p4) {
+        return true
+    }
+
     return false
 }
 `,
@@ -619,14 +669,25 @@ Output: 90.0 (degrees)
 
 import "math"
 
-// AngleBetweenVectors calculates the angle from vector1 to vector2 in degrees.
-// Returns angle in range [0, 360) in counterclockwise direction.
 func AngleBetweenVectors(v1, v2 Point) float64 {
-    // TODO: Use atan2 to calculate angles
     // Get angle of v1 from positive x-axis
+    angle1 := math.Atan2(float64(v1.Y), float64(v1.X)) * 180 / math.Pi
+
     // Get angle of v2 from positive x-axis
-    // Compute difference and normalize to [0, 360)
-    return 0
+    angle2 := math.Atan2(float64(v2.Y), float64(v2.X)) * 180 / math.Pi
+
+    // Compute difference
+    diff := angle2 - angle1
+
+    // Normalize to [0, 360)
+    for diff < 0 {
+        diff += 360
+    }
+    for diff >= 360 {
+        diff -= 360
+    }
+
+    return diff
 }
 `,
     testCode: `package main
@@ -874,18 +935,42 @@ Output: 2 (circles intersect at two points)
 
 import "math"
 
-// Circle represents a circle with center and radius
-type Circle struct {
-    X, Y   int
-    Radius int
-}
-
-// CircleIntersectionCount returns the number of intersection points between two circles.
-// Returns: 0 (no intersection), 1 (tangent), 2 (two points), -1 (infinite/same)
 func CircleIntersectionCount(c1, c2 Circle) int {
-    // TODO: Calculate distance between centers
-    // Compare distance with sum and difference of radii
-    return 0
+    // Distance between centers
+    dx := float64(c2.X - c1.X)
+    dy := float64(c2.Y - c1.Y)
+    d := math.Sqrt(dx*dx + dy*dy)
+
+    r1 := float64(c1.Radius)
+    r2 := float64(c2.Radius)
+
+    // Same circle (infinite intersections)
+    if d < 1e-9 && math.Abs(r1-r2) < 1e-9 {
+        return -1
+    }
+
+    // Circles too far apart (no intersection)
+    if d > r1+r2+1e-9 {
+        return 0
+    }
+
+    // One circle inside the other (no intersection)
+    if d < math.Abs(r1-r2)-1e-9 {
+        return 0
+    }
+
+    // External tangent
+    if math.Abs(d-(r1+r2)) < 1e-9 {
+        return 1
+    }
+
+    // Internal tangent
+    if math.Abs(d-math.Abs(r1-r2)) < 1e-9 {
+        return 1
+    }
+
+    // Two intersections
+    return 2
 }
 `,
     testCode: `package main
@@ -1130,9 +1215,14 @@ Output: 6 (right triangle with base 4 and height 3)
 
 // TriangleArea calculates the area of a triangle given three vertices.
 func TriangleArea(p1, p2, p3 Point) int {
-    // TODO: Use cross product formula for area
-    // Area = |cross product| / 2
-    return 0
+    // Use cross product: Area = |(x2-x1)(y3-y1) - (x3-x1)(y2-y1)| / 2
+    crossProduct := (p2.X-p1.X)*(p3.Y-p1.Y) - (p3.X-p1.X)*(p2.Y-p1.Y)
+
+    if crossProduct < 0 {
+        crossProduct = -crossProduct
+    }
+
+    return crossProduct / 2
 }
 `,
     testCode: `package main
@@ -1345,12 +1435,78 @@ Output: 4 (all points lie on the same line y=x)
 - Return the maximum count of collinear points`,
     code: `package main
 
+import (
+    "fmt"
+    "math/big"
+)
+
 // MaxPointsOnLine finds the maximum number of points that lie on the same line.
 func MaxPointsOnLine(points []Point) int {
-    // TODO: For each point, calculate slopes to all other points
-    // Group points by slope (handle vertical lines and duplicate points)
-    // Count points on each line through the current point
-    return 0
+    if len(points) <= 2 {
+        return len(points)
+    }
+
+    maxPoints := 2
+
+    for i := 0; i < len(points); i++ {
+        slopes := make(map[string]int)
+        duplicates := 0
+
+        for j := 0; j < len(points); j++ {
+            if i == j {
+                continue
+            }
+
+            dx := points[j].X - points[i].X
+            dy := points[j].Y - points[i].Y
+
+            if dx == 0 && dy == 0 {
+                duplicates++
+                continue
+            }
+
+            // Use GCD to reduce slope
+            g := gcd(abs(dx), abs(dy))
+            dx /= g
+            dy /= g
+
+            // Normalize: ensure consistent slope representation
+            if dx < 0 || (dx == 0 && dy < 0) {
+                dx = -dx
+                dy = -dy
+            }
+
+            slopeKey := fmt.Sprintf("%d,%d", dy, dx)
+            slopes[slopeKey]++
+        }
+
+        for _, count := range slopes {
+            if count+duplicates+1 > maxPoints {
+                maxPoints = count + duplicates + 1
+            }
+        }
+
+        // Handle case where all are duplicates
+        if duplicates+1 > maxPoints {
+            maxPoints = duplicates + 1
+        }
+    }
+
+    return maxPoints
+}
+
+func gcd(a, b int) int {
+    if b == 0 {
+        return a
+    }
+    return gcd(b, a%b)
+}
+
+func abs(n int) int {
+    if n < 0 {
+        return -n
+    }
+    return n
 }
 `,
     testCode: `package main
@@ -1509,14 +1665,26 @@ Output: (0, 1) (approximately, accounting for floating point)
 - Return rounded to nearest integer coordinates`,
     code: `package main
 
-import "math"
+import (
+    "math"
+)
 
 // RotatePoint rotates a point counterclockwise by angle degrees around the origin.
 func RotatePoint(point Point, angleDegrees float64) Point {
-    // TODO: Convert angle to radians
-    // Apply rotation matrix: x' = x*cos(a) - y*sin(a), y' = x*sin(a) + y*cos(a)
-    // Round to nearest integer
-    return Point{}
+    // Convert to radians
+    angleRadians := angleDegrees * math.Pi / 180.0
+
+    // Apply rotation matrix
+    cos := math.Cos(angleRadians)
+    sin := math.Sin(angleRadians)
+
+    x := float64(point.X)
+    y := float64(point.Y)
+
+    newX := x*cos - y*sin
+    newY := x*sin + y*cos
+
+    return Point{int(math.Round(newX)), int(math.Round(newY))}
 }
 `,
     testCode: `package main
@@ -1626,8 +1794,27 @@ Output: Rectangle with corners (1,1) and (3,2)
 // BoundingBox returns the minimum axis-aligned rectangle containing all points.
 // Returns (minX, minY, maxX, maxY).
 func BoundingBox(points []Point) (int, int, int, int) {
-    // TODO: Find min and max x and y coordinates
-    return 0, 0, 0, 0
+    minX := points[0].X
+    maxX := points[0].X
+    minY := points[0].Y
+    maxY := points[0].Y
+
+    for i := 1; i < len(points); i++ {
+        if points[i].X < minX {
+            minX = points[i].X
+        }
+        if points[i].X > maxX {
+            maxX = points[i].X
+        }
+        if points[i].Y < minY {
+            minY = points[i].Y
+        }
+        if points[i].Y > maxY {
+            maxY = points[i].Y
+        }
+    }
+
+    return minX, minY, maxX, maxY
 }
 `,
     testCode: `package main
@@ -1745,12 +1932,20 @@ Output: 3x3 matrix:
 import "math"
 
 // DistanceMatrix builds a matrix of pairwise Euclidean distances between points.
-// Returns a 2D slice where matrix[i][j] is the distance from points[i] to points[j].
 func DistanceMatrix(points []Point) [][]float64 {
-    // TODO: Initialize n x n matrix
-    // For each pair of points, calculate Euclidean distance
-    // Distance = sqrt((x2-x1)^2 + (y2-y1)^2)
-    return [][]float64{}
+    n := len(points)
+    matrix := make([][]float64, n)
+
+    for i := 0; i < n; i++ {
+        matrix[i] = make([]float64, n)
+        for j := 0; j < n; j++ {
+            dx := float64(points[j].X - points[i].X)
+            dy := float64(points[j].Y - points[i].Y)
+            matrix[i][j] = math.Sqrt(dx*dx + dy*dy)
+        }
+    }
+
+    return matrix
 }
 `,
     testCode: `package main
@@ -1861,6 +2056,28 @@ Output: [1.414...] (closest pair at distance sqrt(2) between (0,0) and (1,1) or 
 - 2 <= points.length <= 10^4
 - -10^4 <= coordinates <= 10^4
 - Return minimum distance with precision to 2 decimal places`,
+    code: `'lc_910_closest_pair_optimal',
+    title: 'Closest Pair - Divide and Conquer',
+    category: 'Arrays',
+    difficulty: 'hard',
+    order: 910,
+    acceptanceRate: 48,
+    totalAttempts: 2850,
+    tags: ['Geometry', 'Coordinates', 'Divide and Conquer'],
+    description: `Find the closest pair of points among n points using divide-and-conquer algorithm.
+
+Achieve O(n log n) time complexity instead of naive O(n²).
+
+**Example:**
+\`\`\`
+Points: [[0,0], [1,1], [5,5], [2,2]]
+Output: [1.414...] (closest pair at distance sqrt(2) between (0,0) and (1,1) or (1,1) and (2,2))
+\`\`\`
+
+**Constraints:**
+- 2 <= points.length <= 10^4
+- -10^4 <= coordinates <= 10^4
+- Return minimum distance with precision to 2 decimal places`,
     code: `package main
 
 import "math"
@@ -1875,6 +2092,52 @@ func ClosestPairDistance(points []Point) float64 {
     return 0
 }
 `,
+    testCode: `package main
+
+import (
+    "math"
+    "testing"
+)
+
+func TestClosestPairDistance(t *testing.T) {
+    tests := []struct {
+        name     string
+        points   []Point
+        wantMin  float64
+        wantMax  float64
+    }{
+        {
+            name:     "simple pair",
+            points:   []Point{{0, 0}, {1, 0}},
+            wantMin:  0.99,
+            wantMax:  1.01,
+        },
+        {
+            name:     "multiple pairs",
+            points:   []Point{{0, 0}, {1, 1}, {5, 5}, {2, 2}},
+            wantMin:  1.4,
+            wantMax:  1.5,
+        },
+        {
+            name:     "grid",
+            points:   []Point{{0, 0}, {1, 0}, {0, 1}, {1, 1}},
+            wantMin:  0.99,
+            wantMax:  1.01,
+        },
+    }
+
+    for _, tt := range tests {
+        t.Run(tt.name, func(t *testing.T) {
+            got := ClosestPairDistance(tt.points)
+            if got < tt.wantMin || got > tt.wantMax {
+                t.Errorf("ClosestPairDistance() = %.2f, want in [%.2f, %.2f]",
+                    got, tt.wantMin, tt.wantMax)
+            }
+        })
+    }
+}
+`,
+    solution: ``,
     testCode: `package main
 
 import (

@@ -59,17 +59,27 @@ Explanation: 4 = 2 × 2, so it is not prime.
 - All test cases have valid prime numbers within range`,
     code: `package main
 
-func isPrime(n int) bool {
-	// TODO: Check if n is a prime number
-	// Remember: 1 is not prime, 2 is prime
-	// Check divisibility up to sqrt(n)
-	return false
-}
+import "math"
 
-func main() {
-	println(isPrime(2))   // true
-	println(isPrime(11))  // true
-	println(isPrime(4))   // false
+func isPrime(n int) bool {
+	if n <= 1 {
+		return false
+	}
+	if n == 2 {
+		return true
+	}
+	if n%2 == 0 {
+		return false
+	}
+
+	// Check odd divisors up to sqrt(n)
+	for i := 3; i <= int(math.Sqrt(float64(n))); i += 2 {
+		if n%i == 0 {
+			return false
+		}
+	}
+
+	return true
 }`,
     testCode: `package main
 
@@ -197,14 +207,18 @@ Explanation: GCD(10, 10) = 10, LCM(10, 10) = 10
     code: `package main
 
 func gcdLcm(a, b int) [2]int {
-	// TODO: Compute GCD using Euclidean algorithm
-	// Use the relationship: LCM(a, b) = (a * b) / GCD(a, b)
-	return [2]int{0, 0}
-}
+	// Compute GCD using Euclidean algorithm
+	gcd := func(x, y int) int {
+		for y != 0 {
+			x, y = y, x%y
+		}
+		return x
+	}
 
-func main() {
-	result := gcdLcm(12, 8)
-	println(result[0], result[1]) // 4 24
+	g := gcd(a, b)
+	lcm := (a * b) / g
+
+	return [2]int{g, lcm}
 }`,
     testCode: `package main
 
@@ -320,16 +334,35 @@ Explanation: There are 25 primes less than 100.
     code: `package main
 
 func countPrimes(n int) int {
-	// TODO: Count all prime numbers less than n
-	// Use Sieve of Eratosthenes for efficient computation
-	// Mark multiples of each prime as non-prime
-	return 0
-}
+	if n <= 2 {
+		return 0
+	}
 
-func main() {
-	println(countPrimes(10))   // 4
-	println(countPrimes(1))    // 0
-	println(countPrimes(100))  // 25
+	// Create boolean array, assume all numbers are prime initially
+	isPrime := make([]bool, n)
+	for i := 2; i < n; i++ {
+		isPrime[i] = true
+	}
+
+	// Sieve of Eratosthenes
+	for i := 2; i*i < n; i++ {
+		if isPrime[i] {
+			// Mark all multiples of i as not prime
+			for j := i * i; j < n; j += i {
+				isPrime[j] = false
+			}
+		}
+	}
+
+	// Count remaining primes
+	count := 0
+	for i := 2; i < n; i++ {
+		if isPrime[i] {
+			count++
+		}
+	}
+
+	return count
 }`,
     testCode: `package main
 
@@ -463,19 +496,25 @@ Explanation: 20! = 2,432,902,008,176,640,000, sum of digits = 54
 - 0 <= n <= 100`,
     code: `package main
 
-import "math/big"
+import (
+	"math/big"
+)
 
 func sumDigitsFactorial(n int) int {
-	// TODO: Compute n! and sum its digits
-	// Use big.Int for large factorials
-	// Convert to string and sum each digit
-	return 0
-}
+	// Compute n! using big.Int
+	fact := big.NewInt(1)
+	for i := 2; i <= n; i++ {
+		fact.Mul(fact, big.NewInt(int64(i)))
+	}
 
-func main() {
-	println(sumDigitsFactorial(5))   // 3
-	println(sumDigitsFactorial(10))  // 27
-	println(sumDigitsFactorial(20))  // 54
+	// Convert to string and sum digits
+	factStr := fact.String()
+	sum := 0
+	for _, ch := range factStr {
+		sum += int(ch - '0')
+	}
+
+	return sum
 }`,
     testCode: `package main
 
@@ -605,18 +644,28 @@ Explanation: 496 is a perfect number.
 - 1 <= n <= 10^8`,
     code: `package main
 
-func isPerfectNumber(n int) bool {
-	// TODO: Check if n equals the sum of its proper divisors
-	// Find all divisors by checking up to sqrt(n)
-	// When you find a divisor i, also count n/i
-	return false
-}
+import "math"
 
-func main() {
-	println(isPerfectNumber(28))  // true
-	println(isPerfectNumber(6))   // true
-	println(isPerfectNumber(1))   // false
-	println(isPerfectNumber(496)) // true
+func isPerfectNumber(n int) bool {
+	if n <= 1 {
+		return false
+	}
+
+	// Find sum of proper divisors
+	sum := 1 // 1 is always a proper divisor for n > 1
+
+	// Check divisors up to sqrt(n)
+	for i := 2; i <= int(math.Sqrt(float64(n))); i++ {
+		if n%i == 0 {
+			sum += i
+			// Add complementary divisor if it's different
+			if i != n/i {
+				sum += n / i
+			}
+		}
+	}
+
+	return sum == n
 }`,
     testCode: `package main
 
@@ -748,16 +797,21 @@ Explanation: (3^7) % 11 = 2187 % 11 = 9
     code: `package main
 
 func modExpo(base, exp, mod int64) int64 {
-	// TODO: Compute (base^exp) % mod efficiently
-	// Use binary exponentiation (exponentiation by squaring)
-	// At each step: if exp is odd, multiply result by base
-	// Then square base and halve exp
-	return 0
-}
+	result := int64(1)
+	base = base % mod
 
-func main() {
-	println(modExpo(2, 10, 1000))  // 24
-	println(modExpo(3, 7, 11))     // 9
+	for exp > 0 {
+		// If exp is odd, multiply result by base
+		if exp%2 == 1 {
+			result = (result * base) % mod
+		}
+
+		// Square the base and halve the exponent
+		base = (base * base) % mod
+		exp /= 2
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -882,19 +936,31 @@ Explanation: 17 is prime, so it's its own factorization.
 - 2 <= n <= 10^9`,
     code: `package main
 
-func primeFactorization(n int) []int {
-	// TODO: Find all prime factors of n
-	// Divide by 2 repeatedly until n is odd
-	// Then check odd numbers starting from 3
-	// Only check up to sqrt(n)
-	return []int{}
-}
+import "math"
 
-func main() {
-	result := primeFactorization(12)
-	for _, f := range result {
-		println(f) // 2, 2, 3
+func primeFactorization(n int) []int {
+	factors := []int{}
+
+	// Divide by 2
+	for n%2 == 0 {
+		factors = append(factors, 2)
+		n /= 2
 	}
+
+	// Check odd factors from 3 up to sqrt(n)
+	for i := 3; i <= int(math.Sqrt(float64(n))); i += 2 {
+		for n%i == 0 {
+			factors = append(factors, i)
+			n /= i
+		}
+	}
+
+	// If n is still greater than 1, it's a prime factor
+	if n > 1 {
+		factors = append(factors, n)
+	}
+
+	return factors
 }`,
     testCode: `package main
 
@@ -1039,19 +1105,32 @@ Explanation: 17 % 5 = 2, 17 % 7 = 3
     code: `package main
 
 func crt(remainders, moduli []int) int {
-	// TODO: Implement Chinese Remainder Theorem
-	// M = product of all moduli
-	// For each equation: M_i = M / moduli[i]
-	// Find y_i such that (M_i * y_i) % moduli[i] == 1
-	// x = sum of (remainders[i] * M_i * y_i) for all i, then x % M
-	return 0
+	// Calculate the product of all moduli
+	M := 1
+	for _, m := range moduli {
+		M *= m
+	}
+
+	// Apply CRT formula
+	x := 0
+	for i := range remainders {
+		Mi := M / moduli[i]
+		// Find modular multiplicative inverse of Mi mod moduli[i]
+		yi := modInverse(Mi, moduli[i])
+		x += remainders[i] * Mi * yi
+	}
+
+	return x % M
 }
 
-func main() {
-	remainders := []int{2, 3, 2}
-	moduli := []int{3, 5, 7}
-	result := crt(remainders, moduli)
-	println(result) // 23
+// Extended Euclidean Algorithm to find modular inverse
+func modInverse(a, m int) int {
+	for i := 1; i < m; i++ {
+		if (a*i)%m == 1 {
+			return i
+		}
+	}
+	return 1
 }`,
     testCode: `package main
 
@@ -1184,15 +1263,44 @@ Explanation: F(100) % 10 = 5
     code: `package main
 
 func fibonacciMod(n int64, mod int64) int64 {
-	// TODO: Compute F(n) % mod efficiently
-	// For large n, use matrix exponentiation
-	// [[F(n+1), F(n)], [F(n), F(n-1)]] = [[1,1],[1,0]]^n
-	return 0
+	if n == 0 {
+		return 0
+	}
+	if n == 1 {
+		return 1
+	}
+
+	// Matrix exponentiation
+	// [[1, 1], [1, 0]]^n gives [[F(n+1), F(n)], [F(n), F(n-1)]]
+	result := matrixPower(n, mod)
+	return result[0][1]
 }
 
-func main() {
-	println(fibonacciMod(5, 1000000007))    // 5
-	println(fibonacciMod(100, 10))          // 5
+func matrixPower(n int64, mod int64) [2][2]int64 {
+	base := [2][2]int64{{1, 1}, {1, 0}}
+	result := [2][2]int64{{1, 0}, {0, 1}} // Identity matrix
+
+	for n > 0 {
+		if n%2 == 1 {
+			result = matrixMultiply(result, base, mod)
+		}
+		base = matrixMultiply(base, base, mod)
+		n /= 2
+	}
+
+	return result
+}
+
+func matrixMultiply(a, b [2][2]int64, mod int64) [2][2]int64 {
+	var result [2][2]int64
+	for i := 0; i < 2; i++ {
+		for j := 0; j < 2; j++ {
+			for k := 0; k < 2; k++ {
+				result[i][j] = (result[i][j] + (a[i][k]*b[k][j])%mod) % mod
+			}
+		}
+	}
+	return result
 }`,
     testCode: `package main
 
@@ -1346,16 +1454,21 @@ Explanation: C(4) = 14
     code: `package main
 
 func catalanNumber(n int) int64 {
-	// TODO: Compute the nth Catalan number
-	// Use DP: C(n) = C(0)*C(n-1) + C(1)*C(n-2) + ... + C(n-1)*C(0)
-	// Or use the formula: C(n) = (2n)! / ((n+1)! * n!)
-	return 0
-}
+	// Use dynamic programming
+	// C(n) = sum of C(i) * C(n-1-i) for i = 0 to n-1
+	dp := make([]int64, n+1)
+	dp[0] = 1
+	if n > 0 {
+		dp[1] = 1
+	}
 
-func main() {
-	println(catalanNumber(0))  // 1
-	println(catalanNumber(3))  // 5
-	println(catalanNumber(4))  // 14
+	for i := 2; i <= n; i++ {
+		for j := 0; j < i; j++ {
+			dp[i] += dp[j] * dp[i-1-j]
+		}
+	}
+
+	return dp[n]
 }`,
     testCode: `package main
 
@@ -1478,17 +1591,23 @@ Explanation: Divisors of 28 are: 1, 2, 4, 7, 14, 28. Sum = 56
 - 1 <= n <= 10^9`,
     code: `package main
 
-func sumOfDivisors(n int) int {
-	// TODO: Find sum of all divisors of n
-	// Check divisibility up to sqrt(n)
-	// When you find divisor i, also count n/i (if different)
-	return 0
-}
+import "math"
 
-func main() {
-	println(sumOfDivisors(12))  // 28
-	println(sumOfDivisors(1))   // 1
-	println(sumOfDivisors(28))  // 56
+func sumOfDivisors(n int) int {
+	sum := 0
+
+	// Check divisors up to sqrt(n)
+	for i := 1; i <= int(math.Sqrt(float64(n))); i++ {
+		if n%i == 0 {
+			sum += i
+			// Add the complementary divisor if it's different
+			if i != n/i {
+				sum += n / i
+			}
+		}
+	}
+
+	return sum
 }`,
     testCode: `package main
 
@@ -1617,16 +1736,36 @@ Explanation: 13 is prime, so φ(13) = 12
     code: `package main
 
 func eulerTotient(n int) int {
-	// TODO: Compute Euler's totient function φ(n)
-	// Use the formula: φ(n) = n * ∏(1 - 1/p) for all prime factors p
-	// Or equivalently: φ(n) = n * ∏((p-1)/p) for all prime factors p
-	return 0
-}
+	result := n
 
-func main() {
-	println(eulerTotient(6))   // 2
-	println(eulerTotient(12))  // 4
-	println(eulerTotient(13))  // 12
+	// For each prime factor p of n, multiply result by (1 - 1/p)
+	// Which is equivalent to: result = result / p * (p - 1)
+	temp := n
+
+	// Check for factor 2
+	if temp%2 == 0 {
+		result = result / 2 * (2 - 1)
+		for temp%2 == 0 {
+			temp /= 2
+		}
+	}
+
+	// Check for odd factors from 3
+	for i := 3; i*i <= temp; i += 2 {
+		if temp%i == 0 {
+			result = result / i * (i - 1)
+			for temp%i == 0 {
+				temp /= i
+			}
+		}
+	}
+
+	// If temp > 1, then it's a prime factor
+	if temp > 1 {
+		result = result / temp * (temp - 1)
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1767,16 +1906,26 @@ Explanation: Use modular arithmetic to avoid overflow.
     code: `package main
 
 func nCk(n, k int) int64 {
-	// TODO: Compute C(n, k) mod (10^9 + 7)
-	// Use dynamic programming: C(n, k) = C(n-1, k-1) + C(n-1, k)
-	// Or optimize space: use 1D array and update from right to left
 	const MOD = 1000000007
-	return 0
-}
 
-func main() {
-	println(nCk(5, 2))    // 10
-	println(nCk(10, 3))   // 120
+	// Optimize: C(n, k) = C(n, n-k), choose the smaller one
+	if k > n-k {
+		k = n - k
+	}
+
+	// Create DP array
+	dp := make([]int64, k+1)
+	dp[0] = 1
+
+	// Build Pascal's triangle row by row
+	for i := 1; i <= n; i++ {
+		// Update from right to left to avoid using updated values
+		for j := k; j >= 1; j-- {
+			dp[j] = (dp[j] + dp[j-1]) % MOD
+		}
+	}
+
+	return dp[k]
 }`,
     testCode: `package main
 
@@ -1911,15 +2060,56 @@ Explanation: 100->1, 101->2, 102->3, 103->4, 104->5, 105->6. Sum = 21
     code: `package main
 
 func digitSumRange(low, high int64) int64 {
-	// TODO: Compute sum of digit sums for all numbers in [low, high]
-	// Use digit DP: solve(high) - solve(low-1)
-	// Use memoization with state: (position, digit_sum, is_tight)
-	return 0
+	return digitSum(high) - digitSum(low-1)
 }
 
-func main() {
-	println(digitSumRange(1, 9))      // 45
-	println(digitSumRange(10, 15))    // 21
+func digitSum(n int64) int64 {
+	if n < 0 {
+		return 0
+	}
+
+	s := ""
+	temp := n
+	for temp > 0 {
+		s = string(rune('0'+byte(temp%10))) + s
+		temp /= 10
+	}
+
+	memo := make(map[string]int64)
+
+	var dp func(pos int, sum int64, tight bool) int64
+	dp = func(pos int, sum int64, tight bool) int64 {
+		if pos == len(s) {
+			return sum
+		}
+
+		key := ""
+		if tight {
+			key = string(rune(pos)) + "1" + string(rune(sum))
+		} else {
+			key = string(rune(pos)) + "0" + string(rune(sum))
+		}
+
+		if v, ok := memo[key]; ok {
+			return v
+		}
+
+		limit := 9
+		if tight {
+			limit = int(s[pos] - '0')
+		}
+
+		result := int64(0)
+		for digit := 0; digit <= limit; digit++ {
+			newTight := tight && (digit == limit)
+			result += dp(pos+1, sum+int64(digit), newTight)
+		}
+
+		memo[key] = result
+		return result
+	}
+
+	return dp(0, 0, true)
 }`,
     testCode: `package main
 
@@ -2079,17 +2269,30 @@ Explanation: B(5) = 52
     code: `package main
 
 func bellNumber(n int) int64 {
-	// TODO: Compute the nth Bell number
-	// Use Bell triangle (similar to Pascal's triangle)
-	// Or use Stirling numbers of the second kind: B(n) = sum of S(n, k) for k=0 to n
 	const MOD = 1000000007
-	return 0
-}
 
-func main() {
-	println(bellNumber(0))  // 1
-	println(bellNumber(3))  // 5
-	println(bellNumber(5))  // 52
+	// Create Bell triangle
+	bell := make([][]int64, n+1)
+	for i := 0; i <= n; i++ {
+		bell[i] = make([]int64, i+1)
+	}
+
+	// First Bell number is 1
+	bell[0][0] = 1
+
+	// Build the Bell triangle
+	for i := 1; i <= n; i++ {
+		// First element in each row is last element of previous row
+		bell[i][0] = bell[i-1][i-1]
+
+		// Fill rest of the row
+		for j := 1; j <= i; j++ {
+			bell[i][j] = (bell[i][j-1] + bell[i-1][j-1]) % MOD
+		}
+	}
+
+	// The nth Bell number is the first element of the (n+1)th row
+	return bell[n][0]
 }`,
     testCode: `package main
 

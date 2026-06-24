@@ -42,24 +42,55 @@ sumRange(0, 2);  // return 1 + 2 + 5 = 8
     code: `package main
 
 type NumArray struct {
-	// TODO: Implement Fenwick Tree structure
-	// Store BIT array and original values
+	tree    []int
+	nums    []int
+	n       int
 }
 
 func Constructor(nums []int) NumArray {
-	// TODO: Initialize Fenwick Tree from input array
-	return NumArray{}
+	n := len(nums)
+	tree := make([]int, n+1)
+
+	for i := 0; i < n; i++ {
+		updateBIT(tree, i+1, nums[i], n)
+	}
+
+	return NumArray{
+		tree: tree,
+		nums: nums,
+		n:    n,
+	}
+}
+
+func updateBIT(tree []int, index int, delta int, n int) {
+	for index <= n {
+		tree[index] += delta
+		index += index & (-index)
+	}
+}
+
+func queryBIT(tree []int, index int) int {
+	sum := 0
+	for index > 0 {
+		sum += tree[index]
+		index -= index & (-index)
+	}
+	return sum
 }
 
 func (this *NumArray) Update(index int, val int) {
-	// TODO: Update element at index and modify BIT
-	// Calculate delta (val - current) and propagate through tree
+	delta := val - this.nums[index]
+	this.nums[index] = val
+	updateBIT(this.tree, index+1, delta, this.n)
 }
 
 func (this *NumArray) SumRange(left int, right int) int {
-	// TODO: Query sum from left to right using BIT
-	// Use prefix sum approach: sum(left, right) = prefixSum(right) - prefixSum(left-1)
-	return 0
+	rightSum := queryBIT(this.tree, right+1)
+	leftSum := 0
+	if left > 0 {
+		leftSum = queryBIT(this.tree, left)
+	}
+	return rightSum - leftSum
 }`,
     testCode: `package main
 
@@ -251,12 +282,65 @@ Explanation: Inversions are (1, 0) and (2, 0).
 - 0 <= nums[i] <= 5 * 10^4`,
     code: `package main
 
+import "sort"
+
 func InversionCount(nums []int) int {
-	// TODO: Count inversions using Fenwick Tree with coordinate compression
-	// Process elements from right to left
-	// For each element, query how many smaller elements we've seen
-	// Use coordinate compression to handle large value ranges
-	return 0
+	if len(nums) <= 1 {
+		return 0
+	}
+
+	// Coordinate compression: map values to ranks
+	sorted := make([]int, len(nums))
+	copy(sorted, nums)
+	sort.Ints(sorted)
+
+	// Remove duplicates for compression
+	unique := make([]int, 0)
+	for i, v := range sorted {
+		if i == 0 || v != sorted[i-1] {
+			unique = append(unique, v)
+		}
+	}
+
+	// Create mapping from value to rank (1-indexed)
+	rank := make(map[int]int)
+	for i, v := range unique {
+		rank[v] = i + 1
+	}
+
+	// Fenwick Tree for counting
+	tree := make([]int, len(unique)+1)
+
+	addBIT := func(idx int) {
+		for idx <= len(unique) {
+			tree[idx]++
+			idx += idx & (-idx)
+		}
+	}
+
+	queryBIT := func(idx int) int {
+		sum := 0
+		for idx > 0 {
+			sum += tree[idx]
+			idx -= idx & (-idx)
+		}
+		return sum
+	}
+
+	inversions := 0
+
+	// Process from right to left
+	for i := len(nums) - 1; i >= 0; i-- {
+		// Count how many elements < nums[i] we've already seen
+		rankVal := rank[nums[i]]
+		if rankVal > 1 {
+			inversions += queryBIT(rankVal - 1)
+		}
+		// Add current element to the tree
+		addBIT(rankVal)
+	}
+
+	return inversions
 }`,
     testCode: `package main
 
@@ -414,25 +498,105 @@ sum(1, 10^9)    // return 300
 import "sort"
 
 type SparseTable struct {
-	// TODO: Use Fenwick Tree with coordinate compression
-	// Store only the positions that have been explicitly set
-	// Compress coordinates to reduce BIT size
+	positions map[int]int // pos -> value
+	tree      []int
+	coords    []int // sorted unique positions + boundaries
+	rankMap   map[int]int // coordinate -> rank in BIT
 }
 
 func NewSparseTable() *SparseTable {
-	// TODO: Initialize the sparse table
-	return &SparseTable{}
+	return &SparseTable{
+		positions: make(map[int]int),
+		rankMap:   make(map[int]int),
+	}
 }
 
 func (s *SparseTable) Add(pos int, val int) {
-	// TODO: Add value at position
-	// Track this position for coordinate compression
+	old := s.positions[pos]
+	s.positions[pos] = val
+
+	// Rebuild coordinates if new position added
+	if old == 0 && val != 0 {
+		s.rebuildCoordinates()
+	} else if old != 0 && val == 0 {
+		delete(s.positions, pos)
+		s.rebuildCoordinates()
+	}
+
+	// Update tree if coordinates are set
+	if len(s.rankMap) > 0 {
+		rank, exists := s.rankMap[pos]
+		if exists {
+			delta := val - old
+			s.updateBIT(rank, delta)
+		}
+	}
+}
+
+func (s *SparseTable) rebuildCoordinates() {
+	uniquePos := make([]int, 0)
+	for pos := range s.positions {
+		uniquePos = append(uniquePos, pos)
+	}
+	sort.Ints(uniquePos)
+
+	s.coords = uniquePos
+	s.tree = make([]int, len(uniquePos)+1)
+	s.rankMap = make(map[int]int)
+
+	for i, pos := range s.coords {
+		s.rankMap[pos] = i + 1
+		s.tree[i+1] = s.positions[pos]
+	}
+
+	// Rebuild tree from scratch
+	for i := len(s.tree) - 1; i > 0; i-- {
+		j := i + (i & (-i))
+		if j < len(s.tree) {
+			s.tree[j] += s.tree[i]
+		}
+	}
+}
+
+func (s *SparseTable) updateBIT(rank int, delta int) {
+	for rank < len(s.tree) {
+		s.tree[rank] += delta
+		rank += rank & (-rank)
+	}
+}
+
+func (s *SparseTable) queryBIT(rank int) int {
+	if rank <= 0 {
+		return 0
+	}
+	sum := 0
+	for rank > 0 {
+		sum += s.tree[rank]
+		rank -= rank & (-rank)
+	}
+	return sum
 }
 
 func (s *SparseTable) QuerySum(left int, right int) int {
-	// TODO: Query sum in range [left, right]
-	// Use coordinate compression to map to BIT indices
-	return 0
+	if len(s.coords) == 0 {
+		return 0
+	}
+
+	// Binary search for positions in range
+	leftIdx := sort.SearchInts(s.coords, left)
+	rightIdx := sort.SearchInts(s.coords, right+1) - 1
+
+	if leftIdx > rightIdx {
+		return 0
+	}
+
+	rightRank := s.rankMap[s.coords[rightIdx]]
+	leftRank := 0
+	if leftIdx > 0 {
+		leftRank = s.rankMap[s.coords[leftIdx-1]]
+	}
+
+	return s.queryBIT(rightRank) - s.queryBIT(leftRank)
 }`,
     testCode: `package main
 
@@ -652,12 +816,74 @@ Explanation:
 - 1 <= nums[i] <= 10^4`,
     code: `package main
 
+import "sort"
+
 func CountDistinctInRanges(nums []int, queries [][]int) []int {
-	// TODO: Use offline processing with sorting
-	// Sort queries by right endpoint
-	// Use Fenwick Tree to count distinct elements as we sweep right to left
-	// For each element, only count it once (mark duplicates as "seen")
-	results := make([]int, len(queries))
+	n := len(nums)
+	m := len(queries)
+	results := make([]int, m)
+
+	// Create query with original index
+	type query struct {
+		left  int
+		right int
+		idx   int
+	}
+
+	queryList := make([]query, m)
+	for i, q := range queries {
+		queryList[i] = query{q[0], q[1], i}
+	}
+
+	// Sort queries by right endpoint (descending) for sweep line
+	sort.Slice(queryList, func(i, j int) bool {
+		return queryList[i].right > queryList[j].right
+	})
+
+	// Fenwick Tree
+	tree := make([]int, n+1)
+	lastSeen := make(map[int]int)
+
+	addBIT := func(idx int) {
+		idx++ // 1-indexed
+		for idx <= n {
+			tree[idx]++
+			idx += idx & (-idx)
+		}
+	}
+
+	queryBIT := func(idx int) int {
+		idx++ // 1-indexed
+		sum := 0
+		for idx > 0 {
+			sum += tree[idx]
+			idx -= idx & (-idx)
+		}
+		return sum
+	}
+
+	// Sweep from right to left
+	currentRight := n - 1
+	for _, q := range queryList {
+		// Add all elements from currentRight down to q.right
+		for currentRight >= q.right {
+			val := nums[currentRight]
+			if prevIdx, seen := lastSeen[val]; !seen || prevIdx > currentRight {
+				// First occurrence in current sweep, or previous occurrence is to the right
+				addBIT(currentRight)
+				lastSeen[val] = currentRight
+			}
+			currentRight--
+		}
+
+		// Query sum from q.left to q.right
+		if q.left > 0 {
+			results[q.idx] = queryBIT(q.right) - queryBIT(q.left-1)
+		} else {
+			results[q.idx] = queryBIT(q.right)
+		}
+	}
+
 	return results
 }`,
     testCode: `package main
@@ -829,24 +1055,76 @@ Result: 1 (empty product)
 const MOD = 1000000007
 
 type ProductQuery struct {
-	// TODO: Implement dynamic product queries
-	// Store prefix and suffix products to answer queries efficiently
+	nums   []int
+	prefix []int
+	suffix []int
+}
+
+func power(base int, exp int, mod int) int {
+	result := 1
+	base = base % mod
+	for exp > 0 {
+		if exp%2 == 1 {
+			result = (result * base) % mod
+		}
+		exp = exp >> 1
+		base = (base * base) % mod
+	}
+	return result
+}
+
+func modInverse(a int, mod int) int {
+	return power(a, mod-2, mod)
 }
 
 func NewProductQuery(nums []int) *ProductQuery {
-	// TODO: Initialize prefix/suffix product arrays
-	return &ProductQuery{}
+	n := len(nums)
+	prefix := make([]int, n)
+	suffix := make([]int, n)
+
+	// Compute prefix products
+	prefix[0] = 1
+	for i := 1; i < n; i++ {
+		prefix[i] = (prefix[i-1] * nums[i-1]) % MOD
+	}
+
+	// Compute suffix products
+	suffix[n-1] = 1
+	for i := n - 2; i >= 0; i-- {
+		suffix[i] = (suffix[i+1] * nums[i+1]) % MOD
+	}
+
+	return &ProductQuery{
+		nums:   nums,
+		prefix: prefix,
+		suffix: suffix,
+	}
 }
 
 func (pq *ProductQuery) QueryProduct(left int, right int) int {
-	// TODO: Return product of elements excluding range [left, right]
-	// Use prefix product up to left-1 and suffix product from right+1
-	return 0
+	return (pq.prefix[left] * pq.suffix[right]) % MOD
 }
 
 func (pq *ProductQuery) Update(index int, val int) {
-	// TODO: Update element at index and recalculate products
-	return
+	pq.nums[index] = val
+
+	// Recalculate prefix products from index onward
+	for i := index; i < len(pq.prefix); i++ {
+		if i == 0 {
+			pq.prefix[i] = 1
+		} else {
+			pq.prefix[i] = (pq.prefix[i-1] * pq.nums[i-1]) % MOD
+		}
+	}
+
+	// Recalculate suffix products from index backward
+	for i := index; i >= 0; i-- {
+		if i == len(pq.suffix)-1 {
+			pq.suffix[i] = 1
+		} else {
+			pq.suffix[i] = (pq.suffix[i+1] * pq.nums[i+1]) % MOD
+		}
+	}
 }`,
     testCode: `package main
 
@@ -1036,25 +1314,77 @@ sumRegion(2, 1, 4, 3) = 10
     code: `package main
 
 type NumMatrix struct {
-	// TODO: Implement 2D Fenwick Tree
-	// Use nested structure: tree[x][y]
-	// Each dimension uses the same BIT logic independently
+	tree [][]int
+	nums [][]int
+	m    int
+	n    int
 }
 
 func Constructor2D(matrix [][]int) *NumMatrix {
-	// TODO: Initialize 2D Fenwick Tree from input matrix
-	return &NumMatrix{}
+	m := len(matrix)
+	n := 0
+	if m > 0 {
+		n = len(matrix[0])
+	}
+
+	tree := make([][]int, m+1)
+	for i := range tree {
+		tree[i] = make([]int, n+1)
+	}
+
+	nums := make([][]int, m)
+	for i := range nums {
+		nums[i] = make([]int, n)
+		copy(nums[i], matrix[i])
+	}
+
+	nm := &NumMatrix{
+		tree: tree,
+		nums: nums,
+		m:    m,
+		n:    n,
+	}
+
+	// Initialize tree with original values
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			nm.updateBIT(i+1, j+1, matrix[i][j])
+		}
+	}
+
+	return nm
+}
+
+func (this *NumMatrix) updateBIT(row int, col int, delta int) {
+	for i := row; i <= this.m; i += i & (-i) {
+		for j := col; j <= this.n; j += j & (-j) {
+			this.tree[i][j] += delta
+		}
+	}
+}
+
+func (this *NumMatrix) queryBIT(row int, col int) int {
+	sum := 0
+	for i := row; i > 0; i -= i & (-i) {
+		for j := col; j > 0; j -= j & (-j) {
+			sum += this.tree[i][j]
+		}
+	}
+	return sum
 }
 
 func (this *NumMatrix) Update(row int, col int, val int) {
-	// TODO: Update cell and propagate through 2D BIT
-	// Calculate delta and update both dimensions
+	delta := val - this.nums[row][col]
+	this.nums[row][col] = val
+	this.updateBIT(row+1, col+1, delta)
 }
 
 func (this *NumMatrix) SumRegion(row1 int, col1 int, row2 int, col2 int) int {
-	// TODO: Query sum using 2D BIT
-	// Use inclusion-exclusion: sum = S(r2,c2) - S(r1-1,c2) - S(r2,c1-1) + S(r1-1,c1-1)
-	return 0
+	result := this.queryBIT(row2+1, col2+1)
+	result -= this.queryBIT(row1, col2+1)
+	result -= this.queryBIT(row2+1, col1)
+	result += this.queryBIT(row1, col1)
+	return result
 }`,
     testCode: `package main
 
@@ -1247,24 +1577,49 @@ getKth(2) -> 3 (sorted: [2, 3, 5, 7])
     code: `package main
 
 type KthSmallestStream struct {
-	// TODO: Use Fenwick Tree to track frequency of each value
-	// For each value 1..maxVal, track how many times it appears
-	// Binary search for kth smallest by counting cumulative frequencies
+	tree []int
+	n    int
 }
 
 func NewKthSmallestStream(maxVal int) *KthSmallestStream {
-	// TODO: Initialize BIT for frequency tracking
-	return &KthSmallestStream{}
+	return &KthSmallestStream{
+		tree: make([]int, maxVal+1),
+		n:    maxVal,
+	}
+}
+
+func (kss *KthSmallestStream) updateBIT(idx int, delta int) {
+	for idx <= kss.n {
+		kss.tree[idx] += delta
+		idx += idx & (-idx)
+	}
+}
+
+func (kss *KthSmallestStream) queryBIT(idx int) int {
+	sum := 0
+	for idx > 0 {
+		sum += kss.tree[idx]
+		idx -= idx & (-idx)
+	}
+	return sum
 }
 
 func (kss *KthSmallestStream) Add(val int) {
-	// TODO: Increment frequency of val in BIT
+	kss.updateBIT(val, 1)
 }
 
 func (kss *KthSmallestStream) GetKth(k int) int {
-	// TODO: Binary search for position where cumulative sum >= k
-	// Return the corresponding value
-	return 0
+	// Binary search for smallest value where cumsum >= k
+	left, right := 1, kss.n
+	for left < right {
+		mid := (left + right) / 2
+		if kss.queryBIT(mid) < k {
+			left = mid + 1
+		} else {
+			right = mid
+		}
+	}
+	return left
 }`,
     testCode: `package main
 
@@ -1422,6 +1777,32 @@ getMax(0, 1, 1, 1) -> 4
 - 1 <= m, n <= 100
 - -1000 <= values <= 1000
 - Multiple update and query operations`,
+    code: `'lc_633_point_updates_rectangle_query',
+    title: 'Point Updates and Rectangle Queries',
+    category: 'Segment Trees',
+    difficulty: 'hard',
+    order: 633,
+    acceptanceRate: 20,
+    totalAttempts: 2340,
+    tags: ['Fenwick Tree', 'Difference Array', 'Range Update'],
+    description: `Support both point updates and range queries on a 2D grid.
+
+Operations:
+1. **Point Update**: Set grid[x][y] = val
+2. **Rectangle Max**: Find maximum value in rectangle (x1, y1) to (x2, y2)
+
+**Example:**
+\`\`\`
+grid = [[1, 2], [3, 4]]
+updatePoint(0, 0, 10)
+getMax(0, 0, 1, 1) -> 10
+getMax(0, 1, 1, 1) -> 4
+\`\`\`
+
+**Constraints:**
+- 1 <= m, n <= 100
+- -1000 <= values <= 1000
+- Multiple update and query operations`,
     code: `package main
 
 type PointUpdateGrid struct {
@@ -1442,6 +1823,70 @@ func (pug *PointUpdateGrid) GetMax(x1 int, y1 int, x2 int, y2 int) int {
 	// TODO: Query maximum in rectangular region
 	return 0
 }`,
+    testCode: `package main
+
+import "testing"
+
+func TestPointUpdateGrid(t *testing.T) {
+	tests := []struct {
+		name string
+		m    int
+		n    int
+		ops  []struct {
+			op     string
+			args   []int
+			result int
+		}
+	}{
+		{
+			name: "basic update and query",
+			m:    2,
+			n:    2,
+			ops: []struct {
+				op     string
+				args   []int
+				result int
+			}{
+				{op: "update", args: []int{0, 0, 10}},
+				{op: "getMax", args: []int{0, 0, 1, 1}, result: 10},
+				{op: "getMax", args: []int{0, 1, 1, 1}, result: 0},
+			},
+		},
+		{
+			name: "multiple updates",
+			m:    3,
+			n:    3,
+			ops: []struct {
+				op     string
+				args   []int
+				result int
+			}{
+				{op: "update", args: []int{1, 1, 5}},
+				{op: "update", args: []int{0, 0, 8}},
+				{op: "getMax", args: []int{0, 0, 2, 2}, result: 8},
+				{op: "update", args: []int{2, 2, 20}},
+				{op: "getMax", args: []int{0, 0, 2, 2}, result: 20},
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			pug := NewPointUpdateGrid(tt.m, tt.n, 0)
+			for _, op := range tt.ops {
+				if op.op == "update" {
+					pug.UpdatePoint(op.args[0], op.args[1], op.args[2])
+				} else if op.op == "getMax" {
+					result := pug.GetMax(op.args[0], op.args[1], op.args[2], op.args[3])
+					if result != op.result {
+						t.Errorf("GetMax(%d, %d, %d, %d) = %d, want %d", op.args[0], op.args[1], op.args[2], op.args[3], result, op.result)
+					}
+				}
+			}
+		})
+	}
+}`,
+    solution: ``,
     testCode: `package main
 
 import "testing"
@@ -1591,24 +2036,70 @@ findMedian() -> 2.0
     code: `package main
 
 type MedianFinder struct {
-	// TODO: Use Fenwick Tree to track frequency of each value
-	// Binary search on value to find median using cumulative frequencies
+	tree  []int
+	count int
+	maxVal int
 }
 
 func NewMedianFinder() *MedianFinder {
-	// TODO: Initialize frequency tracking with Fenwick Tree
-	return &MedianFinder{}
+	return &MedianFinder{
+		tree:   make([]int, 100001),
+		count:  0,
+		maxVal: 100000,
+	}
+}
+
+func (mf *MedianFinder) updateBIT(idx int) {
+	for idx <= mf.maxVal {
+		mf.tree[idx]++
+		idx += idx & (-idx)
+	}
+}
+
+func (mf *MedianFinder) queryBIT(idx int) int {
+	sum := 0
+	for idx > 0 {
+		sum += mf.tree[idx]
+		idx -= idx & (-idx)
+	}
+	return sum
 }
 
 func (mf *MedianFinder) AddNum(num int) {
-	// TODO: Increment frequency of num
+	mf.updateBIT(num)
+	mf.count++
 }
 
 func (mf *MedianFinder) FindMedian() float64 {
-	// TODO: Use binary search to find median value
-	// If even count, average the two middle values
-	// If odd count, return the middle value
-	return 0.0
+	// Binary search for the median position
+	left, right := 1, mf.maxVal
+
+	for left < right {
+		mid := (left + right) / 2
+		if mf.queryBIT(mid) < (mf.count + 1) / 2 {
+			left = mid + 1
+		} else {
+			right = mid
+		}
+	}
+
+	lowerMedian := left
+
+	// If even count, also find the upper median
+	if mf.count%2 == 0 {
+		left, right = 1, mf.maxVal
+		for left < right {
+			mid := (left + right) / 2
+			if mf.queryBIT(mid) < mf.count/2 + 1 {
+				left = mid + 1
+			} else {
+				right = mid
+			}
+		}
+		return (float64(lowerMedian) + float64(left)) / 2.0
+	}
+
+	return float64(lowerMedian)
 }`,
     testCode: `package main
 
@@ -1793,23 +2284,19 @@ sum() -> 10*2 + 5*3 = 35
     code: `package main
 
 type WeightedSum struct {
-	// TODO: Track sum of (value * weight) efficiently
-	// Simple approach: maintain running weighted sum
-	// Or use Fenwick Tree if supporting removals or updates
+	total int
 }
 
 func NewWeightedSum() *WeightedSum {
-	// TODO: Initialize weighted sum tracker
-	return &WeightedSum{}
+	return &WeightedSum{total: 0}
 }
 
 func (ws *WeightedSum) Add(value int, weight int) {
-	// TODO: Add value*weight to the total
+	ws.total += value * weight
 }
 
 func (ws *WeightedSum) QuerySum() int {
-	// TODO: Return total weighted sum
-	return 0
+	return ws.total
 }`,
     testCode: `package main
 
@@ -1939,10 +2426,30 @@ Explanation:
     code: `package main
 
 func PrefixSuffixDistinct(nums []int) [][]int {
-	// TODO: For each index, count distinct in prefix and suffix
-	// Prefix [0..i): elements before current
-	// Suffix [i+1..n-1): elements after current
-	result := make([][]int, len(nums))
+	n := len(nums)
+	result := make([][]int, n)
+
+	// Compute prefix distinct counts
+	prefixDistinct := make([]int, n)
+	prefixSeen := make(map[int]bool)
+	for i := 0; i < n; i++ {
+		prefixDistinct[i] = len(prefixSeen)
+		prefixSeen[nums[i]] = true
+	}
+
+	// Compute suffix distinct counts
+	suffixDistinct := make([]int, n)
+	suffixSeen := make(map[int]bool)
+	for i := n - 1; i >= 0; i-- {
+		suffixDistinct[i] = len(suffixSeen)
+		suffixSeen[nums[i]] = true
+	}
+
+	// Combine results
+	for i := 0; i < n; i++ {
+		result[i] = []int{prefixDistinct[i], suffixDistinct[i]}
+	}
+
 	return result
 }`,
     testCode: `package main
@@ -2062,24 +2569,48 @@ queryPoint(1)          -> 2
     code: `package main
 
 type IntervalUpdateQuery struct {
-	// TODO: Use difference array with Fenwick Tree
-	// For range update: add delta at left, subtract at right+1
-	// For point query: sum all differences from 0 to index
+	diff []int
+	tree []int
+	n    int
 }
 
 func NewIntervalUpdateQuery(n int) *IntervalUpdateQuery {
-	// TODO: Initialize difference array and BIT
-	return &IntervalUpdateQuery{}
+	return &IntervalUpdateQuery{
+		diff: make([]int, n+2),
+		tree: make([]int, n+2),
+		n:    n,
+	}
+}
+
+func (iuq *IntervalUpdateQuery) updateBIT(idx int, delta int) {
+	idx++ // Convert to 1-indexed
+	for idx <= iuq.n+1 {
+		iuq.tree[idx] += delta
+		idx += idx & (-idx)
+	}
+}
+
+func (iuq *IntervalUpdateQuery) queryBIT(idx int) int {
+	idx++ // Convert to 1-indexed
+	sum := 0
+	for idx > 0 {
+		sum += iuq.tree[idx]
+		idx -= idx & (-idx)
+	}
+	return sum
 }
 
 func (iuq *IntervalUpdateQuery) UpdateRange(left int, right int, delta int) {
-	// TODO: Apply range update using difference array
-	// Add delta at left, subtract delta at right+1
+	// Update difference array
+	iuq.updateBIT(left, delta)
+	if right+1 <= iuq.n {
+		iuq.updateBIT(right+1, -delta)
+	}
 }
 
 func (iuq *IntervalUpdateQuery) QueryPoint(index int) int {
-	// TODO: Query point value using BIT prefix sum
-	return 0
+	// Query prefix sum of differences
+	return iuq.queryBIT(index)
 }`,
     testCode: `package main
 
@@ -2237,9 +2768,60 @@ After 2 filled at position 3: missing = [], 1st missing = N/A
     code: `package main
 
 func FindKthMissing(n int, positions []int) []int {
-	// TODO: Track which numbers have been filled
-	// For each step k, find k-th smallest missing number using Fenwick Tree
 	result := make([]int, n)
+	filled := make(map[int]bool)
+	tree := make([]int, n+1)
+
+	addBIT := func(idx int) {
+		idx++ // 1-indexed
+		for idx <= n {
+			tree[idx]++
+			idx += idx & (-idx)
+		}
+	}
+
+	queryBIT := func(idx int) int {
+		if idx < 0 {
+			return 0
+		}
+		idx++ // 1-indexed
+		sum := 0
+		for idx > 0 {
+			sum += tree[idx]
+			idx -= idx & (-idx)
+		}
+		return sum
+	}
+
+	for k, pos := range positions {
+		// Mark position as filled
+		filled[pos] = true
+		addBIT(pos - 1) // 0-indexed for tree
+
+		// If k == n-1, all numbers are filled, so no more missing
+		if k == n-1 {
+			result[k] = 0
+			continue
+		}
+
+		// Binary search for k-th missing number
+		// k-th missing = k-th smallest number not in filled set
+		// Which is the smallest i where (i - count_filled_up_to_i) > k
+		left, right := 0, n-1
+		for left < right {
+			mid := (left + right) / 2
+			filledCount := queryBIT(mid)
+			missingCount := (mid + 1) - filledCount
+			if missingCount < k+1 {
+				left = mid + 1
+			} else {
+				right = mid
+			}
+		}
+
+		result[k] = left + 1 // Convert to 1-indexed
+	}
+
 	return result
 }`,
     testCode: `package main
@@ -2385,25 +2967,47 @@ getKth(2) -> a (now has frequency 2)
 - Frequencies start in range [1, 100]`,
     code: `package main
 
+import "sort"
+
 type FrequencyQueryKth struct {
-	// TODO: Track frequency of each element
-	// Support increment and kth highest frequency query
-	// Use Fenwick Tree or sorted structure
+	frequency map[int]int // element -> frequency
+	maxFreq   int
 }
 
 func NewFrequencyQueryKth() *FrequencyQueryKth {
-	// TODO: Initialize frequency tracker
-	return &FrequencyQueryKth{}
+	return &FrequencyQueryKth{
+		frequency: make(map[int]int),
+		maxFreq:   0,
+	}
 }
 
 func (fq *FrequencyQueryKth) Increment(element int) {
-	// TODO: Increase frequency of element by 1
+	fq.frequency[element]++
+	if fq.frequency[element] > fq.maxFreq {
+		fq.maxFreq = fq.frequency[element]
+	}
 }
 
 func (fq *FrequencyQueryKth) GetKth(k int) int {
-	// TODO: Return k-th most frequent element
-	// Ties broken by smaller element value
-	return 0
+	// Collect all elements and sort by (freq desc, element asc)
+	type eleFreq struct {
+		element int
+		freq    int
+	}
+
+	arr := make([]eleFreq, 0, len(fq.frequency))
+	for ele, freq := range fq.frequency {
+		arr = append(arr, eleFreq{ele, freq})
+	}
+
+	sort.Slice(arr, func(i, j int) bool {
+		if arr[i].freq != arr[j].freq {
+			return arr[i].freq > arr[j].freq
+		}
+		return arr[i].element < arr[j].element
+	})
+
+	return arr[k-1].element
 }`,
     testCode: `package main
 
@@ -2548,22 +3152,63 @@ sumRange(0, 4) -> 1 + 3 + 5 + 4 + 2 = 15
     code: `package main
 
 type SlidingWindowSum struct {
-	// TODO: Implement Fenwick Tree for dynamic range sum
-	// Support both updates and range queries
+	tree []int
+	nums []int
+	n    int
 }
 
 func NewSlidingWindowSum(nums []int) *SlidingWindowSum {
-	// TODO: Initialize Fenwick Tree with array values
-	return &SlidingWindowSum{}
+	n := len(nums)
+	tree := make([]int, n+1)
+
+	sws := &SlidingWindowSum{
+		tree: tree,
+		nums: make([]int, n),
+		n:    n,
+	}
+
+	copy(sws.nums, nums)
+
+	// Initialize tree
+	for i := 0; i < n; i++ {
+		sws.updateBIT(i+1, nums[i])
+	}
+
+	return sws
+}
+
+func (sws *SlidingWindowSum) updateBIT(idx int, delta int) {
+	for idx <= sws.n {
+		sws.tree[idx] += delta
+		idx += idx & (-idx)
+	}
+}
+
+func (sws *SlidingWindowSum) queryBIT(idx int) int {
+	if idx < 0 {
+		return 0
+	}
+	sum := 0
+	for idx > 0 {
+		sum += sws.tree[idx]
+		idx -= idx & (-idx)
+	}
+	return sum
 }
 
 func (sws *SlidingWindowSum) Update(index int, val int) {
-	// TODO: Update element at index to val
+	delta := val - sws.nums[index]
+	sws.nums[index] = val
+	sws.updateBIT(index+1, delta)
 }
 
 func (sws *SlidingWindowSum) SumRange(left int, right int) int {
-	// TODO: Return sum of elements in range [left, right]
-	return 0
+	rightSum := sws.queryBIT(right + 1)
+	leftSum := 0
+	if left > 0 {
+		leftSum = sws.queryBIT(left)
+	}
+	return rightSum - leftSum
 }`,
     testCode: `package main
 

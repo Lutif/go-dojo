@@ -59,16 +59,44 @@ exection -> execution (insert 'u')
     code: `package main
 
 func MinDistance(word1 string, word2 string) int {
-	// TODO: Return minimum edit distance to convert word1 to word2
-	// Use 2D DP where dp[i][j] = minimum operations to convert word1[0..i-1] to word2[0..j-1]
-	return 0
+	m, n := len(word1), len(word2)
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
+
+	// Base cases: convert empty string
+	for i := 0; i <= m; i++ {
+		dp[i][0] = i // delete all chars from word1
+	}
+	for j := 0; j <= n; j++ {
+		dp[0][j] = j // insert all chars to match word2
+	}
+
+	// Fill DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if word1[i-1] == word2[j-1] {
+				// Characters match, no operation needed
+				dp[i][j] = dp[i-1][j-1]
+			} else {
+				// Take minimum of three operations:
+				// Insert: dp[i][j-1] + 1
+				// Delete: dp[i-1][j] + 1
+				// Replace: dp[i-1][j-1] + 1
+				dp[i][j] = 1 + min(dp[i-1][j-1], min(dp[i-1][j], dp[i][j-1]))
+			}
+		}
+	}
+
+	return dp[m][n]
 }
 
-func main() {
-	println(MinDistance("horse", "ros"))           // Expected: 3
-	println(MinDistance("intention", "execution")) // Expected: 5
-	println(MinDistance("", ""))                   // Expected: 0
-	println(MinDistance("a", ""))                  // Expected: 1
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -232,15 +260,30 @@ Output: false
     code: `package main
 
 func WordBreak(s string, wordDict []string) bool {
-	// TODO: Return true if s can be segmented using words from wordDict
-	// Use DP where dp[i] = true if s[0..i-1] can be segmented
-	return false
-}
+	// Convert word dict to map for O(1) lookup
+	wordSet := make(map[string]bool)
+	for _, word := range wordDict {
+		wordSet[word] = true
+	}
 
-func main() {
-	println(WordBreak("leetcode", []string{"leet", "code"}))                   // Expected: true
-	println(WordBreak("applepenapple", []string{"apple", "pen"}))              // Expected: true
-	println(WordBreak("catsandsanddog", []string{"cat", "cats", "and", "sand", "dog"})) // Expected: false
+	n := len(s)
+	// dp[i] = true if s[0..i-1] can be segmented
+	dp := make([]bool, n+1)
+	dp[0] = true // empty string is always segmentable
+
+	// For each position in the string
+	for i := 1; i <= n; i++ {
+		// Check all possible words ending at position i
+		for j := 0; j < i; j++ {
+			// If s[0..j-1] is segmentable and s[j..i-1] is a word
+			if dp[j] && wordSet[s[j:i]] {
+				dp[i] = true
+				break
+			}
+		}
+	}
+
+	return dp[n]
 }`,
     testCode: `package main
 
@@ -382,16 +425,42 @@ Explanation: ".*" means "zero or more (*) of any character (.)".
     code: `package main
 
 func IsMatch(s string, p string) bool {
-	// TODO: Return true if string s matches regex pattern p
-	// Use 2D DP where dp[i][j] = true if s[0..i-1] matches p[0..j-1]
-	return false
-}
+	m, n := len(s), len(p)
+	// dp[i][j] = true if s[0..i-1] matches p[0..j-1]
+	dp := make([][]bool, m+1)
+	for i := range dp {
+		dp[i] = make([]bool, n+1)
+	}
 
-func main() {
-	println(IsMatch("aa", "a"))         // Expected: false
-	println(IsMatch("aa", "a*"))        // Expected: true
-	println(IsMatch("ab", ".*"))        // Expected: true
-	println(IsMatch("aab", "c*a*b"))    // Expected: true
+	// Empty string matches empty pattern
+	dp[0][0] = true
+
+	// Handle patterns like a*, a*b*, a*b*c* which can match empty string
+	for j := 2; j <= n; j++ {
+		if p[j-1] == '*' {
+			dp[0][j] = dp[0][j-2]
+		}
+	}
+
+	// Fill DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if p[j-1] == '*' {
+				// '*' can match zero or more of preceding element
+				// Case 1: match zero times (ignore the element and *)
+				dp[i][j] = dp[i][j-2]
+				// Case 2: match one or more times (current char matches)
+				if p[j-2] == '.' || p[j-2] == s[i-1] {
+					dp[i][j] = dp[i][j] || dp[i-1][j]
+				}
+			} else if p[j-1] == '.' || p[j-1] == s[i-1] {
+				// '.' matches any character or exact match
+				dp[i][j] = dp[i-1][j-1]
+			}
+		}
+	}
+
+	return dp[m][n]
 }`,
     testCode: `package main
 
@@ -513,16 +582,50 @@ Explanation: Inserting 5 characters gives "edtleetcode" which is a palindrome.
     code: `package main
 
 func MinimumInsertions(s string) int {
-	// TODO: Return minimum character insertions to make s a palindrome
-	// Related to finding longest palindromic subsequence
-	return 0
+	n := len(s)
+	// Find longest palindromic subsequence
+	lps := longestPalindromeSubsequence(s)
+	// Insertions needed = total length - LPS length
+	return n - lps
 }
 
-func main() {
-	println(MinimumInsertions("zzazz"))     // Expected: 0
-	println(MinimumInsertions("mbadm"))     // Expected: 2
-	println(MinimumInsertions("leetcode"))  // Expected: 5
-	println(MinimumInsertions("a"))         // Expected: 0
+func longestPalindromeSubsequence(s string) int {
+	n := len(s)
+	// dp[i][j] = length of LPS in s[i..j]
+	dp := make([][]int, n)
+	for i := range dp {
+		dp[i] = make([]int, n)
+	}
+
+	// Every single character is a palindrome of length 1
+	for i := 0; i < n; i++ {
+		dp[i][i] = 1
+	}
+
+	// Build table for substrings of length 2 and more
+	for length := 2; length <= n; length++ {
+		for i := 0; i <= n-length; i++ {
+			j := i + length - 1
+			if s[i] == s[j] {
+				if length == 2 {
+					dp[i][j] = 2
+				} else {
+					dp[i][j] = dp[i+1][j-1] + 2
+				}
+			} else {
+				dp[i][j] = max(dp[i+1][j], dp[i][j-1])
+			}
+		}
+	}
+
+	return dp[0][n-1]
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -666,16 +769,31 @@ babgbag
 const MOD = 1000000007
 
 func NumDistinct(s string, t string) int {
-	// TODO: Return number of distinct subsequences of s that equal t
-	// Use 2D DP where dp[i][j] = count of distinct subsequences
-	return 0
-}
+	m, n := len(s), len(t)
+	// dp[i][j] = number of distinct subsequences of s[0..i-1] that equal t[0..j-1]
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
 
-func main() {
-	println(NumDistinct("rabbbit", "rabbit"))     // Expected: 3
-	println(NumDistinct("babgbag", "bag"))        // Expected: 5
-	println(NumDistinct("a", "a"))                // Expected: 1
-	println(NumDistinct("a", "b"))                // Expected: 0
+	// Empty t can be formed from any prefix of s in exactly one way (take nothing)
+	for i := 0; i <= m; i++ {
+		dp[i][0] = 1
+	}
+
+	// Fill DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			// Don't use s[i-1]
+			dp[i][j] = dp[i-1][j]
+			// If characters match, we can also use s[i-1]
+			if s[i-1] == t[j-1] {
+				dp[i][j] = (dp[i][j] + dp[i-1][j-1]) % MOD
+			}
+		}
+	}
+
+	return dp[m][n]
 }`,
     testCode: `package main
 
@@ -786,16 +904,45 @@ Output: true
     code: `package main
 
 func IsInterleave(s1 string, s2 string, s3 string) bool {
-	// TODO: Return true if s3 is formed by interleaving s1 and s2
-	// Use 2D DP where dp[i][j] = true if s3[0..i+j-1] is interleaved from s1[0..i-1] and s2[0..j-1]
-	return false
-}
+	m, n := len(s1), len(s2)
+	if m+n != len(s3) {
+		return false
+	}
 
-func main() {
-	println(IsInterleave("aabcc", "dbbca", "aadbbcbcac"))  // Expected: true
-	println(IsInterleave("aabcc", "dbbca", "aadbbcacbca")) // Expected: false
-	println(IsInterleave("", "", ""))                      // Expected: true
-	println(IsInterleave("a", "b", "ab"))                  // Expected: true
+	// dp[i][j] = true if s3[0..i+j-1] is interleaved from s1[0..i-1] and s2[0..j-1]
+	dp := make([][]bool, m+1)
+	for i := range dp {
+		dp[i] = make([]bool, n+1)
+	}
+
+	// Base case: both strings empty
+	dp[0][0] = true
+
+	// Handle first string only
+	for i := 1; i <= m; i++ {
+		dp[i][0] = dp[i-1][0] && s1[i-1] == s3[i-1]
+	}
+
+	// Handle second string only
+	for j := 1; j <= n; j++ {
+		dp[0][j] = dp[0][j-1] && s2[j-1] == s3[j-1]
+	}
+
+	// Fill DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			// Take character from s1
+			if dp[i-1][j] && s1[i-1] == s3[i+j-1] {
+				dp[i][j] = true
+			}
+			// Take character from s2
+			if dp[i][j-1] && s2[j-1] == s3[i+j-1] {
+				dp[i][j] = true
+			}
+		}
+	}
+
+	return dp[m][n]
 }`,
     testCode: `package main
 
@@ -924,16 +1071,39 @@ Explanation: '?' matches 'c', 'a' does not match 'b'.
     code: `package main
 
 func IsMatchWildcard(s string, p string) bool {
-	// TODO: Return true if string s matches wildcard pattern p
-	// Use 2D DP where dp[i][j] = true if s[0..i-1] matches p[0..j-1]
-	return false
-}
+	m, n := len(s), len(p)
+	// dp[i][j] = true if s[0..i-1] matches p[0..j-1]
+	dp := make([][]bool, m+1)
+	for i := range dp {
+		dp[i] = make([]bool, n+1)
+	}
 
-func main() {
-	println(IsMatchWildcard("aa", "a"))          // Expected: false
-	println(IsMatchWildcard("aa", "*"))          // Expected: true
-	println(IsMatchWildcard("cb", "?a"))         // Expected: false
-	println(IsMatchWildcard("adceb", "*a*b"))    // Expected: true
+	// Empty string matches empty pattern
+	dp[0][0] = true
+
+	// Handle patterns like *, *?, *a*, etc. matching empty string
+	for j := 1; j <= n; j++ {
+		if p[j-1] == '*' {
+			dp[0][j] = dp[0][j-1]
+		}
+	}
+
+	// Fill DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if p[j-1] == '*' {
+				// '*' can match zero characters (dp[i][j-1])
+				// or one or more characters (dp[i-1][j])
+				dp[i][j] = dp[i][j-1] || dp[i-1][j]
+			} else if p[j-1] == '?' || p[j-1] == s[i-1] {
+				// '?' matches any single character
+				// Otherwise must match exactly
+				dp[i][j] = dp[i-1][j-1]
+			}
+		}
+	}
+
+	return dp[m][n]
 }`,
     testCode: `package main
 
@@ -1044,15 +1214,47 @@ Output: 403
     code: `package main
 
 func MinimumDeleteSum(s1 string, s2 string) int {
-	// TODO: Return minimum ASCII sum of deleted characters to make strings equal
-	// Use 2D DP where dp[i][j] = min deletions for s1[0..i-1] and s2[0..j-1]
-	return 0
+	m, n := len(s1), len(s2)
+	// dp[i][j] = minimum ASCII sum to make s1[0..i-1] and s2[0..j-1] equal
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
+
+	// Base cases: delete all characters from s1
+	for i := 1; i <= m; i++ {
+		dp[i][0] = dp[i-1][0] + int(s1[i-1])
+	}
+
+	// Base cases: delete all characters from s2
+	for j := 1; j <= n; j++ {
+		dp[0][j] = dp[0][j-1] + int(s2[j-1])
+	}
+
+	// Fill DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if s1[i-1] == s2[j-1] {
+				// Characters match, no deletion needed
+				dp[i][j] = dp[i-1][j-1]
+			} else {
+				// Delete from s1 or s2, take minimum cost
+				dp[i][j] = min(
+					dp[i-1][j]+int(s1[i-1]),  // delete from s1
+					dp[i][j-1]+int(s2[j-1]), // delete from s2
+				)
+			}
+		}
+	}
+
+	return dp[m][n]
 }
 
-func main() {
-	println(MinimumDeleteSum("sea", "eat"))           // Expected: 231
-	println(MinimumDeleteSum("leetcode", "etco"))     // Expected: 403
-	println(MinimumDeleteSum("a", "a"))               // Expected: 0
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1180,16 +1382,61 @@ Output: true
     code: `package main
 
 func IsScramble(s1 string, s2 string) bool {
-	// TODO: Return true if s2 is a scrambled string of s1
-	// Use recursion with memoization to check all possible scramble patterns
-	return false
-}
+	if len(s1) != len(s2) {
+		return false
+	}
+	if s1 == s2 {
+		return true
+	}
 
-func main() {
-	println(IsScramble("great", "rgeat"))  // Expected: true
-	println(IsScramble("abcde", "caebd")) // Expected: false
-	println(IsScramble("a", "a"))          // Expected: true
-	println(IsScramble("ab", "ba"))        // Expected: true
+	memo := make(map[string]bool)
+	var helper func(string, string) bool
+	helper = func(s1, s2 string) bool {
+		if s1 == s2 {
+			return true
+		}
+		if len(s1) == 0 {
+			return false
+		}
+
+		// Check if strings have same characters
+		chars1 := make([]int, 26)
+		chars2 := make([]int, 26)
+		for i := 0; i < len(s1); i++ {
+			chars1[s1[i]-'a']++
+			chars2[s2[i]-'a']++
+		}
+		for i := 0; i < 26; i++ {
+			if chars1[i] != chars2[i] {
+				return false
+			}
+		}
+
+		key := s1 + "|" + s2
+		if val, exists := memo[key]; exists {
+			return val
+		}
+
+		n := len(s1)
+		// Try all split points
+		for i := 1; i < n; i++ {
+			// No swap case
+			if helper(s1[:i], s2[:i]) && helper(s1[i:], s2[i:]) {
+				memo[key] = true
+				return true
+			}
+			// Swap case
+			if helper(s1[:i], s2[n-i:]) && helper(s1[i:], s2[:n-i]) {
+				memo[key] = true
+				return true
+			}
+		}
+
+		memo[key] = false
+		return false
+	}
+
+	return helper(s1, s2)
 }`,
     testCode: `package main
 
@@ -1321,17 +1568,49 @@ Explanation: There is no 'b' in the given string.
 - c1 and c2 are different characters`,
     code: `package main
 
+import "math"
+
 func GetMinimumDistance(s string, c1 byte, c2 byte) int {
-	// TODO: Return minimum distance between occurrences of c1 and c2
-	// Track latest positions of both characters
-	return -1
+	minDist := math.MaxInt32
+	pos1, pos2 := -1, -1
+	found1, found2 := false, false
+
+	for i := 0; i < len(s); i++ {
+		if s[i] == c1 {
+			pos1 = i
+			found1 = true
+			// Check distance if we've seen c2
+			if found2 {
+				minDist = min(minDist, abs(pos1-pos2))
+			}
+		} else if s[i] == c2 {
+			pos2 = i
+			found2 = true
+			// Check distance if we've seen c1
+			if found1 {
+				minDist = min(minDist, abs(pos1-pos2))
+			}
+		}
+	}
+
+	if !found1 || !found2 {
+		return -1
+	}
+	return minDist
 }
 
-func main() {
-	println(GetMinimumDistance("abca", 'a', 'c'))     // Expected: 1
-	println(GetMinimumDistance("abc", 'a', 'd'))      // Expected: -1
-	println(GetMinimumDistance("abacab", 'a', 'b'))   // Expected: 1
-	println(GetMinimumDistance("a", 'a', 'b'))        // Expected: -1
+func abs(a int) int {
+	if a < 0 {
+		return -a
+	}
+	return a
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1457,16 +1736,35 @@ Explanation: "abca" or "cabc" is the longest repeating substring.
     code: `package main
 
 func LongestRepeatingSubstring(s string) int {
-	// TODO: Return length of longest repeating substring
-	// Compare s with itself offset to find longest non-overlapping repeating substring
-	return 0
+	n := len(s)
+	// dp[i][j] = length of matching characters between s[i..] and s[j..]
+	dp := make([][]int, n+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
+
+	maxLen := 0
+
+	// Compare s with itself, but ensure no overlap
+	// i represents position in first copy, j represents position in second copy
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= n; j++ {
+			// Both cannot point to same position (overlap)
+			if i != j && s[i-1] == s[j-1] {
+				dp[i][j] = dp[i-1][j-1] + 1
+				maxLen = max(maxLen, dp[i][j])
+			}
+		}
+	}
+
+	return maxLen
 }
 
-func main() {
-	println(LongestRepeatingSubstring("abab"))         // Expected: 2
-	println(LongestRepeatingSubstring("ababab"))       // Expected: 3
-	println(LongestRepeatingSubstring("abcabcabcabc")) // Expected: 4
-	println(LongestRepeatingSubstring("abcd"))         // Expected: 0
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1575,15 +1873,51 @@ Explanation: "aaab" can be concatenated by "aa" and "ab";
 - words[i] contains only lowercase English letters`,
     code: `package main
 
+import "sort"
+
 func FindAllConcatenatedWords(words []string) []string {
-	// TODO: Return array of concatenated words from input
-	// Each word should be formable by concatenating at least 2 other words from the array
-	return []string{}
+	// Sort words by length so we process shorter words first
+	sort.Slice(words, func(i, j int) bool {
+		return len(words[i]) < len(words[j])
+	})
+
+	wordSet := make(map[string]bool)
+	result := []string{}
+
+	for i, word := range words {
+		if canConcatenate(word, wordSet) {
+			result = append(result, word)
+		}
+		wordSet[word] = true
+		// Remove current word before checking next to avoid self-matching
+		if i > 0 {
+			// Rebuild wordSet without current word for next check
+			wordSet = make(map[string]bool)
+			for j := 0; j <= i; j++ {
+				wordSet[words[j]] = true
+			}
+		}
+	}
+
+	return result
 }
 
-func main() {
-	result := FindAllConcatenatedWords([]string{"cat", "cats", "catsdogcats", "dog", "catsdog", "hippopotamuses", "rat", "ratcatratcat"})
-	println(len(result)) // Expected: 3
+func canConcatenate(word string, wordSet map[string]bool) bool {
+	n := len(word)
+	// dp[i] = true if word[0..i-1] can be formed from words in set
+	dp := make([]bool, n+1)
+	dp[0] = true
+
+	for i := 1; i <= n; i++ {
+		for j := 0; j < i; j++ {
+			if dp[j] && wordSet[word[j:i]] {
+				dp[i] = true
+				break
+			}
+		}
+	}
+
+	return dp[n]
 }`,
     testCode: `package main
 
@@ -1728,16 +2062,55 @@ Explanation: Both 'a's from t must be included in the window. Since the largest 
     code: `package main
 
 func MinWindow(s string, t string) string {
-	// TODO: Return minimum window substring containing all characters of t
-	// Use sliding window with character frequency tracking
-	return ""
-}
+	if len(s) < len(t) {
+		return ""
+	}
 
-func main() {
-	println(MinWindow("ADOBECODEBANC", "ABC"))  // Expected: "ADOBEC"
-	println(MinWindow("a", "a"))                // Expected: "a"
-	println(MinWindow("a", "aa"))               // Expected: ""
-	println(MinWindow("ab", "b"))               // Expected: "b"
+	// Count characters in t
+	tCount := make(map[byte]int)
+	for i := 0; i < len(t); i++ {
+		tCount[t[i]]++
+	}
+
+	// Window count
+	windowCount := make(map[byte]int)
+	formed := 0
+	required := len(tCount)
+
+	left := 0
+	minLen := len(s) + 1
+	minStart := 0
+
+	for right := 0; right < len(s); right++ {
+		char := s[right]
+		windowCount[char]++
+
+		if val, exists := tCount[char]; exists && windowCount[char] == val {
+			formed++
+		}
+
+		// Try to shrink window from left
+		for left <= right && formed == required {
+			// Update result if current window is smaller
+			if right-left+1 < minLen {
+				minLen = right - left + 1
+				minStart = left
+			}
+
+			// Remove from left
+			leftChar := s[left]
+			windowCount[leftChar]--
+			if val, exists := tCount[leftChar]; exists && windowCount[leftChar] < val {
+				formed--
+			}
+			left++
+		}
+	}
+
+	if minLen == len(s)+1 {
+		return ""
+	}
+	return s[minStart : minStart+minLen]
 }`,
     testCode: `package main
 
@@ -1865,18 +2238,61 @@ Explanation: There are 3104860382 different non-empty palindromic subsequences, 
 - s consists of only lowercase English letters`,
     code: `package main
 
-const MOD = 1000000007
-
 func CountPalindromicSubsequences(s string) int {
-	// TODO: Return count of different non-empty palindromic subsequences
-	// Use DP with range queries to avoid duplicate counting
-	return 0
-}
+	n := len(s)
+	// dp[i][j] = count of distinct palindromic subsequences in s[i..j]
+	dp := make([][]int, n)
+	for i := range dp {
+		dp[i] = make([]int, n)
+	}
 
-func main() {
-	println(CountPalindromicSubsequences("bccb"))              // Expected: 6
-	println(CountPalindromicSubsequences("abcabcabcabc"))      // Expected: 46
-	println(CountPalindromicSubsequences("a"))                 // Expected: 1
+	// Memoization for last and next occurrence
+	next := make([][]int, n+1)
+	for i := range next {
+		next[i] = make([]int, 26)
+		for j := range next[i] {
+			next[i][j] = n
+		}
+	}
+
+	// Precompute next occurrence of each character
+	for i := n - 1; i >= 0; i-- {
+		for c := 0; c < 26; c++ {
+			next[i][c] = next[i+1][c]
+		}
+		next[i][s[i]-'a'] = i
+	}
+
+	// Base case: single characters
+	for i := 0; i < n; i++ {
+		dp[i][i] = 1
+	}
+
+	// Fill DP for increasing lengths
+	for length := 2; length <= n; length++ {
+		for i := 0; i <= n-length; i++ {
+			j := i + length - 1
+			dp[i][j] = (dp[i+1][j] + dp[i][j-1] - dp[i+1][j-1]) % MOD
+
+			if s[i] == s[j] {
+				// If ends match, add possibilities
+				l := next[i+1][s[i]-'a']
+				r := j - 1
+				if l > r {
+					// No same character in between
+					dp[i][j] = (dp[i][j] + 2) % MOD
+				} else if l == r {
+					// One character same
+					dp[i][j] = (dp[i][j] + 1) % MOD
+				} else {
+					// Multiple same characters, subtract overlap
+					dp[i][j] = (dp[i][j] + dp[l+1][r-1]) % MOD
+				}
+			}
+		}
+	}
+
+	return (dp[0][n-1] + MOD) % MOD
 }`,
     testCode: `package main
 
@@ -2013,15 +2429,89 @@ Output: -1
     code: `package main
 
 func MinimumOperations(s string, t string) int {
-	// TODO: Return minimum operations to transform s to t
-	// Use DP where each operation can modify one char and shift all following chars
-	return -1
+	n := len(s)
+	memo := make(map[string]int)
+
+	var solve func(int, []byte) int
+	solve = func(idx int, current []byte) int {
+		if idx == n {
+			// Check if we've reached the target
+			for i := 0; i < n; i++ {
+				if current[i] != t[i] {
+					return 1000000000
+				}
+			}
+			return 0
+		}
+
+		// Memoization key
+		key := string(rune(idx)) + "|" + string(current)
+		if val, ok := memo[key]; ok {
+			return val
+		}
+
+		minOps := 1000000000
+
+		// Try not changing at this position
+		nextCurrent := make([]byte, n)
+		copy(nextCurrent, current)
+		// Apply decrement to positions after idx
+		for j := idx + 1; j < n; j++ {
+			if nextCurrent[j] == 'a' {
+				nextCurrent[j] = 'z'
+			} else {
+				nextCurrent[j]--
+			}
+		}
+		minOps = min(minOps, solve(idx+1, nextCurrent))
+
+		// Try changing to each character
+		for ch := 'a'; ch <= 'z'; ch++ {
+			if byte(ch) == current[idx] {
+				continue // Already tried this above
+			}
+
+			cost := abs(int(current[idx]) - int(ch))
+			nextCurrent := make([]byte, n)
+			copy(nextCurrent, current)
+			nextCurrent[idx] = byte(ch)
+
+			// Apply decrement to positions after idx
+			for j := idx + 1; j < n; j++ {
+				if nextCurrent[j] == 'a' {
+					nextCurrent[j] = 'z'
+				} else {
+					nextCurrent[j]--
+				}
+			}
+
+			nextCost := cost + solve(idx+1, nextCurrent)
+			minOps = min(minOps, nextCost)
+		}
+
+		memo[key] = minOps
+		return minOps
+	}
+
+	result := solve(0, []byte(s))
+	if result >= 1000000000 {
+		return -1
+	}
+	return result
 }
 
-func main() {
-	println(MinimumOperations("input", "ouput"))   // Expected: 20
-	println(MinimumOperations("abc", "bcd"))       // Expected: 10
-	println(MinimumOperations("aab", "bbb"))       // Expected: -1
+func abs(a int) int {
+	if a < 0 {
+		return -a
+	}
+	return a
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 

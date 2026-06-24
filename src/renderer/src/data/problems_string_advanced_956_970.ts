@@ -67,17 +67,39 @@ Explanation: c can be repeated zero times, a can be repeated once, b matches onc
     code: `package main
 
 func isMatch(s string, p string) bool {
-	// TODO: Implement regex matching using dynamic programming
-	// Create a DP table where dp[i][j] represents if s[0:i] matches p[0:j]
-	// Handle cases: character match, '.', and '*'
-	return false
-}
+	m, n := len(s), len(p)
+	dp := make([][]bool, m+1)
+	for i := range dp {
+		dp[i] = make([]bool, n+1)
+	}
 
-func main() {
-	println(isMatch("aa", "a"))      // false
-	println(isMatch("aa", "a*"))     // true
-	println(isMatch("ab", ".*"))     // true
-	println(isMatch("aab", "c*a*b")) // true
+	// Empty string matches empty pattern
+	dp[0][0] = true
+
+	// Handle patterns like a*, a*b*, a*b*c*
+	for j := 2; j <= n; j++ {
+		if p[j-1] == '*' {
+			dp[0][j] = dp[0][j-2]
+		}
+	}
+
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if p[j-1] == '*' {
+				// Star can match zero of the preceding element
+				dp[i][j] = dp[i][j-2]
+				// Or one or more of the preceding element
+				if p[j-2] == '.' || p[j-2] == s[i-1] {
+					dp[i][j] = dp[i][j] || dp[i-1][j]
+				}
+			} else if p[j-1] == '.' || p[j-1] == s[i-1] {
+				// Dot matches any character, or exact match
+				dp[i][j] = dp[i-1][j-1]
+			}
+		}
+	}
+
+	return dp[m][n]
 }`,
     testCode: `package main
 
@@ -192,15 +214,41 @@ Output: 5
     code: `package main
 
 func minDistance(word1 string, word2 string) int {
-	// TODO: Use DP to find minimum edit distance (Levenshtein distance)
-	// dp[i][j] = min operations to convert word1[0:i] to word2[0:j]
-	// Consider: insert, delete, replace operations
-	return 0
+	m, n := len(word1), len(word2)
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
+
+	// Base cases
+	for i := 0; i <= m; i++ {
+		dp[i][0] = i // Delete all characters from word1
+	}
+	for j := 0; j <= n; j++ {
+		dp[0][j] = j // Insert all characters from word2
+	}
+
+	// Fill DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if word1[i-1] == word2[j-1] {
+				// Characters match, no operation needed
+				dp[i][j] = dp[i-1][j-1]
+			} else {
+				// Take minimum of: insert, delete, replace
+				dp[i][j] = 1 + min(dp[i-1][j], min(dp[i][j-1], dp[i-1][j-1]))
+			}
+		}
+	}
+
+	return dp[m][n]
 }
 
-func main() {
-	println(minDistance("horse", "ros"))          // 3
-	println(minDistance("intention", "execution")) // 5
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -318,16 +366,60 @@ Output: "a"
     code: `package main
 
 func longestPalindrome(s string) string {
-	// TODO: Implement Manacher's algorithm for O(n) palindrome detection
-	// Transform string by adding # between characters to handle odd/even lengths
-	// Use center expansion with memoization of palindrome lengths
-	return ""
-}
+	if len(s) < 2 {
+		return s
+	}
 
-func main() {
-	println(longestPalindrome("babad"))  // "bab" or "aba"
-	println(longestPalindrome("cbbd"))   // "bb"
-	println(longestPalindrome("a"))      // "a"
+	// Transform: add # between characters
+	// "babad" -> "#b#a#b#a#d#"
+	transformed := make([]rune, 2*len(s)+1)
+	for i := 0; i < len(s); i++ {
+		transformed[2*i] = '#'
+		transformed[2*i+1] = rune(s[i])
+	}
+	transformed[2*len(s)] = '#'
+
+	// Manacher's algorithm
+	n := len(transformed)
+	p := make([]int, n)    // Length of palindrome at each center
+	center := 0            // Current center
+	right := 0             // Right boundary
+
+	maxLen := 0
+	maxCenter := 0
+
+	for i := 0; i < n; i++ {
+		mirror := 2*center - i
+
+		// If i is within the right boundary, use previously computed value
+		if i < right && p[mirror] < right-i {
+			p[i] = p[mirror]
+		} else {
+			p[i] = 0
+		}
+
+		// Expand around center i
+		for i+1+p[i] < n && i-1-p[i] >= 0 &&
+			transformed[i+1+p[i]] == transformed[i-1-p[i]] {
+			p[i]++
+		}
+
+		// Update center and right if palindrome extends beyond right
+		if i+p[i] > right {
+			center = i
+			right = i + p[i]
+		}
+
+		// Track longest palindrome
+		if p[i] > maxLen {
+			maxLen = p[i]
+			maxCenter = i
+		}
+	}
+
+	// Extract original palindrome from transformed string
+	start := (maxCenter - maxLen) / 2
+	return s[start : start+maxLen]
 }`,
     testCode: `package main
 
@@ -486,17 +578,37 @@ Explanation: '*' can match '' and 'dc', 'a' matches 'a', '*' can match 'e', 'b' 
     code: `package main
 
 func isMatchWildcard(s string, p string) bool {
-	// TODO: Use greedy two-pointer approach with backtracking
-	// Track * positions for backtracking when character mismatch occurs
-	// Expand * greedily to match remaining characters
-	return false
-}
+	sLen, pLen := len(s), len(p)
+	sIdx, pIdx := 0, 0
+	starIdx, matchIdx := -1, -1
 
-func main() {
-	println(isMatchWildcard("aa", "a"))       // false
-	println(isMatchWildcard("aa", "*"))       // true
-	println(isMatchWildcard("cb", "?a"))      // false
-	println(isMatchWildcard("adceb", "*a*b")) // true
+	for sIdx < sLen {
+		// Characters match or pattern has '?'
+		if pIdx < pLen && (p[pIdx] == '?' || p[pIdx] == s[sIdx]) {
+			sIdx++
+			pIdx++
+		} else if pIdx < pLen && p[pIdx] == '*' {
+			// Remember the star position
+			starIdx = pIdx
+			matchIdx = sIdx
+			pIdx++
+		} else if starIdx != -1 {
+			// No match, but we have a star to fall back on
+			pIdx = starIdx + 1
+			matchIdx++
+			sIdx = matchIdx
+		} else {
+			// No match and no star to backtrack
+			return false
+		}
+	}
+
+	// Check remaining characters in pattern
+	for pIdx < pLen && p[pIdx] == '*' {
+		pIdx++
+	}
+
+	return pIdx == pLen
 }`,
     testCode: `package main
 
@@ -610,16 +722,88 @@ Output: [["hit","hot","dot","dog","cog"],["hit","hot","lot","log","cog"]]
     code: `package main
 
 func findLadders(beginWord string, endWord string, wordList []string) [][]string {
-	// TODO: Build graph of word transformations
-	// Use BFS to find shortest paths
-	// Use DFS with memoization to construct all valid sequences
-	return [][]string{}
+	wordSet := make(map[string]bool)
+	for _, w := range wordList {
+		wordSet[w] = true
+	}
+
+	if !wordSet[endWord] {
+		return [][]string{}
+	}
+
+	// Build adjacency list using BFS for shortest paths
+	neighbors := make(map[string][]string)
+	distance := make(map[string]int)
+
+	bfs(beginWord, endWord, neighbors, distance, wordSet)
+
+	result := [][]string{}
+	path := []string{beginWord}
+	dfs(beginWord, endWord, neighbors, distance, path, &result)
+
+	return result
 }
 
-func main() {
-	wordList := []string{"hot", "dot", "dog", "lot", "log", "cog"}
-	result := findLadders("hit", "cog", wordList)
-	println(len(result)) // 2 sequences
+func bfs(beginWord, endWord string, neighbors map[string][]string,
+	distance map[string]int, wordSet map[string]bool) {
+	for w := range wordSet {
+		distance[w] = math.MaxInt32
+	}
+	distance[beginWord] = 0
+
+	queue := []string{beginWord}
+	for len(queue) > 0 {
+		word := queue[0]
+		queue = queue[1:]
+		d := distance[word]
+
+		neighbors[word] = []string{}
+		for neighbor := range getNeighbors(word, wordSet) {
+			neighbors[word] = append(neighbors[word], neighbor)
+			if distance[neighbor] == math.MaxInt32 {
+				distance[neighbor] = d + 1
+				queue = append(queue, neighbor)
+			}
+		}
+	}
+}
+
+func getNeighbors(word string, wordSet map[string]bool) map[string]bool {
+	neighbors := make(map[string]bool)
+	chars := []rune(word)
+
+	for i := 0; i < len(chars); i++ {
+		original := chars[i]
+		for c := 'a'; c <= 'z'; c++ {
+			if c == original {
+				continue
+			}
+			chars[i] = c
+			neighbor := string(chars)
+			if wordSet[neighbor] {
+				neighbors[neighbor] = true
+			}
+		}
+		chars[i] = original
+	}
+
+	return neighbors
+}
+
+func dfs(word, endWord string, neighbors map[string][]string,
+	distance map[string]int, path []string, result *[][]string) {
+	if word == endWord {
+		*result = append(*result, append([]string{}, path...))
+		return
+	}
+
+	for _, neighbor := range neighbors[word] {
+		if distance[neighbor] == distance[word]+1 {
+			path = append(path, neighbor)
+			dfs(neighbor, endWord, neighbors, distance, path, result)
+			path = path[:len(path)-1]
+		}
+	}
 }`,
     testCode: `package main
 
@@ -778,16 +962,13 @@ Output: true
 - s and goal consist of lowercase English letters`,
     code: `package main
 
-func rotateString(s string, goal string) bool {
-	// TODO: If goal is a rotation of s, then goal appears in s+s
-	// Use KMP or string search to find goal in concatenation
-	return false
-}
+import "strings"
 
-func main() {
-	println(rotateString("abcde", "cdeab")) // true
-	println(rotateString("abcde", "abced")) // false
-	println(rotateString("aa", "aa"))       // true
+func rotateString(s string, goal string) bool {
+	if len(s) != len(goal) {
+		return false
+	}
+	return strings.Contains(s+s, goal)
 }`,
     testCode: `package main
 
@@ -877,17 +1058,30 @@ Explanation: There are 5 ways you can generate "bag" from "babgbag":
     code: `package main
 
 func numDistinct(s string, t string) int {
-	// TODO: Use dynamic programming to count distinct subsequences
-	// dp[i][j] = number of ways to form t[0:j] from s[0:i]
-	// Character match: add ways from dp[i-1][j-1]
-	// No match: use dp[i-1][j]
-	return 0
-}
+	m, n := len(s), len(t)
 
-func main() {
-	println(numDistinct("rabbbit", "rabbit"))   // 3
-	println(numDistinct("babgbag", "bag"))      // 5
-	println(numDistinct("aab", "aab"))          // 1
+	// dp[i][j] = number of distinct subsequences of s[0:i] that equal t[0:j]
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
+
+	// Empty target matches all strings (one way: delete all)
+	for i := 0; i <= m; i++ {
+		dp[i][0] = 1
+	}
+
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			dp[i][j] = dp[i-1][j] // Don't use s[i-1]
+
+			if s[i-1] == t[j-1] {
+				dp[i][j] += dp[i-1][j-1] // Use s[i-1]
+			}
+		}
+	}
+
+	return dp[m][n]
 }`,
     testCode: `package main
 
@@ -986,17 +1180,23 @@ Output: [10, 7, 0, 3, 5, 8, 1, 4, 6, 2, 9]
 - s consists of lowercase English letters`,
     code: `package main
 
-func buildSuffixArray(s string) []int {
-	// TODO: Implement suffix array construction
-	// Step 1: Create all suffixes with their starting indices
-	// Step 2: Sort suffixes lexicographically
-	// Step 3: Return the sorted starting indices
-	return []int{}
-}
+import "sort"
 
-func main() {
-	println(len(buildSuffixArray("banana")))     // 6
-	println(len(buildSuffixArray("abracadabra"))) // 11
+func buildSuffixArray(s string) []int {
+	n := len(s)
+	suffixes := make([]int, n)
+
+	// Initialize suffix indices
+	for i := 0; i < n; i++ {
+		suffixes[i] = i
+	}
+
+	// Sort suffixes based on their lexicographical order
+	sort.Slice(suffixes, func(i, j int) bool {
+		return s[suffixes[i]:] < s[suffixes[j]:]
+	})
+
+	return suffixes
 }`,
     testCode: `package main
 
@@ -1099,16 +1299,64 @@ Output: false
     code: `package main
 
 func isScramble(s1 string, s2 string) bool {
-	// TODO: Use recursion with memoization
-	// Base case: if lengths don't match or one has different char counts, return false
-	// Try all possible split points and check both swap and non-swap scenarios
+	memo := make(map[string]bool)
+	return helper(s1, s2, memo)
+}
+
+func helper(s1, s2 string, memo map[string]bool) bool {
+	if len(s1) != len(s2) {
+		return false
+	}
+
+	key := s1 + ":" + s2
+	if val, exists := memo[key]; exists {
+		return val
+	}
+
+	if s1 == s2 {
+		memo[key] = true
+		return true
+	}
+
+	// Check if they have the same characters
+	if !sameChars(s1, s2) {
+		memo[key] = false
+		return false
+	}
+
+	n := len(s1)
+	for i := 1; i < n; i++ {
+		// Try not swapping
+		if helper(s1[:i], s2[:i], memo) && helper(s1[i:], s2[i:], memo) {
+			memo[key] = true
+			return true
+		}
+
+		// Try swapping
+		if helper(s1[:i], s2[n-i:], memo) && helper(s1[i:], s2[:n-i], memo) {
+			memo[key] = true
+			return true
+		}
+	}
+
+	memo[key] = false
 	return false
 }
 
-func main() {
-	println(isScramble("great", "rgeat"))  // true
-	println(isScramble("abcde", "caebd"))  // false
-	println(isScramble("a", "a"))          // true
+func sameChars(s1, s2 string) bool {
+	chars := make(map[rune]int)
+	for _, ch := range s1 {
+		chars[ch]++
+	}
+	for _, ch := range s2 {
+		chars[ch]--
+	}
+	for _, count := range chars {
+		if count != 0 {
+			return false
+		}
+	}
+	return true
 }`,
     testCode: `package main
 
@@ -1243,16 +1491,29 @@ Output: false
     code: `package main
 
 func validPalindrome(s string) bool {
-	// TODO: Use two pointers from both ends
-	// When mismatch found, try skipping one character and check if remaining is palindrome
-	// Return true if either skip works
-	return false
+	left, right := 0, len(s)-1
+
+	for left < right {
+		if s[left] != s[right] {
+			// Try skipping left character or right character
+			return isPalindrome(s, left+1, right) || isPalindrome(s, left, right-1)
+		}
+		left++
+		right--
+	}
+
+	return true
 }
 
-func main() {
-	println(validPalindrome("aba"))   // true
-	println(validPalindrome("abca"))  // true
-	println(validPalindrome("abc"))   // false
+func isPalindrome(s string, left, right int) bool {
+	for left < right {
+		if s[left] != s[right] {
+			return false
+		}
+		left++
+		right--
+	}
+	return true
 }`,
     testCode: `package main
 
@@ -1356,16 +1617,73 @@ Explanation: This is an invalid alien dictionary since "z" comes after "x" and t
     code: `package main
 
 func alienOrder(words []string) string {
-	// TODO: Build a directed graph representing character ordering
-	// Use topological sort (Kahn's algorithm or DFS) to derive the order
-	// Return empty string if cycle is detected (invalid ordering)
-	return ""
-}
+	// Build graph
+	graph := make(map[rune][]rune)
+	inDegree := make(map[rune]int)
 
-func main() {
-	println(alienOrder([]string{"wrt", "wrf", "er", "ett", "rftt"}))
-	println(alienOrder([]string{"z", "x"}))
-	println(alienOrder([]string{"z", "x", "z"}))
+	// Initialize all characters
+	for _, word := range words {
+		for _, ch := range word {
+			if _, exists := inDegree[ch]; !exists {
+				inDegree[ch] = 0
+				graph[ch] = []rune{}
+			}
+		}
+	}
+
+	// Build edges from consecutive words
+	for i := 0; i < len(words)-1; i++ {
+		w1, w2 := words[i], words[i+1]
+		minLen := len(w1)
+		if len(w2) < minLen {
+			minLen = len(w2)
+		}
+
+		foundDifference := false
+		for j := 0; j < minLen; j++ {
+			if w1[j] != w2[j] {
+				ch1, ch2 := rune(w1[j]), rune(w2[j])
+				// Add edge from ch1 to ch2
+				graph[ch1] = append(graph[ch1], ch2)
+				inDegree[ch2]++
+				foundDifference = true
+				break
+			}
+		}
+
+		// Invalid if longer word comes before shorter word
+		if !foundDifference && len(w1) > len(w2) {
+			return ""
+		}
+	}
+
+	// Topological sort using Kahn's algorithm
+	queue := []rune{}
+	for ch, degree := range inDegree {
+		if degree == 0 {
+			queue = append(queue, ch)
+		}
+	}
+
+	result := []rune{}
+	for len(queue) > 0 {
+		ch := queue[0]
+		queue = queue[1:]
+		result = append(result, ch)
+
+		for _, neighbor := range graph[ch] {
+			inDegree[neighbor]--
+			if inDegree[neighbor] == 0 {
+				queue = append(queue, neighbor)
+			}
+		}
+	}
+
+	if len(result) != len(inDegree) {
+		return "" // Cycle exists
+	}
+
+	return string(result)
 }`,
     testCode: `package main
 
@@ -1510,17 +1828,61 @@ Explanation: t requires two 'a's from s, but s only has one 'a'.
     code: `package main
 
 func minWindow(s string, t string) string {
-	// TODO: Use sliding window with hash map
-	// Track required characters and their counts
-	// Expand window until all required chars found
-	// Contract window while maintaining all required chars
-	return ""
-}
+	if len(s) < len(t) {
+		return ""
+	}
 
-func main() {
-	println(minWindow("ADOBECODEBANC", "ABC"))   // "BANC"
-	println(minWindow("a", "aa"))                 // ""
-	println(minWindow("abc", "cdc"))              // ""
+	// Count characters in t
+	required := make(map[rune]int)
+	for _, ch := range t {
+		required[ch]++
+	}
+
+	windowCounts := make(map[rune]int)
+	formed := 0
+	required_len := len(required)
+
+	left, right := 0, 0
+	resultLen := -1
+	resultLeft := 0
+
+	for right < len(s) {
+		// Add character from right
+		ch := rune(s[right])
+		windowCounts[ch]++
+
+		// If the frequency of the current character matches the desired count, increment formed
+		if count, ok := required[ch]; ok && windowCounts[ch] == count {
+			formed++
+		}
+
+		// Try to contract the window
+		for left <= right && formed == required_len {
+			// Save the smallest window
+			if resultLen == -1 || right-left+1 < resultLen {
+				resultLen = right - left + 1
+				resultLeft = left
+			}
+
+			// Remove character from left
+			ch := rune(s[left])
+			windowCounts[ch]--
+
+			if count, ok := required[ch]; ok && windowCounts[ch] < count {
+				formed--
+			}
+
+			left++
+		}
+
+		right++
+	}
+
+	if resultLen == -1 {
+		return ""
+	}
+
+	return s[resultLeft : resultLeft+resultLen]
 }`,
     testCode: `package main
 
@@ -1646,15 +2008,28 @@ Output: ["AAAAAAAAAA"]
     code: `package main
 
 func findRepeatedDnaSequences(s string) []string {
-	// TODO: Use sliding window to extract all 10-letter substrings
-	// Use hash map to track occurrences
-	// Return strings that appear more than once
-	return []string{}
-}
+	if len(s) < 10 {
+		return []string{}
+	}
 
-func main() {
-	fmt.Println(findRepeatedDnaSequences("AAAAACCCCCAAAAACCCCCCAAAAAGGGTTT"))
-	fmt.Println(findRepeatedDnaSequences("AAAAAAAAAAAAA"))
+	seen := make(map[string]int)
+	result := make(map[string]bool)
+
+	for i := 0; i <= len(s)-10; i++ {
+		substring := s[i : i+10]
+		seen[substring]++
+		if seen[substring] == 2 {
+			result[substring] = true
+		}
+	}
+
+	// Convert map to slice
+	var ans []string
+	for seq := range result {
+		ans = append(ans, seq)
+	}
+
+	return ans
 }`,
     testCode: `package main
 
@@ -1746,16 +2121,36 @@ Output: [["a","a","b"],["aa","b"]]
     code: `package main
 
 func partition(s string) [][]string {
-	// TODO: Use backtracking to generate all valid palindrome partitions
-	// At each step, find all palindromes starting from current position
-	// Recursively partition the remaining string
-	// Return when entire string is partitioned
-	return [][]string{}
+	result := [][]string{}
+	backtrack(s, 0, []string{}, &result)
+	return result
 }
 
-func main() {
-	result := partition("aab")
-	println(len(result)) // 2
+func backtrack(s string, start int, currentPartition []string, result *[][]string) {
+	if start == len(s) {
+		// Copy current partition to result
+		*result = append(*result, append([]string{}, currentPartition...))
+		return
+	}
+
+	for end := start; end < len(s); end++ {
+		if isPalindrome(s, start, end) {
+			currentPartition = append(currentPartition, s[start:end+1])
+			backtrack(s, end+1, currentPartition, result)
+			currentPartition = currentPartition[:len(currentPartition)-1]
+		}
+	}
+}
+
+func isPalindrome(s string, left, right int) bool {
+	for left < right {
+		if s[left] != s[right] {
+			return false
+		}
+		left++
+		right--
+	}
+	return true
 }`,
     testCode: `package main
 
@@ -1863,16 +2258,46 @@ Output: true
     code: `package main
 
 func isInterleave(s1 string, s2 string, s3 string) bool {
-	// TODO: Use dynamic programming
-	// dp[i][j] = true if s3[0:i+j] is interleaving of s1[0:i] and s2[0:j]
-	// Handle base cases and transitions
-	return false
-}
+	m, n, p := len(s1), len(s2), len(s3)
 
-func main() {
-	println(isInterleave("aabcc", "dbbca", "aadbbcbcac"))  // true
-	println(isInterleave("aabcc", "dbbca", "aadbbbaccc"))  // false
-	println(isInterleave("", "", ""))                       // true
+	if m+n != p {
+		return false
+	}
+
+	dp := make([][]bool, m+1)
+	for i := range dp {
+		dp[i] = make([]bool, n+1)
+	}
+
+	dp[0][0] = true
+
+	// Base cases: all characters from s1
+	for i := 1; i <= m; i++ {
+		if s1[i-1] == s3[i-1] {
+			dp[i][0] = dp[i-1][0]
+		}
+	}
+
+	// Base cases: all characters from s2
+	for j := 1; j <= n; j++ {
+		if s2[j-1] == s3[j-1] {
+			dp[0][j] = dp[0][j-1]
+		}
+	}
+
+	// Fill the DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if s1[i-1] == s3[i+j-1] && dp[i-1][j] {
+				dp[i][j] = true
+			}
+			if s2[j-1] == s3[i+j-1] && dp[i][j-1] {
+				dp[i][j] = true
+			}
+		}
+	}
+
+	return dp[m][n]
 }`,
     testCode: `package main
 

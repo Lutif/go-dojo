@@ -45,17 +45,39 @@ Output: 1
 - 0 <= amount <= 10^4`,
     code: `package main
 
+import "math"
+
 func CoinChange(coins []int, amount int) int {
-	// TODO: Return minimum number of coins needed to make amount
-	// Use dp[i] = minimum coins needed to make amount i
-	// For each coin, update all amounts it can contribute to
-	return -1
+	// dp[i] represents minimum coins needed to make amount i
+	dp := make([]int, amount+1)
+
+	// Initialize dp array with max value (infinity)
+	for i := range dp {
+		dp[i] = math.MaxInt32
+	}
+	dp[0] = 0 // 0 coins needed to make amount 0
+
+	// For each amount from 1 to target
+	for i := 1; i <= amount; i++ {
+		// Try each coin
+		for _, coin := range coins {
+			if coin <= i && dp[i-coin] != math.MaxInt32 {
+				dp[i] = min(dp[i], dp[i-coin]+1)
+			}
+		}
+	}
+
+	if dp[amount] == math.MaxInt32 {
+		return -1
+	}
+	return dp[amount]
 }
 
-func main() {
-	println(CoinChange([]int{1, 2, 5}, 5))        // Expected: 1
-	println(CoinChange([]int{2}, 3))              // Expected: -1
-	println(CoinChange([]int{10}, 10))            // Expected: 1
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -653,15 +675,24 @@ Explanation: [5,4,-1,7,8] has the largest sum = 23.
     code: `package main
 
 func MaxSubArray(nums []int) int {
-	// TODO: Return maximum sum of any contiguous subarray
-	// Use Kadane's algorithm: track max ending here and max so far
-	return 0
-}
+	maxSoFar := nums[0]
+	maxEndingHere := nums[0]
 
-func main() {
-	println(MaxSubArray([]int{-2, 1, -3, 4, -1, 2, 1, -5, 4})) // Expected: 6
-	println(MaxSubArray([]int{5, 4, -1, 7, 8}))                // Expected: 23
-	println(MaxSubArray([]int{-1}))                             // Expected: -1
+	for i := 1; i < len(nums); i++ {
+		// At each position, decide: extend existing subarray or start new one
+		if maxEndingHere < 0 {
+			maxEndingHere = nums[i]
+		} else {
+			maxEndingHere += nums[i]
+		}
+
+		// Update global maximum
+		if maxEndingHere > maxSoFar {
+			maxSoFar = maxEndingHere
+		}
+	}
+
+	return maxSoFar
 }`,
     testCode: `package main
 
@@ -780,16 +811,32 @@ Explanation: Rob house 1 (money = 2), house 3 (money = 9), house 5 (money = 1). 
     code: `package main
 
 func Rob(nums []int) int {
-	// TODO: Return maximum money that can be robbed
-	// Use dp[i] = max money when considering houses 0..i
-	// At each house, choose: rob it + best from i-2, or skip it + best from i-1
-	return 0
+	if len(nums) == 0 {
+		return 0
+	}
+	if len(nums) == 1 {
+		return nums[0]
+	}
+
+	// dp[i] = max money when considering houses 0..i
+	dp := make([]int, len(nums))
+	dp[0] = nums[0]
+	dp[1] = max(nums[0], nums[1])
+
+	// For each house, decide: rob it or skip it
+	for i := 2; i < len(nums); i++ {
+		// Rob current house + best from i-2, or skip current + best from i-1
+		dp[i] = max(dp[i-1], dp[i-2]+nums[i])
+	}
+
+	return dp[len(nums)-1]
 }
 
-func main() {
-	println(Rob([]int{1, 2, 3, 1}))        // Expected: 4
-	println(Rob([]int{2, 7, 9, 3, 1}))     // Expected: 12
-	println(Rob([]int{5, 3, 4, 11, 2}))    // Expected: 16
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1094,17 +1141,24 @@ Explanation: 1+1+1, 1+2, 2+1
     code: `package main
 
 func ClimbStairs(n int) int {
-	// TODO: Return number of distinct ways to climb n stairs
-	// You can climb 1 or 2 steps at a time
-	// Use dp[i] = number of ways to reach step i
-	return 1
-}
+	if n == 1 {
+		return 1
+	}
+	if n == 2 {
+		return 2
+	}
 
-func main() {
-	println(ClimbStairs(2))  // Expected: 2
-	println(ClimbStairs(3))  // Expected: 3
-	println(ClimbStairs(4))  // Expected: 5
-	println(ClimbStairs(5))  // Expected: 8
+	// dp[i] = number of ways to reach step i
+	dp := make([]int, n+1)
+	dp[1] = 1 // one way to reach step 1: take 1 step
+	dp[2] = 2 // two ways to reach step 2: 1+1 or 2
+
+	// From step i, you can only reach from step i-1 (1 step) or step i-2 (2 steps)
+	for i := 3; i <= n; i++ {
+		dp[i] = dp[i-1] + dp[i-2]
+	}
+
+	return dp[n]
 }`,
     testCode: `package main
 
@@ -1221,17 +1275,27 @@ Explanation: You will always arrive at index 3, whose maximum jump length is 0.
     code: `package main
 
 func CanJump(nums []int) bool {
-	// TODO: Determine if you can reach the last index
-	// Use dp[i] = true if index i is reachable
-	// For each reachable index, mark all indices it can jump to
-	return false
-}
+	// Track the farthest index we can reach
+	maxReach := 0
 
-func main() {
-	println(CanJump([]int{2, 3, 1, 1, 4}))      // Expected: true
-	println(CanJump([]int{3, 2, 1, 0, 4}))      // Expected: false
-	println(CanJump([]int{0}))                  // Expected: true
-	println(CanJump([]int{2, 0, 0}))            // Expected: true
+	for i := 0; i < len(nums); i++ {
+		// If current index is beyond what we can reach, we're stuck
+		if i > maxReach {
+			return false
+		}
+
+		// Update the farthest index we can reach from position i
+		if i+nums[i] > maxReach {
+			maxReach = i + nums[i]
+		}
+
+		// If we can reach the last index, we're done
+		if maxReach >= len(nums)-1 {
+			return true
+		}
+	}
+
+	return false
 }`,
     testCode: `package main
 
@@ -1484,17 +1548,29 @@ Output: 6
     code: `package main
 
 func UniquePaths(m int, n int) int {
-	// TODO: Return number of unique paths in m x n grid
-	// Robot starts at (0,0) and can only move right or down
-	// Use dp[i][j] = number of ways to reach cell (i,j)
-	return 0
-}
+	// dp[i][j] = number of ways to reach cell (i,j)
+	dp := make([][]int, m)
+	for i := range dp {
+		dp[i] = make([]int, n)
+	}
 
-func main() {
-	println(UniquePaths(3, 2))   // Expected: 3
-	println(UniquePaths(3, 3))   // Expected: 6
-	println(UniquePaths(1, 1))   // Expected: 1
-	println(UniquePaths(10, 10)) // Expected: 48620
+	// Base case: only one way to reach any cell in first row or column
+	for i := 0; i < m; i++ {
+		dp[i][0] = 1
+	}
+	for j := 0; j < n; j++ {
+		dp[0][j] = 1
+	}
+
+	// Fill the dp table
+	for i := 1; i < m; i++ {
+		for j := 1; j < n; j++ {
+			// Can reach (i,j) from (i-1,j) (down) or (i,j-1) (right)
+			dp[i][j] = dp[i-1][j] + dp[i][j-1]
+		}
+	}
+
+	return dp[m-1][n-1]
 }`,
     testCode: `package main
 
@@ -1971,17 +2047,34 @@ Explanation: There are 5 ways you can generate "bag" from s = "babgbag":
     code: `package main
 
 func NumDistinct(s string, t string) int {
-	// TODO: Return number of distinct subsequences of s that equal t
-	// Use dp[i][j] = number of ways to form t[0..j-1] from s[0..i-1]
-	// If s[i-1] == t[j-1], can either use this char or skip it
-	return 0
-}
+	m := len(s)
+	n := len(t)
 
-func main() {
-	println(NumDistinct("rabbbit", "rabbit"))   // Expected: 3
-	println(NumDistinct("babgbag", "bag"))      // Expected: 5
-	println(NumDistinct("a", "a"))              // Expected: 1
-	println(NumDistinct("a", "b"))              // Expected: 0
+	// dp[i][j] = number of ways to form t[0..j-1] from s[0..i-1]
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
+
+	// Base case: empty target can be formed from any source in one way (delete all)
+	for i := 0; i <= m; i++ {
+		dp[i][0] = 1
+	}
+
+	// Fill the dp table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			// Always have the option to skip s[i-1]
+			dp[i][j] = dp[i-1][j]
+
+			// If characters match, can also use s[i-1] to match t[j-1]
+			if s[i-1] == t[j-1] {
+				dp[i][j] += dp[i-1][j-1]
+			}
+		}
+	}
+
+	return dp[m][n]
 }`,
     testCode: `package main
 
@@ -2124,17 +2217,29 @@ Output: false
     code: `package main
 
 func WordBreak(s string, wordDict []string) bool {
-	// TODO: Return true if s can be segmented into dictionary words
-	// Use dp[i] = true if s[0..i-1] can be segmented
-	// For each position, check all words that end at that position
-	return false
-}
+	// Create a set for O(1) lookup
+	wordSet := make(map[string]bool)
+	for _, word := range wordDict {
+		wordSet[word] = true
+	}
 
-func main() {
-	println(WordBreak("leetcode", []string{"leet", "code"}))                              // Expected: true
-	println(WordBreak("applepenapple", []string{"apple", "pen"}))                         // Expected: true
-	println(WordBreak("catsandsandboxdog", []string{"cat", "cats", "and", "sand", "dog"}))  // Expected: false
-	println(WordBreak("a", []string{"b"}))                                                // Expected: false
+	// dp[i] = true if s[0..i-1] can be segmented
+	dp := make([]bool, len(s)+1)
+	dp[0] = true // Empty string is always valid
+
+	// For each position in the string
+	for i := 1; i <= len(s); i++ {
+		// Check all possible words ending at position i
+		for j := 0; j < i; j++ {
+			// If s[0..j-1] can be segmented and s[j..i-1] is a word
+			if dp[j] && wordSet[s[j:i]] {
+				dp[i] = true
+				break
+			}
+		}
+	}
+
+	return dp[len(s)]
 }`,
     testCode: `package main
 

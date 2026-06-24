@@ -41,26 +41,67 @@ After finishing project 2, capital becomes 6.
 - 1 <= capital[i] <= 10^9`,
     code: `package main
 
+import (
+	"container/heap"
+	"sort"
+)
+
 type Project struct {
 	capital int
 	profit  int
 }
 
-func findMaximizedCapital(k int, w int, profits []int, capital []int) int {
-	// TODO: Select at most k projects to maximize capital
-	// 1. Create projects with (capital, profit) pairs
-	// 2. Sort by required capital
-	// 3. Use max-heap to track available projects by profit
-	// 4. Greedily pick projects: for each step, add all available projects to heap
-	//    then pick the one with max profit
-	// 5. Update capital and repeat k times
-	return w
+type ProfitHeap []int
+
+func (h ProfitHeap) Len() int           { return len(h) }
+func (h ProfitHeap) Less(i, j int) bool { return h[i] > h[j] }
+func (h ProfitHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *ProfitHeap) Push(x interface{}) {
+	*h = append(*h, x.(int))
+}
+func (h *ProfitHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
 }
 
-func main() {
-	println(findMaximizedCapital(2, 0, []int{1, 2, 3}, []int{1, 1, 2}))  // Expected: 4
-	println(findMaximizedCapital(1, 0, []int{1, 2, 3}, []int{1, 1, 2}))  // Expected: 1
-	println(findMaximizedCapital(10, 0, []int{1, 2, 3}, []int{1, 1, 2})) // Expected: 6
+func findMaximizedCapital(k int, w int, profits []int, capital []int) int {
+	// Create projects and sort by required capital
+	projects := make([]Project, len(profits))
+	for i := 0; i < len(profits); i++ {
+		projects[i] = Project{capital[i], profits[i]}
+	}
+	sort.Slice(projects, func(i, j int) bool {
+		return projects[i].capital < projects[j].capital
+	})
+
+	// Max-heap for profits of available projects
+	profitHeap := &ProfitHeap{}
+	heap.Init(profitHeap)
+
+	currentCapital := w
+	projIdx := 0
+
+	for i := 0; i < k; i++ {
+		// Add all projects we can currently afford to the heap
+		for projIdx < len(projects) && projects[projIdx].capital <= currentCapital {
+			heap.Push(profitHeap, projects[projIdx].profit)
+			projIdx++
+		}
+
+		// If no projects available, we're done
+		if profitHeap.Len() == 0 {
+			break
+		}
+
+		// Pick the most profitable project
+		profit := heap.Pop(profitHeap).(int)
+		currentCapital += profit
+	}
+
+	return currentCapital
 }`,
     testCode: `package main
 
@@ -229,18 +270,66 @@ Output: [10]
 - arr is sorted in ascending order`,
     code: `package main
 
-func findClosestElements(arr []int, k int, x int) []int {
-	// TODO: Find k closest elements to x from sorted array
-	// Approach 1: Use binary search to find position, then two-pointer expansion
-	// Approach 2: Use max-heap to maintain k closest elements
-	// Remember: ties broken by smaller value
-	return []int{}
+import "container/heap"
+
+type Element struct {
+	val int
+	idx int
 }
 
-func main() {
-	println(findClosestElements([]int{1, 2, 3, 4, 5}, 4, 3))        // Expected: [1,2,3,4]
-	println(findClosestElements([]int{1, 1, 1, 10, 10, 10}, 1, 9))  // Expected: [10]
-	println(findClosestElements([]int{1, 2, 3, 4, 5}, 4, -1))       // Expected: [1,2,3,4]
+type MaxHeapDist []Element
+
+func (h MaxHeapDist) Len() int { return len(h) }
+func (h MaxHeapDist) Less(i, j int) bool {
+	distI := abs(h[i].val)
+	distJ := abs(h[j].val)
+	if distI != distJ {
+		return distI > distJ
+	}
+	return h[i].val > h[j].val
+}
+func (h MaxHeapDist) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *MaxHeapDist) Push(x interface{}) {
+	*h = append(*h, x.(Element))
+}
+func (h *MaxHeapDist) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
+func findClosestElements(arr []int, k int, x int) []int {
+	// Use max-heap to track k closest elements
+	h := &MaxHeapDist{}
+	heap.Init(h)
+
+	for i, val := range arr {
+		heap.Push(h, Element{val - x, val})
+		if h.Len() > k {
+			heap.Pop(h)
+		}
+	}
+
+	// Extract results and sort
+	result := make([]int, 0, k)
+	for h.Len() > 0 {
+		result = append(result, heap.Pop(h).(Element).val)
+	}
+
+	// Sort ascending
+	for i, j := 0, len(result)-1; i < j; i, j = i+1, j-1 {
+		result[i], result[j] = result[j], result[i]
+	}
+	return result
 }`,
     testCode: `package main
 
@@ -404,20 +493,70 @@ Output: false
 - 1 <= nums[i] <= 10^4`,
     code: `package main
 
-func isPossible(nums []int) bool {
-	// TODO: Check if array can be split into consecutive subsequences of length >= 3
-	// 1. Count frequency of each number
-	// 2. Use heap to track subsequences by their last element
-	// 3. For each number, try to append to shortest available subsequence
-	// 4. Greedily extend existing subsequences or start new ones
-	// 5. At end, all subsequences must have length >= 3
-	return false
+import "container/heap"
+
+type Subsequence struct {
+	last   int
+	length int
 }
 
-func main() {
-	println(isPossible([]int{1, 2, 3, 3, 4, 5}))      // Expected: true
-	println(isPossible([]int{1, 2, 3, 3, 4, 4, 5, 5})) // Expected: false
-	println(isPossible([]int{1, 2, 3, 4, 5}))         // Expected: false
+type SubseqHeap []Subsequence
+
+func (h SubseqHeap) Len() int { return len(h) }
+func (h SubseqHeap) Less(i, j int) bool {
+	if h[i].last != h[j].last {
+		return h[i].last < h[j].last
+	}
+	return h[i].length < h[j].length
+}
+func (h SubseqHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *SubseqHeap) Push(x interface{}) {
+	*h = append(*h, x.(Subsequence))
+}
+func (h *SubseqHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func isPossible(nums []int) bool {
+	// Count frequency
+	freq := make(map[int]int)
+	for _, num := range nums {
+		freq[num]++
+	}
+
+	// Min-heap of subsequences
+	h := &SubseqHeap{}
+	heap.Init(h)
+
+	for _, num := range nums {
+		if freq[num] == 0 {
+			continue
+		}
+
+		// Try to append to existing subsequence
+		if h.Len() > 0 && (*h)[0].last == num-1 {
+			subseq := heap.Pop(h).(Subsequence)
+			freq[num]--
+			heap.Push(h, Subsequence{num, subseq.length + 1})
+		} else if freq[num] > 0 {
+			// Start new subsequence
+			freq[num]--
+			heap.Push(h, Subsequence{num, 1})
+		}
+	}
+
+	// Check all subsequences have length >= 3
+	for h.Len() > 0 {
+		subseq := heap.Pop(h).(Subsequence)
+		if subseq.length < 3 {
+			return false
+		}
+	}
+	return true
 }`,
     testCode: `package main
 
@@ -571,19 +710,62 @@ Add 7: {3,7}
 - 1 <= value <= 10^4`,
     code: `package main
 
-func processStream(operations [][]int) []int {
-	// TODO: Process add and remove operations on a multiset
-	// Operations: [1, val] = add val, [2, val, k] = remove k occurrences of val
-	// 1. Use a heap to maintain elements
-	// 2. Use a map to track removal markers (lazy deletion)
-	// 3. Return remaining elements sorted
-	return []int{}
+import "container/heap"
+
+type Element struct {
+	val int
+	seq int
 }
 
-func main() {
-	ops := [][]int{{1, 5}, {1, 3}, {2, 5, 1}, {1, 7}}
-	result := processStream(ops)
-	println(result) // Expected: [3,7]
+type ElementHeap []Element
+
+func (h ElementHeap) Len() int           { return len(h) }
+func (h ElementHeap) Less(i, j int) bool { return h[i].seq < h[j].seq }
+func (h ElementHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *ElementHeap) Push(x interface{}) {
+	*h = append(*h, x.(Element))
+}
+func (h *ElementHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func processStream(operations [][]int) []int {
+	h := &ElementHeap{}
+	heap.Init(h)
+
+	removals := make(map[int]int)
+	seq := 0
+
+	for _, op := range operations {
+		if op[0] == 1 {
+			// Add operation
+			val := op[1]
+			heap.Push(h, Element{val, seq})
+			seq++
+		} else if op[0] == 2 {
+			// Remove operation
+			val := op[1]
+			k := op[2]
+			removals[val] += k
+		}
+	}
+
+	// Collect remaining elements
+	result := make([]int, 0)
+	for h.Len() > 0 {
+		elem := heap.Pop(h).(Element)
+		if removals[elem.val] > 0 {
+			removals[elem.val]--
+		} else {
+			result = append(result, elem.val)
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -726,18 +908,36 @@ Explanation: For the pixel at (1,1), the smoothed value is floor((1+1+1+1+0+1+1+
     code: `package main
 
 func imageSmoother(img [][]int) [][]int {
-	// TODO: Smooth image using average of pixel and neighbors
-	// 1. For each pixel, sum it with all 8 adjacent cells (if exist)
-	// 2. Divide by count of cells included
-	// 3. Use floor division (integer division)
-	// 4. Return new smoothed image
-	return [][]int{}
-}
+	m := len(img)
+	n := len(img[0])
+	result := make([][]int, m)
 
-func main() {
-	img := [][]int{{1, 1, 1}, {1, 0, 1}, {1, 1, 1}}
-	result := imageSmoother(img)
-	println(result) // Expected: [[0,0,0],[0,0,0],[0,0,0]]
+	for i := 0; i < m; i++ {
+		result[i] = make([]int, n)
+	}
+
+	directions := [][]int{{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}}
+
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			sum := img[i][j]
+			count := 1
+
+			for _, dir := range directions {
+				ni := i + dir[0]
+				nj := j + dir[1]
+
+				if ni >= 0 && ni < m && nj >= 0 && nj < n {
+					sum += img[ni][nj]
+					count++
+				}
+			}
+
+			result[i][j] = sum / count
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -997,18 +1197,79 @@ Output: 10
 - 0 <= heightMap[i][j] <= 2 * 10^4`,
     code: `package main
 
-func trapRainWater(heightMap [][]int) int {
-	// TODO: Calculate trapped rainwater volume in 2D grid
-	// 1. Use min-heap starting from boundary cells
-	// 2. Process cells from lowest to highest boundary height
-	// 3. Water level at each cell is determined by lowest boundary wall
-	// 4. For unvisited neighbors, water trapped = max(0, waterLevel - height)
-	return 0
+import "container/heap"
+
+type Cell struct {
+	height int
+	row    int
+	col    int
 }
 
-func main() {
-	heightMap := [][]int{{1, 4, 3, 1, 1, 1}, {10, 4, 3, 7, 1, 1}, {0, 7, 0, 7, 0, 1}}
-	println(trapRainWater(heightMap)) // Expected: 4
+type MinHeapCell []Cell
+
+func (h MinHeapCell) Len() int           { return len(h) }
+func (h MinHeapCell) Less(i, j int) bool { return h[i].height < h[j].height }
+func (h MinHeapCell) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *MinHeapCell) Push(x interface{}) {
+	*h = append(*h, x.(Cell))
+}
+func (h *MinHeapCell) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func trapRainWater(heightMap [][]int) int {
+	if len(heightMap) <= 2 || len(heightMap[0]) <= 2 {
+		return 0
+	}
+
+	m := len(heightMap)
+	n := len(heightMap[0])
+	visited := make([][]bool, m)
+	for i := 0; i < m; i++ {
+		visited[i] = make([]bool, n)
+	}
+
+	h := &MinHeapCell{}
+	heap.Init(h)
+
+	// Add boundary cells to heap
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if i == 0 || i == m-1 || j == 0 || j == n-1 {
+				heap.Push(h, Cell{heightMap[i][j], i, j})
+				visited[i][j] = true
+			}
+		}
+	}
+
+	water := 0
+	directions := [][]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
+
+	for h.Len() > 0 {
+		cell := heap.Pop(h).(Cell)
+
+		for _, dir := range directions {
+			ni := cell.row + dir[0]
+			nj := cell.col + dir[1]
+
+			if ni >= 0 && ni < m && nj >= 0 && nj < n && !visited[ni][nj] {
+				visited[ni][nj] = true
+				// Water level is minimum of boundary height
+				if heightMap[ni][nj] < cell.height {
+					water += cell.height - heightMap[ni][nj]
+					heap.Push(h, Cell{cell.height, ni, nj})
+				} else {
+					heap.Push(h, Cell{heightMap[ni][nj], ni, nj})
+				}
+			}
+		}
+	}
+
+	return water
 }`,
     testCode: `package main
 
@@ -1163,18 +1424,37 @@ Explanation: Print "ca" once, then print "a" once.
     code: `package main
 
 func strangePrinter(s string) int {
-	// TODO: Find minimum turns to print string
-	// DP approach: dp[i][j] = min turns to print s[i:j+1]
-	// Key insight: if s[i] == s[k], can combine printing of s[i] and s[k]
-	// dp[i][j] = min(dp[i][k] + dp[k+1][j]) for all k where s[i]==s[k]
-	return 0
-}
+	n := len(s)
+	// dp[i][j] = min turns to print s[i:j+1]
+	dp := make([][]int, n)
+	for i := 0; i < n; i++ {
+		dp[i] = make([]int, n)
+	}
 
-func main() {
-	println(strangePrinter("ababc"))  // Expected: 2
-	println(strangePrinter("aca"))    // Expected: 2
-	println(strangePrinter("a"))      // Expected: 1
-	println(strangePrinter("abab"))   // Expected: 2
+	// Base cases: single characters
+	for i := 0; i < n; i++ {
+		dp[i][i] = 1
+	}
+
+	// Fill DP table for increasing lengths
+	for len := 2; len <= n; len++ {
+		for i := 0; i <= n-len; i++ {
+			j := i + len - 1
+			dp[i][j] = dp[i][j-1] + 1
+
+			// Try to merge with earlier occurrence of s[j]
+			for k := i; k < j; k++ {
+				if s[k] == s[j] {
+					cost := dp[i][k] + dp[k+1][j-1]
+					if cost < dp[i][j] {
+						dp[i][j] = cost
+					}
+				}
+			}
+		}
+	}
+
+	return dp[0][n-1]
 }`,
     testCode: `package main
 
@@ -1295,19 +1575,30 @@ Explanation: You can't modify just one element to make the array non-decreasing.
     code: `package main
 
 func checkPossibility(nums []int) bool {
-	// TODO: Check if array can become non-decreasing with at most one modification
-	// 1. Iterate through array looking for decreasing pairs
-	// 2. If more than one found, return false
-	// 3. If exactly one found, check if it can be fixed by modifying either element
-	// 4. Consider whether to modify nums[i] or nums[i-1]
-	return true
-}
+	modCount := 0
 
-func main() {
-	println(checkPossibility([]int{4, 2, 3}))      // Expected: true
-	println(checkPossibility([]int{3, 4, 2, 3}))   // Expected: false
-	println(checkPossibility([]int{1, 2, 3}))      // Expected: true
-	println(checkPossibility([]int{2, 1}))         // Expected: true
+	for i := 1; i < len(nums); i++ {
+		if nums[i] < nums[i-1] {
+			modCount++
+			if modCount > 1 {
+				return false
+			}
+
+			// Try modifying nums[i-1] to nums[i]
+			// Or modifying nums[i] to nums[i-1]
+			// Check which is valid
+
+			if i >= 2 && nums[i] < nums[i-2] {
+				// Can't lower nums[i] enough, so modify nums[i-1]
+				nums[i-1] = nums[i]
+			} else {
+				// Modify nums[i] to nums[i-1] (or skip if i==1)
+				nums[i] = nums[i-1]
+			}
+		}
+	}
+
+	return modCount <= 1
 }`,
     testCode: `package main
 
@@ -1422,16 +1713,42 @@ The path sum is (3 + 5) + (3 + 2) = 13.
     code: `package main
 
 func pathSumIV(nums []int) int {
-	// TODO: Calculate sum of all root-to-leaf paths
-	// 1. Parse each number: depth, position, value
-	// 2. Build tree structure using map
-	// 3. DFS from root to leaves, summing paths
-	return 0
-}
+	// Map to store node values: key = (depth, position)
+	nodes := make(map[[2]int]int)
 
-func main() {
-	println(pathSumIV([]int{113, 215, 221}))     // Expected: 12
-	println(pathSumIV([]int{113, 221}))          // Expected: 5
+	for _, num := range nums {
+		depth := num / 100
+		position := (num / 10) % 10
+		value := num % 10
+		nodes[[2]int{depth, position}] = value
+	}
+
+	// DFS to calculate path sum
+	var dfs func(depth, position int) int
+	dfs = func(depth, position int) int {
+		val := nodes[[2]int{depth, position}]
+
+		// Check if this is a leaf node
+		leftChild := nodes[[2]int{depth + 1, 2*position - 1}]
+		rightChild := nodes[[2]int{depth + 1, 2 * position}]
+
+		// If no children exist, this is a leaf
+		if leftChild == 0 && rightChild == 0 {
+			return val
+		}
+
+		sum := 0
+		if leftChild != 0 {
+			sum += val + dfs(depth+1, 2*position-1)
+		}
+		if rightChild != 0 {
+			sum += val + dfs(depth+1, 2*position)
+		}
+
+		return sum
+	}
+
+	return dfs(1, 1)
 }`,
     testCode: `package main
 
@@ -1552,18 +1869,35 @@ Explanation: The differences are [2, 1]. There are 2 distinct differences.
     code: `package main
 
 func constructArray(n int, k int) []int {
-	// TODO: Construct array with exactly k distinct differences
-	// 1. Start with [1, 2, ..., n]
-	// 2. Create k distinct differences by modifying the first k+1 elements
-	// 3. Use two-pointer technique: alternate taking from left and right boundaries
-	// 4. Rest of array can be monotonic
-	return []int{}
-}
+	result := make([]int, n)
+	left := 1
+	right := n
 
-func main() {
-	println(constructArray(3, 1)) // Expected: [1,2,3]
-	println(constructArray(3, 2)) // Expected: [1,3,2]
-	println(constructArray(5, 2)) // Expected: [1,5,2,4,3]
+	// Use alternating left-right to create k distinct differences
+	for i := 0; i < k+1; i++ {
+		if i%2 == 0 {
+			result[i] = left
+			left++
+		} else {
+			result[i] = right
+			right--
+		}
+	}
+
+	// Fill rest monotonically
+	isIncreasing := k%2 == 0
+
+	for i := k + 1; i < n; i++ {
+		if isIncreasing {
+			result[i] = left
+			left++
+		} else {
+			result[i] = right
+			right--
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1711,20 +2045,30 @@ Output: 36
     code: `package main
 
 func countArrangement(n int) int {
-	// TODO: Count beautiful permutations
-	// 1. Use backtracking to try all permutations
-	// 2. For each position i, try to place numbers 1..n
-	// 3. A number k can be placed at position i if: i divides k or k divides i
-	// 4. Use visited array to track used numbers
-	// 5. Recursively count valid complete arrangements
-	return 0
-}
+	visited := make([]bool, n+1)
 
-func main() {
-	println(countArrangement(1))  // Expected: 1
-	println(countArrangement(2))  // Expected: 1
-	println(countArrangement(3))  // Expected: 2
-	println(countArrangement(10)) // Expected: 36
+	var backtrack func(pos int) int
+	backtrack = func(pos int) int {
+		// If we've placed all numbers, we found a valid arrangement
+		if pos == n+1 {
+			return 1
+		}
+
+		count := 0
+
+		// Try placing each unused number at position pos
+		for num := 1; num <= n; num++ {
+			if !visited[num] && (pos%num == 0 || num%pos == 0) {
+				visited[num] = true
+				count += backtrack(pos + 1)
+				visited[num] = false
+			}
+		}
+
+		return count
+	}
+
+	return backtrack(1)
 }`,
     testCode: `package main
 
@@ -1838,16 +2182,28 @@ type TreeNode struct {
 }
 
 func trimBST(root *TreeNode, low, high int) *TreeNode {
-	// TODO: Trim BST to keep only nodes in [low, high]
-	// 1. If root is nil, return nil
-	// 2. If root.Val < low, trim left subtree, recurse on right
-	// 3. If root.Val > high, trim right subtree, recurse on left
-	// 4. Otherwise, recursively trim both subtrees
-	return nil
-}
+	if root == nil {
+		return nil
+	}
 
-func main() {
-	// Example tree construction would go here
+	if root.Val < low {
+		// All left subtree is < low, trim it
+		// Move to right subtree
+		return trimBST(root.Right, low, high)
+	}
+
+	if root.Val > high {
+		// All right subtree is > high, trim it
+		// Move to left subtree
+		return trimBST(root.Left, low, high)
+	}
+
+	// root.Val is in [low, high], keep it
+	// Recursively trim both subtrees
+	root.Left = trimBST(root.Left, low, high)
+	root.Right = trimBST(root.Right, low, high)
+
+	return root
 }`,
     testCode: `package main
 
@@ -1955,19 +2311,36 @@ Explanation: No beneficial swap, return original.
 - 0 <= num <= 10^8`,
     code: `package main
 
-func maximumSwap(num int) int {
-	// TODO: Find maximum number after at most one digit swap
-	// 1. Convert to digit array
-	// 2. For each position i from left, find largest digit to the right >= i
-	// 3. Swap with the rightmost largest digit to maximize value
-	// 4. Return result
-	return num
-}
+import (
+	"fmt"
+	"strconv"
+)
 
-func main() {
-	println(maximumSwap(2736))  // Expected: 7236
-	println(maximumSwap(9973))  // Expected: 9973
-	println(maximumSwap(12))    // Expected: 21
+func maximumSwap(num int) int {
+	// Convert to string for easy digit manipulation
+	s := strconv.Itoa(num)
+	digits := []byte(s)
+
+	// For each position, track the rightmost occurrence of each digit
+	last := make(map[byte]int)
+	for i := 0; i < len(digits); i++ {
+		last[digits[i]] = i
+	}
+
+	// Try to improve by swapping
+	for i := 0; i < len(digits); i++ {
+		// Look for the largest digit to the right
+		for d := byte('9'); d > digits[i]; d-- {
+			if lastIdx, exists := last[d]; exists && lastIdx > i {
+				// Swap and return
+				digits[i], digits[lastIdx] = digits[lastIdx], digits[i]
+				result, _ := strconv.Atoi(string(digits))
+				return result
+			}
+		}
+	}
+
+	return num
 }`,
     testCode: `package main
 
