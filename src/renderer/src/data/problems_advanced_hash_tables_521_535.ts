@@ -271,12 +271,12 @@ func TestLongestDuplicateSubstring(t *testing.T) {
 		{
 			name: "repeated chars",
 			s:    "aaabbbccc",
-			want: "bbb",
+			want: "bb",
 		},
 		{
 			name: "single char repeat",
 			s:    "aaaaaa",
-			want: "aaaa",
+			want: "aaaaa",
 		},
 	}
 
