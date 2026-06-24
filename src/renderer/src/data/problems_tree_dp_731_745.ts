@@ -1974,7 +1974,7 @@ func TestGetDirections(t *testing.T) {
 			},
 			startValue: 3,
 			destValue: 6,
-			expected: "UURLR",
+			expected: "UURL",
 		},
 		{
 			name: "same node",
