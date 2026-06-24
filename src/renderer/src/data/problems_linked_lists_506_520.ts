@@ -67,12 +67,6 @@ func ReverseList(head *ListNode) *ListNode {
 
 import "testing"
 
-type ListNode struct {
-	Val  int
-	Next *ListNode
-}
-
-
 func TestReverseList(t *testing.T) {
 	tests := []struct {
 		name string
