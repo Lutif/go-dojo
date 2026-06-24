@@ -1155,6 +1155,11 @@ Output: []
 - -10^4 <= lists[i][j] <= 10^4`,
     code: `package main
 
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
 // MergeKLists merges k sorted linked lists into one sorted list.
 // Time: O(n log k) where n is total nodes, Space: O(k) for heap
 func MergeKLists(lists []*ListNode) *ListNode {
@@ -1225,7 +1230,7 @@ func TestMergeKLists(t *testing.T) {
 				createList([]int{1, 3, 4}),
 				createList([]int{2, 6}),
 			},
-			want: []int{1, 1, 2, 1, 3, 4, 4, 5, 6},
+			want: []int{1, 1, 2, 3, 4, 4, 5, 6},
 		},
 		{
 			name: "empty",

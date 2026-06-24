@@ -560,6 +560,11 @@ Output: [1,2]
 - -200 <= x <= 200`,
     code: `package main
 
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
 // PartitionList partitions list by value x using two separate chains.
 // Time: O(n), Space: O(1)
 func PartitionList(head *ListNode, x int) *ListNode {
