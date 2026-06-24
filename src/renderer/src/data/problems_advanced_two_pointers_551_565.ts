@@ -1902,10 +1902,10 @@ func TestMaxAreaSkyscrapers(t *testing.T) {
 		{
 			name:      "increasing heights",
 			buildings: []int{1, 2, 3, 4, 5},
-			area:      8,
-			i:         0,
+			area:      6,
+			i:         1,
 			j:         4,
-			width:     4,
+			width:     3,
 		},
 	}
 
