@@ -1770,7 +1770,7 @@ func wordPattern(pattern string, s string) bool {
 	}
 
 	// Bidirectional mapping
-\np2w := make(map[rune]string)
+	p2w := make(map[rune]string)
 	w2p := make(map[string]rune)
 
 	for i, p := range pattern {
@@ -1811,7 +1811,7 @@ func TestWordPattern(t *testing.T) {
 		{
 			name:    "abba_match",
 			pattern: "abba",
-			s:       "redbluebluered",
+			s:       "red blue blue red",
 			want:    true,
 		},
 		{
@@ -1824,7 +1824,7 @@ func TestWordPattern(t *testing.T) {
 			name:    "single",
 			pattern: "a",
 			s:       "a",
-			want:    false,
+			want:    true,
 		},
 		{
 			name:    "length_mismatch",
@@ -1864,7 +1864,7 @@ func wordPattern(pattern string, s string) bool {
 	}
 
 	// Bidirectional mapping
-\np2w := make(map[rune]string)
+	p2w := make(map[rune]string)
 	w2p := make(map[string]rune)
 
 	for i, p := range pattern {
