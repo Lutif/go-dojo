@@ -968,13 +968,13 @@ func TestFindPairs(t *testing.T) {
 			name: "k is zero",
 			nums: []int{1, 1, 1, 2, 2},
 			k:    0,
-			want: 1,
+			want: 2,
 		},
 		{
 			name: "negative numbers",
 			nums: []int{-1, -2, -3, 0, 1},
 			k:    1,
-			want: 3,
+			want: 4,
 		},
 	}
 
