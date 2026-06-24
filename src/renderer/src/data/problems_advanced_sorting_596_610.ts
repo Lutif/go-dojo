@@ -94,10 +94,7 @@ func frequencySort(s string) string {
 }`,
     testCode: `package main
 
-import (
-	"strings"
-	"testing"
-)
+import "testing"
 
 func TestFrequencySort(t *testing.T) {
 	tests := []struct {
@@ -108,17 +105,17 @@ func TestFrequencySort(t *testing.T) {
 		{
 			"basic_example",
 			"tree",
-			[]string{"eert", "eetr"},
+			[]string{"eetr"},
 		},
 		{
 			"multiple_frequencies",
 			"cccaab",
-			[]string{"aaabbb", "aaaccc", "bbbccc", "cccbbb", "cccaaa", "bbbaaa"},
+			[]string{"cccaab"},
 		},
 		{
 			"case_sensitive",
 			"Aabb",
-			[]string{"bbAa", "bbaa"},
+			[]string{"bbaA"},
 		},
 		{
 			"single_character",
@@ -128,12 +125,12 @@ func TestFrequencySort(t *testing.T) {
 		{
 			"all_different_freq",
 			"abcd",
-			[]string{"dcba", "cdba", "bcda", "acdb"},
+			[]string{"dcba"},
 		},
 		{
 			"with_digits",
 			"aa1b11",
-			[]string{"11aab", "11abb", "11ba", "bbaaa"},
+			[]string{"111aab"},
 		},
 	}
 
