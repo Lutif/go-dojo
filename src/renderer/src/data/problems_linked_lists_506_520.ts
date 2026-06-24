@@ -67,6 +67,12 @@ func ReverseList(head *ListNode) *ListNode {
 
 import "testing"
 
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
+
 func TestReverseList(t *testing.T) {
 	tests := []struct {
 		name string
@@ -209,6 +215,11 @@ func ReverseListRecursive(head *ListNode) *ListNode {
     testCode: `package main
 
 import "testing"
+
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
 
 func TestReverseListRecursive(t *testing.T) {
 	tests := []struct {
@@ -359,6 +370,12 @@ func ReverseBetween(head *ListNode, left int, right int) *ListNode {
     testCode: `package main
 
 import "testing"
+
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
 
 func TestReverseBetween(t *testing.T) {
 	tests := []struct {
@@ -537,6 +554,12 @@ func ReverseKGroup(head *ListNode, k int) *ListNode {
     testCode: `package main
 
 import "testing"
+
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
 
 func TestReverseKGroup(t *testing.T) {
 	tests := []struct {
@@ -721,6 +744,12 @@ func RotateRight(head *ListNode, k int) *ListNode {
     testCode: `package main
 
 import "testing"
+
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
 
 func TestRotateRight(t *testing.T) {
 	tests := []struct {
@@ -911,6 +940,12 @@ func ReorderList(head *ListNode) {
 
 import "testing"
 
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
+
 func TestReorderList(t *testing.T) {
 	tests := []struct {
 		name string
@@ -1088,6 +1123,12 @@ func SplitCircularList(head *ListNode) []*ListNode {
     testCode: `package main
 
 import "testing"
+
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
 
 func TestSplitCircularList(t *testing.T) {
 	tests := []struct {
@@ -1304,6 +1345,12 @@ func InsertionSortList(head *ListNode) *ListNode {
 
 import "testing"
 
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
+
 func TestInsertionSortList(t *testing.T) {
 	tests := []struct {
 		name string
@@ -1476,6 +1523,12 @@ func MergeTwoLists(list1 *ListNode, list2 *ListNode) *ListNode {
     testCode: `package main
 
 import "testing"
+
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
 
 func TestMergeTwoLists(t *testing.T) {
 	tests := []struct {
@@ -1658,6 +1711,12 @@ func MergeKLists(lists []*ListNode) *ListNode {
     testCode: `package main
 
 import "testing"
+
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
 
 func TestMergeKLists(t *testing.T) {
 	tests := []struct {
@@ -2525,6 +2584,12 @@ func IsPalindrome(head *ListNode) bool {
 
 import "testing"
 
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
+
 func TestIsPalindrome(t *testing.T) {
 	tests := []struct {
 		name string
@@ -2689,6 +2754,12 @@ func HasCycle(head *ListNode) bool {
     testCode: `package main
 
 import "testing"
+
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
 
 func TestHasCycle(t *testing.T) {
 	tests := []struct {
