@@ -272,6 +272,23 @@ import (
 	"testing"
 )
 
+func matricesEqual(a, b [][]int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if len(a[i]) != len(b[i]) {
+			return false
+		}
+		for j := range a[i] {
+			if a[i][j] != b[i][j] {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 func TestSpiralMatrixII(t *testing.T) {
 	tests := []struct {
 		name string
@@ -644,6 +661,23 @@ func SetMatrixZeroes(matrix [][]int) {
 import (
 	"testing"
 )
+
+func matricesEqual(a, b [][]int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if len(a[i]) != len(b[i]) {
+			return false
+		}
+		for j := range a[i] {
+			if a[i][j] != b[i][j] {
+				return false
+			}
+		}
+	}
+	return true
+}
 
 func TestSetMatrixZeroes(t *testing.T) {
 	tests := []struct {
