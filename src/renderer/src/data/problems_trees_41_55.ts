@@ -85,6 +85,31 @@ func levelOrder(root *TreeNode) [][]int {
 
 import "testing"
 
+
+func deepEqualInt(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func deepEqualInt2D(a, b [][]int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !deepEqualInt(a[i], b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
 func TestLevelOrder(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -254,6 +279,31 @@ func levelOrderBottom(root *TreeNode) [][]int {
     testCode: `package main
 
 import "testing"
+
+
+func deepEqualInt(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func deepEqualInt2D(a, b [][]int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !deepEqualInt(a[i], b[i]) {
+			return false
+		}
+	}
+	return true
+}
 
 func TestLevelOrderBottom(t *testing.T) {
 	tests := []struct {
@@ -432,6 +482,31 @@ func zigzagLevelOrder(root *TreeNode) [][]int {
     testCode: `package main
 
 import "testing"
+
+
+func deepEqualInt(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func deepEqualInt2D(a, b [][]int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !deepEqualInt(a[i], b[i]) {
+			return false
+		}
+	}
+	return true
+}
 
 func TestZigzagLevelOrder(t *testing.T) {
 	tests := []struct {
@@ -738,6 +813,31 @@ func dfs(node *TreeNode, targetSum int, path []int, result *[][]int) {
     testCode: `package main
 
 import "testing"
+
+
+func deepEqualInt(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func deepEqualInt2D(a, b [][]int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !deepEqualInt(a[i], b[i]) {
+			return false
+		}
+	}
+	return true
+}
 
 func TestPathSum(t *testing.T) {
 	tests := []struct {
@@ -1051,6 +1151,19 @@ func preorderTraversal(root *TreeNode) []int {
 
 import "testing"
 
+
+func deepEqualInt(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
 func TestPreorderTraversal(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -1201,6 +1314,19 @@ func postorderTraversal(root *TreeNode) []int {
     testCode: `package main
 
 import "testing"
+
+
+func deepEqualInt(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
 
 func TestPostorderTraversal(t *testing.T) {
 	tests := []struct {

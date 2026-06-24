@@ -1024,6 +1024,31 @@ func verticalOrder(root *TreeNode) [][]int {
 
 import "testing"
 
+
+func deepEqualInt(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func deepEqualInt2D(a, b [][]int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !deepEqualInt(a[i], b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
 func TestVerticalOrder(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -1207,6 +1232,19 @@ func rightSideView(root *TreeNode) []int {
     testCode: `package main
 
 import "testing"
+
+
+func deepEqualInt(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
 
 func TestRightSideView(t *testing.T) {
 	tests := []struct {
@@ -2154,6 +2192,19 @@ func invertTree(root *TreeNode) *TreeNode {
 
 import "testing"
 
+
+func deepEqualInt(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
 func TestInvertTree(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -2293,6 +2344,19 @@ func mergeTrees(root1 *TreeNode, root2 *TreeNode) *TreeNode {
     testCode: `package main
 
 import "testing"
+
+
+func deepEqualInt(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
 
 func TestMergeTrees(t *testing.T) {
 	tests := []struct {

@@ -1742,6 +1742,19 @@ func getPreorder(node *TreeNode) []int {
 
 import "testing"
 
+
+func deepEqualInt(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
 func TestMergeMultiplesOfX(t *testing.T) {
 	tests := []struct {
 		name     string
