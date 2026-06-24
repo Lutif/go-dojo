@@ -1709,20 +1709,19 @@ func dfsMultiple(node *TreeNode, x int) *TreeNode {
 	node.Left = dfsMultiple(node.Left, x)
 	node.Right = dfsMultiple(node.Right, x)
 
+	// If current node is a multiple, merge with its value
 	if node.Val%x == 0 {
 		if node.Left != nil && node.Right != nil {
-			node.Left.Val += node.Val
-			node.Val = node.Right.Val
-			node.Right = node.Right.Right
-			node.Left = dfsMultiple(node.Left, x)
+			// Both children: combine them
+			node.Left.Val += node.Val + node.Right.Val
+			node.Left.Right = node.Right
+			return node.Left
 		} else if node.Left != nil {
-			node.Val = node.Left.Val
-			node.Right = node.Left.Right
-			node.Left = node.Left.Left
+			node.Left.Val += node.Val
+			return node.Left
 		} else if node.Right != nil {
-			node.Val = node.Right.Val
-			node.Left = node.Right.Left
-			node.Right = node.Right.Right
+			node.Right.Val += node.Val
+			return node.Right
 		} else {
 			return nil
 		}
