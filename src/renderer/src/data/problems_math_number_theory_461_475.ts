@@ -2150,7 +2150,7 @@ func TestDigitSumRange(t *testing.T) {
 			name: "1 to 100",
 			low:  1,
 			high: 100,
-			want: 801,
+			want: 901,
 		},
 	}
 

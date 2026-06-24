@@ -1887,8 +1887,9 @@ func medianSlidingWindow(nums []int, k int) []float64 {
 	result := []float64{}
 
 	for i := k - 1; i < len(nums); i++ {
-		// Get current window
-		window := nums[i-k+1 : i+1]
+		// Get current window and copy it
+		window := make([]int, k)
+		copy(window, nums[i-k+1:i+1])
 
 		// Sort window manually (simple bubble sort for clarity)
 		for j := 0; j < len(window); j++ {
@@ -1963,8 +1964,9 @@ func medianSlidingWindow(nums []int, k int) []float64 {
 	result := []float64{}
 
 	for i := k - 1; i < len(nums); i++ {
-		// Get current window
-		window := nums[i-k+1 : i+1]
+		// Get current window and copy it
+		window := make([]int, k)
+		copy(window, nums[i-k+1:i+1])
 
 		// Sort window manually (simple bubble sort for clarity)
 		for j := 0; j < len(window); j++ {
