@@ -2598,6 +2598,7 @@ func dfs(node int, parent int, adj [][]int, values []int, k int, components *int
 
 	if sum == 0 {
 		*components++
+		return 0
 	}
 
 	return sum
@@ -2680,6 +2681,7 @@ func dfs(node int, parent int, adj [][]int, values []int, k int, components *int
 
 	if sum == 0 {
 		*components++
+		return 0
 	}
 
 	return sum

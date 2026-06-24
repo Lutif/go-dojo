@@ -765,8 +765,9 @@ func boundaryOfBinaryTree(root *TreeNode) []int {
 	// Left boundary (excluding leaves)
 	getLeftBoundary(root.Left, &result)
 
-	// Leaves
-	getLeaves(root, &result)
+	// Leaves (excluding left/right boundary nodes)
+	getLeaves(root.Left, &result)
+	getLeaves(root.Right, &result)
 
 	// Right boundary (excluding leaves, in reverse)
 	rightBoundary := []int{}
@@ -898,8 +899,9 @@ func boundaryOfBinaryTree(root *TreeNode) []int {
 	// Left boundary (excluding leaves)
 	getLeftBoundary(root.Left, &result)
 
-	// Leaves
-	getLeaves(root, &result)
+	// Leaves (excluding left/right boundary nodes)
+	getLeaves(root.Left, &result)
+	getLeaves(root.Right, &result)
 
 	// Right boundary (excluding leaves, in reverse)
 	rightBoundary := []int{}

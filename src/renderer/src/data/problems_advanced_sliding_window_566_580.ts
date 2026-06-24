@@ -1883,85 +1883,27 @@ Medians: 1, -1, -1, 3, 5, 6
 - -10^4 <= nums[i] <= 10^4`,
     code: `package main
 
-import "container/heap"
-
-type minHeap []int
-func (h minHeap) Len() int           { return len(h) }
-func (h minHeap) Less(i, j int) bool { return h[i] < h[j] }
-func (h minHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
-func (h *minHeap) Push(x interface{}) { *h = append(*h, x.(int)) }
-func (h *minHeap) Pop() interface{} {
-	old := *h
-	n := len(old)
-	x := old[n-1]
-	*h = old[0 : n-1]
-	return x
-}
-
-type maxHeap []int
-func (h maxHeap) Len() int           { return len(h) }
-func (h maxHeap) Less(i, j int) bool { return h[i] > h[j] }
-func (h maxHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
-func (h *maxHeap) Push(x interface{}) { *h = append(*h, x.(int)) }
-func (h *maxHeap) Pop() interface{} {
-	old := *h
-	n := len(old)
-	x := old[n-1]
-	*h = old[0 : n-1]
-	return x
-}
-
 func medianSlidingWindow(nums []int, k int) []float64 {
 	result := []float64{}
-	small := &maxHeap{} // max heap for smaller half
-	large := &minHeap{} // min heap for larger half
-	removed := make(map[int]int)
 
-	for i := 0; i < len(nums); i++ {
-		// Add new element
-		if small.Len() == 0 || nums[i] <= (*small)[0] {
-			heap.Push(small, nums[i])
-		} else {
-			heap.Push(large, nums[i])
-		}
+	for i := k - 1; i < len(nums); i++ {
+		// Get current window
+		window := nums[i-k+1 : i+1]
 
-		// Balance heaps
-		if small.Len() > large.Len()+1 {
-			heap.Push(large, heap.Pop(small))
-		} else if large.Len() > small.Len() {
-			heap.Push(small, heap.Pop(large))
-		}
-
-		// Remove element outside window
-		if i >= k {
-			toRemove := nums[i-k]
-			removed[toRemove]++
-
-			// Lazy deletion: mark as removed
-			for small.Len() > 0 && removed[(*small)[0]] > 0 {
-				removed[(*small)[0]]--
-				heap.Pop(small)
-			}
-			for large.Len() > 0 && removed[(*large)[0]] > 0 {
-				removed[(*large)[0]]--
-				heap.Pop(large)
-			}
-
-			// Rebalance
-			if small.Len() > large.Len()+1 {
-				heap.Push(large, heap.Pop(small))
-			} else if large.Len() > small.Len() {
-				heap.Push(small, heap.Pop(large))
+		// Sort window manually (simple bubble sort for clarity)
+		for j := 0; j < len(window); j++ {
+			for l := j + 1; l < len(window); l++ {
+				if window[j] > window[l] {
+					window[j], window[l] = window[l], window[j]
+				}
 			}
 		}
 
 		// Get median
-		if i >= k-1 {
-			if k%2 == 1 {
-				result = append(result, float64((*small)[0]))
-			} else {
-				result = append(result, float64((*small)[0]+(*large)[0])/2.0)
-			}
+		if k%2 == 1 {
+			result = append(result, float64(window[k/2]))
+		} else {
+			result = append(result, float64(window[k/2-1]+window[k/2])/2.0)
 		}
 	}
 
@@ -2017,85 +1959,27 @@ func TestMedianSlidingWindow(t *testing.T) {
 }`,
     solution: `package main
 
-import "container/heap"
-
-type minHeap []int
-func (h minHeap) Len() int           { return len(h) }
-func (h minHeap) Less(i, j int) bool { return h[i] < h[j] }
-func (h minHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
-func (h *minHeap) Push(x interface{}) { *h = append(*h, x.(int)) }
-func (h *minHeap) Pop() interface{} {
-	old := *h
-	n := len(old)
-	x := old[n-1]
-	*h = old[0 : n-1]
-	return x
-}
-
-type maxHeap []int
-func (h maxHeap) Len() int           { return len(h) }
-func (h maxHeap) Less(i, j int) bool { return h[i] > h[j] }
-func (h maxHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
-func (h *maxHeap) Push(x interface{}) { *h = append(*h, x.(int)) }
-func (h *maxHeap) Pop() interface{} {
-	old := *h
-	n := len(old)
-	x := old[n-1]
-	*h = old[0 : n-1]
-	return x
-}
-
 func medianSlidingWindow(nums []int, k int) []float64 {
 	result := []float64{}
-	small := &maxHeap{} // max heap for smaller half
-	large := &minHeap{} // min heap for larger half
-	removed := make(map[int]int)
 
-	for i := 0; i < len(nums); i++ {
-		// Add new element
-		if small.Len() == 0 || nums[i] <= (*small)[0] {
-			heap.Push(small, nums[i])
-		} else {
-			heap.Push(large, nums[i])
-		}
+	for i := k - 1; i < len(nums); i++ {
+		// Get current window
+		window := nums[i-k+1 : i+1]
 
-		// Balance heaps
-		if small.Len() > large.Len()+1 {
-			heap.Push(large, heap.Pop(small))
-		} else if large.Len() > small.Len() {
-			heap.Push(small, heap.Pop(large))
-		}
-
-		// Remove element outside window
-		if i >= k {
-			toRemove := nums[i-k]
-			removed[toRemove]++
-
-			// Lazy deletion: mark as removed
-			for small.Len() > 0 && removed[(*small)[0]] > 0 {
-				removed[(*small)[0]]--
-				heap.Pop(small)
-			}
-			for large.Len() > 0 && removed[(*large)[0]] > 0 {
-				removed[(*large)[0]]--
-				heap.Pop(large)
-			}
-
-			// Rebalance
-			if small.Len() > large.Len()+1 {
-				heap.Push(large, heap.Pop(small))
-			} else if large.Len() > small.Len() {
-				heap.Push(small, heap.Pop(large))
+		// Sort window manually (simple bubble sort for clarity)
+		for j := 0; j < len(window); j++ {
+			for l := j + 1; l < len(window); l++ {
+				if window[j] > window[l] {
+					window[j], window[l] = window[l], window[j]
+				}
 			}
 		}
 
 		// Get median
-		if i >= k-1 {
-			if k%2 == 1 {
-				result = append(result, float64((*small)[0]))
-			} else {
-				result = append(result, float64((*small)[0]+(*large)[0])/2.0)
-			}
+		if k%2 == 1 {
+			result = append(result, float64(window[k/2]))
+		} else {
+			result = append(result, float64(window[k/2-1]+window[k/2])/2.0)
 		}
 	}
 
