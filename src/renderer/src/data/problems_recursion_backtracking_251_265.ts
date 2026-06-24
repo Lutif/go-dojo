@@ -2285,6 +2285,12 @@ Output: [1,3]
 - nums is sorted in strictly increasing order`,
     code: `package main
 
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
 func sortedArrayToBST(nums []int) *TreeNode {
 	return buildBST(nums, 0, len(nums)-1)
 }
