@@ -1411,7 +1411,7 @@ func TestMerge(t *testing.T) {
 		},
 		{
 			"negative_numbers",
-			[]int{-5, -1, 0, 0, 0},
+			[]int{-5, -1, 0, 0, 0, 0},
 			3,
 			[]int{-3, -2, 1},
 			3,
