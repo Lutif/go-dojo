@@ -410,11 +410,12 @@ func ShortestPalindrome(s string) string {
 
 	// Add reverse of suffix to front
 	toAdd := s[palindromeLen:]
+	toAddRev := ""
 	for i := len(toAdd) - 1; i >= 0; i-- {
-		s = string(toAdd[i]) + s
+		toAddRev += string(toAdd[i])
 	}
 
-	return s
+	return toAddRev + s
 }`,
     testCode: `package main
 
