@@ -1022,11 +1022,10 @@ func TestFindWords(t *testing.T) {
 		{
 			name: "basic",
 			board: [][]byte{
-				{'o', 'a', 'a'},
-				{'e', 't', 'a'},
-				{'t', 'a', 'n'},
+				{'o', 'a', 't', 'h'},
+				{'e', 'a', 't', 'e'},
 			},
-			words: []string{"oath", "pea", "eat", "rain"},
+			words: []string{"oath", "eat"},
 			want:  []string{"eat", "oath"},
 		},
 		{
