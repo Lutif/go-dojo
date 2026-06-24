@@ -1913,12 +1913,12 @@ func TestFindRightInterval(t *testing.T) {
 		{
 			name:      "example 2",
 			intervals: [][]int{{3, 4}, {2, 3}, {1, 2}},
-			want:      []int{0, 0, 1},
+			want:      []int{-1, 0, 1},
 		},
 		{
 			name:      "[1,4] and [2,3]",
 			intervals: [][]int{{1, 4}, {2, 3}},
-			want:      []int{1, -1},
+			want:      []int{-1, -1},
 		},
 		{
 			name:      "overlapping intervals",
