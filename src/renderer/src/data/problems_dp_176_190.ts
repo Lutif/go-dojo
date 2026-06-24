@@ -2468,8 +2468,8 @@ func MaxCoins(nums []int) int {
 	}
 
 	// len is the distance between left and right
-	for len := 2; len <= n+2; len++ {
-		for left := 0; left+len <= n+2; left++ {
+	for len := 2; len <= n+3; len++ {
+		for left := 0; left+len <= n+3; left++ {
 			right := left + len
 			// Try each balloon k between left and right as the last to burst
 			for k := left + 1; k < right; k++ {
@@ -2480,7 +2480,7 @@ func MaxCoins(nums []int) int {
 		}
 	}
 
-	return dp[0][n+1]
+	return dp[0][n+2]
 }
 
 func max(a, b int) int {
@@ -2562,8 +2562,8 @@ func MaxCoins(nums []int) int {
 	}
 
 	// len is the distance between left and right
-	for len := 2; len <= n+2; len++ {
-		for left := 0; left+len <= n+2; left++ {
+	for len := 2; len <= n+3; len++ {
+		for left := 0; left+len <= n+3; left++ {
 			right := left + len
 			// Try each balloon k between left and right as the last to burst
 			for k := left + 1; k < right; k++ {
@@ -2574,7 +2574,7 @@ func MaxCoins(nums []int) int {
 		}
 	}
 
-	return dp[0][n+1]
+	return dp[0][n+2]
 }
 
 func max(a, b int) int {
