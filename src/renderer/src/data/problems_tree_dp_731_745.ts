@@ -749,23 +749,27 @@ func delNodes(root *TreeNode, to_delete []int) []*TreeNode {
 	}
 
 	result := []*TreeNode{}
-	dfs(root, deleteSet, &result)
+	dfs(root, deleteSet, &result, true)
 	return result
 }
 
-func dfs(node *TreeNode, deleteSet map[int]bool, result *[]*TreeNode) *TreeNode {
+func dfs(node *TreeNode, deleteSet map[int]bool, result *[]*TreeNode, isRoot bool) *TreeNode {
 	if node == nil {
 		return nil
 	}
 
-	node.Left = dfs(node.Left, deleteSet, result)
-	node.Right = dfs(node.Right, deleteSet, result)
+	// Recursively process children, marking them as roots if current node will be deleted
+	node.Left = dfs(node.Left, deleteSet, result, deleteSet[node.Val])
+	node.Right = dfs(node.Right, deleteSet, result, deleteSet[node.Val])
 
 	if deleteSet[node.Val] {
 		return nil
 	}
 
-	*result = append(*result, node)
+	// Only add to result if this node is a root (original root or parent was deleted)
+	if isRoot {
+		*result = append(*result, node)
+	}
 	return node
 }`,
     testCode: `package main
@@ -842,23 +846,27 @@ func delNodes(root *TreeNode, to_delete []int) []*TreeNode {
 	}
 
 	result := []*TreeNode{}
-	dfs(root, deleteSet, &result)
+	dfs(root, deleteSet, &result, true)
 	return result
 }
 
-func dfs(node *TreeNode, deleteSet map[int]bool, result *[]*TreeNode) *TreeNode {
+func dfs(node *TreeNode, deleteSet map[int]bool, result *[]*TreeNode, isRoot bool) *TreeNode {
 	if node == nil {
 		return nil
 	}
 
-	node.Left = dfs(node.Left, deleteSet, result)
-	node.Right = dfs(node.Right, deleteSet, result)
+	// Recursively process children, marking them as roots if current node will be deleted
+	node.Left = dfs(node.Left, deleteSet, result, deleteSet[node.Val])
+	node.Right = dfs(node.Right, deleteSet, result, deleteSet[node.Val])
 
 	if deleteSet[node.Val] {
 		return nil
 	}
 
-	*result = append(*result, node)
+	// Only add to result if this node is a root (original root or parent was deleted)
+	if isRoot {
+		*result = append(*result, node)
+	}
 	return node
 }`,
     hints: [
