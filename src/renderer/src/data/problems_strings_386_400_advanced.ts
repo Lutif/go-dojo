@@ -2029,7 +2029,7 @@ func TestLengthOfLongestSubstringKDistinct(t *testing.T) {
 		{"", 1, 0},
 		{"a", 1, 1},
 		{"abc", 2, 2},
-		{"ababab", 1, 2},
+		{"ababab", 1, 1},
 		{"abcdefg", 3, 3},
 	}
 
