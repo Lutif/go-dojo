@@ -1823,7 +1823,7 @@ func IsWildcardMatch(s string, p string) bool {
 	// Optimize pattern by removing consecutive '*'
 	cleaned := ""
 	for i := 0; i < len(p); i++ {
-		if p[i] != '*' || (i > 0 && p[i-1] != '*') {
+		if p[i] != '*' || i == 0 || p[i-1] != '*' {
 			cleaned += string(p[i])
 		}
 	}
@@ -1896,7 +1896,7 @@ func IsWildcardMatch(s string, p string) bool {
 	// Optimize pattern by removing consecutive '*'
 	cleaned := ""
 	for i := 0; i < len(p); i++ {
-		if p[i] != '*' || (i > 0 && p[i-1] != '*') {
+		if p[i] != '*' || i == 0 || p[i-1] != '*' {
 			cleaned += string(p[i])
 		}
 	}
