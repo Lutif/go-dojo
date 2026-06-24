@@ -2197,8 +2197,15 @@ Output: 9
 func mergeStones(stones []int, K int) int {
 	n := len(stones)
 
-	// Impossible if K > n or K < 1
-	if K > n || K < 1 {
+	// Impossible if K > n
+	if K > n {
+		return -1
+	}
+
+	// Check if it's possible to merge to K piles
+	// Each merge reduces piles by (K-1), so we need (n-K) % (K-1) == 0
+	// Only check if K > 1 to avoid divide by zero
+	if K > 1 && (n-K)%(K-1) != 0 {
 		return -1
 	}
 
