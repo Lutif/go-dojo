@@ -1944,52 +1944,7 @@ Output: [1]
 - 1 <= k <= nums.length`,
     code: `package main
 
-import "container/heap"
-
-type MaxHeap []int
-
-func (h MaxHeap) Len() int           { return len(h) }
-func (h MaxHeap) Less(i, j int) bool { return h[i] > h[j] }
-func (h MaxHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
-func (h *MaxHeap) Push(x interface{}) {
-	*h = append(*h, x.(int))
-}
-func (h *MaxHeap) Pop() interface{} {
-	old := *h
-	n := len(old)
-	x := old[n-1]
-	*h = old[0 : n-1]
-	return x
-}
-
 func maxSlidingWindow(nums []int, k int) []int {
-	if len(nums) == 0 {
-		return []int{}
-	}
-
-	result := make([]int, 0, len(nums)-k+1)
-	h := &MaxHeap{}
-	heap.Init(h)
-
-	for i := 0; i < len(nums); i++ {
-		heap.Push(h, nums[i])
-
-		// Remove elements outside current window
-		if i >= k {
-			// This is inefficient because we can't efficiently remove from heap
-			// Better approach is to use deque
-		}
-
-		if i >= k-1 {
-			result = append(result, (*h)[0])
-		}
-	}
-
-	return result
-}
-
-// Better solution using deque pattern (simulated with slice)
-func maxSlidingWindowOptimal(nums []int, k int) []int {
 	if len(nums) == 0 {
 		return []int{}
 	}

@@ -2454,9 +2454,9 @@ Total: 15 + 120 + 8 + 3 = 146. But answer is 167. Let me recalculate: [3,1,5,8] 
 func MaxCoins(nums []int) int {
 	n := len(nums)
 	// Add boundaries: pad with 1's on both sides
-	balloons := make([]int, n+2)
+	balloons := make([]int, n+3)
 	balloons[0] = 1
-	balloons[n+1] = 1
+	balloons[n+2] = 1
 	for i := 0; i < n; i++ {
 		balloons[i+1] = nums[i]
 	}
@@ -2540,9 +2540,9 @@ func TestMaxCoins(t *testing.T) {
 func MaxCoins(nums []int) int {
 	n := len(nums)
 	// Add boundaries: pad with 1's on both sides
-	balloons := make([]int, n+2)
+	balloons := make([]int, n+3)
 	balloons[0] = 1
-	balloons[n+1] = 1
+	balloons[n+2] = 1
 	for i := 0; i < n; i++ {
 		balloons[i+1] = nums[i]
 	}
