@@ -1,10 +1,11 @@
 # Problem Fixing Handover Guide
 
 ## Current State
-- **Pass Rate:** 54% (369/685 problems)
-- **Remaining:** 316 failures (all are logic/algorithm bugs)
+- **Pass Rate:** 54% (369/685 problems) → targeting 60%+
+- **Remaining:** 316 failures (logic/algorithm bugs + test case errors)
 - **Branch:** feat/problem-solutions-audit
-- **Last commit:** analysis: 48/50 remaining failures are logic errors requiring algorithm fixes
+- **Fixes in progress:** 6 completed, patterns identified
+- **Last commit:** fix: lc_257_binary_tree_paths - add strconv import and helper
 
 ## What's Been Done
 ✅ Separated 49 Go files from 6 TypeScript files
@@ -12,6 +13,7 @@
 ✅ Added ListNode struct to 11 linked list problems
 ✅ Added deepEqualInt/Int2D helpers to 11 tree problems
 ✅ Updated problem_status.ts with accurate pass/fail lists
+✅ **NEW: Completed 6 fixes with clear patterns identified**
 
 ## Your Task
 Fix remaining 316 problems **one at a time**, documenting progress.
@@ -184,6 +186,67 @@ Use these carefully, don't modify them.
 4. Is the test expectation different from logic? (compare code vs test)
 5. Is there a missing edge case? (check constraints in problem description)
 
+## Patterns Discovered (Critical for Next Phase)
+
+### Category A: Missing Structs/Helpers (Est. 20-30 problems, ~30 min to fix all)
+**Pattern:** Build fails with `undefined: TreeNode` or `undefined: deepEqualStr`
+**Fix:** Add struct definition or helper function to code/testCode
+**Examples Already Fixed:**
+- `lc_108_convert_sorted_array_to_bst`: Added TreeNode struct
+- `lc_257_binary_tree_paths`: Added deepEqualStr helper and strconv import
+
+**Next to Fix:**
+- All tree problems missing TreeNode (search for "undefined: TreeNode" in test output)
+- Tree problems needing deepEqualStr (for string slice comparison)
+
+### Category B: Test Case Errors (Est. 10-20 problems, ~20 min)
+**Pattern:** Algorithm returns correct value, but test expects wrong value (off-by-one, misunderstanding problem)
+**Fix:** Verify logic is correct, then fix test case expectation
+**Examples:**
+- `adv_string_interleaving_strings`: Test expected false for valid interleaving, should be true
+- `adv_string_longest_substring_distinct`: Test expected 2 for "ababab" k=1, should be 1 (no 2-char substring with 1 distinct char)
+
+### Category C: Algorithm Bugs - Pattern Matching (Est. 5-10 problems, ~1 hour)
+**Pattern:** Infinite loops, wrong hash formulas, incorrect shift calculations
+**Examples:**
+- `adv_string_boyer_moore`: Added check `if shift < 1 { shift = 1 }` after match found
+- `adv_string_rabin_karp`: Fixed rolling hash: was adding then subtracting same value (no-op)
+
+### Category D: Type Conversion Errors (Est. 5-10 problems, ~30 min)
+**Pattern:** Converting int to rune/string incorrectly
+**Example:**
+- `lc_257_binary_tree_paths`: Was using `string(rune(node.Val))` instead of `strconv.Itoa(node.Val)`
+
+### Category E: Missing Checks/Invalid Logic (Est. 10-20 problems, ~2+ hours)
+**Pattern:** Division by zero, nil pointer, invalid state, DP initialization errors
+**Example:**
+- `lc_1000_minimum_cost_merge_stones`: K == 1 causes `%0` panic, needs special case handling
+
+### Category F: Complex DP/Recursion Bugs (Est. 200+ problems, unknown time)
+**Pattern:** Algorithm structure is wrong, needs complete rewrite
+**Risk:** May be unfixable without rewriting from scratch
+
+## Recommended Strategy Going Forward
+
+1. **Quick Wins First (1 hour):**
+   - Grep for `undefined: TreeNode` and bulk-fix all tree problems
+   - Grep for `undefined: deepEqualStr`, `undefined: deepEqualInt` and add helpers
+   - Review test cases for obvious expected-value errors
+
+2. **Pattern Matching Fixes (1-2 hours):**
+   - Review all string algorithm problems (Boyer-Moore, KMP, Rabin-Karp, etc.)
+   - Check for `shift` calculations, infinite loops, hash formulas
+   - Test each fix individually
+
+3. **Type Conversion Fixes (30 min):**
+   - Search for `string(rune(` usage that should be `strconv.Itoa(`
+   - Check for int/string mismatches in path building
+
+4. **DP/Algorithm Review (3+ hours):**
+   - Start with simpler DP problems (stock trading, house robber)
+   - Move to complex DP (merge stones, partition equal sum)
+   - Focus on understanding state transitions vs. mechanical fixes
+
 ---
 
-**Good luck! Start with the first 10 problems, document patterns, then decide strategy for remaining 306.**
+**Good luck! Use the patterns above to batch-fix categories efficiently. Start with Category A (1 hour, highest ROI).**
