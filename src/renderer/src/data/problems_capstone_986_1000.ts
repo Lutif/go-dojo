@@ -1790,6 +1790,11 @@ Explanation: The celebrity is person with label 1 because:
 - graph[a][a] == 0 (a person does not know himself)`,
     code: `package main
 
+// knows is a helper function that checks if person a knows person b
+func knows(a, b int, graph [][]int) bool {
+	return graph[a][b] == 1
+}
+
 func findCelebrity(n int, graph [][]int) int {
 	// Use two pointers to eliminate non-celebrities
 	left, right := 0, n-1
