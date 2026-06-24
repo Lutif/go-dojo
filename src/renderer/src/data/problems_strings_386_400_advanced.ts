@@ -279,6 +279,9 @@ func BoyerMooreSearch(text string, pattern string) []int {
 					shift = len(pattern) - val - 1
 				}
 			}
+			if shift < 1 {
+				shift = 1
+			}
 			s += shift
 		} else {
 			// Mismatch at position j
@@ -310,7 +313,7 @@ func TestBoyerMooreSearch(t *testing.T) {
 		{"abcabcabcabcabc", "abc", []int{0, 3, 6, 9, 12}},
 		{"a", "a", []int{0}},
 		{"abc", "d", []int{}},
-		{"GCATGCU", "GCU", []int{5}},
+		{"GCATGCU", "GCU", []int{4}},
 		{"banana", "ana", []int{1, 3}},
 	}
 
@@ -361,6 +364,9 @@ func BoyerMooreSearch(text string, pattern string) []int {
 				if val, exists := badChar[text[s+len(pattern)]]; exists {
 					shift = len(pattern) - val - 1
 				}
+			}
+			if shift < 1 {
+				shift = 1
 			}
 			s += shift
 		} else {
