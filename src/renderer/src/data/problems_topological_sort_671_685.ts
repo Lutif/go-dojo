@@ -1321,12 +1321,13 @@ Explanation: At time 0, node 2 sends signal. At time 1, nodes 1 and 3 receive si
 - 1 <= k <= n`,
     code: `package main
 
+type pair struct {
+	node, time int
+}
+
 func networkDelayTime(times [][]int, n int, k int) int {
 	// Build adjacency list
 	graph := make([][]pair, n+1)
-	type pair struct {
-		node, time int
-	}
 
 	for _, time := range times {
 		from, to, weight := time[0], time[1], time[2]
