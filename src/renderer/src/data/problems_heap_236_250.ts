@@ -723,7 +723,7 @@ func TestTopKFrequentElements(t *testing.T) {
 		{
 			name: "all unique",
 			nums: []int{1, 2, 3, 4},
-			k:    2,
+			k:    4,
 			want: []int{1, 2, 3, 4},
 		},
 	}
