@@ -2003,6 +2003,11 @@ Output: [[2,3]]
 - end[i] < start[i+1] (within same list)`,
     code: `package main
 
+type Interval struct {
+	Start int
+	End   int
+}
+
 // IntervalIntersections finds all intersecting intervals from two lists.
 // Time: O(m + n), Space: O(1) excluding output
 func IntervalIntersections(first, second []Interval) []Interval {
