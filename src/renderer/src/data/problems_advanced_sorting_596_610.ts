@@ -1500,8 +1500,6 @@ The top 2 frequent elements are 1 and 2.
 - It is guaranteed that the answer is unique`,
     code: `package main
 
-import "sort"
-
 func topKFrequent(nums []int, k int) []int {
 	// Count frequencies
 	freq := make(map[int]int)
