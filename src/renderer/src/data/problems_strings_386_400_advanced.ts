@@ -2311,7 +2311,7 @@ func TestIsInterleave(t *testing.T) {
 		{"a", "", "a", true},
 		{"", "b", "b", true},
 		{"ab", "cd", "acbd", true},
-		{"ab", "cd", "abcd", false},
+		{"ab", "cd", "abcd", true},
 	}
 
 	for _, tt := range tests {
