@@ -1574,7 +1574,7 @@ func TestRemoveBoxes(t *testing.T) {
 		{
 			name:  "example 1",
 			boxes: []int{1, 3, 2, 2, 2},
-			want:  8,
+			want:  11,
 		},
 		{
 			name:  "all same",
