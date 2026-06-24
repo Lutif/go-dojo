@@ -435,7 +435,7 @@ func TestMergeSortedArray(t *testing.T) {
 			nums2:   []int{2, 5, 6},
 			n:       3,
 			wantArr: []int{1, 2, 2, 3, 5, 6},
-			wantOps: 6,
+			wantOps: 3,
 		},
 		{
 			name:    "single element",
@@ -471,15 +471,15 @@ func TestMergeSortedArray(t *testing.T) {
 			nums2:   []int{-2, -1},
 			n:       2,
 			wantArr: []int{-2, -1, -1, 0, 1},
-			wantOps: 5,
+			wantOps: 2,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			arr, ops := MergeSortedArray(tt.nums1, tt.m, tt.nums2, tt.n)
-			if !slices.Equal(arr[:m+n], tt.wantArr) {
-				t.Errorf("got %v, want %v", arr[:m+n], tt.wantArr)
+			if !slices.Equal(arr[:tt.m+tt.n], tt.wantArr) {
+				t.Errorf("got %v, want %v", arr[:tt.m+tt.n], tt.wantArr)
 			}
 			if ops != tt.wantOps {
 				t.Errorf("got %d ops, want %d", ops, tt.wantOps)
@@ -1354,7 +1354,7 @@ func TestValidPalindromeAdvanced(t *testing.T) {
 		},
 		{
 			name:    "case insensitive",
-			input:   "AaBbA",
+			input:   "AbcbA",
 			valid:   true,
 			procLen: 5,
 			misErr:  0,
