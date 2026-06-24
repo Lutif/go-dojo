@@ -1391,7 +1391,7 @@ func TestMaxProfit(t *testing.T) {
 		{
 			name:   "example 1",
 			prices: []int{3, 1, 4},
-			want:   2,
+			want:   3,
 		},
 		{
 			name:   "example 2",
@@ -1416,7 +1416,7 @@ func TestMaxProfit(t *testing.T) {
 		{
 			name:   "requires cooldown",
 			prices: []int{1, 5, 0, 4},
-			want:   3,
+			want:   4,
 		},
 	}
 
