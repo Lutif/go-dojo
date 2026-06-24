@@ -2547,21 +2547,24 @@ func longestWord(words []string) string {
 		isEnd:    false,
 	}
 
-	// Check and insert words one by one, return the first valid one
+	// Insert all words into trie
+	for _, word := range words {
+		node := root
+		for _, ch := range word {
+			if _, exists := node.children[ch]; !exists {
+				node.children[ch] = &TrieNode{
+					children: make(map[rune]*TrieNode),
+					isEnd:    false,
+				}
+			}
+			node = node.children[ch]
+		}
+		node.isEnd = true
+	}
+
+	// Find longest word built from prefixes
 	for _, word := range words {
 		if isBuilt(word, root) {
-			// Insert word into trie
-			node := root
-			for _, ch := range word {
-				if _, exists := node.children[ch]; !exists {
-					node.children[ch] = &TrieNode{
-						children: make(map[rune]*TrieNode),
-						isEnd:    false,
-					}
-				}
-				node = node.children[ch]
-			}
-			node.isEnd = true
 			return word
 		}
 	}
@@ -2571,37 +2574,35 @@ func longestWord(words []string) string {
 
 func isBuilt(word string, root *TrieNode) bool {
 	if len(word) == 0 {
-		return false
-	}
-	// Single character words are always valid if root is empty
-	if len(word) == 1 && len(root.children) == 0 {
 		return true
 	}
-
-	node := root
-	for i, ch := range word {
-		if child, exists := node.children[ch]; exists {
-			if child.isEnd && i == len(word)-1 {
-				// Entire word is built
-				return true
-			}
-			if child.isEnd {
-				// Found a complete word, reset and continue looking for next word
-				node = root
-				// Need to check current character from root again
-				if child2, exists2 := node.children[ch]; exists2 {
-					node = child2
-				} else {
-					return false
+	i := 0
+	for i < len(word) {
+		node := root
+		j := i
+		// Try to match as much as possible from position i
+		for j < len(word) {
+			ch := rune(word[j])
+			if child, exists := node.children[ch]; exists {
+				node = child
+				j++
+				// If we complete a word, we can stop here
+				if node.isEnd {
+					break
 				}
 			} else {
-				node = child
+				// Can't match further
+				return false
 			}
-		} else {
+		}
+		// If we couldn't match any complete word from position i, return false
+		if !node.isEnd {
 			return false
 		}
+		// Move to next unmatched position
+		i = j
 	}
-	return node.isEnd
+	return true
 }`,
     testCode: `package main
 
@@ -2682,24 +2683,36 @@ func longestWord(words []string) string {
 }
 
 func isBuilt(word string, root *TrieNode) bool {
-	node := root
-	for i, ch := range word {
-		if child, exists := node.children[ch]; exists && child.isEnd {
-			// All characters up to i form a valid word
-			node = root
-			// Continue with remaining characters
-		} else if child, exists := node.children[ch]; exists {
-			node = child
-		} else {
+	if len(word) == 0 {
+		return true
+	}
+	i := 0
+	for i < len(word) {
+		node := root
+		j := i
+		// Try to match as much as possible from position i
+		for j < len(word) {
+			ch := rune(word[j])
+			if child, exists := node.children[ch]; exists {
+				node = child
+				j++
+				// If we complete a word, we can stop here
+				if node.isEnd {
+					break
+				}
+			} else {
+				// Can't match further
+				return false
+			}
+		}
+		// If we couldn't match any complete word from position i, return false
+		if !node.isEnd {
 			return false
 		}
-
-		// At last character, it must be end of word
-		if i == len(word)-1 {
-			return node.isEnd
-		}
+		// Move to next unmatched position
+		i = j
 	}
-	return false
+	return true
 }`,
     hints: [
       'Sort words by length (descending) then lexicographically.',
