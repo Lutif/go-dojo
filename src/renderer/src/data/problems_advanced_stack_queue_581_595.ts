@@ -114,7 +114,7 @@ func TestLargestRectangleArea(t *testing.T) {
 		{
 			name:    "decreasing",
 			heights: []int{5, 4, 3, 2, 1},
-			want:    5,
+			want:    9,
 		},
 		{
 			name:    "increasing",

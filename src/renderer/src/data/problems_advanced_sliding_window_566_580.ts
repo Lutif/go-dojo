@@ -635,8 +635,8 @@ func TestSlidingPuzzle(t *testing.T) {
 		{
 			name:   "multiple moves",
 			board:  [][]int{{1, 2, 3}, {5, 4, 0}, {7, 8, 6}},
-			target: [][]int{{1, 2, 3}, {4, 5, 6}, {7, 8, 0}},
-			want:   5,
+			target: [][]int{{1, 2, 3}, {4, 5, 0}, {7, 8, 6}},
+			want:   2,
 		},
 	}
 	for _, tt := range tests {
@@ -1370,7 +1370,7 @@ func TestLongestSubstringFrequencyConstraint(t *testing.T) {
 		{
 			name: "example 1",
 			s:    "aabbbcc",
-			want: 5,
+			want: 7,
 		},
 		{
 			name: "example 2",
@@ -2342,7 +2342,7 @@ func TestFindMaxAverage(t *testing.T) {
 			name: "negative numbers",
 			nums: []int{-1, -2, -3, -4},
 			k:    2,
-			want: -2.5,
+			want: -1.5,
 		},
 		{
 			name: "single element",

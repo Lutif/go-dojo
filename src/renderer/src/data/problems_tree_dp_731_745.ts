@@ -2190,7 +2190,7 @@ func TestIsValidPalindromeTree(t *testing.T) {
 				Left: &TreeNode{Val: '('},
 				Right: &TreeNode{Val: ')'},
 			},
-			expected: false,
+			expected: true,
 		},
 		{
 			name: "single leaf",
