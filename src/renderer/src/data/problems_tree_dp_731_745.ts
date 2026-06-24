@@ -627,7 +627,7 @@ func TestMaxAncestorDiff(t *testing.T) {
 				Left: &TreeNode{Val: 0},
 				Right: &TreeNode{Val: 2},
 			},
-			expected: 2,
+			expected: 1,
 		},
 		{
 			name: "linear tree",
@@ -902,22 +902,22 @@ type TreeNode struct {
 }
 
 func btreeGameWinningMove(root *TreeNode, n int, x int) bool {
-	// If x is the root, Alice can choose between left and right subtrees
-	// If x is not the root, Bob will color the parent, so Alice is limited to x's subtree
+	// Alice colors x first. This splits the tree into at most 3 regions:
+	// 1. Left subtree of x
+	// 2. Right subtree of x
+	// 3. Parent and other branches
+	// Alice wins if she can control more than n/2 nodes from any one region
 
-	// If x is the root, Alice wins if she can control one subtree > n/2
-	if root.Val == x {
-		leftSize := getSize(root.Left)
-		rightSize := getSize(root.Right)
-		return leftSize > n/2 || rightSize > n/2
-	}
-
-	// If x is not the root, Alice wins if x's subtree > n/2
 	var xNode *TreeNode
 	findNode(root, x, &xNode)
 
-	xSubtreeSize := getSize(xNode)
-	return xSubtreeSize > n/2
+	// Only compute leftSize and rightSize; don't use parentSize
+	leftSize := getSize(xNode.Left)
+	rightSize := getSize(xNode.Right)
+
+	// Alice wins if either child subtree is > n/2
+	// (Alice can expand into that subtree while Bob blocks the other direction)
+	return leftSize > n/2 || rightSize > n/2
 }
 
 func findNode(node *TreeNode, x int, result **TreeNode) bool {
@@ -1019,22 +1019,22 @@ type TreeNode struct {
 }
 
 func btreeGameWinningMove(root *TreeNode, n int, x int) bool {
-	// If x is the root, Alice can choose between left and right subtrees
-	// If x is not the root, Bob will color the parent, so Alice is limited to x's subtree
+	// Alice colors x first. This splits the tree into at most 3 regions:
+	// 1. Left subtree of x
+	// 2. Right subtree of x
+	// 3. Parent and other branches
+	// Alice wins if she can control more than n/2 nodes from any one region
 
-	// If x is the root, Alice wins if she can control one subtree > n/2
-	if root.Val == x {
-		leftSize := getSize(root.Left)
-		rightSize := getSize(root.Right)
-		return leftSize > n/2 || rightSize > n/2
-	}
-
-	// If x is not the root, Alice wins if x's subtree > n/2
 	var xNode *TreeNode
 	findNode(root, x, &xNode)
 
-	xSubtreeSize := getSize(xNode)
-	return xSubtreeSize > n/2
+	// Only compute leftSize and rightSize; don't use parentSize
+	leftSize := getSize(xNode.Left)
+	rightSize := getSize(xNode.Right)
+
+	// Alice wins if either child subtree is > n/2
+	// (Alice can expand into that subtree while Bob blocks the other direction)
+	return leftSize > n/2 || rightSize > n/2
 }
 
 func findNode(node *TreeNode, x int, result **TreeNode) bool {
