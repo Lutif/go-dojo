@@ -1649,10 +1649,7 @@ func findItinerary(tickets [][]string) []string {
 }`,
     testCode: `package main
 
-import (
-	"slices"
-	"testing"
-)
+import "testing"
 
 func TestFindItinerary(t *testing.T) {
 	tests := []struct {
@@ -1675,8 +1672,8 @@ func TestFindItinerary(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := findItinerary(tt.tickets)
-			if len(got) != len(tt.want)+1 {
-				t.Errorf("findItinerary length = %d, want %d", len(got), len(tt.want)+1)
+			if len(got) != len(tt.want) {
+				t.Errorf("findItinerary length = %d, want %d", len(got), len(tt.want))
 			}
 			if got[0] != "JFK" {
 				t.Errorf("itinerary must start from JFK, got %s", got[0])
