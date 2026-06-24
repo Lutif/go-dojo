@@ -2263,21 +2263,28 @@ func TestInvertTree(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result := invertTree(tt.root)
-			resultInorder := getPreorder(result)
-			if !deepEqualInt(resultInorder, tt.expected) {
-				t.Errorf("got %v, want %v", resultInorder, tt.expected)
+			resultLevelOrder := getLevelOrder(result)
+			if !deepEqualInt(resultLevelOrder, tt.expected) {
+				t.Errorf("got %v, want %v", resultLevelOrder, tt.expected)
 			}
 		})
 	}
 }
 
-func getPreorder(node *TreeNode) []int {
-	if node == nil {
+func getLevelOrder(root *TreeNode) []int {
+	if root == nil {
 		return []int{}
 	}
-	result := []int{node.Val}
-	result = append(result, getPreorder(node.Left)...)
-	result = append(result, getPreorder(node.Right)...)
+	result := []int{}
+	queue := []*TreeNode{root}
+	for len(queue) > 0 {
+		node := queue[0]
+		queue = queue[1:]
+		if node != nil {
+			result = append(result, node.Val)
+			queue = append(queue, node.Left, node.Right)
+		}
+	}
 	return result
 }`,
     solution: `package main
