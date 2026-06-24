@@ -130,8 +130,8 @@ func TestTrap(t *testing.T) {
 }
 
 func TestTrapEdgeCases(t *testing.T) {
-	if got := Trap([]int{9, 6, 8, 8, 5, 6, 2, 5, 2, 2, 6, 3}); got != 27 {
-		t.Errorf("Trap large case = %d, want 27", got)
+	if got := Trap([]int{9, 6, 8, 8, 5, 6, 2, 5, 2, 2, 6, 3}); got != 16 {
+		t.Errorf("Trap large case = %d, want 16", got)
 	}
 }
 `,
