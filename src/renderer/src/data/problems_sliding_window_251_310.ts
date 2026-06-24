@@ -2130,6 +2130,10 @@ Explanation: One choice of subarrays is [5] (sum = 5) and [8] (sum = 8).
     code: `package main
 
 func maxSumTwoNoOverlap(nums []int, firstLen int, secondLen int) int {
+	return max(maxSumHelper(nums, firstLen, secondLen), maxSumHelper(nums, secondLen, firstLen))
+}
+
+func maxSumHelper(nums []int, firstLen int, secondLen int) int {
 	// Precompute max sum of firstLen subarray up to each position
 	maxFirstUpTo := make([]int, len(nums))
 	sum := 0
@@ -2209,6 +2213,10 @@ func TestMaxSumTwoNoOverlap(t *testing.T) {
     solution: `package main
 
 func maxSumTwoNoOverlap(nums []int, firstLen int, secondLen int) int {
+	return max(maxSumHelper(nums, firstLen, secondLen), maxSumHelper(nums, secondLen, firstLen))
+}
+
+func maxSumHelper(nums []int, firstLen int, secondLen int) int {
 	// Precompute max sum of firstLen subarray up to each position
 	maxFirstUpTo := make([]int, len(nums))
 	sum := 0
