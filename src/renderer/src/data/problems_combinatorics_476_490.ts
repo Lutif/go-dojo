@@ -1501,7 +1501,7 @@ func TestLetterCombinations(t *testing.T) {
         {
             name:   "234",
             digits: "234",
-            want:   18,
+            want:   27,
         },
     }
 
