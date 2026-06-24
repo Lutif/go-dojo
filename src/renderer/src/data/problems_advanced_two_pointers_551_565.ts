@@ -272,15 +272,15 @@ func TestContainerWithMostWater(t *testing.T) {
 		{
 			name:   "increasing then peak",
 			height: []int{1, 2, 3, 4, 5},
-			area:   8,
-			i:      0,
+			area:   6,
+			i:      1,
 			j:      4,
 		},
 		{
 			name:   "peak in middle",
 			height: []int{2, 3, 4, 5, 18, 17, 6},
 			area:   17,
-			i:      1,
+			i:      4,
 			j:      5,
 		},
 		{
@@ -1284,7 +1284,7 @@ func ValidPalindromeAdvanced(s string) (bool, int, int) {
 			right--
 		}
 
-		procLen++
+		procLen += 2
 
 		leftChar := unicode.ToLower(rune(s[left]))
 		rightChar := unicode.ToLower(rune(s[right]))
@@ -1296,6 +1296,10 @@ func ValidPalindromeAdvanced(s string) (bool, int, int) {
 
 		left++
 		right--
+	}
+
+	if left == right {
+		procLen++
 	}
 
 	return true, procLen, mismatches
