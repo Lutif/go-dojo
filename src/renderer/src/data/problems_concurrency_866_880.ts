@@ -543,6 +543,14 @@ import (
 	"sync"
 )
 
+type TrafficLightState int
+
+const (
+	RED    TrafficLightState = 0
+	YELLOW TrafficLightState = 1
+	GREEN  TrafficLightState = 2
+)
+
 // TrafficLight manages traffic light state and synchronization
 type TrafficLight struct {
 	mu       sync.Mutex

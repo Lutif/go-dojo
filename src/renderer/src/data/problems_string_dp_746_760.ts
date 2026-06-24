@@ -2238,6 +2238,8 @@ Explanation: There are 3104860382 different non-empty palindromic subsequences, 
 - s consists of only lowercase English letters`,
     code: `package main
 
+const MOD = 1000000007
+
 func CountPalindromicSubsequences(s string) int {
 	n := len(s)
 	// dp[i][j] = count of distinct palindromic subsequences in s[i..j]

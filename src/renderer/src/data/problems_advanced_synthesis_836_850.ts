@@ -2571,6 +2571,11 @@ import (
     "strings"
 )
 
+type GraphNode struct {
+	Val   int
+	Nexts []*GraphNode
+}
+
 func serializeGraph(nodes []*GraphNode) string {
     if len(nodes) == 0 {
         return ""
