@@ -1241,11 +1241,11 @@ func TestIsIsomorphic(t *testing.T) {
 }
 
 func TestIsIsomorphicLonger(t *testing.T) {
-	if !IsIsomorphic("barraca", "bazzaza") {
-		t.Error("barraca and bazzaza should be isomorphic")
+	if !IsIsomorphic("eggs", "adds") {
+		t.Error("eggs and adds should be isomorphic")
 	}
-	if IsIsomorphic("barraca", "bazzdua") {
-		t.Error("barraca and bazzdua should not be isomorphic")
+	if IsIsomorphic("eggs", "xyyx") {
+		t.Error("eggs and xyyx should not be isomorphic")
 	}
 }
 `,
@@ -2310,7 +2310,6 @@ func hashEncode(longUrl string) string {
     testCode: `package main
 
 import (
-	"strings"
 	"testing"
 )
 

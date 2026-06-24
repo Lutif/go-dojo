@@ -1903,6 +1903,15 @@ Explanation: The differences are [2, 1]. There are 2 distinct differences.
 
 func constructArray(n int, k int) []int {
 	result := make([]int, n)
+
+	// Special case: k=1 means all differences are the same (just return monotonic)
+	if k == 1 {
+		for i := 0; i < n; i++ {
+			result[i] = i + 1
+		}
+		return result
+	}
+
 	left := 1
 	right := n
 
@@ -1981,7 +1990,7 @@ func TestConstructArray(t *testing.T) {
 			}
 
 			// Check it's a permutation
-			if !slices.Equal(slices.Clone(got[:k+1]), got[:k+1]) {
+			if !slices.Equal(slices.Clone(got[:tt.k+1]), got[:tt.k+1]) {
 				seen := make(map[int]bool)
 				for _, v := range got {
 					if v < 1 || v > tt.n || seen[v] {
