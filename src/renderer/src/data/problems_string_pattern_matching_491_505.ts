@@ -46,130 +46,130 @@ Explanation: '?' matches 'c', but the pattern requires 'a' next.
 // isMatch implements wildcard pattern matching with greedy backtracking.
 // Time: O(s*p) worst case, Space: O(1)
 func isMatch(s string, p string) bool {
-\tsLen, pLen := len(s), len(p)
-\tsIdx, pIdx := 0, 0
-\tstarIdx, matchIdx := -1, -1
+	sLen, pLen := len(s), len(p)
+	sIdx, pIdx := 0, 0
+	starIdx, matchIdx := -1, -1
 
-\tfor sIdx < sLen {
-\t\t// Characters match or pattern has '?'
-\t\tif pIdx < pLen && (p[pIdx] == '?' || s[sIdx] == p[pIdx]) {
-\t\t\tsIdx++
-\t\t\tpIdx++
-\t\t} else if pIdx < pLen && p[pIdx] == '*' {
-\t\t\t// Remember star position for potential backtracking
-\t\t\tstarIdx = pIdx
-\t\t\tmatchIdx = sIdx
-\t\t\tpIdx++
-\t\t} else if starIdx != -1 {
-\t\t\t// Backtrack: match one more character with the last '*'
-\t\t\tpIdx = starIdx + 1
-\t\t\tmatchIdx++
-\t\t\tsIdx = matchIdx
-\t\t} else {
-\t\t\treturn false
-\t\t}
-\t}
+	for sIdx < sLen {
+		// Characters match or pattern has '?'
+		if pIdx < pLen && (p[pIdx] == '?' || s[sIdx] == p[pIdx]) {
+			sIdx++
+			pIdx++
+		} else if pIdx < pLen && p[pIdx] == '*' {
+			// Remember star position for potential backtracking
+			starIdx = pIdx
+			matchIdx = sIdx
+			pIdx++
+		} else if starIdx != -1 {
+			// Backtrack: match one more character with the last '*'
+			pIdx = starIdx + 1
+			matchIdx++
+			sIdx = matchIdx
+		} else {
+			return false
+		}
+	}
 
-\t// Check remaining characters in pattern (should all be '*')
-\tfor pIdx < pLen && p[pIdx] == '*' {
-\t\tpIdx++
-\t}
+	// Check remaining characters in pattern (should all be '*')
+	for pIdx < pLen && p[pIdx] == '*' {
+		pIdx++
+	}
 
-\treturn pIdx == pLen
+	return pIdx == pLen
 }`,
     testCode: `package main
 
 import "testing"
 
 func TestIsMatch(t *testing.T) {
-\ttests := []struct {
-\t\tname string
-\t\ts    string
-\t\tp    string
-\t\twant bool
-\t}{
-\t\t{
-\t\t\tname: "simple_star_match",
-\t\t\ts:    "aa",
-\t\t\tp:    "*",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "question_mark_single",
-\t\t\ts:    "aa",
-\t\t\tp:    "a",
-\t\t\twant: false,
-\t\t},
-\t\t{
-\t\t\tname: "question_mark_match",
-\t\t\ts:    "cb",
-\t\t\tp:    "?a",
-\t\t\twant: false,
-\t\t},
-\t\t{
-\t\t\tname: "complex_pattern",
-\t\t\ts:    "mississippi",
-\t\t\tp:    "m*iss*p*..",
-\t\t\twant: false,
-\t\t},
-\t\t{
-\t\t\tname: "star_at_end",
-\t\t\ts:    "aa",
-\t\t\tp:    "*a",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "star_in_middle",
-\t\t\ts:    "acdcb",
-\t\t\tp:    "a*c?b",
-\t\t\twant: false,
-\t\t},
-\t}
+	tests := []struct {
+		name string
+		s    string
+		p    string
+		want bool
+	}{
+		{
+			name: "simple_star_match",
+			s:    "aa",
+			p:    "*",
+			want: true,
+		},
+		{
+			name: "question_mark_single",
+			s:    "aa",
+			p:    "a",
+			want: false,
+		},
+		{
+			name: "question_mark_match",
+			s:    "cb",
+			p:    "?a",
+			want: false,
+		},
+		{
+			name: "complex_pattern",
+			s:    "mississippi",
+			p:    "m*iss*p*..",
+			want: false,
+		},
+		{
+			name: "star_at_end",
+			s:    "aa",
+			p:    "*a",
+			want: true,
+		},
+		{
+			name: "star_in_middle",
+			s:    "acdcb",
+			p:    "a*c?b",
+			want: false,
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := isMatch(tt.s, tt.p)
-\t\t\tif got != tt.want {
-\t\t\t\tt.Errorf("isMatch(%q, %q) = %v, want %v", tt.s, tt.p, got, tt.want)
-\t\t\t}
-\t\t})
-\t}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := isMatch(tt.s, tt.p)
+			if got != tt.want {
+				t.Errorf("isMatch(%q, %q) = %v, want %v", tt.s, tt.p, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
 // isMatch implements wildcard pattern matching with greedy backtracking.
 // Time: O(s*p) worst case, Space: O(1)
 func isMatch(s string, p string) bool {
-\tsLen, pLen := len(s), len(p)
-\tsIdx, pIdx := 0, 0
-\tstarIdx, matchIdx := -1, -1
+	sLen, pLen := len(s), len(p)
+	sIdx, pIdx := 0, 0
+	starIdx, matchIdx := -1, -1
 
-\tfor sIdx < sLen {
-\t\t// Characters match or pattern has '?'
-\t\tif pIdx < pLen && (p[pIdx] == '?' || s[sIdx] == p[pIdx]) {
-\t\t\tsIdx++
-\t\t\tpIdx++
-\t\t} else if pIdx < pLen && p[pIdx] == '*' {
-\t\t\t// Remember star position for potential backtracking
-\t\t\tstarIdx = pIdx
-\t\t\tmatchIdx = sIdx
-\t\t\tpIdx++
-\t\t} else if starIdx != -1 {
-\t\t\t// Backtrack: match one more character with the last '*'
-\t\t\tpIdx = starIdx + 1
-\t\t\tmatchIdx++
-\t\t\tsIdx = matchIdx
-\t\t} else {
-\t\t\treturn false
-\t\t}
-\t}
+	for sIdx < sLen {
+		// Characters match or pattern has '?'
+		if pIdx < pLen && (p[pIdx] == '?' || s[sIdx] == p[pIdx]) {
+			sIdx++
+			pIdx++
+		} else if pIdx < pLen && p[pIdx] == '*' {
+			// Remember star position for potential backtracking
+			starIdx = pIdx
+			matchIdx = sIdx
+			pIdx++
+		} else if starIdx != -1 {
+			// Backtrack: match one more character with the last '*'
+			pIdx = starIdx + 1
+			matchIdx++
+			sIdx = matchIdx
+		} else {
+			return false
+		}
+	}
 
-\t// Check remaining characters in pattern (should all be '*')
-\tfor pIdx < pLen && p[pIdx] == '*' {
-\t\tpIdx++
-\t}
+	// Check remaining characters in pattern (should all be '*')
+	for pIdx < pLen && p[pIdx] == '*' {
+		pIdx++
+	}
 
-\treturn pIdx == pLen
+	return pIdx == pLen
 }`,
     hints: [
       'Use two pointers to track position in string and pattern.',
@@ -227,98 +227,98 @@ Explanation: ".*" means "zero or more (*) of any character (.)".
 // dp[i][j] = true if s[0:i] matches p[0:j]
 // Time: O(s*p), Space: O(s*p)
 func isMatch(s string, p string) bool {
-\tm, n := len(s), len(p)
-\tdp := make([][]bool, m+1)
-\tfor i := range dp {
-\t\tdp[i] = make([]bool, n+1)
-\t}
+	m, n := len(s), len(p)
+	dp := make([][]bool, m+1)
+	for i := range dp {
+		dp[i] = make([]bool, n+1)
+	}
 
-\t// Empty pattern matches empty string
-\tdp[0][0] = true
+	// Empty pattern matches empty string
+	dp[0][0] = true
 
-\t// Handle patterns like a*, a*b*, etc. that can match empty string
-\tfor j := 1; j <= n; j++ {
-\t\tif p[j-1] == '*' && dp[0][j-2] {
-\t\t\tdp[0][j] = true
-\t\t}
-\t}
+	// Handle patterns like a*, a*b*, etc. that can match empty string
+	for j := 1; j <= n; j++ {
+		if p[j-1] == '*' && dp[0][j-2] {
+			dp[0][j] = true
+		}
+	}
 
-\t// Fill the DP table
-\tfor i := 1; i <= m; i++ {
-\t\tfor j := 1; j <= n; j++ {
-\t\t\tif p[j-1] == '*' {
-\t\t\t\t// '*' can match zero of preceding: dp[i][j-2]
-\t\t\t\t// or one/more of preceding: dp[i-1][j] if s[i-1] matches p[j-2]
-\t\t\t\tdp[i][j] = dp[i][j-2]
-\t\t\t\tif p[j-2] == '.' || p[j-2] == s[i-1] {
-\t\t\t\t\tdp[i][j] = dp[i][j] || dp[i-1][j]
-\t\t\t\t}
-\t\t\t} else if p[j-1] == '.' || p[j-1] == s[i-1] {
-\t\t\t\t// '.' or exact character match
-\t\t\t\tdp[i][j] = dp[i-1][j-1]
-\t\t\t}
-\t\t}
-\t}
+	// Fill the DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if p[j-1] == '*' {
+				// '*' can match zero of preceding: dp[i][j-2]
+				// or one/more of preceding: dp[i-1][j] if s[i-1] matches p[j-2]
+				dp[i][j] = dp[i][j-2]
+				if p[j-2] == '.' || p[j-2] == s[i-1] {
+					dp[i][j] = dp[i][j] || dp[i-1][j]
+				}
+			} else if p[j-1] == '.' || p[j-1] == s[i-1] {
+				// '.' or exact character match
+				dp[i][j] = dp[i-1][j-1]
+			}
+		}
+	}
 
-\treturn dp[m][n]
+	return dp[m][n]
 }`,
     testCode: `package main
 
 import "testing"
 
 func TestIsMatch_Regex(t *testing.T) {
-\ttests := []struct {
-\t\tname string
-\t\ts    string
-\t\tp    string
-\t\twant bool
-\t}{
-\t\t{
-\t\t\tname: "single_char_no_match",
-\t\t\ts:    "aa",
-\t\t\tp:    "a",
-\t\t\twant: false,
-\t\t},
-\t\t{
-\t\t\tname: "star_zero_match",
-\t\t\ts:    "aa",
-\t\t\tp:    "a*",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "dot_star_any",
-\t\t\ts:    "ab",
-\t\t\tp:    ".*",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "complex_match",
-\t\t\ts:    "mississippi",
-\t\t\tp:    "mis*is*p*.",
-\t\t\twant: false,
-\t\t},
-\t\t{
-\t\t\tname: "dot_single",
-\t\t\ts:    "ab",
-\t\t\tp:    ".",
-\t\t\twant: false,
-\t\t},
-\t\t{
-\t\t\tname: "multiple_stars",
-\t\t\ts:    "a",
-\t\t\tp:    "a*a*a*a*b",
-\t\t\twant: false,
-\t\t},
-\t}
+	tests := []struct {
+		name string
+		s    string
+		p    string
+		want bool
+	}{
+		{
+			name: "single_char_no_match",
+			s:    "aa",
+			p:    "a",
+			want: false,
+		},
+		{
+			name: "star_zero_match",
+			s:    "aa",
+			p:    "a*",
+			want: true,
+		},
+		{
+			name: "dot_star_any",
+			s:    "ab",
+			p:    ".*",
+			want: true,
+		},
+		{
+			name: "complex_match",
+			s:    "mississippi",
+			p:    "mis*is*p*.",
+			want: false,
+		},
+		{
+			name: "dot_single",
+			s:    "ab",
+			p:    ".",
+			want: false,
+		},
+		{
+			name: "multiple_stars",
+			s:    "a",
+			p:    "a*a*a*a*b",
+			want: false,
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := isMatch(tt.s, tt.p)
-\t\t\tif got != tt.want {
-\t\t\t\tt.Errorf("isMatch(%q, %q) = %v, want %v", tt.s, tt.p, got, tt.want)
-\t\t\t}
-\t\t})
-\t}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := isMatch(tt.s, tt.p)
+			if got != tt.want {
+				t.Errorf("isMatch(%q, %q) = %v, want %v", tt.s, tt.p, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
@@ -326,40 +326,40 @@ func TestIsMatch_Regex(t *testing.T) {
 // dp[i][j] = true if s[0:i] matches p[0:j]
 // Time: O(s*p), Space: O(s*p)
 func isMatch(s string, p string) bool {
-\tm, n := len(s), len(p)
-\tdp := make([][]bool, m+1)
-\tfor i := range dp {
-\t\tdp[i] = make([]bool, n+1)
-\t}
+	m, n := len(s), len(p)
+	dp := make([][]bool, m+1)
+	for i := range dp {
+		dp[i] = make([]bool, n+1)
+	}
 
-\t// Empty pattern matches empty string
-\tdp[0][0] = true
+	// Empty pattern matches empty string
+	dp[0][0] = true
 
-\t// Handle patterns like a*, a*b*, etc. that can match empty string
-\tfor j := 1; j <= n; j++ {
-\t\tif p[j-1] == '*' && dp[0][j-2] {
-\t\t\tdp[0][j] = true
-\t\t}
-\t}
+	// Handle patterns like a*, a*b*, etc. that can match empty string
+	for j := 1; j <= n; j++ {
+		if p[j-1] == '*' && dp[0][j-2] {
+			dp[0][j] = true
+		}
+	}
 
-\t// Fill the DP table
-\tfor i := 1; i <= m; i++ {
-\t\tfor j := 1; j <= n; j++ {
-\t\t\tif p[j-1] == '*' {
-\t\t\t\t// '*' can match zero of preceding: dp[i][j-2]
-\t\t\t\t// or one/more of preceding: dp[i-1][j] if s[i-1] matches p[j-2]
-\t\t\t\tdp[i][j] = dp[i][j-2]
-\t\t\t\tif p[j-2] == '.' || p[j-2] == s[i-1] {
-\t\t\t\t\tdp[i][j] = dp[i][j] || dp[i-1][j]
-\t\t\t\t}
-\t\t\t} else if p[j-1] == '.' || p[j-1] == s[i-1] {
-\t\t\t\t// '.' or exact character match
-\t\t\t\tdp[i][j] = dp[i-1][j-1]
-\t\t\t}
-\t\t}
-\t}
+	// Fill the DP table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if p[j-1] == '*' {
+				// '*' can match zero of preceding: dp[i][j-2]
+				// or one/more of preceding: dp[i-1][j] if s[i-1] matches p[j-2]
+				dp[i][j] = dp[i][j-2]
+				if p[j-2] == '.' || p[j-2] == s[i-1] {
+					dp[i][j] = dp[i][j] || dp[i-1][j]
+				}
+			} else if p[j-1] == '.' || p[j-1] == s[i-1] {
+				// '.' or exact character match
+				dp[i][j] = dp[i-1][j-1]
+			}
+		}
+	}
 
-\treturn dp[m][n]
+	return dp[m][n]
 }`,
     hints: [
       'Think of this as a dynamic programming problem where dp[i][j] represents whether s[0:i] matches p[0:j].',
@@ -411,150 +411,150 @@ Output: 0
 // strStr implements efficient pattern search using KMP algorithm.
 // Time: O(n + m), Space: O(m) where n = len(haystack), m = len(needle)
 func strStr(haystack string, needle string) int {
-\tif len(needle) == 0 {
-\t\treturn 0
-\t}
-\tif len(haystack) < len(needle) {
-\t\treturn -1
-\t}
+	if len(needle) == 0 {
+		return 0
+	}
+	if len(haystack) < len(needle) {
+		return -1
+	}
 
-\t// Build KMP failure function
-\tfailure := buildFailure(needle)
+	// Build KMP failure function
+	failure := buildFailure(needle)
 
-\tj := 0
-\tfor i := 0; i < len(haystack); i++ {
-\t\tfor j > 0 && haystack[i] != needle[j] {
-\t\t\tj = failure[j-1]
-\t\t}
-\t\tif haystack[i] == needle[j] {
-\t\t\tj++
-\t\t}
-\t\tif j == len(needle) {
-\t\t\treturn i - len(needle) + 1
-\t\t}
-\t}
+	j := 0
+	for i := 0; i < len(haystack); i++ {
+		for j > 0 && haystack[i] != needle[j] {
+			j = failure[j-1]
+		}
+		if haystack[i] == needle[j] {
+			j++
+		}
+		if j == len(needle) {
+			return i - len(needle) + 1
+		}
+	}
 
-\treturn -1
+	return -1
 }
 
 // buildFailure constructs the KMP failure function.
 func buildFailure(pattern string) []int {
-\tfailure := make([]int, len(pattern))
-\tj := 0
-\tfor i := 1; i < len(pattern); i++ {
-\t\tfor j > 0 && pattern[i] != pattern[j] {
-\t\t\tj = failure[j-1]
-\t\t}
-\t\tif pattern[i] == pattern[j] {
-\t\t\tj++
-\t\t}
-\t\tfailure[i] = j
-\t}
-\treturn failure
+	failure := make([]int, len(pattern))
+	j := 0
+	for i := 1; i < len(pattern); i++ {
+		for j > 0 && pattern[i] != pattern[j] {
+			j = failure[j-1]
+		}
+		if pattern[i] == pattern[j] {
+			j++
+		}
+		failure[i] = j
+	}
+	return failure
 }`,
     testCode: `package main
 
 import "testing"
 
 func TestStrStr(t *testing.T) {
-\ttests := []struct {
-\t\tname    string
-\t\thaystack string
-\t\tneedle  string
-\t\twant    int
-\t}{
-\t\t{
-\t\t\tname:     "found_in_middle",
-\t\t\thaystack: "hello",
-\t\t\tneedle:   "ll",
-\t\t\twant:     2,
-\t\t},
-\t\t{
-\t\t\tname:     "not_found",
-\t\t\thaystack: "aaaaa",
-\t\t\tneedle:   "bba",
-\t\t\twant:     -1,
-\t\t},
-\t\t{
-\t\t\tname:     "empty_needle",
-\t\t\thaystack: "",
-\t\t\tneedle:   "",
-\t\t\twant:     0,
-\t\t},
-\t\t{
-\t\t\tname:     "empty_haystack",
-\t\t\thaystack: "",
-\t\t\tneedle:   "a",
-\t\t\twant:     -1,
-\t\t},
-\t\t{
-\t\t\tname:     "at_beginning",
-\t\t\thaystack: "hello",
-\t\t\tneedle:   "he",
-\t\t\twant:     0,
-\t\t},
-\t\t{
-\t\t\tname:     "entire_string",
-\t\t\thaystack: "hello",
-\t\t\tneedle:   "hello",
-\t\t\twant:     0,
-\t\t},
-\t}
+	tests := []struct {
+		name    string
+		haystack string
+		needle  string
+		want    int
+	}{
+		{
+			name:     "found_in_middle",
+			haystack: "hello",
+			needle:   "ll",
+			want:     2,
+		},
+		{
+			name:     "not_found",
+			haystack: "aaaaa",
+			needle:   "bba",
+			want:     -1,
+		},
+		{
+			name:     "empty_needle",
+			haystack: "",
+			needle:   "",
+			want:     0,
+		},
+		{
+			name:     "empty_haystack",
+			haystack: "",
+			needle:   "a",
+			want:     -1,
+		},
+		{
+			name:     "at_beginning",
+			haystack: "hello",
+			needle:   "he",
+			want:     0,
+		},
+		{
+			name:     "entire_string",
+			haystack: "hello",
+			needle:   "hello",
+			want:     0,
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := strStr(tt.haystack, tt.needle)
-\t\t\tif got != tt.want {
-\t\t\t\tt.Errorf("strStr(%q, %q) = %d, want %d", tt.haystack, tt.needle, got, tt.want)
-\t\t\t}
-\t\t})
-\t}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := strStr(tt.haystack, tt.needle)
+			if got != tt.want {
+				t.Errorf("strStr(%q, %q) = %d, want %d", tt.haystack, tt.needle, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
 // strStr implements efficient pattern search using KMP algorithm.
 // Time: O(n + m), Space: O(m) where n = len(haystack), m = len(needle)
 func strStr(haystack string, needle string) int {
-\tif len(needle) == 0 {
-\t\treturn 0
-\t}
-\tif len(haystack) < len(needle) {
-\t\treturn -1
-\t}
+	if len(needle) == 0 {
+		return 0
+	}
+	if len(haystack) < len(needle) {
+		return -1
+	}
 
-\t// Build KMP failure function
-\tfailure := buildFailure(needle)
+	// Build KMP failure function
+	failure := buildFailure(needle)
 
-\tj := 0
-\tfor i := 0; i < len(haystack); i++ {
-\t\tfor j > 0 && haystack[i] != needle[j] {
-\t\t\tj = failure[j-1]
-\t\t}
-\t\tif haystack[i] == needle[j] {
-\t\t\tj++
-\t\t}
-\t\tif j == len(needle) {
-\t\t\treturn i - len(needle) + 1
-\t\t}
-\t}
+	j := 0
+	for i := 0; i < len(haystack); i++ {
+		for j > 0 && haystack[i] != needle[j] {
+			j = failure[j-1]
+		}
+		if haystack[i] == needle[j] {
+			j++
+		}
+		if j == len(needle) {
+			return i - len(needle) + 1
+		}
+	}
 
-\treturn -1
+	return -1
 }
 
 // buildFailure constructs the KMP failure function.
 func buildFailure(pattern string) []int {
-\tfailure := make([]int, len(pattern))
-\tj := 0
-\tfor i := 1; i < len(pattern); i++ {
-\t\tfor j > 0 && pattern[i] != pattern[j] {
-\t\t\tj = failure[j-1]
-\t\t}
-\t\tif pattern[i] == pattern[j] {
-\t\t\tj++
-\t\t}
-\t\tfailure[i] = j
-\t}
-\treturn failure
+	failure := make([]int, len(pattern))
+	j := 0
+	for i := 1; i < len(pattern); i++ {
+		for j > 0 && pattern[i] != pattern[j] {
+			j = failure[j-1]
+		}
+		if pattern[i] == pattern[j] {
+			j++
+		}
+		failure[i] = j
+	}
+	return failure
 }`,
     hints: [
       'The naive solution scans haystack and checks if each position starts with needle. This is O(n*m).',
@@ -604,123 +604,123 @@ The substring with start index 2 is "ab", which is an anagram of "ab".
 // findAnagrams finds all start indices of anagrams of p in s.
 // Time: O(n) where n = len(s), Space: O(1) (26 lowercase letters max)
 func findAnagrams(s string, p string) []int {
-\tif len(p) > len(s) {
-\t\treturn []int{}
-\t}
+	if len(p) > len(s) {
+		return []int{}
+	}
 
-\tresult := []int{}
-\tpCount := [26]int{}
-\twindowCount := [26]int{}
+	result := []int{}
+	pCount := [26]int{}
+	windowCount := [26]int{}
 
-\t// Count characters in p
-\tfor _, c := range p {
-\t\tpCount[c-'a']++
-\t}
+	// Count characters in p
+	for _, c := range p {
+		pCount[c-'a']++
+	}
 
-\t// Sliding window
-\tfor i := 0; i < len(s); i++ {
-\t\t// Add new character to window
-\t\twindowCount[s[i]-'a']++
+	// Sliding window
+	for i := 0; i < len(s); i++ {
+		// Add new character to window
+		windowCount[s[i]-'a']++
 
-\t\t// Remove character that slid out of window
-\t\tif i >= len(p) {
-\t\t\twindowCount[s[i-len(p)]-'a']--
-\t\t}
+		// Remove character that slid out of window
+		if i >= len(p) {
+			windowCount[s[i-len(p)]-'a']--
+		}
 
-\t\t// Check if window matches p's anagram
-\t\tif windowCount == pCount {
-\t\t\tresult = append(result, i-len(p)+1)
-\t\t}
-\t}
+		// Check if window matches p's anagram
+		if windowCount == pCount {
+			result = append(result, i-len(p)+1)
+		}
+	}
 
-\treturn result
+	return result
 }`,
     testCode: `package main
 
 import (
-\t"slices"
-\t"testing"
+	"slices"
+	"testing"
 )
 
 func TestFindAnagrams(t *testing.T) {
-\ttests := []struct {
-\t\tname string
-\t\ts    string
-\t\tp    string
-\t\twant []int
-\t}{
-\t\t{
-\t\t\tname: "basic",
-\t\t\ts:    "cbaebabacd",
-\t\t\tp:    "abc",
-\t\t\twant: []int{0, 6},
-\t\t},
-\t\t{
-\t\t\tname: "overlapping",
-\t\t\ts:    "abab",
-\t\t\tp:    "ab",
-\t\t\twant: []int{0, 1, 2},
-\t\t},
-\t\t{
-\t\t\tname: "no_match",
-\t\t\ts:    "eidhbwsuffgdno",
-\t\t\tp:    "ab",
-\t\t\twant: []int{},
-\t\t},
-\t\t{
-\t\t\tname: "single_char",
-\t\t\ts:    "aa",
-\t\t\tp:    "a",
-\t\t\twant: []int{0, 1},
-\t\t},
-\t}
+	tests := []struct {
+		name string
+		s    string
+		p    string
+		want []int
+	}{
+		{
+			name: "basic",
+			s:    "cbaebabacd",
+			p:    "abc",
+			want: []int{0, 6},
+		},
+		{
+			name: "overlapping",
+			s:    "abab",
+			p:    "ab",
+			want: []int{0, 1, 2},
+		},
+		{
+			name: "no_match",
+			s:    "eidhbwsuffgdno",
+			p:    "ab",
+			want: []int{},
+		},
+		{
+			name: "single_char",
+			s:    "aa",
+			p:    "a",
+			want: []int{0, 1},
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := findAnagrams(tt.s, tt.p)
-\t\t\tslices.Sort(got)
-\t\t\tslices.Sort(tt.want)
-\t\t\tif !slices.Equal(got, tt.want) {
-\t\t\t\tt.Errorf("findAnagrams(%q, %q) = %v, want %v", tt.s, tt.p, got, tt.want)
-\t\t\t}
-\t\t})
-\t}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := findAnagrams(tt.s, tt.p)
+			slices.Sort(got)
+			slices.Sort(tt.want)
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("findAnagrams(%q, %q) = %v, want %v", tt.s, tt.p, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
 // findAnagrams finds all start indices of anagrams of p in s.
 // Time: O(n) where n = len(s), Space: O(1) (26 lowercase letters max)
 func findAnagrams(s string, p string) []int {
-\tif len(p) > len(s) {
-\t\treturn []int{}
-\t}
+	if len(p) > len(s) {
+		return []int{}
+	}
 
-\tresult := []int{}
-\tpCount := [26]int{}
-\twindowCount := [26]int{}
+	result := []int{}
+	pCount := [26]int{}
+	windowCount := [26]int{}
 
-\t// Count characters in p
-\tfor _, c := range p {
-\t\tpCount[c-'a']++
-\t}
+	// Count characters in p
+	for _, c := range p {
+		pCount[c-'a']++
+	}
 
-\t// Sliding window
-\tfor i := 0; i < len(s); i++ {
-\t\t// Add new character to window
-\t\twindowCount[s[i]-'a']++
+	// Sliding window
+	for i := 0; i < len(s); i++ {
+		// Add new character to window
+		windowCount[s[i]-'a']++
 
-\t\t// Remove character that slid out of window
-\t\tif i >= len(p) {
-\t\t\twindowCount[s[i-len(p)]-'a']--
-\t\t}
+		// Remove character that slid out of window
+		if i >= len(p) {
+			windowCount[s[i-len(p)]-'a']--
+		}
 
-\t\t// Check if window matches p's anagram
-\t\tif windowCount == pCount {
-\t\t\tresult = append(result, i-len(p)+1)
-\t\t}
-\t}
+		// Check if window matches p's anagram
+		if windowCount == pCount {
+			result = append(result, i-len(p)+1)
+		}
+	}
 
-\treturn result
+	return result
 }`,
     hints: [
       'Use a sliding window of size len(p) over string s.',
@@ -764,142 +764,142 @@ Explanation: We add "dcb" in front to create "dcbabcd" which is a palindrome.
 // shortestPalindrome uses KMP to find longest palindrome prefix.
 // Time: O(n), Space: O(n)
 func shortestPalindrome(s string) string {
-\tif len(s) == 0 {
-\t\treturn ""
-\t}
+	if len(s) == 0 {
+		return ""
+	}
 
-\t// Create combined string: s + "#" + reverse(s)
-\treverse := ""
-\tfor i := len(s) - 1; i >= 0; i-- {
-\t\treverse += string(s[i])
-\t}
+	// Create combined string: s + "#" + reverse(s)
+	reverse := ""
+	for i := len(s) - 1; i >= 0; i-- {
+		reverse += string(s[i])
+	}
 
-\tcombined := s + "#" + reverse
+	combined := s + "#" + reverse
 
-\t// Build KMP failure function
-\tfailure := buildFailureFunction(combined)
+	// Build KMP failure function
+	failure := buildFailureFunction(combined)
 
-\t// The value at the end tells us the longest palindrome prefix
-\tlongestPalindromePrefix := failure[len(combined)-1]
+	// The value at the end tells us the longest palindrome prefix
+	longestPalindromePrefix := failure[len(combined)-1]
 
-\t// Add reverse of non-palindrome suffix to front
-\ttoAdd := s[longestPalindromePrefix:]
-\tresult := ""
-\tfor i := len(toAdd) - 1; i >= 0; i-- {
-\t\tresult += string(toAdd[i])
-\t}
+	// Add reverse of non-palindrome suffix to front
+	toAdd := s[longestPalindromePrefix:]
+	result := ""
+	for i := len(toAdd) - 1; i >= 0; i-- {
+		result += string(toAdd[i])
+	}
 
-\treturn result + s
+	return result + s
 }
 
 // buildFailureFunction constructs KMP failure function.
 func buildFailureFunction(s string) []int {
-\tfailure := make([]int, len(s))
-\tj := 0
-\tfor i := 1; i < len(s); i++ {
-\t\tfor j > 0 && s[i] != s[j] {
-\t\t\tj = failure[j-1]
-\t\t}
-\t\tif s[i] == s[j] {
-\t\t\tj++
-\t\t}
-\t\tfailure[i] = j
-\t}
-\treturn failure
+	failure := make([]int, len(s))
+	j := 0
+	for i := 1; i < len(s); i++ {
+		for j > 0 && s[i] != s[j] {
+			j = failure[j-1]
+		}
+		if s[i] == s[j] {
+			j++
+		}
+		failure[i] = j
+	}
+	return failure
 }`,
     testCode: `package main
 
 import "testing"
 
 func TestShortestPalindrome(t *testing.T) {
-\ttests := []struct {
-\t\tname string
-\t\ts    string
-\t\twant string
-\t}{
-\t\t{
-\t\t\tname: "already_palindrome",
-\t\t\ts:    "bab",
-\t\t\twant: "bab",
-\t\t},
-\t\t{
-\t\t\tname: "simple_add",
-\t\t\ts:    "abcd",
-\t\t\twant: "dcbabcd",
-\t\t},
-\t\t{
-\t\t\tname: "empty",
-\t\t\ts:    "",
-\t\t\twant: "",
-\t\t},
-\t\t{
-\t\t\tname: "single_char",
-\t\t\ts:    "a",
-\t\t\twant: "a",
-\t\t},
-\t\t{
-\t\t\tname: "two_chars",
-\t\t\ts:    "ab",
-\t\t\twant: "bab",
-\t\t},
-\t}
+	tests := []struct {
+		name string
+		s    string
+		want string
+	}{
+		{
+			name: "already_palindrome",
+			s:    "bab",
+			want: "bab",
+		},
+		{
+			name: "simple_add",
+			s:    "abcd",
+			want: "dcbabcd",
+		},
+		{
+			name: "empty",
+			s:    "",
+			want: "",
+		},
+		{
+			name: "single_char",
+			s:    "a",
+			want: "a",
+		},
+		{
+			name: "two_chars",
+			s:    "ab",
+			want: "bab",
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := shortestPalindrome(tt.s)
-\t\t\tif got != tt.want {
-\t\t\t\tt.Errorf("shortestPalindrome(%q) = %q, want %q", tt.s, got, tt.want)
-\t\t\t}
-\t\t})
-\t}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := shortestPalindrome(tt.s)
+			if got != tt.want {
+				t.Errorf("shortestPalindrome(%q) = %q, want %q", tt.s, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
 // shortestPalindrome uses KMP to find longest palindrome prefix.
 // Time: O(n), Space: O(n)
 func shortestPalindrome(s string) string {
-\tif len(s) == 0 {
-\t\treturn ""
-\t}
+	if len(s) == 0 {
+		return ""
+	}
 
-\t// Create combined string: s + "#" + reverse(s)
-\treverse := ""
-\tfor i := len(s) - 1; i >= 0; i-- {
-\t\treverse += string(s[i])
-\t}
+	// Create combined string: s + "#" + reverse(s)
+	reverse := ""
+	for i := len(s) - 1; i >= 0; i-- {
+		reverse += string(s[i])
+	}
 
-\tcombined := s + "#" + reverse
+	combined := s + "#" + reverse
 
-\t// Build KMP failure function
-\tfailure := buildFailureFunction(combined)
+	// Build KMP failure function
+	failure := buildFailureFunction(combined)
 
-\t// The value at the end tells us the longest palindrome prefix
-\tlongestPalindromePrefix := failure[len(combined)-1]
+	// The value at the end tells us the longest palindrome prefix
+	longestPalindromePrefix := failure[len(combined)-1]
 
-\t// Add reverse of non-palindrome suffix to front
-\ttoAdd := s[longestPalindromePrefix:]
-\tresult := ""
-\tfor i := len(toAdd) - 1; i >= 0; i-- {
-\t\tresult += string(toAdd[i])
-\t}
+	// Add reverse of non-palindrome suffix to front
+	toAdd := s[longestPalindromePrefix:]
+	result := ""
+	for i := len(toAdd) - 1; i >= 0; i-- {
+		result += string(toAdd[i])
+	}
 
-\treturn result + s
+	return result + s
 }
 
 // buildFailureFunction constructs KMP failure function.
 func buildFailureFunction(s string) []int {
-\tfailure := make([]int, len(s))
-\tj := 0
-\tfor i := 1; i < len(s); i++ {
-\t\tfor j > 0 && s[i] != s[j] {
-\t\t\tj = failure[j-1]
-\t\t}
-\t\tif s[i] == s[j] {
-\t\t\tj++
-\t\t}
-\t\tfailure[i] = j
-\t}
-\treturn failure
+	failure := make([]int, len(s))
+	j := 0
+	for i := 1; i < len(s); i++ {
+		for j > 0 && s[i] != s[j] {
+			j = failure[j-1]
+		}
+		if s[i] == s[j] {
+			j++
+		}
+		failure[i] = j
+	}
+	return failure
 }`,
     hints: [
       'The goal is to find the longest palindrome that starts at index 0 of the string.',
@@ -939,186 +939,186 @@ Output: ["eat","oath"]
     code: `package main
 
 type TrieNode struct {
-\tchildren map[byte]*TrieNode
-\tword     string
+	children map[byte]*TrieNode
+	word     string
 }
 
 // findWords finds all words from board using Trie-based backtracking.
 // Time: O(N * 4^L) where N = board size, L = max word length
 // Space: O(sum of word lengths) for Trie
 func findWords(board [][]byte, words []string) []string {
-\t// Build Trie
-\troot := &TrieNode{children: make(map[byte]*TrieNode)}
-\tfor _, word := range words {
-\t\tnode := root
-\t\tfor i := 0; i < len(word); i++ {
-\t\t\tc := word[i]
-\t\t\tif node.children[c] == nil {
-\t\t\t\tnode.children[c] = &TrieNode{children: make(map[byte]*TrieNode)}
-\t\t\t}
-\t\t\tnode = node.children[c]
-\t\t}
-\t\tnode.word = word
-\t}
+	// Build Trie
+	root := &TrieNode{children: make(map[byte]*TrieNode)}
+	for _, word := range words {
+		node := root
+		for i := 0; i < len(word); i++ {
+			c := word[i]
+			if node.children[c] == nil {
+				node.children[c] = &TrieNode{children: make(map[byte]*TrieNode)}
+			}
+			node = node.children[c]
+		}
+		node.word = word
+	}
 
-\tresult := []string{}
-\tvisited := make([][]bool, len(board))
-\tfor i := range visited {
-\t\tvisited[i] = make([]bool, len(board[i]))
-\t}
+	result := []string{}
+	visited := make([][]bool, len(board))
+	for i := range visited {
+		visited[i] = make([]bool, len(board[i]))
+	}
 
-\tvar dfs func(i, j int, node *TrieNode)
-\tdfs = func(i, j int, node *TrieNode) {
-\t\tif i < 0 || i >= len(board) || j < 0 || j >= len(board[0]) {
-\t\t\treturn
-\t\t}
-\t\tif visited[i][j] {
-\t\t\treturn
-\t\t}
+	var dfs func(i, j int, node *TrieNode)
+	dfs = func(i, j int, node *TrieNode) {
+		if i < 0 || i >= len(board) || j < 0 || j >= len(board[0]) {
+			return
+		}
+		if visited[i][j] {
+			return
+		}
 
-\t\tc := board[i][j]
-\t\tif _, ok := node.children[c]; !ok {
-\t\t\treturn
-\t\t}
+		c := board[i][j]
+		if _, ok := node.children[c]; !ok {
+			return
+		}
 
-\t\tvisited[i][j] = true
-\t\tnode = node.children[c]
+		visited[i][j] = true
+		node = node.children[c]
 
-\t\tif node.word != "" {
-\t\t\tresult = append(result, node.word)
-\t\t\tnode.word = "" // Avoid duplicates
-\t\t}
+		if node.word != "" {
+			result = append(result, node.word)
+			node.word = "" // Avoid duplicates
+		}
 
-\t\tdfs(i+1, j, node)
-\t\tdfs(i-1, j, node)
-\t\tdfs(i, j+1, node)
-\t\tdfs(i, j-1, node)
+		dfs(i+1, j, node)
+		dfs(i-1, j, node)
+		dfs(i, j+1, node)
+		dfs(i, j-1, node)
 
-\t\tvisited[i][j] = false
-\t}
+		visited[i][j] = false
+	}
 
-\tfor i := 0; i < len(board); i++ {
-\t\tfor j := 0; j < len(board[i]); j++ {
-\t\t\tdfs(i, j, root)
-\t\t}
-\t}
+	for i := 0; i < len(board); i++ {
+		for j := 0; j < len(board[i]); j++ {
+			dfs(i, j, root)
+		}
+	}
 
-\treturn result
+	return result
 }`,
     testCode: `package main
 
 import (
-\t"slices"
-\t"testing"
+	"slices"
+	"testing"
 )
 
 func TestFindWords(t *testing.T) {
-\ttests := []struct {
-\t\tname  string
-\t\tboard [][]byte
-\t\twords []string
-\t\twant  []string
-\t}{
-\t\t{
-\t\t\tname: "basic",
-\t\t\tboard: [][]byte{
-\t\t\t\t{'o', 'a', 'a'},
-\t\t\t\t{'e', 't', 'a'},
-\t\t\t\t{'t', 'a', 'n'},
-\t\t\t},
-\t\t\twords: []string{"oath", "pea", "eat", "rain"},
-\t\t\twant:  []string{"eat", "oath"},
-\t\t},
-\t\t{
-\t\t\tname: "single_word",
-\t\t\tboard: [][]byte{
-\t\t\t\t{'a', 'b'},
-\t\t\t\t{'c', 'd'},
-\t\t\t},
-\t\t\twords: []string{"ab", "ba", "aaab", "abab", "baa"},
-\t\t\twant:  []string{"ab", "ba"},
-\t\t},
-\t}
+	tests := []struct {
+		name  string
+		board [][]byte
+		words []string
+		want  []string
+	}{
+		{
+			name: "basic",
+			board: [][]byte{
+				{'o', 'a', 'a'},
+				{'e', 't', 'a'},
+				{'t', 'a', 'n'},
+			},
+			words: []string{"oath", "pea", "eat", "rain"},
+			want:  []string{"eat", "oath"},
+		},
+		{
+			name: "single_word",
+			board: [][]byte{
+				{'a', 'b'},
+				{'c', 'd'},
+			},
+			words: []string{"ab", "ba", "aaab", "abab", "baa"},
+			want:  []string{"ab", "ba"},
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := findWords(tt.board, tt.words)
-\t\t\tslices.Sort(got)
-\t\t\tslices.Sort(tt.want)
-\t\t\tif !slices.Equal(got, tt.want) {
-\t\t\t\tt.Errorf("findWords() = %v, want %v", got, tt.want)
-\t\t\t}
-\t\t})
-\t}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := findWords(tt.board, tt.words)
+			slices.Sort(got)
+			slices.Sort(tt.want)
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("findWords() = %v, want %v", got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
 type TrieNode struct {
-\tchildren map[byte]*TrieNode
-\tword     string
+	children map[byte]*TrieNode
+	word     string
 }
 
 // findWords finds all words from board using Trie-based backtracking.
 // Time: O(N * 4^L) where N = board size, L = max word length
 // Space: O(sum of word lengths) for Trie
 func findWords(board [][]byte, words []string) []string {
-\t// Build Trie
-\troot := &TrieNode{children: make(map[byte]*TrieNode)}
-\tfor _, word := range words {
-\t\tnode := root
-\t\tfor i := 0; i < len(word); i++ {
-\t\t\tc := word[i]
-\t\t\tif node.children[c] == nil {
-\t\t\t\tnode.children[c] = &TrieNode{children: make(map[byte]*TrieNode)}
-\t\t\t}
-\t\t\tnode = node.children[c]
-\t\t}
-\t\tnode.word = word
-\t}
+	// Build Trie
+	root := &TrieNode{children: make(map[byte]*TrieNode)}
+	for _, word := range words {
+		node := root
+		for i := 0; i < len(word); i++ {
+			c := word[i]
+			if node.children[c] == nil {
+				node.children[c] = &TrieNode{children: make(map[byte]*TrieNode)}
+			}
+			node = node.children[c]
+		}
+		node.word = word
+	}
 
-\tresult := []string{}
-\tvisited := make([][]bool, len(board))
-\tfor i := range visited {
-\t\tvisited[i] = make([]bool, len(board[i]))
-\t}
+	result := []string{}
+	visited := make([][]bool, len(board))
+	for i := range visited {
+		visited[i] = make([]bool, len(board[i]))
+	}
 
-\tvar dfs func(i, j int, node *TrieNode)
-\tdfs = func(i, j int, node *TrieNode) {
-\t\tif i < 0 || i >= len(board) || j < 0 || j >= len(board[0]) {
-\t\t\treturn
-\t\t}
-\t\tif visited[i][j] {
-\t\t\treturn
-\t\t}
+	var dfs func(i, j int, node *TrieNode)
+	dfs = func(i, j int, node *TrieNode) {
+		if i < 0 || i >= len(board) || j < 0 || j >= len(board[0]) {
+			return
+		}
+		if visited[i][j] {
+			return
+		}
 
-\t\tc := board[i][j]
-\t\tif _, ok := node.children[c]; !ok {
-\t\t\treturn
-\t\t}
+		c := board[i][j]
+		if _, ok := node.children[c]; !ok {
+			return
+		}
 
-\t\tvisited[i][j] = true
-\t\tnode = node.children[c]
+		visited[i][j] = true
+		node = node.children[c]
 
-\t\tif node.word != "" {
-\t\t\tresult = append(result, node.word)
-\t\t\tnode.word = "" // Avoid duplicates
-\t\t}
+		if node.word != "" {
+			result = append(result, node.word)
+			node.word = "" // Avoid duplicates
+		}
 
-\t\tdfs(i+1, j, node)
-\t\tdfs(i-1, j, node)
-\t\tdfs(i, j+1, node)
-\t\tdfs(i, j-1, node)
+		dfs(i+1, j, node)
+		dfs(i-1, j, node)
+		dfs(i, j+1, node)
+		dfs(i, j-1, node)
 
-\t\tvisited[i][j] = false
-\t}
+		visited[i][j] = false
+	}
 
-\tfor i := 0; i < len(board); i++ {
-\t\tfor j := 0; j < len(board[i]); j++ {
-\t\t\tdfs(i, j, root)
-\t\t}
-\t}
+	for i := 0; i < len(board); i++ {
+		for j := 0; j < len(board[i]); j++ {
+			dfs(i, j, root)
+		}
+	}
 
-\treturn result
+	return result
 }`,
     hints: [
       'Build a Trie (prefix tree) from all words in the input list.',
@@ -1169,66 +1169,66 @@ Explanation: It is the substring "abc" repeated 4 times.
 // Time: O(n) using KMP, Space: O(n)
 // Elegant solution: (s+s)[1:len(s)-1] contains s iff s has repeating pattern
 func repeatedSubstringPattern(s string) bool {
-\t// If string is repeated pattern, then (s+s) with middle char removed contains s
-\t// Example: "abab" -> "abab" + "abab" = "abababab", remove first and last -> "babababa" contains "abab" at index 1
-\tdoubled := s + s
-\treturn len(doubled)-1 > len(s) && contains(doubled[1:len(doubled)-1], s)
+	// If string is repeated pattern, then (s+s) with middle char removed contains s
+	// Example: "abab" -> "abab" + "abab" = "abababab", remove first and last -> "babababa" contains "abab" at index 1
+	doubled := s + s
+	return len(doubled)-1 > len(s) && contains(doubled[1:len(doubled)-1], s)
 }
 
 // contains checks if needle is substring of haystack using naive search
 func contains(haystack, needle string) bool {
-\tfor i := 0; i <= len(haystack)-len(needle); i++ {
-\t\tif haystack[i:i+len(needle)] == needle {
-\t\t\treturn true
-\t\t}
-\t}
-\treturn false
+	for i := 0; i <= len(haystack)-len(needle); i++ {
+		if haystack[i:i+len(needle)] == needle {
+			return true
+		}
+	}
+	return false
 }`,
     testCode: `package main
 
 import "testing"
 
 func TestRepeatedSubstringPattern(t *testing.T) {
-\ttests := []struct {
-\t\tname string
-\t\ts    string
-\t\twant bool
-\t}{
-\t\t{
-\t\t\tname: "ab_repeated",
-\t\t\ts:    "abab",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "no_repeat",
-\t\t\ts:    "aba",
-\t\t\twant: false,
-\t\t},
-\t\t{
-\t\t\tname: "abc_repeated",
-\t\t\ts:    "abcabcabcabc",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "single_char",
-\t\t\ts:    "a",
-\t\t\twant: false,
-\t\t},
-\t\t{
-\t\t\tname: "two_same",
-\t\t\ts:    "aa",
-\t\t\twant: true,
-\t\t},
-\t}
+	tests := []struct {
+		name string
+		s    string
+		want bool
+	}{
+		{
+			name: "ab_repeated",
+			s:    "abab",
+			want: true,
+		},
+		{
+			name: "no_repeat",
+			s:    "aba",
+			want: false,
+		},
+		{
+			name: "abc_repeated",
+			s:    "abcabcabcabc",
+			want: true,
+		},
+		{
+			name: "single_char",
+			s:    "a",
+			want: false,
+		},
+		{
+			name: "two_same",
+			s:    "aa",
+			want: true,
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := repeatedSubstringPattern(tt.s)
-\t\t\tif got != tt.want {
-\t\t\t\tt.Errorf("repeatedSubstringPattern(%q) = %v, want %v", tt.s, got, tt.want)
-\t\t\t}
-\t\t})
-\t}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := repeatedSubstringPattern(tt.s)
+			if got != tt.want {
+				t.Errorf("repeatedSubstringPattern(%q) = %v, want %v", tt.s, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
@@ -1236,20 +1236,20 @@ func TestRepeatedSubstringPattern(t *testing.T) {
 // Time: O(n) using KMP, Space: O(n)
 // Elegant solution: (s+s)[1:len(s)-1] contains s iff s has repeating pattern
 func repeatedSubstringPattern(s string) bool {
-\t// If string is repeated pattern, then (s+s) with middle char removed contains s
-\t// Example: "abab" -> "abab" + "abab" = "abababab", remove first and last -> "babababa" contains "abab" at index 1
-\tdoubled := s + s
-\treturn len(doubled)-1 > len(s) && contains(doubled[1:len(doubled)-1], s)
+	// If string is repeated pattern, then (s+s) with middle char removed contains s
+	// Example: "abab" -> "abab" + "abab" = "abababab", remove first and last -> "babababa" contains "abab" at index 1
+	doubled := s + s
+	return len(doubled)-1 > len(s) && contains(doubled[1:len(doubled)-1], s)
 }
 
 // contains checks if needle is substring of haystack using naive search
 func contains(haystack, needle string) bool {
-\tfor i := 0; i <= len(haystack)-len(needle); i++ {
-\t\tif haystack[i:i+len(needle)] == needle {
-\t\t\treturn true
-\t\t}
-\t}
-\treturn false
+	for i := 0; i <= len(haystack)-len(needle); i++ {
+		if haystack[i:i+len(needle)] == needle {
+			return true
+		}
+	}
+	return false
 }`,
     hints: [
       'If a string is made of a repeating pattern, then the pattern length must divide the string length evenly.',
@@ -1295,75 +1295,75 @@ Explanation: There is no common prefix among the input strings.
 // Time: O(n * m) where n = number of strings, m = min string length
 // Space: O(1) if not counting output
 func longestCommonPrefix(strs []string) string {
-\tif len(strs) == 0 {
-\t\treturn ""
-\t}
+	if len(strs) == 0 {
+		return ""
+	}
 
-\t// Find minimum length
-\tminLen := len(strs[0])
-\tfor _, s := range strs {
-\t\tif len(s) < minLen {
-\t\t\tminLen = len(s)
-\t\t}
-\t}
+	// Find minimum length
+	minLen := len(strs[0])
+	for _, s := range strs {
+		if len(s) < minLen {
+			minLen = len(s)
+		}
+	}
 
-\t// Vertical scanning: check each character position
-\tfor i := 0; i < minLen; i++ {
-\t\tc := strs[0][i]
-\t\tfor j := 1; j < len(strs); j++ {
-\t\t\tif strs[j][i] != c {
-\t\t\t\treturn strs[0][:i]
-\t\t\t}
-\t\t}
-\t}
+	// Vertical scanning: check each character position
+	for i := 0; i < minLen; i++ {
+		c := strs[0][i]
+		for j := 1; j < len(strs); j++ {
+			if strs[j][i] != c {
+				return strs[0][:i]
+			}
+		}
+	}
 
-\treturn strs[0][:minLen]
+	return strs[0][:minLen]
 }`,
     testCode: `package main
 
 import "testing"
 
 func TestLongestCommonPrefix(t *testing.T) {
-\ttests := []struct {
-\t\tname string
-\t\tstrs []string
-\t\twant string
-\t}{
-\t\t{
-\t\t\tname: "basic",
-\t\t\tstrs: []string{"flower", "flow", "flight"},
-\t\t\twant: "fl",
-\t\t},
-\t\t{
-\t\t\tname: "no_common",
-\t\t\tstrs: []string{"dog", "racecar", "car"},
-\t\t\twant: "",
-\t\t},
-\t\t{
-\t\t\tname: "identical",
-\t\t\tstrs: []string{"abc", "abc", "abc"},
-\t\t\twant: "abc",
-\t\t},
-\t\t{
-\t\t\tname: "empty_string",
-\t\t\tstrs: []string{"", "a"},
-\t\t\twant: "",
-\t\t},
-\t\t{
-\t\t\tname: "single_string",
-\t\t\tstrs: []string{"hello"},
-\t\t\twant: "hello",
-\t\t},
-\t}
+	tests := []struct {
+		name string
+		strs []string
+		want string
+	}{
+		{
+			name: "basic",
+			strs: []string{"flower", "flow", "flight"},
+			want: "fl",
+		},
+		{
+			name: "no_common",
+			strs: []string{"dog", "racecar", "car"},
+			want: "",
+		},
+		{
+			name: "identical",
+			strs: []string{"abc", "abc", "abc"},
+			want: "abc",
+		},
+		{
+			name: "empty_string",
+			strs: []string{"", "a"},
+			want: "",
+		},
+		{
+			name: "single_string",
+			strs: []string{"hello"},
+			want: "hello",
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := longestCommonPrefix(tt.strs)
-\t\t\tif got != tt.want {
-\t\t\t\tt.Errorf("longestCommonPrefix(%v) = %q, want %q", tt.strs, got, tt.want)
-\t\t\t}
-\t\t})
-\t}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := longestCommonPrefix(tt.strs)
+			if got != tt.want {
+				t.Errorf("longestCommonPrefix(%v) = %q, want %q", tt.strs, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
@@ -1371,29 +1371,29 @@ func TestLongestCommonPrefix(t *testing.T) {
 // Time: O(n * m) where n = number of strings, m = min string length
 // Space: O(1) if not counting output
 func longestCommonPrefix(strs []string) string {
-\tif len(strs) == 0 {
-\t\treturn ""
-\t}
+	if len(strs) == 0 {
+		return ""
+	}
 
-\t// Find minimum length
-\tminLen := len(strs[0])
-\tfor _, s := range strs {
-\t\tif len(s) < minLen {
-\t\t\tminLen = len(s)
-\t\t}
-\t}
+	// Find minimum length
+	minLen := len(strs[0])
+	for _, s := range strs {
+		if len(s) < minLen {
+			minLen = len(s)
+		}
+	}
 
-\t// Vertical scanning: check each character position
-\tfor i := 0; i < minLen; i++ {
-\t\tc := strs[0][i]
-\t\tfor j := 1; j < len(strs); j++ {
-\t\t\tif strs[j][i] != c {
-\t\t\t\treturn strs[0][:i]
-\t\t\t}
-\t\t}
-\t}
+	// Vertical scanning: check each character position
+	for i := 0; i < minLen; i++ {
+		c := strs[0][i]
+		for j := 1; j < len(strs); j++ {
+			if strs[j][i] != c {
+				return strs[0][:i]
+			}
+		}
+	}
 
-\treturn strs[0][:minLen]
+	return strs[0][:minLen]
 }`,
     hints: [
       'Compare all strings character by character at each position.',
@@ -1446,77 +1446,77 @@ Output: true
 // Time: O(n) where n = len(s) + len(goal)
 // Space: O(n)
 func rotateString(s string, goal string) bool {
-\tif len(s) != len(goal) {
-\t\treturn false
-\t}
+	if len(s) != len(goal) {
+		return false
+	}
 
-\t// If goal is a rotation of s, it will appear in s+s
-\t// Example: s = "abcd", s+s = "abcdabcd"
-\t// All rotations "cdab", "dabc", "bcda", "abcd" appear as substrings
-\tdoubled := s + s
-\treturn contains2(doubled, goal)
+	// If goal is a rotation of s, it will appear in s+s
+	// Example: s = "abcd", s+s = "abcdabcd"
+	// All rotations "cdab", "dabc", "bcda", "abcd" appear as substrings
+	doubled := s + s
+	return contains2(doubled, goal)
 }
 
 // contains2 checks if needle is a substring of haystack
 func contains2(haystack, needle string) bool {
-\tfor i := 0; i <= len(haystack)-len(needle); i++ {
-\t\tif haystack[i:i+len(needle)] == needle {
-\t\t\treturn true
-\t\t}
-\t}
-\treturn false
+	for i := 0; i <= len(haystack)-len(needle); i++ {
+		if haystack[i:i+len(needle)] == needle {
+			return true
+		}
+	}
+	return false
 }`,
     testCode: `package main
 
 import "testing"
 
 func TestRotateString(t *testing.T) {
-\ttests := []struct {
-\t\tname string
-\t\ts    string
-\t\tgoal string
-\t\twant bool
-\t}{
-\t\t{
-\t\t\tname: "rotation_2",
-\t\t\ts:    "abcd",
-\t\t\tgoal: "cdab",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "not_rotation",
-\t\t\ts:    "abcd",
-\t\t\tgoal: "dacb",
-\t\t\twant: false,
-\t\t},
-\t\t{
-\t\t\tname: "identical",
-\t\t\ts:    "abcd",
-\t\t\tgoal: "abcd",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "single_char",
-\t\t\ts:    "a",
-\t\t\tgoal: "a",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "different_lengths",
-\t\t\ts:    "ab",
-\t\t\tgoal: "abc",
-\t\t\twant: false,
-\t\t},
-\t}
+	tests := []struct {
+		name string
+		s    string
+		goal string
+		want bool
+	}{
+		{
+			name: "rotation_2",
+			s:    "abcd",
+			goal: "cdab",
+			want: true,
+		},
+		{
+			name: "not_rotation",
+			s:    "abcd",
+			goal: "dacb",
+			want: false,
+		},
+		{
+			name: "identical",
+			s:    "abcd",
+			goal: "abcd",
+			want: true,
+		},
+		{
+			name: "single_char",
+			s:    "a",
+			goal: "a",
+			want: true,
+		},
+		{
+			name: "different_lengths",
+			s:    "ab",
+			goal: "abc",
+			want: false,
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := rotateString(tt.s, tt.goal)
-\t\t\tif got != tt.want {
-\t\t\t\tt.Errorf("rotateString(%q, %q) = %v, want %v", tt.s, tt.goal, got, tt.want)
-\t\t\t}
-\t\t})
-\t}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := rotateString(tt.s, tt.goal)
+			if got != tt.want {
+				t.Errorf("rotateString(%q, %q) = %v, want %v", tt.s, tt.goal, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
@@ -1524,25 +1524,25 @@ func TestRotateString(t *testing.T) {
 // Time: O(n) where n = len(s) + len(goal)
 // Space: O(n)
 func rotateString(s string, goal string) bool {
-\tif len(s) != len(goal) {
-\t\treturn false
-\t}
+	if len(s) != len(goal) {
+		return false
+	}
 
-\t// If goal is a rotation of s, it will appear in s+s
-\t// Example: s = "abcd", s+s = "abcdabcd"
-\t// All rotations "cdab", "dabc", "bcda", "abcd" appear as substrings
-\tdoubled := s + s
-\treturn contains2(doubled, goal)
+	// If goal is a rotation of s, it will appear in s+s
+	// Example: s = "abcd", s+s = "abcdabcd"
+	// All rotations "cdab", "dabc", "bcda", "abcd" appear as substrings
+	doubled := s + s
+	return contains2(doubled, goal)
 }
 
 // contains2 checks if needle is a substring of haystack
 func contains2(haystack, needle string) bool {
-\tfor i := 0; i <= len(haystack)-len(needle); i++ {
-\t\tif haystack[i:i+len(needle)] == needle {
-\t\t\treturn true
-\t\t}
-\t}
-\treturn false
+	for i := 0; i <= len(haystack)-len(needle); i++ {
+		if haystack[i:i+len(needle)] == needle {
+			return true
+		}
+	}
+	return false
 }`,
     hints: [
       'If s can be rotated to form goal, they must have the same length.',
@@ -1589,128 +1589,128 @@ Output: false
 // isIsomorphic checks if s and t are isomorphic.
 // Time: O(n), Space: O(k) where k = size of character set (usually 256)
 func isIsomorphic(s string, t string) bool {
-\tif len(s) != len(t) {
-\t\treturn false
-\t}
+	if len(s) != len(t) {
+		return false
+	}
 
-\t// Map from s to t
-\ts2t := make(map[byte]byte)
-\t// Map from t to s (ensures one-to-one mapping)
-\tt2s := make(map[byte]byte)
+	// Map from s to t
+	s2t := make(map[byte]byte)
+	// Map from t to s (ensures one-to-one mapping)
+	t2s := make(map[byte]byte)
 
-\tfor i := 0; i < len(s); i++ {
-\t\tsc, tc := s[i], t[i]
+	for i := 0; i < len(s); i++ {
+		sc, tc := s[i], t[i]
 
-\t\t// Check if sc already has a mapping
-\t\tif val, exists := s2t[sc]; exists {
-\t\t\tif val != tc {
-\t\t\t\treturn false
-\t\t\t}
-\t\t} else {
-\t\t\ts2t[sc] = tc
-\t\t}
+		// Check if sc already has a mapping
+		if val, exists := s2t[sc]; exists {
+			if val != tc {
+				return false
+			}
+		} else {
+			s2t[sc] = tc
+		}
 
-\t\t// Check if tc already has a mapping (prevents multiple chars mapping to same target)
-\t\tif val, exists := t2s[tc]; exists {
-\t\t\tif val != sc {
-\t\t\t\treturn false
-\t\t\t}
-\t\t} else {
-\t\t\tt2s[tc] = sc
-\t\t}
-\t}
+		// Check if tc already has a mapping (prevents multiple chars mapping to same target)
+		if val, exists := t2s[tc]; exists {
+			if val != sc {
+				return false
+			}
+		} else {
+			t2s[tc] = sc
+		}
+	}
 
-\treturn true
+	return true
 }`,
     testCode: `package main
 
 import "testing"
 
 func TestIsIsomorphic(t *testing.T) {
-\ttests := []struct {
-\t\tname string
-\t\ts    string
-\t\tt    string
-\t\twant bool
-\t}{
-\t\t{
-\t\t\tname: "basic_isomorphic",
-\t\t\ts:    "egg",
-\t\t\tt:    "add",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "not_isomorphic",
-\t\t\ts:    "badc",
-\t\t\tt:    "baba",
-\t\t\twant: false,
-\t\t},
-\t\t{
-\t\t\tname: "identical",
-\t\t\ts:    "abc",
-\t\t\tt:    "abc",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "self_map",
-\t\t\ts:    "aa",
-\t\t\tt:    "bb",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "two_to_one",
-\t\t\ts:    "ab",
-\t\t\tt:    "aa",
-\t\t\twant: false,
-\t\t},
-\t}
+	tests := []struct {
+		name string
+		s    string
+		t    string
+		want bool
+	}{
+		{
+			name: "basic_isomorphic",
+			s:    "egg",
+			t:    "add",
+			want: true,
+		},
+		{
+			name: "not_isomorphic",
+			s:    "badc",
+			t:    "baba",
+			want: false,
+		},
+		{
+			name: "identical",
+			s:    "abc",
+			t:    "abc",
+			want: true,
+		},
+		{
+			name: "self_map",
+			s:    "aa",
+			t:    "bb",
+			want: true,
+		},
+		{
+			name: "two_to_one",
+			s:    "ab",
+			t:    "aa",
+			want: false,
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := isIsomorphic(tt.s, tt.t)
-\t\t\tif got != tt.want {
-\t\t\t\tt.Errorf("isIsomorphic(%q, %q) = %v, want %v", tt.s, tt.t, got, tt.want)
-\t\t\t}
-\t\t})
-\t}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := isIsomorphic(tt.s, tt.t)
+			if got != tt.want {
+				t.Errorf("isIsomorphic(%q, %q) = %v, want %v", tt.s, tt.t, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
 // isIsomorphic checks if s and t are isomorphic.
 // Time: O(n), Space: O(k) where k = size of character set (usually 256)
 func isIsomorphic(s string, t string) bool {
-\tif len(s) != len(t) {
-\t\treturn false
-\t}
+	if len(s) != len(t) {
+		return false
+	}
 
-\t// Map from s to t
-\ts2t := make(map[byte]byte)
-\t// Map from t to s (ensures one-to-one mapping)
-\tt2s := make(map[byte]byte)
+	// Map from s to t
+	s2t := make(map[byte]byte)
+	// Map from t to s (ensures one-to-one mapping)
+	t2s := make(map[byte]byte)
 
-\tfor i := 0; i < len(s); i++ {
-\t\tsc, tc := s[i], t[i]
+	for i := 0; i < len(s); i++ {
+		sc, tc := s[i], t[i]
 
-\t\t// Check if sc already has a mapping
-\t\tif val, exists := s2t[sc]; exists {
-\t\t\tif val != tc {
-\t\t\t\treturn false
-\t\t\t}
-\t\t} else {
-\t\t\ts2t[sc] = tc
-\t\t}
+		// Check if sc already has a mapping
+		if val, exists := s2t[sc]; exists {
+			if val != tc {
+				return false
+			}
+		} else {
+			s2t[sc] = tc
+		}
 
-\t\t// Check if tc already has a mapping (prevents multiple chars mapping to same target)
-\t\tif val, exists := t2s[tc]; exists {
-\t\t\tif val != sc {
-\t\t\t\treturn false
-\t\t\t}
-\t\t} else {
-\t\t\tt2s[tc] = sc
-\t\t}
-\t}
+		// Check if tc already has a mapping (prevents multiple chars mapping to same target)
+		if val, exists := t2s[tc]; exists {
+			if val != sc {
+				return false
+			}
+		} else {
+			t2s[tc] = sc
+		}
+	}
 
-\treturn true
+	return true
 }`,
     hints: [
       'For characters to map one-to-one, every character in s must consistently map to the same character in t.',
@@ -1763,91 +1763,91 @@ import "strings"
 // Time: O(n + m) where n = len(pattern), m = len(s)
 // Space: O(n + k) where k = number of unique words
 func wordPattern(pattern string, s string) bool {
-\twords := strings.Split(s, " ")
+	words := strings.Split(s, " ")
 
-\tif len(pattern) != len(words) {
-\t\treturn false
-\t}
+	if len(pattern) != len(words) {
+		return false
+	}
 
-\t// Bidirectional mapping
+	// Bidirectional mapping
 \np2w := make(map[rune]string)
-\tw2p := make(map[string]rune)
+	w2p := make(map[string]rune)
 
-\tfor i, p := range pattern {
-\t\tword := words[i]
+	for i, p := range pattern {
+		word := words[i]
 
-\t\t// Check if pattern char already has a mapping
-\t\tif mapped, exists := p2w[p]; exists {
-\t\t\tif mapped != word {
-\t\t\t\treturn false
-\t\t\t}
-\t\t} else {
-\t\t\tp2w[p] = word
-\t\t}
+		// Check if pattern char already has a mapping
+		if mapped, exists := p2w[p]; exists {
+			if mapped != word {
+				return false
+			}
+		} else {
+			p2w[p] = word
+		}
 
-\t\t// Check if word already has a mapping
-\t\tif mapped, exists := w2p[word]; exists {
-\t\t\tif mapped != p {
-\t\t\t\treturn false
-\t\t\t}
-\t\t} else {
-\t\t\tw2p[word] = p
-\t\t}
-\t}
+		// Check if word already has a mapping
+		if mapped, exists := w2p[word]; exists {
+			if mapped != p {
+				return false
+			}
+		} else {
+			w2p[word] = p
+		}
+	}
 
-\treturn true
+	return true
 }`,
     testCode: `package main
 
 import "testing"
 
 func TestWordPattern(t *testing.T) {
-\ttests := []struct {
-\t\tname    string
-\t\tpattern string
-\t\ts       string
-\t\twant    bool
-\t}{
-\t\t{
-\t\t\tname:    "abba_match",
-\t\t\tpattern: "abba",
-\t\t\ts:       "redbluebluered",
-\t\t\twant:    true,
-\t\t},
-\t\t{
-\t\t\tname:    "aaaa_nomatch",
-\t\t\tpattern: "aaaa",
-\t\t\ts:       "asdasdasdasd",
-\t\t\twant:    false,
-\t\t},
-\t\t{
-\t\t\tname:    "single",
-\t\t\tpattern: "a",
-\t\t\ts:       "a",
-\t\t\twant:    false,
-\t\t},
-\t\t{
-\t\t\tname:    "length_mismatch",
-\t\t\tpattern: "ab",
-\t\t\ts:       "aa bb",
-\t\t\twant:    true,
-\t\t},
-\t\t{
-\t\t\tname:    "two_words_one_letter",
-\t\t\tpattern: "ab",
-\t\t\ts:       "aa bb cc",
-\t\t\twant:    false,
-\t\t},
-\t}
+	tests := []struct {
+		name    string
+		pattern string
+		s       string
+		want    bool
+	}{
+		{
+			name:    "abba_match",
+			pattern: "abba",
+			s:       "redbluebluered",
+			want:    true,
+		},
+		{
+			name:    "aaaa_nomatch",
+			pattern: "aaaa",
+			s:       "asdasdasdasd",
+			want:    false,
+		},
+		{
+			name:    "single",
+			pattern: "a",
+			s:       "a",
+			want:    false,
+		},
+		{
+			name:    "length_mismatch",
+			pattern: "ab",
+			s:       "aa bb",
+			want:    true,
+		},
+		{
+			name:    "two_words_one_letter",
+			pattern: "ab",
+			s:       "aa bb cc",
+			want:    false,
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := wordPattern(tt.pattern, tt.s)
-\t\t\tif got != tt.want {
-\t\t\t\tt.Errorf("wordPattern(%q, %q) = %v, want %v", tt.pattern, tt.s, got, tt.want)
-\t\t\t}
-\t\t})
-\t}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := wordPattern(tt.pattern, tt.s)
+			if got != tt.want {
+				t.Errorf("wordPattern(%q, %q) = %v, want %v", tt.pattern, tt.s, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
@@ -1857,39 +1857,39 @@ import "strings"
 // Time: O(n + m) where n = len(pattern), m = len(s)
 // Space: O(n + k) where k = number of unique words
 func wordPattern(pattern string, s string) bool {
-\twords := strings.Split(s, " ")
+	words := strings.Split(s, " ")
 
-\tif len(pattern) != len(words) {
-\t\treturn false
-\t}
+	if len(pattern) != len(words) {
+		return false
+	}
 
-\t// Bidirectional mapping
+	// Bidirectional mapping
 \np2w := make(map[rune]string)
-\tw2p := make(map[string]rune)
+	w2p := make(map[string]rune)
 
-\tfor i, p := range pattern {
-\t\tword := words[i]
+	for i, p := range pattern {
+		word := words[i]
 
-\t\t// Check if pattern char already has a mapping
-\t\tif mapped, exists := p2w[p]; exists {
-\t\t\tif mapped != word {
-\t\t\t\treturn false
-\t\t\t}
-\t\t} else {
-\t\t\tp2w[p] = word
-\t\t}
+		// Check if pattern char already has a mapping
+		if mapped, exists := p2w[p]; exists {
+			if mapped != word {
+				return false
+			}
+		} else {
+			p2w[p] = word
+		}
 
-\t\t// Check if word already has a mapping
-\t\tif mapped, exists := w2p[word]; exists {
-\t\t\tif mapped != p {
-\t\t\t\treturn false
-\t\t\t}
-\t\t} else {
-\t\t\tw2p[word] = p
-\t\t}
-\t}
+		// Check if word already has a mapping
+		if mapped, exists := w2p[word]; exists {
+			if mapped != p {
+				return false
+			}
+		} else {
+			w2p[word] = p
+		}
+	}
 
-\treturn true
+	return true
 }`,
     hints: [
       'Split the string s by spaces to get individual words.',
@@ -1932,140 +1932,140 @@ Output: [[""]]
     code: `package main
 
 import (
-\t"sort"
+	"sort"
 )
 
 // groupAnagrams groups anagrams using sorted string as key.
 // Time: O(n * k log k) where n = len(strs), k = max length of string
 // Space: O(n * k) for the hash map
 func groupAnagrams(strs []string) [][]string {
-\tanagramMap := make(map[string][]string)
+	anagramMap := make(map[string][]string)
 
-\tfor _, str := range strs {
-\t\t// Sort characters to get canonical form
-\t\trunes := []rune(str)
-\t\tsort.Slice(runes, func(i, j int) bool {
-\t\t\treturn runes[i] < runes[j]
-\t\t})
-\t\tkey := string(runes)
+	for _, str := range strs {
+		// Sort characters to get canonical form
+		runes := []rune(str)
+		sort.Slice(runes, func(i, j int) bool {
+			return runes[i] < runes[j]
+		})
+		key := string(runes)
 
-\t\tanagramMap[key] = append(anagramMap[key], str)
-\t}
+		anagramMap[key] = append(anagramMap[key], str)
+	}
 
-\tresult := [][]string{}
-\tfor _, group := range anagramMap {
-\t\tresult = append(result, group)
-\t}
+	result := [][]string{}
+	for _, group := range anagramMap {
+		result = append(result, group)
+	}
 
-\treturn result
+	return result
 }`,
     testCode: `package main
 
 import (
-\t"slices"
-\t"testing"
+	"slices"
+	"testing"
 )
 
 func TestGroupAnagrams(t *testing.T) {
-\ttests := []struct {
-\t\tname string
-\t\tstrs []string
-\t\twant [][]string
-\t}{
-\t\t{
-\t\t\tname: "basic",
-\t\t\tstrs: []string{"eat", "tea", "tan", "ate", "nat", "bat"},
-\t\t\twant: [][]string{{"bat"}, {"nat", "tan"}, {"ate", "eat", "tea"}},
-\t\t},
-\t\t{
-\t\t\tname: "single_empty",
-\t\t\tstrs: []string{""},
-\t\t\twant: [][]string{{""}},
-\t\t},
-\t\t{
-\t\t\tname: "no_anagrams",
-\t\t\tstrs: []string{"a"},
-\t\t\twant: [][]string{{"a"}},
-\t\t},
-\t}
+	tests := []struct {
+		name string
+		strs []string
+		want [][]string
+	}{
+		{
+			name: "basic",
+			strs: []string{"eat", "tea", "tan", "ate", "nat", "bat"},
+			want: [][]string{{"bat"}, {"nat", "tan"}, {"ate", "eat", "tea"}},
+		},
+		{
+			name: "single_empty",
+			strs: []string{""},
+			want: [][]string{{""}},
+		},
+		{
+			name: "no_anagrams",
+			strs: []string{"a"},
+			want: [][]string{{"a"}},
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := groupAnagrams(tt.strs)
-\t\t\t// Sort for comparison
-\t\tfor _, group := range got {
-\t\t\t\tslices.Sort(group)
-\t\t\t}
-\t\tslices.SortFunc(got, func(a, b []string) int {
-\t\t\t\tif len(a) != len(b) {
-\t\t\t\t\treturn len(a) - len(b)
-\t\t\t\t}
-\t\t\t\tif len(a) > 0 && a[0] != b[0] {
-\t\t\t\t\tif a[0] < b[0] {
-\t\t\t\t\t\treturn -1
-\t\t\t\t\t}
-\t\t\t\t\treturn 1
-\t\t\t\t}
-\t\t\t\treturn 0
-\t\t\t})
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := groupAnagrams(tt.strs)
+			// Sort for comparison
+		for _, group := range got {
+				slices.Sort(group)
+			}
+		slices.SortFunc(got, func(a, b []string) int {
+				if len(a) != len(b) {
+					return len(a) - len(b)
+				}
+				if len(a) > 0 && a[0] != b[0] {
+					if a[0] < b[0] {
+						return -1
+					}
+					return 1
+				}
+				return 0
+			})
 
-\t\t\tfor _, group := range tt.want {
-\t\t\t\tslices.Sort(group)
-\t\t\t}
-\t\t\tslices.SortFunc(tt.want, func(a, b []string) int {
-\t\t\t\tif len(a) != len(b) {
-\t\t\t\t\treturn len(a) - len(b)
-\t\t\t\t}
-\t\t\t\tif len(a) > 0 && a[0] != b[0] {
-\t\t\t\t\tif a[0] < b[0] {
-\t\t\t\t\t\treturn -1
-\t\t\t\t\t}
-\t\t\t\t\treturn 1
-\t\t\t\t}
-\t\t\t\treturn 0
-\t\t\t})
+			for _, group := range tt.want {
+				slices.Sort(group)
+			}
+			slices.SortFunc(tt.want, func(a, b []string) int {
+				if len(a) != len(b) {
+					return len(a) - len(b)
+				}
+				if len(a) > 0 && a[0] != b[0] {
+					if a[0] < b[0] {
+						return -1
+					}
+					return 1
+				}
+				return 0
+			})
 
-\t\t\tif len(got) != len(tt.want) {
-\t\t\t\tt.Errorf("groupAnagrams() = %v, want %v", got, tt.want)
-\t\t\t\treturn
-\t\t\t}
-\t\t\tfor i := range got {
-\t\t\t\tif !slices.Equal(got[i], tt.want[i]) {
-\t\t\t\t\tt.Errorf("groupAnagrams() group %d = %v, want %v", i, got[i], tt.want[i])
-\t\t\t\t}
-\t\t\t}
-\t\t})
-\t}
+			if len(got) != len(tt.want) {
+				t.Errorf("groupAnagrams() = %v, want %v", got, tt.want)
+				return
+			}
+			for i := range got {
+				if !slices.Equal(got[i], tt.want[i]) {
+					t.Errorf("groupAnagrams() group %d = %v, want %v", i, got[i], tt.want[i])
+				}
+			}
+		})
+	}
 }`,
     solution: `package main
 
 import (
-\t"sort"
+	"sort"
 )
 
 // groupAnagrams groups anagrams using sorted string as key.
 // Time: O(n * k log k) where n = len(strs), k = max length of string
 // Space: O(n * k) for the hash map
 func groupAnagrams(strs []string) [][]string {
-\tanagramMap := make(map[string][]string)
+	anagramMap := make(map[string][]string)
 
-\tfor _, str := range strs {
-\t\t// Sort characters to get canonical form
-\t\trunes := []rune(str)
-\t\tsort.Slice(runes, func(i, j int) bool {
-\t\t\treturn runes[i] < runes[j]
-\t\t})
-\t\tkey := string(runes)
+	for _, str := range strs {
+		// Sort characters to get canonical form
+		runes := []rune(str)
+		sort.Slice(runes, func(i, j int) bool {
+			return runes[i] < runes[j]
+		})
+		key := string(runes)
 
-\t\tanagramMap[key] = append(anagramMap[key], str)
-\t}
+		anagramMap[key] = append(anagramMap[key], str)
+	}
 
-\tresult := [][]string{}
-\tfor _, group := range anagramMap {
-\t\tresult = append(result, group)
-\t}
+	result := [][]string{}
+	for _, group := range anagramMap {
+		result = append(result, group)
+	}
 
-\treturn result
+	return result
 }`,
     hints: [
       'Two strings are anagrams if they contain the same characters with the same frequencies.',
@@ -2113,92 +2113,92 @@ Explanation: No permutation of "abc" can form a palindrome.
 // canPermutePalindrome checks if s can be rearranged into a palindrome.
 // Time: O(n), Space: O(1) (26 lowercase letters max)
 func canPermutePalindrome(s string) bool {
-\tcharCount := [26]int{}
+	charCount := [26]int{}
 
-\t// Count frequencies
-\tfor _, c := range s {
-\t\tcharCount[c-'a']++
-\t}
+	// Count frequencies
+	for _, c := range s {
+		charCount[c-'a']++
+	}
 
-\t// Count characters with odd frequency
-\toddCount := 0
-\tfor _, count := range charCount {
-\t\tif count%2 == 1 {
-\t\t\toddCount++
-\t\t}
-\t}
+	// Count characters with odd frequency
+	oddCount := 0
+	for _, count := range charCount {
+		if count%2 == 1 {
+			oddCount++
+		}
+	}
 
-\t// At most one character can have odd frequency
-\treturn oddCount <= 1
+	// At most one character can have odd frequency
+	return oddCount <= 1
 }`,
     testCode: `package main
 
 import "testing"
 
 func TestCanPermutePalindrome(t *testing.T) {
-\ttests := []struct {
-\t\tname string
-\t\ts    string
-\t\twant bool
-\t}{
-\t\t{
-\t\t\tname: "even_length",
-\t\t\ts:    "abccccdd",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "no_palindrome",
-\t\t\ts:    "abc",
-\t\t\twant: false,
-\t\t},
-\t\t{
-\t\t\tname: "single_char",
-\t\t\ts:    "a",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "two_different",
-\t\t\ts:    "ab",
-\t\t\twant: false,
-\t\t},
-\t\t{
-\t\t\tname: "all_same",
-\t\t\ts:    "aaaa",
-\t\t\twant: true,
-\t\t},
-\t}
+	tests := []struct {
+		name string
+		s    string
+		want bool
+	}{
+		{
+			name: "even_length",
+			s:    "ccccdd",
+			want: true,
+		},
+		{
+			name: "no_palindrome",
+			s:    "abc",
+			want: false,
+		},
+		{
+			name: "single_char",
+			s:    "a",
+			want: true,
+		},
+		{
+			name: "two_different",
+			s:    "ab",
+			want: false,
+		},
+		{
+			name: "all_same",
+			s:    "aaaa",
+			want: true,
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := canPermutePalindrome(tt.s)
-\t\t\tif got != tt.want {
-\t\t\t\tt.Errorf("canPermutePalindrome(%q) = %v, want %v", tt.s, got, tt.want)
-\t\t\t}
-\t\t})
-\t}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := canPermutePalindrome(tt.s)
+			if got != tt.want {
+				t.Errorf("canPermutePalindrome(%q) = %v, want %v", tt.s, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
 // canPermutePalindrome checks if s can be rearranged into a palindrome.
 // Time: O(n), Space: O(1) (26 lowercase letters max)
 func canPermutePalindrome(s string) bool {
-\tcharCount := [26]int{}
+	charCount := [26]int{}
 
-\t// Count frequencies
-\tfor _, c := range s {
-\t\tcharCount[c-'a']++
-\t}
+	// Count frequencies
+	for _, c := range s {
+		charCount[c-'a']++
+	}
 
-\t// Count characters with odd frequency
-\toddCount := 0
-\tfor _, count := range charCount {
-\t\tif count%2 == 1 {
-\t\t\toddCount++
-\t\t}
-\t}
+	// Count characters with odd frequency
+	oddCount := 0
+	for _, count := range charCount {
+		if count%2 == 1 {
+			oddCount++
+		}
+	}
 
-\t// At most one character can have odd frequency
-\treturn oddCount <= 1
+	// At most one character can have odd frequency
+	return oddCount <= 1
 }`,
     hints: [
       'For a string to form a palindrome through permutation, character frequencies must follow a pattern.',
@@ -2241,106 +2241,106 @@ Output: false
 // isAnagram checks if t is an anagram of s using frequency counting.
 // Time: O(n), Space: O(1) (26 lowercase letters max)
 func isAnagram(s string, t string) bool {
-\tif len(s) != len(t) {
-\t\treturn false
-\t}
+	if len(s) != len(t) {
+		return false
+	}
 
-\tcharCount := [26]int{}
+	charCount := [26]int{}
 
-\t// Count characters in s
-\tfor _, c := range s {
-\t\tcharCount[c-'a']++
-\t}
+	// Count characters in s
+	for _, c := range s {
+		charCount[c-'a']++
+	}
 
-\t// Decrement for characters in t
-\tfor _, c := range t {
-\t\tcharCount[c-'a']--
-\t}
+	// Decrement for characters in t
+	for _, c := range t {
+		charCount[c-'a']--
+	}
 
-\t// All counts should be zero
-\tfor _, count := range charCount {
-\t\tif count != 0 {
-\t\t\treturn false
-\t\t}
-\t}
+	// All counts should be zero
+	for _, count := range charCount {
+		if count != 0 {
+			return false
+		}
+	}
 
-\treturn true
+	return true
 }`,
     testCode: `package main
 
 import "testing"
 
 func TestIsAnagram(t *testing.T) {
-\ttests := []struct {
-\t\tname string
-\t\ts    string
-\t\tt    string
-\t\twant bool
-\t}{
-\t\t{
-\t\t\tname: "valid_anagram",
-\t\t\ts:    "anagram",
-\t\t\tt:    "nagaram",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "not_anagram",
-\t\t\ts:    "rat",
-\t\t\tt:    "car",
-\t\t\twant: false,
-\t\t},
-\t\t{
-\t\t\tname: "identical",
-\t\t\ts:    "abc",
-\t\t\tt:    "abc",
-\t\t\twant: true,
-\t\t},
-\t\t{
-\t\t\tname: "length_diff",
-\t\t\ts:    "ab",
-\t\t\tt:    "abc",
-\t\t\twant: false,
-\t\t},
-\t}
+	tests := []struct {
+		name string
+		s    string
+		t    string
+		want bool
+	}{
+		{
+			name: "valid_anagram",
+			s:    "anagram",
+			t:    "nagaram",
+			want: true,
+		},
+		{
+			name: "not_anagram",
+			s:    "rat",
+			t:    "car",
+			want: false,
+		},
+		{
+			name: "identical",
+			s:    "abc",
+			t:    "abc",
+			want: true,
+		},
+		{
+			name: "length_diff",
+			s:    "ab",
+			t:    "abc",
+			want: false,
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := isAnagram(tt.s, tt.t)
-\t\t\tif got != tt.want {
-\t\t\t\tt.Errorf("isAnagram(%q, %q) = %v, want %v", tt.s, tt.t, got, tt.want)
-\t\t\t}
-\t\t})
-\t}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := isAnagram(tt.s, tt.t)
+			if got != tt.want {
+				t.Errorf("isAnagram(%q, %q) = %v, want %v", tt.s, tt.t, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
 // isAnagram checks if t is an anagram of s using frequency counting.
 // Time: O(n), Space: O(1) (26 lowercase letters max)
 func isAnagram(s string, t string) bool {
-\tif len(s) != len(t) {
-\t\treturn false
-\t}
+	if len(s) != len(t) {
+		return false
+	}
 
-\tcharCount := [26]int{}
+	charCount := [26]int{}
 
-\t// Count characters in s
-\tfor _, c := range s {
-\t\tcharCount[c-'a']++
-\t}
+	// Count characters in s
+	for _, c := range s {
+		charCount[c-'a']++
+	}
 
-\t// Decrement for characters in t
-\tfor _, c := range t {
-\t\tcharCount[c-'a']--
-\t}
+	// Decrement for characters in t
+	for _, c := range t {
+		charCount[c-'a']--
+	}
 
-\t// All counts should be zero
-\tfor _, count := range charCount {
-\t\tif count != 0 {
-\t\t\treturn false
-\t\t}
-\t}
+	// All counts should be zero
+	for _, count := range charCount {
+		if count != 0 {
+			return false
+		}
+	}
 
-\treturn true
+	return true
 }`,
     hints: [
       'Two strings are anagrams if they have the same length and contain the same characters with the same frequencies.',
@@ -2388,111 +2388,111 @@ Output: "abcabccdcdcdef"
 // Time: O(max_k * n) where max_k is largest multiplier, n is decoded length
 // Space: O(sum of all decoded string lengths)
 func decodeString(s string) string {
-\ttype stackItem struct {
-\t\tisNum bool
-\t\tval   interface{}
-\t}
+	type stackItem struct {
+		isNum bool
+		val   interface{}
+	}
 
-\tstack := []stackItem{}
-\ti := 0
+	stack := []stackItem{}
+	i := 0
 
-\tfor i < len(s) {
-\t\tc := s[i]
+	for i < len(s) {
+		c := s[i]
 
-\t\tif c >= '0' && c <= '9' {
-\t\t\t// Parse the number
-\t\t\tnum := 0
-\t\t\tfor i < len(s) && s[i] >= '0' && s[i] <= '9' {
-\t\t\t\tnum = num*10 + int(s[i]-'0')
-\t\t\t\ti++
-\t\t\t}
-\t\t\tstack = append(stack, stackItem{true, num})
-\t\t\tcontinue
-\t\t} else if c == '[' {
-\t\t\ti++
-\t\t} else if c == ']' {
-\t\t\ti++
-\t\t\t// Pop and build string
-\t\t\tvar str string
-\t\t\tfor len(stack) > 0 && !stack[len(stack)-1].isNum {
-\t\t\t\tstr = stack[len(stack)-1].val.(string) + str
-\t\t\t\tstack = stack[:len(stack)-1]
-\t\t\t}
+		if c >= '0' && c <= '9' {
+			// Parse the number
+			num := 0
+			for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+				num = num*10 + int(s[i]-'0')
+				i++
+			}
+			stack = append(stack, stackItem{true, num})
+			continue
+		} else if c == '[' {
+			i++
+		} else if c == ']' {
+			i++
+			// Pop and build string
+			var str string
+			for len(stack) > 0 && !stack[len(stack)-1].isNum {
+				str = stack[len(stack)-1].val.(string) + str
+				stack = stack[:len(stack)-1]
+			}
 
-\t\t\t// Pop the number
-\t\t\tvar num int
-\t\t\tif len(stack) > 0 && stack[len(stack)-1].isNum {
-\t\t\t\tnum = stack[len(stack)-1].val.(int)
-\t\t\t\tstack = stack[:len(stack)-1]
-\t\t\t}
+			// Pop the number
+			var num int
+			if len(stack) > 0 && stack[len(stack)-1].isNum {
+				num = stack[len(stack)-1].val.(int)
+				stack = stack[:len(stack)-1]
+			}
 
-\t\t\t// Repeat and push back
-\t\t\tresult := ""
-\t\t\tfor j := 0; j < num; j++ {
-\t\t\t\tresult += str
-\t\t\t}
-\t\t\tstack = append(stack, stackItem{false, result})
-\t\t} else {
-\t\t\t// Regular character
-\t\t\tvar str string
-\t\t\tfor i < len(s) && s[i] != '[' && s[i] != ']' && (s[i] < '0' || s[i] > '9') {
-\t\t\t\tstr += string(s[i])
-\t\t\t\ti++
-\t\t\t}
-\t\t\tstack = append(stack, stackItem{false, str})
-\t\t}
-\t}
+			// Repeat and push back
+			result := ""
+			for j := 0; j < num; j++ {
+				result += str
+			}
+			stack = append(stack, stackItem{false, result})
+		} else {
+			// Regular character
+			var str string
+			for i < len(s) && s[i] != '[' && s[i] != ']' && (s[i] < '0' || s[i] > '9') {
+				str += string(s[i])
+				i++
+			}
+			stack = append(stack, stackItem{false, str})
+		}
+	}
 
-\t// Combine all strings in stack
-\tresult := ""
-\tfor _, item := range stack {
-\t\tif !item.isNum {
-\t\t\tresult += item.val.(string)
-\t\t}
-\t}
+	// Combine all strings in stack
+	result := ""
+	for _, item := range stack {
+		if !item.isNum {
+			result += item.val.(string)
+		}
+	}
 
-\treturn result
+	return result
 }`,
     testCode: `package main
 
 import "testing"
 
 func TestDecodeString(t *testing.T) {
-\ttests := []struct {
-\t\tname string
-\t\ts    string
-\t\twant string
-\t}{
-\t\t{
-\t\t\tname: "nested",
-\t\t\ts:    "3[a2[c]]",
-\t\t\twant: "accaccacc",
-\t\t},
-\t\t{
-\t\t\tname: "multiple_groups",
-\t\t\ts:    "2[abc]3[cd]ef",
-\t\t\twant: "abcabccdcdcdef",
-\t\t},
-\t\t{
-\t\t\tname: "single_decode",
-\t\t\ts:    "2[a]",
-\t\t\twant: "aa",
-\t\t},
-\t\t{
-\t\t\tname: "complex_nesting",
-\t\t\ts:    "100[a]2[abc]3[cd]xyz",
-\t\t\twant: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcabccdcdcdxyz",
-\t\t},
-\t}
+	tests := []struct {
+		name string
+		s    string
+		want string
+	}{
+		{
+			name: "nested",
+			s:    "3[a2[c]]",
+			want: "accaccacc",
+		},
+		{
+			name: "multiple_groups",
+			s:    "2[abc]3[cd]ef",
+			want: "abcabccdcdcdef",
+		},
+		{
+			name: "single_decode",
+			s:    "2[a]",
+			want: "aa",
+		},
+		{
+			name: "complex_nesting",
+			s:    "100[a]2[abc]3[cd]xyz",
+			want: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcabccdcdcdxyz",
+		},
+	}
 
-\tfor _, tt := range tests {
-\t\tt.Run(tt.name, func(t *testing.T) {
-\t\t\tgot := decodeString(tt.s)
-\t\t\tif got != tt.want {
-\t\t\t\tt.Errorf("decodeString(%q) = %q, want %q", tt.s, got, tt.want)
-\t\t\t}
-\t\t})
-\t}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := decodeString(tt.s)
+			if got != tt.want {
+				t.Errorf("decodeString(%q) = %q, want %q", tt.s, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
@@ -2500,70 +2500,70 @@ func TestDecodeString(t *testing.T) {
 // Time: O(max_k * n) where max_k is largest multiplier, n is decoded length
 // Space: O(sum of all decoded string lengths)
 func decodeString(s string) string {
-\ttype stackItem struct {
-\t\tisNum bool
-\t\tval   interface{}
-\t}
+	type stackItem struct {
+		isNum bool
+		val   interface{}
+	}
 
-\tstack := []stackItem{}
-\ti := 0
+	stack := []stackItem{}
+	i := 0
 
-\tfor i < len(s) {
-\t\tc := s[i]
+	for i < len(s) {
+		c := s[i]
 
-\t\tif c >= '0' && c <= '9' {
-\t\t\t// Parse the number
-\t\t\tnum := 0
-\t\t\tfor i < len(s) && s[i] >= '0' && s[i] <= '9' {
-\t\t\t\tnum = num*10 + int(s[i]-'0')
-\t\t\t\ti++
-\t\t\t}
-\t\t\tstack = append(stack, stackItem{true, num})
-\t\t\tcontinue
-\t\t} else if c == '[' {
-\t\t\ti++
-\t\t} else if c == ']' {
-\t\t\ti++
-\t\t\t// Pop and build string
-\t\t\tvar str string
-\t\t\tfor len(stack) > 0 && !stack[len(stack)-1].isNum {
-\t\t\t\tstr = stack[len(stack)-1].val.(string) + str
-\t\t\t\tstack = stack[:len(stack)-1]
-\t\t\t}
+		if c >= '0' && c <= '9' {
+			// Parse the number
+			num := 0
+			for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+				num = num*10 + int(s[i]-'0')
+				i++
+			}
+			stack = append(stack, stackItem{true, num})
+			continue
+		} else if c == '[' {
+			i++
+		} else if c == ']' {
+			i++
+			// Pop and build string
+			var str string
+			for len(stack) > 0 && !stack[len(stack)-1].isNum {
+				str = stack[len(stack)-1].val.(string) + str
+				stack = stack[:len(stack)-1]
+			}
 
-\t\t\t// Pop the number
-\t\t\tvar num int
-\t\t\tif len(stack) > 0 && stack[len(stack)-1].isNum {
-\t\t\t\tnum = stack[len(stack)-1].val.(int)
-\t\t\t\tstack = stack[:len(stack)-1]
-\t\t\t}
+			// Pop the number
+			var num int
+			if len(stack) > 0 && stack[len(stack)-1].isNum {
+				num = stack[len(stack)-1].val.(int)
+				stack = stack[:len(stack)-1]
+			}
 
-\t\t\t// Repeat and push back
-\t\t\tresult := ""
-\t\t\tfor j := 0; j < num; j++ {
-\t\t\t\tresult += str
-\t\t\t}
-\t\t\tstack = append(stack, stackItem{false, result})
-\t\t} else {
-\t\t\t// Regular character
-\t\t\tvar str string
-\t\t\tfor i < len(s) && s[i] != '[' && s[i] != ']' && (s[i] < '0' || s[i] > '9') {
-\t\t\t\tstr += string(s[i])
-\t\t\t\ti++
-\t\t\t}
-\t\t\tstack = append(stack, stackItem{false, str})
-\t\t}
-\t}
+			// Repeat and push back
+			result := ""
+			for j := 0; j < num; j++ {
+				result += str
+			}
+			stack = append(stack, stackItem{false, result})
+		} else {
+			// Regular character
+			var str string
+			for i < len(s) && s[i] != '[' && s[i] != ']' && (s[i] < '0' || s[i] > '9') {
+				str += string(s[i])
+				i++
+			}
+			stack = append(stack, stackItem{false, str})
+		}
+	}
 
-\t// Combine all strings in stack
-\tresult := ""
-\tfor _, item := range stack {
-\t\tif !item.isNum {
-\t\t\tresult += item.val.(string)
-\t\t}
-\t}
+	// Combine all strings in stack
+	result := ""
+	for _, item := range stack {
+		if !item.isNum {
+			result += item.val.(string)
+		}
+	}
 
-\treturn result
+	return result
 }`,
     hints: [
       'Use a stack to track current strings and multipliers as you parse the input.',
