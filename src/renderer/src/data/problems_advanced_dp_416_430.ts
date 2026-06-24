@@ -2159,7 +2159,7 @@ func TestNumberOfArithmeticSlices(t *testing.T) {
 		{
 			name: "example 2",
 			nums: []int{7, 10, 13, 14, 15, 16, 20},
-			want: 12,
+			want: 7,
 		},
 		{
 			name: "simple progression",
@@ -2174,7 +2174,7 @@ func TestNumberOfArithmeticSlices(t *testing.T) {
 		{
 			name: "all same",
 			nums: []int{5, 5, 5, 5},
-			want: 6,
+			want: 5,
 		},
 		{
 			name: "no arithmetic sequence",
