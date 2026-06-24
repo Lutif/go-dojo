@@ -2246,7 +2246,7 @@ func TestMinimizeMaxDistance(t *testing.T) {
 			name:     "example 1",
 			stations: []int{1, 2, 3, 4, 5, 9, 10, 14, 19},
 			k:        2,
-			want:     2.0,
+			want:     4.0,
 		},
 		{
 			name:     "example 2",
@@ -2258,7 +2258,7 @@ func TestMinimizeMaxDistance(t *testing.T) {
 			name:     "simple gap",
 			stations: []int{1, 10},
 			k:        9,
-			want:     1.0,
+			want:     0.9,
 		},
 		{
 			name:     "no additions needed",
