@@ -1099,17 +1099,17 @@ func SplitCircularList(head *ListNode) []*ListNode {
 		fast = fast.Next.Next
 	}
 
-	// fast.Next is the last node in the original list
-	// slow is the middle node
-
 	// Create second list head
 	list2Head := slow.Next
 
 	// Break first circle: slow.Next points back to head
 	slow.Next = head
 
-	// Find last node of second list (one before it loops back to list2Head)
-	lastOfList2 := fast.Next
+	// Find last node of second list by traversing from list2Head
+	lastOfList2 := list2Head
+	for lastOfList2.Next != head {
+		lastOfList2 = lastOfList2.Next
+	}
 	lastOfList2.Next = list2Head
 
 	return []*ListNode{head, list2Head}
@@ -1245,17 +1245,17 @@ func SplitCircularList(head *ListNode) []*ListNode {
 		fast = fast.Next.Next
 	}
 
-	// fast.Next is the last node in the original list
-	// slow is the middle node
-
 	// Create second list head
 	list2Head := slow.Next
 
 	// Break first circle: slow.Next points back to head
 	slow.Next = head
 
-	// Find last node of second list (one before it loops back to list2Head)
-	lastOfList2 := fast.Next
+	// Find last node of second list by traversing from list2Head
+	lastOfList2 := list2Head
+	for lastOfList2.Next != head {
+		lastOfList2 = lastOfList2.Next
+	}
 	lastOfList2.Next = list2Head
 
 	return []*ListNode{head, list2Head}
