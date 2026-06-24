@@ -2150,7 +2150,7 @@ func TestMaxProfitIII(t *testing.T) {
 		{
 			name:   "two transactions",
 			prices: []int{1, 4, 5, 7, 6, 3, 6, 9},
-			want:   10,
+			want:   12,
 		},
 	}
 
