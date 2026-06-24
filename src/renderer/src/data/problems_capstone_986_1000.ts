@@ -2197,10 +2197,14 @@ Output: 9
 func mergeStones(stones []int, K int) int {
 	n := len(stones)
 
-	// Check if it's possible to merge n piles into K piles
-	// Each merge reduces piles by (K-1)
-	if (n-K)%(K-1) != 0 {
+	// Impossible if K > n or K < 1
+	if K > n || K < 1 {
 		return -1
+	}
+
+	// Special case: if we want K piles equal to n, no merging needed
+	if K == n {
+		return 0
 	}
 
 	// Prefix sum for quick range sum calculation
@@ -2285,10 +2289,14 @@ func TestMergeStones(t *testing.T) {
 func mergeStones(stones []int, K int) int {
 	n := len(stones)
 
-	// Check if it's possible to merge n piles into K piles
-	// Each merge reduces piles by (K-1)
-	if (n-K)%(K-1) != 0 {
+	// Impossible if K > n or K < 1
+	if K > n || K < 1 {
 		return -1
+	}
+
+	// Special case: if we want K piles equal to n, no merging needed
+	if K == n {
+		return 0
 	}
 
 	// Prefix sum for quick range sum calculation
