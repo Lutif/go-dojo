@@ -222,6 +222,13 @@ Output: [[4],[2],[1,5,6],[3],[7]]
 
 import "sort"
 
+// TreeNode definition for binary tree
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
 func verticalTraversal(root *TreeNode) [][]int {
 	// Map: column -> [][]int{row, value}
 	columnMap := make(map[int][][]int)

@@ -1847,6 +1847,12 @@ Output: [1,2,2,4,3,5]
 - -200 <= x <= 200`,
     code: `package main
 
+// ListNode definition for linked list
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
 // PartitionList partitions the list around value x.
 // Time: O(n), Space: O(1)
 func PartitionList(head *ListNode, x int) *ListNode {
@@ -2022,6 +2028,12 @@ Output: false
 - The number of nodes in the list is in the range [1, 10^5].
 - 0 <= Node.val <= 9`,
     code: `package main
+
+// ListNode definition for linked list
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
 
 // IsPalindrome checks if the linked list is a palindrome.
 // Time: O(n), Space: O(1)
@@ -2203,6 +2215,12 @@ Explanation: 342 + 465 = 807.
 - It is guaranteed that the list represents a number that does not have leading zeros.`,
     code: `package main
 
+// ListNode definition for linked list
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
 // AddTwoNumbers adds two numbers represented by linked lists.
 // Time: O(max(m, n)), Space: O(max(m, n))
 func AddTwoNumbers(l1, l2 *ListNode) *ListNode {
@@ -2383,6 +2401,12 @@ Output: [1,3,5,2,4]
 - 1 <= Node.val <= 10^6`,
     code: `package main
 
+// ListNode definition for linked list
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
 // OddEvenList groups odd-indexed nodes before even-indexed nodes.
 // Time: O(n), Space: O(1)
 func OddEvenList(head *ListNode) *ListNode {
@@ -2540,6 +2564,12 @@ Output: Intersected at '8'
 - The number of nodes of listB is in the range [0, 104].
 - -10^9 <= Node.val <= 10^9`,
     code: `package main
+
+// ListNode definition for linked list
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
 
 // GetIntersectionNode returns the node at which two lists intersect.
 // Time: O(m + n), Space: O(1)
@@ -2711,6 +2741,12 @@ Output: [-1,0,3,4,5]
 - The number of nodes in the list is in the range [0, 5 × 10^4].
 - -10^5 <= Node.val <= 10^5`,
     code: `package main
+
+// ListNode definition for linked list
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
 
 // SortList sorts the linked list using merge sort.
 // Time: O(n log n), Space: O(log n) for recursion
