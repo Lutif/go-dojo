@@ -2438,7 +2438,7 @@ func TestFindRotation(t *testing.T) {
 		want     int
 	}{
 		{"waterbottle", "erbottlewat", 3},
-		{"waterbottle", "bottlewater", 8},
+		{"waterbottle", "bottlewater", 5},
 		{"waterbottle", "notrotation", -1},
 		{"a", "a", 0},
 		{"a", "b", -1},
