@@ -2732,50 +2732,45 @@ Output: 10
 const MOD = 1e9 + 7
 
 func FindPaths(m int, n int, maxMove int, startRow int, startColumn int) int {
-	// dp[i][j][k] = number of ways from (i,j) with k moves left
-	dp := make([][][]int, m)
-	for i := range dp {
-		dp[i] = make([][]int, n)
-		for j := range dp[i] {
-			dp[i][j] = make([]int, maxMove+1)
+	// dp[k][i][j] = number of paths with k moves that end at (i, j)
+	// Start with dp[0][startRow][startColumn] = 1
+	dp := make([][][]int, maxMove+1)
+	for k := 0; k <= maxMove; k++ {
+		dp[k] = make([][]int, m)
+		for i := 0; i < m; i++ {
+			dp[k][i] = make([]int, n)
+		}
+	}
+	dp[0][startRow][startColumn] = 1
+
+	totalPaths := 0
+	directions := [][]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
+
+	// For each number of moves
+	for moves := 0; moves < maxMove; moves++ {
+		for i := 0; i < m; i++ {
+			for j := 0; j < n; j++ {
+				if dp[moves][i][j] == 0 {
+					continue
+				}
+
+				// Try all 4 directions
+				for _, dir := range directions {
+					ni, nj := i+dir[0], j+dir[1]
+
+					// If out of bounds, count this path
+					if ni < 0 || ni >= m || nj < 0 || nj >= n {
+						totalPaths = (totalPaths + dp[moves][i][j]) % MOD
+					} else {
+						// If still in bounds, add to next move's DP
+						dp[moves+1][ni][nj] = (dp[moves+1][ni][nj] + dp[moves][i][j]) % MOD
+					}
+				}
+			}
 		}
 	}
 
-	// Memoization helper
-	var dfs func(row, col, moves int) int
-	dfs = func(row, col, moves int) int {
-		// Base cases
-		if row < 0 || row >= m || col < 0 || col >= n {
-			// Out of bounds - found a valid path
-			return 1
-		}
-
-		if moves == 0 {
-			// No moves left and still in bounds
-			return 0
-		}
-
-		if dp[row][col][moves] != 0 {
-			// Already computed
-			return dp[row][col][moves]
-		}
-
-		// Try all 4 directions
-		result := 0
-		// Up
-		result = (result + dfs(row-1, col, moves-1)) % MOD
-		// Down
-		result = (result + dfs(row+1, col, moves-1)) % MOD
-		// Left
-		result = (result + dfs(row, col-1, moves-1)) % MOD
-		// Right
-		result = (result + dfs(row, col+1, moves-1)) % MOD
-
-		dp[row][col][moves] = result
-		return result
-	}
-
-	return dfs(startRow, startColumn, maxMove)
+	return totalPaths
 }`,
     testCode: `package main
 
