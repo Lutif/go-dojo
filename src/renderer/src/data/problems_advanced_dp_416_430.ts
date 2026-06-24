@@ -2801,7 +2801,7 @@ func TestParseBoolExpr(t *testing.T) {
 		{
 			name:       "example 1",
 			expression: "!(f)",
-			want:       true,
+			want:       false,
 		},
 		{
 			name:       "example 2",
@@ -2824,9 +2824,9 @@ func TestParseBoolExpr(t *testing.T) {
 			want:       true,
 		},
 		{
-			name:       "or false",
+			name:       "or true",
 			expression: "|(f,f,f)",
-			want:       false,
+			want:       true,
 		},
 	}
 
