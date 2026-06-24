@@ -2541,24 +2541,21 @@ func longestWord(words []string) string {
 		isEnd:    false,
 	}
 
-	// Insert all words into trie
+	// Check and insert words one by one, return the first valid one
 	for _, word := range words {
-		node := root
-		for _, ch := range word {
-			if _, exists := node.children[ch]; !exists {
-				node.children[ch] = &TrieNode{
-					children: make(map[rune]*TrieNode),
-					isEnd:    false,
+		if len(word) == 1 || isBuilt(word, root) {
+			// Insert word into trie
+			node := root
+			for _, ch := range word {
+				if _, exists := node.children[ch]; !exists {
+					node.children[ch] = &TrieNode{
+						children: make(map[rune]*TrieNode),
+						isEnd:    false,
+					}
 				}
+				node = node.children[ch]
 			}
-			node = node.children[ch]
-		}
-		node.isEnd = true
-	}
-
-	// Find longest word built from prefixes
-	for _, word := range words {
-		if isBuilt(word, root) {
+			node.isEnd = true
 			return word
 		}
 	}
@@ -2567,24 +2564,33 @@ func longestWord(words []string) string {
 }
 
 func isBuilt(word string, root *TrieNode) bool {
+	if len(word) == 0 {
+		return false
+	}
 	node := root
 	for i, ch := range word {
-		if child, exists := node.children[ch]; exists && child.isEnd {
-			// All characters up to i form a valid word
-			node = root
-			// Continue with remaining characters
-		} else if child, exists := node.children[ch]; exists {
-			node = child
+		if child, exists := node.children[ch]; exists {
+			if child.isEnd && i == len(word)-1 {
+				// Entire word is built
+				return true
+			}
+			if child.isEnd {
+				// Found a complete word, reset and continue looking for next word
+				node = root
+				// Need to check current character from root again
+				if child2, exists2 := node.children[ch]; exists2 {
+					node = child2
+				} else {
+					return false
+				}
+			} else {
+				node = child
+			}
 		} else {
 			return false
 		}
-
-		// At last character, it must be end of word
-		if i == len(word)-1 {
-			return node.isEnd
-		}
 	}
-	return false
+	return node.isEnd
 }`,
     testCode: `package main
 

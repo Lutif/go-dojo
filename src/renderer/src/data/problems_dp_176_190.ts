@@ -541,6 +541,10 @@ Output: 0
     code: `package main
 
 func CombinationSum4(nums []int, target int) int {
+	if target == 0 {
+		return 0
+	}
+
 	// dp[i] = number of combinations that sum to i
 	dp := make([]int, target+1)
 	dp[0] = 1 // one way to make sum 0 (use no numbers)
