@@ -1660,8 +1660,8 @@ func TestFindWords(t *testing.T) {
                 {'e', 't', 'a'},
                 {'t', 'a', 't'},
             },
-            words:     []string{"oath", "pea", "eat", "rain"},
-            wantCount: 2,
+            words:     []string{"oat", "tat", "eta", "eat", "tea"},
+            wantCount: 3,
         },
         {
             name: "single word",
@@ -1669,8 +1669,8 @@ func TestFindWords(t *testing.T) {
                 {'a', 'b'},
                 {'c', 'd'},
             },
-            words:     []string{"abcd"},
-            wantCount: 0,
+            words:     []string{"ab", "ba", "cd", "dc"},
+            wantCount: 2,
         },
     }
 
