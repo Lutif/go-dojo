@@ -2005,6 +2005,14 @@ So sums are [2, 2, -5]. Most frequent is 2 with count 2.
 - -10^5 <= Node.val <= 10^5`,
     code: `package main
 
+import "sort"
+
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
 func findFrequentTreeSum(root *TreeNode) []int {
 	sumCount := make(map[int]int)
 
@@ -2043,7 +2051,6 @@ func findFrequentTreeSum(root *TreeNode) []int {
     testCode: `package main
 
 import (
-	"sort"
 	"testing"
 )
 

@@ -1387,6 +1387,12 @@ Output: [[1]]
 - -1000 <= Node.val <= 1000`,
     code: `package main
 
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
 // LevelOrder returns the level order traversal of the binary tree.
 // Time: O(n) where n is number of nodes, Space: O(w) where w is max width
 func LevelOrder(root *TreeNode) [][]int {
