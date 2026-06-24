@@ -364,6 +364,8 @@ Output: 1
 - 1 <= pick <= n`,
     code: `package main
 
+var guess func(int) int
+
 func GuessNumber(n int) int {
 	left, right := 1, n
 
@@ -447,6 +449,8 @@ func TestGuessNumber(t *testing.T) {
 	}
 }`,
     solution: `package main
+
+var guess func(int) int
 
 func GuessNumber(n int) int {
 	left, right := 1, n
