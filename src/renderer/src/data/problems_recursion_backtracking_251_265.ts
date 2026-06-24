@@ -2442,10 +2442,7 @@ Explanation:
 - expression consists of digits and operators '+', '-', '*'`,
     code: `package main
 
-import (
-	"strconv"
-	"unicode"
-)
+import "strconv"
 
 func diffWaysToCompute(expression string) []int {
 	memo := make(map[string][]int)
@@ -2541,10 +2538,7 @@ func TestDiffWaysToCompute(t *testing.T) {
 }`,
     solution: `package main
 
-import (
-	"strconv"
-	"unicode"
-)
+import "strconv"
 
 func diffWaysToCompute(expression string) []int {
 	memo := make(map[string][]int)
