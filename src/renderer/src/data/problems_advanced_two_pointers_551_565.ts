@@ -1673,8 +1673,8 @@ Explanation: [3] and [1,2]
 // SubarraysSum counts subarrays with sum equals k.
 // Time: O(n), Space: O(n)
 func SubarraysSum(nums []int, k int) (int, [][]int) {
-	prefixMap := make(map[int]int)
-	prefixMap[0] = 1 // base case
+	prefixMap := make(map[int][]int)
+	prefixMap[0] = []int{-1} // base case with start index -1
 	count := 0
 	var ranges [][]int
 	prefixSum := 0
@@ -1682,21 +1682,14 @@ func SubarraysSum(nums []int, k int) (int, [][]int) {
 	for i, num := range nums {
 		prefixSum += num
 
-		if val, ok := prefixMap[prefixSum-k]; ok {
-			count += val
-			// Find all starting positions
-			for j := 0; j < i; j++ {
-				sum := 0
-				for l := j; l <= i; l++ {
-					sum += nums[l]
-				}
-				if sum == k {
-					ranges = append(ranges, []int{j, i})
-				}
+		if startIndices, ok := prefixMap[prefixSum-k]; ok {
+			for _, startIdx := range startIndices {
+				count++
+				ranges = append(ranges, []int{startIdx + 1, i})
 			}
 		}
 
-		prefixMap[prefixSum]++
+		prefixMap[prefixSum] = append(prefixMap[prefixSum], i)
 	}
 
 	return count, ranges
@@ -1732,8 +1725,8 @@ func TestSubarraysSum(t *testing.T) {
 			name:      "negative numbers",
 			nums:      []int{1, -1, 1, 1},
 			k:         1,
-			wantCount: 4,
-			wantRanges: 4,
+			wantCount: 5,
+			wantRanges: 5,
 		},
 		{
 			name:      "no match",
