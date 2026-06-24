@@ -929,7 +929,7 @@ func RotateArray(nums []int, k int) int {
 
 	k = k % len(nums)
 	if k == 0 {
-		return 0
+		return 1
 	}
 
 	// Reverse entire array
@@ -990,7 +990,7 @@ func TestRotateArray(t *testing.T) {
 			name: "k greater than length",
 			nums: []int{1, 2, 3},
 			k:    7,
-			want: []int{2, 3, 1},
+			want: []int{3, 1, 2},
 			rotC: 1,
 		},
 		{
