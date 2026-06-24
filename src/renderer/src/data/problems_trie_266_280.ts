@@ -1074,8 +1074,8 @@ import "testing"
 func TestStreamChecker(t *testing.T) {
 	sc := Constructor([]string{"ab", "ba", "aaab", "abab", "baa"})
 
-	queries := []byte{'a', 'a', 'a', 'a', 'b', 'a', 'a', 'a', 'b'}
-	expected := []bool{false, false, true, false, true, true, false, true, true}
+	queries := []byte{'a', 'a', 'a', 'a', 'b', 'a', 'a', 'b'}
+	expected := []bool{false, false, false, false, true, true, true, true}
 
 	for i, q := range queries {
 		got := sc.Query(q)
