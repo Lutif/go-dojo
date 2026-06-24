@@ -286,13 +286,13 @@ func TestMedianFinder(t *testing.T) {
 			name:     "basic example",
 			commands: []string{"addNum", "findMedian", "addNum", "findMedian", "addNum", "findMedian"},
 			args:     [][]int{{1}, {}, {2}, {}, {3}, {}},
-			expected: []float64{0, 1.0, 0, 1.5, 0, 2.0},
+			expected: []float64{1.0, 1.5, 2.0},
 		},
 		{
 			name:     "even number of elements",
 			commands: []string{"addNum", "addNum", "findMedian"},
 			args:     [][]int{{1}, {2}, {}},
-			expected: []float64{0, 0, 1.5},
+			expected: []float64{1.5},
 		},
 	}
 
