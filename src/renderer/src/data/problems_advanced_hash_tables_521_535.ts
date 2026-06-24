@@ -1304,7 +1304,7 @@ func IsIsomorphic(s, t string) bool {
     order: 529,
     description: `Given an integer array nums and an integer k, return true if there are two distinct indices i and j in the array such that:
 - nums[i] == nums[j]
-- abs(i - j) <= k
+- abs(i - j) < k
 
 **Example:**
 \`\`\`
@@ -1325,16 +1325,18 @@ func ContainsNearbyDuplicate(nums []int, k int) bool {
 	window := make(map[int]bool)
 
 	for i, num := range nums {
+		// Remove element that is now out of range (index difference >= k)
+		if i >= k {
+			delete(window, nums[i-k])
+		}
+
+		// Check if current element is in window (within distance < k)
 		if window[num] {
 			return true
 		}
 
+		// Add current element to window
 		window[num] = true
-
-		// Keep window size <= k
-		if len(window) > k {
-			delete(window, nums[i-k])
-		}
 	}
 
 	return false
@@ -1382,16 +1384,18 @@ func ContainsNearbyDuplicate(nums []int, k int) bool {
 	window := make(map[int]bool)
 
 	for i, num := range nums {
+		// Remove element that is now out of range (index difference >= k)
+		if i >= k {
+			delete(window, nums[i-k])
+		}
+
+		// Check if current element is in window (within distance < k)
 		if window[num] {
 			return true
 		}
 
+		// Add current element to window
 		window[num] = true
-
-		// Keep window size <= k
-		if len(window) > k {
-			delete(window, nums[i-k])
-		}
 	}
 
 	return false
