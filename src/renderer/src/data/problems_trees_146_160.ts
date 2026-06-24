@@ -32,6 +32,8 @@ Constraints:
 - -100 <= Node.val <= 100`,
     code: `package main
 
+import "strconv"
+
 type TreeNode struct {
 	Val   int
 	Left  *TreeNode
@@ -51,10 +53,11 @@ func dfs(node *TreeNode, path string, result *[]string) {
 		return
 	}
 
+	valStr := strconv.Itoa(node.Val)
 	if path == "" {
-		path = string(rune(node.Val))
+		path = valStr
 	} else {
-		path += "->" + string(rune(node.Val))
+		path += "->" + valStr
 	}
 
 	if node.Left == nil && node.Right == nil {
@@ -71,6 +74,18 @@ import (
 	"sort"
 	"testing"
 )
+
+func deepEqualStr(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
 
 func TestBinaryTreePaths(t *testing.T) {
 	tests := []struct {
@@ -149,10 +164,11 @@ func dfs(node *TreeNode, path string, result *[]string) {
 		return
 	}
 
+	valStr := strconv.Itoa(node.Val)
 	if path == "" {
-		path = string(rune(node.Val))
+		path = valStr
 	} else {
-		path += "->" + string(rune(node.Val))
+		path += "->" + valStr
 	}
 
 	if node.Left == nil && node.Right == nil {
