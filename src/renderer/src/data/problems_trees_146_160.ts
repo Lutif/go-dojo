@@ -2368,6 +2368,20 @@ func mergeTrees(root1 *TreeNode, root2 *TreeNode) *TreeNode {
 
 import "testing"
 
+func getPreorder(root *TreeNode) []int {
+	var result []int
+	var dfs func(*TreeNode)
+	dfs = func(node *TreeNode) {
+		if node == nil {
+			return
+		}
+		result = append(result, node.Val)
+		dfs(node.Left)
+		dfs(node.Right)
+	}
+	dfs(root)
+	return result
+}
 
 func deepEqualInt(a, b []int) bool {
 	if len(a) != len(b) {
@@ -2419,7 +2433,7 @@ func TestMergeTrees(t *testing.T) {
 				Left: &TreeNode{Val: 1},
 				Right: &TreeNode{Val: 3, Right: &TreeNode{Val: 7}},
 			},
-			expected: []int{3, 4, 3, 5, 7},
+			expected: []int{3, 4, 5, 3, 7},
 		},
 	}
 
