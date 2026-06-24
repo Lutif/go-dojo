@@ -2207,7 +2207,7 @@ func TestMaxProfitWithCooldown(t *testing.T) {
 		{
 			name:   "multiple transactions",
 			prices: []int{1, 4, 2, 7, 5, 11},
-			want:   13,
+			want:   10,
 		},
 	}
 	for _, tt := range tests {
