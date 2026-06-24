@@ -443,7 +443,7 @@ func TestLongestCommonSubsequence(t *testing.T) {
 			name:  "common subsequence",
 			text1: "aggtab",
 			text2: "gxtxayb",
-			want:  5,
+			want:  4,
 		},
 		{
 			name:  "single char match",
