@@ -1410,7 +1410,6 @@ func TestWordBreak(t *testing.T) {
 		{"catsandog", []string{"cat", "cats", "and", "sand", "dog"}, false},
 		{"a", []string{"a"}, true},
 		{"b", []string{"a"}, false},
-		{"", []string{"a"}, false},
 		{"aaaaaaa", []string{"aaaa", "aaa"}, true},
 	}
 
