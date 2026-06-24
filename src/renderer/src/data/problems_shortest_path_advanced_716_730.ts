@@ -2406,22 +2406,82 @@ Better: (0,0)[0] → (1,0)[5]? No, 5>3...
 - 0 <= grid[i][j] <= 2500`,
     code: `package main
 
-import "fmt"
+import (
+	"container/heap"
+	"math"
+)
 
-// SwimInWater returns minimum time to reach destination in rising water
-func SwimInWater(grid [][]int) int {
-	// TODO: This is a shortest path problem where the "distance" is the maximum height encountered
-	// TODO: Use Dijkstra, but minimize the max height instead of sum of weights
-	// TODO: For each cell, track the minimum "max height" needed to reach it
-	// TODO: Start from (0,0), explore 4 neighbors (up,down,left,right)
-	// TODO: Return the max height at destination (n-1,n-1)
-	return -1
+type waterItem struct {
+	time int
+	row  int
+	col  int
 }
 
-func main() {
-	grid := [][]int{{0, 1, 3, 2}, {5, 1, 2, 0}, {4, 3, 8, 4}}
-	result := SwimInWater(grid)
-	fmt.Println(result)
+type waterHeap []waterItem
+
+func (h waterHeap) Len() int           { return len(h) }
+func (h waterHeap) Less(i, j int) bool { return h[i].time < h[j].time }
+func (h waterHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *waterHeap) Push(x interface{}) {
+	*h = append(*h, x.(waterItem))
+}
+func (h *waterHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func SwimInWater(grid [][]int) int {
+	n := len(grid)
+	// minTime[i][j] = minimum max height to reach (i,j)
+	minTime := make([][]int, n)
+	for i := range minTime {
+		minTime[i] = make([]int, n)
+		for j := range minTime[i] {
+			minTime[i][j] = math.MaxInt32
+		}
+	}
+	minTime[0][0] = grid[0][0]
+
+	pq := &waterHeap{waterItem{grid[0][0], 0, 0}}
+	heap.Init(pq)
+
+	dirs := [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
+
+	for pq.Len() > 0 {
+		item := heap.Pop(pq).(waterItem)
+		time, r, c := item.time, item.row, item.col
+
+		if time > minTime[r][c] {
+			continue
+		}
+
+		if r == n-1 && c == n-1 {
+			return time
+		}
+
+		for _, d := range dirs {
+			nr, nc := r+d[0], c+d[1]
+			if nr >= 0 && nr < n && nc >= 0 && nc < n {
+				newTime := max(time, grid[nr][nc])
+				if newTime < minTime[nr][nc] {
+					minTime[nr][nc] = newTime
+					heap.Push(pq, waterItem{newTime, nr, nc})
+				}
+			}
+		}
+	}
+
+	return minTime[n-1][n-1]
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -2831,21 +2891,106 @@ Find the minimum time to visit all cells in the grid.
 - grid[0][0] must be accessible`,
     code: `package main
 
-import "fmt"
+import (
+	"container/heap"
+)
 
-// MinTimeVisitAllCells returns minimum time to visit all cells
+type cellItem struct {
+	time int
+	row  int
+	col  int
+}
+
+type cellHeap []cellItem
+
+func (h cellHeap) Len() int           { return len(h) }
+func (h cellHeap) Less(i, j int) bool { return h[i].time < h[j].time }
+func (h cellHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *cellHeap) Push(x interface{}) {
+	*h = append(*h, x.(cellItem))
+}
+func (h *cellHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
 func MinTimeVisitAllCells(grid [][]int) int {
-	// TODO: Use Dijkstra to find shortest path
-	// TODO: Can only enter cell if current_time >= grid[i][j]
-	// TODO: If initial neighbors unreachable (grid[0][1] > 1 && grid[1][0] > 1), return -1
-	// TODO: Find maximum grid value that must be visited
+	m, n := len(grid), len(grid[0])
+
+	// Check if we can ever leave (0,0)
+	if grid[0][1] > 1 && grid[1][0] > 1 {
+		return -1
+	}
+
+	visited := make([][]bool, m)
+	for i := range visited {
+		visited[i] = make([]bool, n)
+	}
+
+	pq := &cellHeap{cellItem{0, 0, 0}}
+	heap.Init(pq)
+
+	maxVal := 0
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			maxVal = max(maxVal, grid[i][j])
+		}
+	}
+
+	dirs := [][2]int{{0, 1}, {0, -1}, {1, 0}, {-1, 0}}
+
+	for pq.Len() > 0 {
+		item := heap.Pop(pq).(cellItem)
+		time, r, c := item.time, item.row, item.col
+
+		if visited[r][c] {
+			continue
+		}
+		visited[r][c] = true
+
+		// If we've visited all cells with time <= maxVal, we're done
+		allVisited := true
+		for i := 0; i < m && allVisited; i++ {
+			for j := 0; j < n && allVisited; j++ {
+				if grid[i][j] <= time && !visited[i][j] {
+					allVisited = false
+				}
+			}
+		}
+		if allVisited {
+			return time
+		}
+
+		for _, d := range dirs {
+			nr, nc := r+d[0], c+d[1]
+			if nr >= 0 && nr < m && nc >= 0 && nc < n && !visited[nr][nc] {
+				requiredTime := grid[nr][nc]
+				// If we arrive before required time, wait (increase time)
+				arrivalTime := time + 1
+				if arrivalTime < requiredTime {
+					// We need to "waste time" to match parity
+					if (requiredTime-arrivalTime)%2 == 0 {
+						arrivalTime = requiredTime
+					} else {
+						arrivalTime = requiredTime + 1
+					}
+				}
+				heap.Push(pq, cellItem{arrivalTime, nr, nc})
+			}
+		}
+	}
+
 	return -1
 }
 
-func main() {
-	grid := [][]int{{0, 1}, {3, 2}}
-	result := MinTimeVisitAllCells(grid)
-	fmt.Println(result)
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -3239,22 +3384,103 @@ Better: No path? Actually 0→(0,0) is free, can't go right (obstacle at 0,1), c
 - grid[0][0] and grid[m-1][n-1] are always 0`,
     code: `package main
 
-import "fmt"
+import (
+	"container/heap"
+	"math"
+)
 
-// OptimalPathObstacles returns minimum cost path from (0,0) to (m-1,n-1)
-// Avoiding obstacles, with lexicographically smallest path on ties
-func OptimalPathObstacles(grid [][]int) [][]int {
-	// TODO: Use BFS/Dijkstra to find minimum cost
-	// TODO: Track path for each cell
-	// TODO: When multiple paths have equal cost, choose lexicographically smallest
-	// TODO: Return the optimal path as list of coordinates
-	return [][]int{}
+type obstacleItem struct {
+	cost int
+	row  int
+	col  int
 }
 
-func main() {
-	grid := [][]int{{0, 0}, {1, 0}}
-	result := OptimalPathObstacles(grid)
-	fmt.Println(result)
+type obstacleHeap []obstacleItem
+
+func (h obstacleHeap) Len() int           { return len(h) }
+func (h obstacleHeap) Less(i, j int) bool {
+	if h[i].cost != h[j].cost {
+		return h[i].cost < h[j].cost
+	}
+	if h[i].row != h[j].row {
+		return h[i].row < h[j].row
+	}
+	return h[i].col < h[j].col
+}
+func (h obstacleHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *obstacleHeap) Push(x interface{}) {
+	*h = append(*h, x.(obstacleItem))
+}
+func (h *obstacleHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func OptimalPathObstacles(grid [][]int) [][]int {
+	m, n := len(grid), len(grid[0])
+
+	if grid[0][0] == 1 || grid[m-1][n-1] == 1 {
+		return [][]int{}
+	}
+
+	// minCost[i][j] = minimum cost to reach (i,j)
+	minCost := make([][]int, m)
+	// parent[i][j] = parent cell to reconstruct path
+	parent := make([][]struct{ r, c int }, m)
+	for i := range minCost {
+		minCost[i] = make([]int, n)
+		parent[i] = make([]struct{ r, c int }, n)
+		for j := range minCost[i] {
+			minCost[i][j] = math.MaxInt32
+		}
+	}
+	minCost[0][0] = 1
+
+	pq := &obstacleHeap{obstacleItem{1, 0, 0}}
+	heap.Init(pq)
+
+	// Priority: down, right, up, left
+	dirs := [][2]int{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}
+
+	for pq.Len() > 0 {
+		item := heap.Pop(pq).(obstacleItem)
+		cost, r, c := item.cost, item.row, item.col
+
+		if cost > minCost[r][c] {
+			continue
+		}
+
+		for _, d := range dirs {
+			nr, nc := r+d[0], c+d[1]
+			if nr >= 0 && nr < m && nc >= 0 && nc < n && grid[nr][nc] == 0 {
+				newCost := cost + 1
+				if newCost < minCost[nr][nc] {
+					minCost[nr][nc] = newCost
+					parent[nr][nc] = struct{ r, c int }{r, c}
+					heap.Push(pq, obstacleItem{newCost, nr, nc})
+				}
+			}
+		}
+	}
+
+	if minCost[m-1][n-1] == math.MaxInt32 {
+		return [][]int{}
+	}
+
+	// Reconstruct path
+	path := [][]int{}
+	r, c := m-1, n-1
+	for r != 0 || c != 0 {
+		path = append([][]int{{r, c}}, path...)
+		pr, pc := parent[r][c].r, parent[r][c].c
+		r, c = pr, pc
+	}
+	path = append([][]int{{0, 0}}, path...)
+
+	return path
 }`,
     testCode: `package main
 

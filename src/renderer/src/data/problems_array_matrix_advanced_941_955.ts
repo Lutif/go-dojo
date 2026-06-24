@@ -220,12 +220,50 @@ Visualization:
 - 1 <= n <= 20`,
     code: `package main
 
-// SpiralMatrixII generates an n x n matrix filled with 1 to n² in spiral order.
 func SpiralMatrixII(n int) [][]int {
-	// TODO: create an n x n matrix
-	// fill it with numbers 1 to n² in spiral order
-	// track boundaries and move inward after each side
-	return nil
+	matrix := make([][]int, n)
+	for i := range matrix {
+		matrix[i] = make([]int, n)
+	}
+
+	top, bottom, left, right := 0, n-1, 0, n-1
+	num := 1
+
+	for top <= bottom && left <= right {
+		// Fill top row left to right
+		for col := left; col <= right; col++ {
+			matrix[top][col] = num
+			num++
+		}
+		top++
+
+		// Fill right column top to bottom
+		for row := top; row <= bottom; row++ {
+			matrix[row][right] = num
+			num++
+		}
+		right--
+
+		// Fill bottom row right to left
+		if top <= bottom {
+			for col := right; col >= left; col-- {
+				matrix[bottom][col] = num
+				num++
+			}
+			bottom--
+		}
+
+		// Fill left column bottom to top
+		if left <= right {
+			for row := bottom; row >= top; row-- {
+				matrix[row][left] = num
+				num++
+			}
+			left++
+		}
+	}
+
+	return matrix
 }
 `,
     testCode: `package main
@@ -364,12 +402,47 @@ Output: [1,2,3,6,9,8,7,4,5]
 - -100 <= matrix[i][j] <= 100`,
     code: `package main
 
-// SpiralOrder returns elements of m x n matrix in spiral order.
 func SpiralOrder(matrix [][]int) []int {
-	// TODO: traverse matrix in spiral: right → down → left → up
-	// use boundary variables to track where you've been
-	// shrink boundaries after completing each side
-	return nil
+	var result []int
+
+	if len(matrix) == 0 {
+		return result
+	}
+
+	top, bottom := 0, len(matrix)-1
+	left, right := 0, len(matrix[0])-1
+
+	for top <= bottom && left <= right {
+		// Traverse right
+		for col := left; col <= right; col++ {
+			result = append(result, matrix[top][col])
+		}
+		top++
+
+		// Traverse down
+		for row := top; row <= bottom; row++ {
+			result = append(result, matrix[row][right])
+		}
+		right--
+
+		// Traverse left
+		if top <= bottom {
+			for col := right; col >= left; col-- {
+				result = append(result, matrix[bottom][col])
+			}
+			bottom--
+		}
+
+		// Traverse up
+		if left <= right {
+			for row := bottom; row >= top; row-- {
+				result = append(result, matrix[row][left])
+			}
+			left++
+		}
+	}
+
+	return result
 }
 `,
     testCode: `package main

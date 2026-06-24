@@ -210,10 +210,46 @@ Constraints:
 - -1000 <= Node.val <= 1000`,
     code: `package main
 
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
 func levelOrderBottom(root *TreeNode) [][]int {
-	// TODO: Implement level order traversal but return levels in reverse
-	// Collect levels using BFS then reverse the result
-	return [][]int{}
+	if root == nil {
+		return [][]int{}
+	}
+
+	result := [][]int{}
+	queue := []*TreeNode{root}
+
+	for len(queue) > 0 {
+		level := []int{}
+		levelSize := len(queue)
+
+		for i := 0; i < levelSize; i++ {
+			node := queue[0]
+			queue = queue[1:]
+			level = append(level, node.Val)
+
+			if node.Left != nil {
+				queue = append(queue, node.Left)
+			}
+			if node.Right != nil {
+				queue = append(queue, node.Right)
+			}
+		}
+
+		result = append(result, level)
+	}
+
+	// Reverse the result
+	for i := 0; i < len(result)/2; i++ {
+		result[i], result[len(result)-1-i] = result[len(result)-1-i], result[i]
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -349,10 +385,49 @@ Constraints:
 - -1000 <= Node.val <= 1000`,
     code: `package main
 
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
 func zigzagLevelOrder(root *TreeNode) [][]int {
-	// TODO: Implement zigzag level order traversal
-	// Alternate direction for each level: left-to-right, then right-to-left
-	return [][]int{}
+	if root == nil {
+		return [][]int{}
+	}
+
+	result := [][]int{}
+	queue := []*TreeNode{root}
+	leftToRight := true
+
+	for len(queue) > 0 {
+		level := []int{}
+		levelSize := len(queue)
+
+		for i := 0; i < levelSize; i++ {
+			node := queue[0]
+			queue = queue[1:]
+			level = append(level, node.Val)
+
+			if node.Left != nil {
+				queue = append(queue, node.Left)
+			}
+			if node.Right != nil {
+				queue = append(queue, node.Right)
+			}
+		}
+
+		if !leftToRight {
+			for i := 0; i < len(level)/2; i++ {
+				level[i], level[len(level)-1-i] = level[len(level)-1-i], level[i]
+			}
+		}
+
+		result = append(result, level)
+		leftToRight = !leftToRight
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -634,10 +709,31 @@ Constraints:
 - -1000 <= targetSum <= 1000`,
     code: `package main
 
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
 func pathSum(root *TreeNode, targetSum int) [][]int {
-	// TODO: Implement path sum II
-	// Find all root-to-leaf paths that sum to targetSum
-	return [][]int{}
+	result := [][]int{}
+	dfs(root, targetSum, []int{}, &result)
+	return result
+}
+
+func dfs(node *TreeNode, targetSum int, path []int, result *[][]int) {
+	if node == nil {
+		return
+	}
+
+	path = append(path, node.Val)
+
+	if node.Left == nil && node.Right == nil && node.Val == targetSum {
+		*result = append(*result, append([]int{}, path...))
+	}
+
+	dfs(node.Left, targetSum-node.Val, path, result)
+	dfs(node.Right, targetSum-node.Val, path, result)
 }`,
     testCode: `package main
 
@@ -910,10 +1006,34 @@ Constraints:
 - -100 <= Node.val <= 100`,
     code: `package main
 
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
 func preorderTraversal(root *TreeNode) []int {
-	// TODO: Implement preorder traversal (Root-Left-Right)
-	// Can use recursion or stack-based iterative approach
-	return []int{}
+	result := []int{}
+	stack := []*TreeNode{}
+
+	if root != nil {
+		stack = append(stack, root)
+	}
+
+	for len(stack) > 0 {
+		node := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		result = append(result, node.Val)
+
+		if node.Right != nil {
+			stack = append(stack, node.Right)
+		}
+		if node.Left != nil {
+			stack = append(stack, node.Left)
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1035,10 +1155,36 @@ Constraints:
 - -100 <= Node.val <= 100`,
     code: `package main
 
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
 func postorderTraversal(root *TreeNode) []int {
-	// TODO: Implement postorder traversal (Left-Right-Root)
-	// Can use recursion or stack-based iterative approach
-	return []int{}
+	result := []int{}
+	stack := []*TreeNode{}
+	current := root
+	var prev *TreeNode
+
+	for current != nil || len(stack) > 0 {
+		for current != nil {
+			stack = append(stack, current)
+			current = current.Left
+		}
+
+		peekNode := stack[len(stack)-1]
+
+		if peekNode.Right != nil && peekNode.Right != prev {
+			current = peekNode.Right
+		} else {
+			result = append(result, peekNode.Val)
+			prev = peekNode
+			stack = stack[:len(stack)-1]
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1811,25 +1957,41 @@ Constraints:
 - At most 10^5 calls will be made to hasNext and next.`,
     code: `package main
 
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
 type BSTIterator struct {
-	// TODO: Implement BST Iterator
-	// Use stack to maintain inorder traversal state
-	// next() returns next smallest, hasNext() checks if more exist
+	stack []*TreeNode
 }
 
 func Constructor(root *TreeNode) BSTIterator {
-	// TODO: Initialize iterator
-	return BSTIterator{}
+	iterator := BSTIterator{stack: []*TreeNode{}}
+	node := root
+	for node != nil {
+		iterator.stack = append(iterator.stack, node)
+		node = node.Left
+	}
+	return iterator
 }
 
 func (this *BSTIterator) Next() int {
-	// TODO: Return next smallest element
-	return 0
+	node := this.stack[len(this.stack)-1]
+	this.stack = this.stack[:len(this.stack)-1]
+
+	current := node.Right
+	for current != nil {
+		this.stack = append(this.stack, current)
+		current = current.Left
+	}
+
+	return node.Val
 }
 
 func (this *BSTIterator) HasNext() bool {
-	// TODO: Check if more elements exist
-	return false
+	return len(this.stack) > 0
 }`,
     testCode: `package main
 

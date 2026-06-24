@@ -2142,17 +2142,28 @@ Output: [[2,2,2,2],[2,3,3],[3,5]]
     code: `package main
 
 func combinationSum(candidates []int, target int) [][]int {
-	// TODO: Find all combinations that sum to target
-	// Each candidate can be used unlimited times
-	// Use backtracking: for each candidate, either use it or skip it
-	// Optimize: if we use a candidate, we can use it again from same index
-	return [][]int{}
+	result := [][]int{}
+	backtrackCombinationSum(0, candidates, target, []int{}, &result)
+	return result
 }
 
-func main() {
-	result := combinationSum([]int{2, 3, 6, 7}, 7)
-	for _, combo := range result {
-		println(combo)
+func backtrackCombinationSum(start int, candidates []int, remaining int, path []int, result *[][]int) {
+	if remaining == 0 {
+		temp := make([]int, len(path))
+		copy(temp, path)
+		*result = append(*result, temp)
+		return
+	}
+
+	if remaining < 0 {
+		return
+	}
+
+	for i := start; i < len(candidates); i++ {
+		path = append(path, candidates[i])
+		// Can reuse the same candidate, so pass i not i+1
+		backtrackCombinationSum(i, candidates, remaining-candidates[i], path, result)
+		path = path[:len(path)-1]
 	}
 }`,
     testCode: `package main

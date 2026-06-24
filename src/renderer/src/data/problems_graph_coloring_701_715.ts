@@ -245,25 +245,19 @@ Explanation: Vertices 1 and 2 are adjacent but both have color 1
 - Each color[i] >= 0`,
     code: `package main
 
-import (
-	"fmt"
-)
-
-// IsValidColoring checks if a graph coloring is valid
-// graph is adjacency list, color is vertex coloring
-// Returns true if no adjacent vertices share same color
+// IsValidColoring validates if a graph coloring is proper
+// Time: O(V + E), Space: O(1)
 func IsValidColoring(graph [][]int, color []int) bool {
-	// TODO: For each edge, verify the two vertices have different colors
-	// Iterate through adjacency list
-	// Return false if any adjacent pair shares a color
+	// Check every edge
+	for u := 0; u < len(graph); u++ {
+		for _, v := range graph[u] {
+			// If adjacent vertices have same color, invalid
+			if color[u] == color[v] {
+				return false
+			}
+		}
+	}
 	return true
-}
-
-func main() {
-	graph := [][]int{{1, 3}, {0, 2}, {1, 3}, {0, 2}}
-	color := []int{0, 1, 0, 1}
-	result := IsValidColoring(graph, color)
-	fmt.Println(result)
 }`,
     testCode: `package main
 
@@ -782,25 +776,50 @@ Seat students: 0, 7, 3, 5, 1, 6, 2, 4
 - Multiple seat operations`,
     code: `package main
 
-import (
-	"fmt"
-)
-
-// FindBestSeat finds the best seat position maintaining minimum distance
-// occupied is a sorted slice of occupied seat numbers
-// n is total seats, d is minimum distance
-// Returns seat number to assign next student
+// FindBestSeat finds optimal seat maintaining minimum distance
+// Time: O(m) where m is number of occupied seats, Space: O(1)
 func FindBestSeat(occupied []int, n int, d int) int {
-	// TODO: Find position that maximizes minimum distance to occupied seats
-	// Check intervals: before first occupied, between occupied, after last occupied
-	// Return seat with maximum distance to nearest occupied seat
-	return 0
-}
+	if len(occupied) == 0 {
+		return 0
+	}
 
-func main() {
-	occupied := []int{0, 7}
-	result := FindBestSeat(occupied, 8, 3)
-	fmt.Println(result)
+	maxDist := 0
+	bestSeat := 0
+
+	// Check space before first occupied seat
+	if occupied[0] >= d {
+		maxDist = occupied[0]
+		bestSeat = 0
+	}
+
+	// Check spaces between consecutive occupied seats
+	for i := 0; i < len(occupied)-1; i++ {
+		// Space between occupied[i] and occupied[i+1]
+		left := occupied[i]
+		right := occupied[i+1]
+
+		// How many seats can fit?
+		gap := (right - left) / (d + 1) * (d + 1)
+		mid := left + gap
+
+		// Distance to nearest occupied seat
+		dist := (mid - left) / (d + 1)
+
+		if dist > maxDist {
+			maxDist = dist
+			bestSeat = mid
+		}
+	}
+
+	// Check space after last occupied seat
+	lastOccupied := occupied[len(occupied)-1]
+	distFromEnd := n - 1 - lastOccupied
+
+	if distFromEnd > maxDist {
+		bestSeat = n - 1
+	}
+
+	return bestSeat
 }`,
     testCode: `package main
 
@@ -1407,23 +1426,43 @@ Explanation: No path returns to starting vertex
 - 0 <= edges.length <= n * (n - 1) / 2`,
     code: `package main
 
-import (
-	"fmt"
-)
-
-// HasCycle detects if undirected graph contains a cycle
-// Returns true if cycle exists
+// HasCycle detects cycle in undirected graph using DFS
+// Time: O(V + E), Space: O(V)
 func HasCycle(edges [][]int, n int) bool {
-	// TODO: Use DFS to detect cycle
-	// Track visited vertices and parent
-	// If encounter visited vertex (not parent), cycle found
+	adj := make([][]int, n)
+	for _, edge := range edges {
+		adj[edge[0]] = append(adj[edge[0]], edge[1])
+		adj[edge[1]] = append(adj[edge[1]], edge[0])
+	}
+
+	visited := make([]bool, n)
+
+	for i := 0; i < n; i++ {
+		if !visited[i] {
+			if dfsCycle(adj, visited, i, -1) {
+				return true
+			}
+		}
+	}
+
 	return false
 }
 
-func main() {
-	edges := [][]int{{0, 1}, {1, 2}, {2, 0}}
-	result := HasCycle(edges, 3)
-	fmt.Println(result)
+func dfsCycle(adj [][]int, visited []bool, u int, parent int) bool {
+	visited[u] = true
+
+	for _, v := range adj[u] {
+		if !visited[v] {
+			if dfsCycle(adj, visited, v, u) {
+				return true
+			}
+		} else if v != parent {
+			// Found back edge (cycle)
+			return true
+		}
+	}
+
+	return false
 }`,
     testCode: `package main
 

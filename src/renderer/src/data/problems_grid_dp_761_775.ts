@@ -260,22 +260,76 @@ Output: 0
     code: `package main
 
 func MaximalRectangle(matrix [][]byte) int {
-	// TODO: Return area of largest rectangle containing only 1's
-	// Convert each row to a histogram problem
-	// For each row, heights[j] = consecutive 1's above (including current)
-	// Apply maximal rectangle in histogram algorithm
-	return 0
+	if len(matrix) == 0 || len(matrix[0]) == 0 {
+		return 0
+	}
+
+	rows := len(matrix)
+	cols := len(matrix[0])
+	maxArea := 0
+
+	// heights[j] = consecutive 1's above (including current row)
+	heights := make([]int, cols)
+
+	for i := 0; i < rows; i++ {
+		// Update heights
+		for j := 0; j < cols; j++ {
+			if matrix[i][j] == '1' {
+				heights[j]++
+			} else {
+				heights[j] = 0
+			}
+		}
+
+		// Apply maximal rectangle in histogram
+		area := maximalRectangleInHistogram(heights)
+		if area > maxArea {
+			maxArea = area
+		}
+	}
+
+	return maxArea
 }
 
-func main() {
-	matrix1 := [][]byte{{'1', '0', '1', '0', '0'}, {'1', '0', '1', '1', '1'}, {'1', '1', '1', '1', '1'}, {'1', '0', '0', '1', '0'}}
-	println(MaximalRectangle(matrix1))  // Expected: 6
+func maximalRectangleInHistogram(heights []int) int {
+	stack := make([]int, 0)
+	maxArea := 0
 
-	matrix2 := [][]byte{{'0'}}
-	println(MaximalRectangle(matrix2))  // Expected: 0
+	for i := 0; i < len(heights); i++ {
+		for len(stack) > 0 && heights[stack[len(stack)-1]] > heights[i] {
+			h := heights[stack[len(stack)-1]]
+			stack = stack[:len(stack)-1]
 
-	matrix3 := [][]byte{{'1'}}
-	println(MaximalRectangle(matrix3))  // Expected: 1
+			width := i
+			if len(stack) > 0 {
+				width = i - stack[len(stack)-1] - 1
+			}
+
+			area := h * width
+			if area > maxArea {
+				maxArea = area
+			}
+		}
+
+		stack = append(stack, i)
+	}
+
+	for len(stack) > 0 {
+		h := heights[stack[len(stack)-1]]
+		stack = stack[:len(stack)-1]
+
+		width := len(heights)
+		if len(stack) > 0 {
+			width = len(heights) - stack[len(stack)-1] - 1
+		}
+
+		area := h * width
+		if area > maxArea {
+			maxArea = area
+		}
+	}
+
+	return maxArea
 }`,
     testCode: `package main
 
@@ -1009,19 +1063,92 @@ Explanation: For position (1, 1), the bomb can kill 3 enemies [up, left, right] 
     code: `package main
 
 func MaxKilledEnemies(grid [][]byte) int {
-	// TODO: Return max enemies killed with one bomb
-	// For each empty cell, count enemies in all 4 directions until wall
-	// Optimize: precompute enemies for each direction using DP
-	return 0
-}
-
-func main() {
-	grid := [][]byte{
-		{'0', 'E', '0', '0'},
-		{'E', '0', 'W', 'E'},
-		{'0', 'E', '0', '0'},
+	if len(grid) == 0 || len(grid[0]) == 0 {
+		return 0
 	}
-	println(MaxKilledEnemies(grid))  // Expected: 3
+
+	rows := len(grid)
+	cols := len(grid[0])
+	maxKilled := 0
+
+	// Precompute enemies in each direction
+	up := make([][]int, rows)
+	down := make([][]int, rows)
+	left := make([][]int, rows)
+	right := make([][]int, rows)
+
+	for i := range up {
+		up[i] = make([]int, cols)
+		down[i] = make([]int, cols)
+		left[i] = make([]int, cols)
+		right[i] = make([]int, cols)
+	}
+
+	// Scan from top (up)
+	for j := 0; j < cols; j++ {
+		count := 0
+		for i := 0; i < rows; i++ {
+			if grid[i][j] == 'W' {
+				count = 0
+			} else if grid[i][j] == 'E' {
+				count++
+			}
+			up[i][j] = count
+		}
+	}
+
+	// Scan from bottom (down)
+	for j := 0; j < cols; j++ {
+		count := 0
+		for i := rows - 1; i >= 0; i-- {
+			if grid[i][j] == 'W' {
+				count = 0
+			} else if grid[i][j] == 'E' {
+				count++
+			}
+			down[i][j] = count
+		}
+	}
+
+	// Scan from left
+	for i := 0; i < rows; i++ {
+		count := 0
+		for j := 0; j < cols; j++ {
+			if grid[i][j] == 'W' {
+				count = 0
+			} else if grid[i][j] == 'E' {
+				count++
+			}
+			left[i][j] = count
+		}
+	}
+
+	// Scan from right
+	for i := 0; i < rows; i++ {
+		count := 0
+		for j := cols - 1; j >= 0; j-- {
+			if grid[i][j] == 'W' {
+				count = 0
+			} else if grid[i][j] == 'E' {
+				count++
+			}
+			right[i][j] = count
+		}
+	}
+
+	// Find maximum
+	for i := 0; i < rows; i++ {
+		for j := 0; j < cols; j++ {
+			if grid[i][j] == '0' {
+				killed := up[i][j] + down[i][j] + left[i][j] + right[i][j]
+				if killed > maxKilled {
+					maxKilled = killed
+				}
+			}
+		}
+	}
+
+	return maxKilled
 }`,
     testCode: `package main
 

@@ -190,11 +190,38 @@ Output: [[1]]
 - -10 <= nums[i] <= 10`,
     code: `package main
 
+import "sort"
+
 func PermuteUnique(nums []int) [][]int {
-    // TODO: Generate all unique permutations of the input array
-    // Sort first to group duplicates
-    // Use backtracking with duplicate skipping
-    return [][]int{}
+    result := [][]int{}
+    sort.Ints(nums)
+    used := make([]bool, len(nums))
+
+    var backtrack func(path []int)
+    backtrack = func(path []int) {
+        if len(path) == len(nums) {
+            perm := make([]int, len(path))
+            copy(perm, path)
+            result = append(result, perm)
+            return
+        }
+        for i := range nums {
+            if used[i] {
+                continue
+            }
+            // Skip duplicates: if current == previous and previous unused
+            if i > 0 && nums[i] == nums[i-1] && !used[i-1] {
+                continue
+            }
+            used[i] = true
+            path = append(path, nums[i])
+            backtrack(path)
+            path = path[:len(path)-1]
+            used[i] = false
+        }
+    }
+    backtrack([]int{})
+    return result
 }
 `,
     testCode: `package main
@@ -324,11 +351,37 @@ Output: [1]
     code: `package main
 
 func NextPermutation(nums []int) {
-    // TODO: Modify nums in-place to be the next lexicographic permutation
     // Find the largest index i where nums[i] < nums[i+1]
+    i := len(nums) - 2
+    for i >= 0 && nums[i] >= nums[i+1] {
+        i--
+    }
+
     // If no such index exists, reverse the entire array
-    // Otherwise swap nums[i] with the smallest nums[j] where j > i and nums[j] > nums[i]
-    // Then reverse the suffix starting at nums[i+1]
+    if i < 0 {
+        reverse(nums, 0, len(nums)-1)
+        return
+    }
+
+    // Find the smallest nums[j] where j > i and nums[j] > nums[i]
+    j := len(nums) - 1
+    for j > i && nums[j] <= nums[i] {
+        j--
+    }
+
+    // Swap nums[i] and nums[j]
+    nums[i], nums[j] = nums[j], nums[i]
+
+    // Reverse the suffix starting at nums[i+1]
+    reverse(nums, i+1, len(nums)-1)
+}
+
+func reverse(nums []int, start, end int) {
+    for start < end {
+        nums[start], nums[end] = nums[end], nums[start]
+        start++
+        end--
+    }
 }
 `,
     testCode: `package main
@@ -453,10 +506,23 @@ Output: [[1]]
     code: `package main
 
 func Combine(n int, k int) [][]int {
-    // TODO: Generate all combinations of k numbers from range [1, n]
-    // Use backtracking to build combinations
-    // Each combination should be in ascending order
-    return [][]int{}
+    result := [][]int{}
+    var backtrack func(start int, path []int)
+    backtrack = func(start int, path []int) {
+        if len(path) == k {
+            comb := make([]int, len(path))
+            copy(comb, path)
+            result = append(result, comb)
+            return
+        }
+        for i := start; i <= n; i++ {
+            path = append(path, i)
+            backtrack(i+1, path)
+            path = path[:len(path)-1]
+        }
+    }
+    backtrack(1, []int{})
+    return result
 }
 `,
     testCode: `package main
@@ -696,10 +762,26 @@ Output: []
     code: `package main
 
 func CombinationSum(candidates []int, target int) [][]int {
-    // TODO: Find all combinations of candidates that sum to target
-    // Each candidate can be used multiple times
-    // Use backtracking and pruning for efficiency
-    return [][]int{}
+    result := [][]int{}
+    var backtrack func(start int, path []int, remaining int)
+    backtrack = func(start int, path []int, remaining int) {
+        if remaining == 0 {
+            comb := make([]int, len(path))
+            copy(comb, path)
+            result = append(result, comb)
+            return
+        }
+        if remaining < 0 {
+            return
+        }
+        for i := start; i < len(candidates); i++ {
+            path = append(path, candidates[i])
+            backtrack(i, path, remaining-candidates[i])
+            path = path[:len(path)-1]
+        }
+    }
+    backtrack(0, []int{}, target)
+    return result
 }
 `,
     testCode: `package main
@@ -815,12 +897,40 @@ Output: [[1,2,2],[5]]
 - 1 <= target <= 30`,
     code: `package main
 
+import "sort"
+
 func CombinationSum2(candidates []int, target int) [][]int {
-    // TODO: Find all combinations that sum to target
-    // Each element can be used only once
-    // Array may contain duplicates; result must not have duplicate combinations
-    // Sort first to handle duplicates
-    return [][]int{}
+    result := [][]int{}
+    sort.Ints(candidates)
+    used := make([]bool, len(candidates))
+
+    var backtrack func(start int, path []int, remaining int)
+    backtrack = func(start int, path []int, remaining int) {
+        if remaining == 0 {
+            comb := make([]int, len(path))
+            copy(comb, path)
+            result = append(result, comb)
+            return
+        }
+        if remaining < 0 {
+            return
+        }
+        for i := start; i < len(candidates); i++ {
+            if used[i] {
+                continue
+            }
+            if i > 0 && candidates[i] == candidates[i-1] && !used[i-1] {
+                continue
+            }
+            used[i] = true
+            path = append(path, candidates[i])
+            backtrack(i+1, path, remaining-candidates[i])
+            path = path[:len(path)-1]
+            used[i] = false
+        }
+    }
+    backtrack(0, []int{}, target)
+    return result
 }
 `,
     testCode: `package main
@@ -940,11 +1050,29 @@ Output: [[],[0],[1],[1,4],[1,4,4],[1,4,4,4],[4],[4,4],[4,4,4]]
 - -10 <= nums[i] <= 10`,
     code: `package main
 
+import "sort"
+
 func SubsetsWithDup(nums []int) [][]int {
-    // TODO: Generate all unique subsets from array with duplicates
-    // Sort to group duplicates
-    // Use backtracking with duplicate handling
-    return [][]int{}
+    result := [][]int{}
+    sort.Ints(nums)
+
+    var backtrack func(start int, path []int)
+    backtrack = func(start int, path []int) {
+        subset := make([]int, len(path))
+        copy(subset, path)
+        result = append(result, subset)
+
+        for i := start; i < len(nums); i++ {
+            if i > start && nums[i] == nums[i-1] {
+                continue
+            }
+            path = append(path, nums[i])
+            backtrack(i+1, path)
+            path = path[:len(path)-1]
+        }
+    }
+    backtrack(0, []int{})
+    return result
 }
 `,
     testCode: `package main

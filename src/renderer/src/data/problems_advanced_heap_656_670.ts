@@ -1054,17 +1054,50 @@ Output: 0
     code: `package main
 
 func maxAreaOfIsland(grid [][]int) int {
-	// TODO: Find maximum area of an island
-	// 1. Iterate through all cells
-	// 2. When finding a land cell (1), perform DFS/BFS to find island size
-	// 3. Track maximum area found
-	// 4. Mark visited cells to avoid double counting
-	return 0
-}
+	if len(grid) == 0 {
+		return 0
+	}
 
-func main() {
-	grid := [][]int{{1, 1, 0, 0, 0}, {1, 1, 0, 0, 0}, {0, 0, 1, 0, 0}, {0, 0, 0, 1, 1}}
-	println(maxAreaOfIsland(grid)) // Expected: 4
+	m := len(grid)
+	n := len(grid[0])
+	visited := make([][]bool, m)
+
+	for i := 0; i < m; i++ {
+		visited[i] = make([]bool, n)
+	}
+
+	maxArea := 0
+
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i < 0 || i >= m || j < 0 || j >= n || visited[i][j] || grid[i][j] == 0 {
+			return 0
+		}
+
+		visited[i][j] = true
+		area := 1
+
+		// 4-directional search
+		area += dfs(i-1, j)
+		area += dfs(i+1, j)
+		area += dfs(i, j-1)
+		area += dfs(i, j+1)
+
+		return area
+	}
+
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 1 && !visited[i][j] {
+				area := dfs(i, j)
+				if area > maxArea {
+					maxArea = area
+				}
+			}
+		}
+	}
+
+	return maxArea
 }`,
     testCode: `package main
 

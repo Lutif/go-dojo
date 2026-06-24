@@ -381,17 +381,34 @@ Explanation: There is no such common subsequence, so the result is 0.
     code: `package main
 
 func LongestCommonSubsequence(text1 string, text2 string) int {
-	// TODO: Return length of longest common subsequence
-	// Use dp[i][j] = length of LCS of text1[0..i-1] and text2[0..j-1]
-	// If chars match, extend; otherwise take max from excluding one char
-	return 0
+	m, n := len(text1), len(text2)
+	// dp[i][j] = length of LCS of text1[0:i] and text2[0:j]
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
+
+	// Fill the dp table
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if text1[i-1] == text2[j-1] {
+				// Characters match: extend previous LCS
+				dp[i][j] = dp[i-1][j-1] + 1
+			} else {
+				// Characters don't match: take max of excluding one char
+				dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+			}
+		}
+	}
+
+	return dp[m][n]
 }
 
-func main() {
-	println(LongestCommonSubsequence("abcde", "ace"))   // Expected: 3
-	println(LongestCommonSubsequence("abc", "abc"))     // Expected: 3
-	println(LongestCommonSubsequence("abc", "def"))     // Expected: 0
-	println(LongestCommonSubsequence("aggtab", "gxtxayb"))  // Expected: 5
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 

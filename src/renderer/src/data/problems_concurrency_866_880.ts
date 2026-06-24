@@ -1859,31 +1859,74 @@ O1
 
 import (
 	"fmt"
+	"sync"
 )
 
 // H2OBuilder coordinates hydrogen and oxygen atoms to form molecules
 type H2OBuilder struct {
-	// TODO: Add synchronization primitives
+	mu      sync.Mutex
+	hCond   *sync.Cond
+	oCond   *sync.Cond
+	hCount  int
+	oCount  int
 }
 
 // NewH2OBuilder creates a builder for H2O molecules
 func NewH2OBuilder() *H2OBuilder {
-	// TODO: Initialize synchronization primitives
-	return &H2OBuilder{}
+	hb := &H2OBuilder{
+		hCount: 0,
+		oCount: 0,
+	}
+	hb.hCond = sync.NewCond(&hb.mu)
+	hb.oCond = sync.NewCond(&hb.mu)
+	return hb
 }
 
 // Hydrogen is called by hydrogen atoms
 func (hb *H2OBuilder) Hydrogen() {
-	// TODO: Ensure 2 H atoms wait for 1 O atom
-	// TODO: Form molecule when 2H + 1O are ready
+	hb.mu.Lock()
+	defer hb.mu.Unlock()
+
+	hb.hCount++
+
+	// Wait until we have 2 H and 1 O
+	for hb.hCount < 2 || hb.oCount < 1 {
+		hb.hCond.Wait()
+	}
+
 	fmt.Println("H")
+	hb.hCount--
+
+	if hb.hCount == 1 && hb.oCount == 1 {
+		// Signal last H and the O
+		hb.hCond.Signal()
+		hb.oCond.Signal()
+	}
 }
 
 // Oxygen is called by oxygen atoms
 func (hb *H2OBuilder) Oxygen() {
-	// TODO: Ensure 1 O atom waits for 2 H atoms
-	// TODO: Form molecule when 1O + 2H are ready
+	hb.mu.Lock()
+	defer hb.mu.Unlock()
+
+	hb.oCount++
+
+	// Wait until we have 2 H
+	for hb.hCount < 2 {
+		hb.oCond.Wait()
+	}
+
 	fmt.Println("O")
+	hb.oCount--
+	hb.hCount -= 2
+
+	// Wake waiting H atoms if we have enough atoms for another molecule
+	if hb.hCount > 0 && hb.oCount > 0 {
+		hb.hCond.Broadcast()
+	}
+	if hb.hCount >= 2 && hb.oCount > 0 {
+		hb.oCond.Signal()
+	}
 }`,
     testCode: `package main
 

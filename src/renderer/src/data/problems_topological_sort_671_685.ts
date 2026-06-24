@@ -221,17 +221,48 @@ Output: [0]
 - 0 <= ai, bi < numCourses`,
     code: `package main
 
-import "fmt"
-
 func findOrder(numCourses int, prerequisites [][]int) []int {
-	// TODO: Return a valid topological ordering of courses
-	// Return empty slice if no valid ordering exists (cycle detected)
-	return []int{}
-}
+	// Build adjacency list and in-degree array
+	graph := make([][]int, numCourses)
+	inDegree := make([]int, numCourses)
 
-func main() {
-	fmt.Println(findOrder(4, [][]int{{1, 0}, {2, 0}, {3, 1}, {3, 2}}))
-	fmt.Println(findOrder(1, [][]int{}))
+	for _, prereq := range prerequisites {
+		course := prereq[0]
+		prereqCourse := prereq[1]
+		graph[prereqCourse] = append(graph[prereqCourse], course)
+		inDegree[course]++
+	}
+
+	// Kahn's algorithm: use BFS with queue
+	queue := []int{}
+	for i := 0; i < numCourses; i++ {
+		if inDegree[i] == 0 {
+			queue = append(queue, i)
+		}
+	}
+
+	result := []int{}
+	for len(queue) > 0 {
+		// Dequeue
+		course := queue[0]
+		queue = queue[1:]
+		result = append(result, course)
+
+		// Process adjacent courses
+		for _, nextCourse := range graph[course] {
+			inDegree[nextCourse]--
+			if inDegree[nextCourse] == 0 {
+				queue = append(queue, nextCourse)
+			}
+		}
+	}
+
+	// If not all courses were processed, cycle exists
+	if len(result) != numCourses {
+		return []int{}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -400,18 +431,78 @@ Explanation: Derived ordering: w < e < r < t < f
 - 1 <= words[i].length <= 100`,
     code: `package main
 
-import "fmt"
-
 func alienOrder(words []string) string {
-	// TODO: Return the ordering of alien alphabet letters
-	// Derive ordering from lexicographic word order using topological sort
-	// Return empty string if ordering is invalid/contradictory
-	return ""
-}
+	// Build graph of character relationships
+	graph := make(map[rune]map[rune]bool)
+	inDegree := make(map[rune]int)
 
-func main() {
-	result := alienOrder([]string{"wrt", "wrf", "er", "ett", "rftt"})
-	fmt.Println(result)
+	// Initialize all characters
+	for _, word := range words {
+		for _, ch := range word {
+			if inDegree[ch] == 0 {
+				inDegree[ch] = 0
+				graph[ch] = make(map[rune]bool)
+			}
+		}
+	}
+
+	// Build edges from comparing adjacent words
+	for i := 0; i < len(words)-1; i++ {
+		w1, w2 := words[i], words[i+1]
+		minLen := len(w1)
+		if len(w2) < minLen {
+			minLen = len(w2)
+		}
+
+		// Compare characters at each position
+		for j := 0; j < minLen; j++ {
+			if w1[j] != w2[j] {
+				ch1, ch2 := rune(w1[j]), rune(w2[j])
+				// ch1 must come before ch2
+				if !graph[ch1][ch2] {
+					graph[ch1][ch2] = true
+					inDegree[ch2]++
+				}
+				break
+			}
+		}
+
+		// If w1 is longer than w2 but w2 is prefix of w1, invalid
+		if len(w1) > len(w2) && w1[:len(w2)] == w2 {
+			return ""
+		}
+	}
+
+	// Topological sort using Kahn's algorithm
+	queue := []rune{}
+	for ch, degree := range inDegree {
+		if degree == 0 {
+			queue = append(queue, ch)
+		}
+	}
+
+	result := []rune{}
+	for len(queue) > 0 {
+		// Dequeue
+		ch := queue[0]
+		queue = queue[1:]
+		result = append(result, ch)
+
+		// Process neighbors
+		for neighbor := range graph[ch] {
+			inDegree[neighbor]--
+			if inDegree[neighbor] == 0 {
+				queue = append(queue, neighbor)
+			}
+		}
+	}
+
+	// If not all characters were processed, cycle exists
+	if len(result) != len(inDegree) {
+		return ""
+	}
+
+	return string(result)
 }`,
     testCode: `package main
 
@@ -582,19 +673,54 @@ Output: ["b", "d", "a", "c"] or valid permutation where d comes after a, and b c
 - All dependencies form valid project pairs`,
     code: `package main
 
-import "fmt"
-
 func buildOrder(projects []string, dependencies [][]string) []string {
-	// TODO: Return a valid build order where all dependencies are satisfied
-	// Use topological sort with DFS and cycle detection
-	// Return empty slice if cyclic dependency exists
-	return []string{}
-}
+	// Build project graph as adjacency list
+	graph := make(map[string][]string)
+	inDegree := make(map[string]int)
 
-func main() {
-	projects := []string{"a", "b", "c", "d"}
-	dependencies := [][]string{{"d", "a"}, {"b", "d"}}
-	fmt.Println(buildOrder(projects, dependencies))
+	// Initialize all projects
+	for _, project := range projects {
+		graph[project] = []string{}
+		inDegree[project] = 0
+	}
+
+	// Build edges from dependencies
+	for _, dep := range dependencies {
+		from, to := dep[0], dep[1]
+		graph[from] = append(graph[from], to)
+		inDegree[to]++
+	}
+
+	// Kahn's algorithm: topological sort with BFS
+	queue := []string{}
+	for _, project := range projects {
+		if inDegree[project] == 0 {
+			queue = append(queue, project)
+		}
+	}
+
+	result := []string{}
+	for len(queue) > 0 {
+		// Dequeue
+		current := queue[0]
+		queue = queue[1:]
+		result = append(result, current)
+
+		// Process dependent projects
+		for _, neighbor := range graph[current] {
+			inDegree[neighbor]--
+			if inDegree[neighbor] == 0 {
+				queue = append(queue, neighbor)
+			}
+		}
+	}
+
+	// If not all projects were processed, cycle exists
+	if len(result) != len(projects) {
+		return []string{}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -2233,18 +2359,57 @@ Explanation: Circular dependency detected - no valid order.
 - 1 <= dependencies.length <= 1000`,
     code: `package main
 
-import "fmt"
-
 func executeOrderWithCycles(tasks []string, dependencies [][]string) []string {
-	// TODO: Return valid execution order or empty if cycles exist
-	// Use DFS with state tracking (white/gray/black) to detect cycles
-	return []string{}
-}
+	// Build graph
+	graph := make(map[string][]string)
+	state := make(map[string]int) // 0: white, 1: gray, 2: black
+	result := []string{}
+	hasCycle := false
 
-func main() {
-	tasks := []string{"a", "b", "c", "d"}
-	deps := [][]string{{"a", "b"}, {"b", "c"}, {"c", "a"}}
-	fmt.Println(executeOrderWithCycles(tasks, deps))
+	for _, task := range tasks {
+		graph[task] = []string{}
+		state[task] = 0
+	}
+
+	for _, dep := range dependencies {
+		from, to := dep[0], dep[1]
+		graph[from] = append(graph[from], to)
+	}
+
+	// DFS to detect cycle and build order
+	var dfs func(string)
+	dfs = func(task string) {
+		if hasCycle {
+			return
+		}
+
+		state[task] = 1 // Mark as visiting (gray)
+
+		for _, neighbor := range graph[task] {
+			if state[neighbor] == 1 {
+				hasCycle = true // Back edge detected
+				return
+			} else if state[neighbor] == 0 {
+				dfs(neighbor)
+			}
+		}
+
+		state[task] = 2 // Mark as visited (black)
+		result = append(result, task)
+	}
+
+	// Visit all tasks
+	for _, task := range tasks {
+		if state[task] == 0 {
+			dfs(task)
+		}
+	}
+
+	if hasCycle {
+		return []string{}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -2393,23 +2558,53 @@ Output: {valid: true, hasCycle: false, unreachableCount: 0}
 - 0 <= prerequisites.length <= 5000`,
     code: `package main
 
-import "fmt"
-
-type ValidationResult struct {
-	Valid            bool
-	HasCycle         bool
-	UnreachableCount int
-}
-
 func validatePrereqGraph(n int, prerequisites [][]int) ValidationResult {
-	// TODO: Validate the prerequisite graph
-	// Check for cycles and unreachable nodes
-	return ValidationResult{}
-}
+	// Build graph and track in-degree
+	graph := make([][]int, n)
+	inDegree := make([]int, n)
 
-func main() {
-	result := validatePrereqGraph(4, [][]int{{1, 0}, {2, 0}, {3, 1}, {3, 2}})
-	fmt.Printf("%+v\\n", result)
+	for _, prereq := range prerequisites {
+		course := prereq[0]
+		prereqCourse := prereq[1]
+		graph[prereqCourse] = append(graph[prereqCourse], course)
+		inDegree[course]++
+	}
+
+	// Use Kahn's algorithm to detect cycles and count processed nodes
+	queue := []int{}
+	for i := 0; i < n; i++ {
+		if inDegree[i] == 0 {
+			queue = append(queue, i)
+		}
+	}
+
+	processedCount := 0
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+		processedCount++
+
+		for _, neighbor := range graph[current] {
+			inDegree[neighbor]--
+			if inDegree[neighbor] == 0 {
+				queue = append(queue, neighbor)
+			}
+		}
+	}
+
+	hasCycle := processedCount < n
+	unreachableCount := 0
+	if hasCycle {
+		unreachableCount = n - processedCount
+	}
+
+	valid := !hasCycle && unreachableCount == 0
+
+	return ValidationResult{
+		Valid:            valid,
+		HasCycle:         hasCycle,
+		UnreachableCount: unreachableCount,
+	}
 }`,
     testCode: `package main
 

@@ -223,16 +223,19 @@ Output: 0
     code: `package main
 
 func Change(amount int, coins []int) int {
-	// TODO: Return number of ways to make the amount using given coins
-	// Use dp[i] = number of ways to make amount i
-	// For each coin, update all amounts it can contribute to
-	return 0
-}
+	// dp[i] = number of ways to make amount i
+	dp := make([]int, amount+1)
+	dp[0] = 1 // one way to make 0: use no coins
 
-func main() {
-	println(Change(5, []int{1, 2, 5}))   // Expected: 4
-	println(Change(3, []int{2}))         // Expected: 0
-	println(Change(10, []int{10}))       // Expected: 1
+	// Process each coin (prevents counting same combination multiple times)
+	for _, coin := range coins {
+		// Update all amounts that can be made with this coin
+		for i := coin; i <= amount; i++ {
+			dp[i] += dp[i-coin]
+		}
+	}
+
+	return dp[amount]
 }`,
     testCode: `package main
 
@@ -1415,17 +1418,29 @@ Explanation: Jump 1 step from index 0 to 1, then 3 steps to index 4.
     code: `package main
 
 func Jump(nums []int) int {
-	// TODO: Return minimum number of jumps to reach last index
-	// Track current jump's farthest reach and next jump's farthest reach
-	// When you exhaust current jump, increment count and use next jump's reach
-	return 0
-}
+	if len(nums) <= 1 {
+		return 0
+	}
 
-func main() {
-	println(Jump([]int{2, 3, 1, 1, 4}))      // Expected: 2
-	println(Jump([]int{2, 3, 0, 6, 9}))      // Expected: 2
-	println(Jump([]int{1, 1, 1, 1}))         // Expected: 3
-	println(Jump([]int{1}))                  // Expected: 0
+	jumps := 0
+	currentEnd := 0      // End of range for current jump
+	farthest := 0        // Farthest index reachable with next jump
+
+	// No need to jump from last element
+	for i := 0; i < len(nums)-1; i++ {
+		// Update farthest index we can reach
+		if i+nums[i] > farthest {
+			farthest = i + nums[i]
+		}
+
+		// When we've exhausted current jump range, make a new jump
+		if i == currentEnd {
+			jumps++
+			currentEnd = farthest
+		}
+	}
+
+	return jumps
 }`,
     testCode: `package main
 
@@ -1699,21 +1714,46 @@ There are two ways to reach the bottom-right corner:
     code: `package main
 
 func UniquePathsWithObstacles(obstacleGrid [][]int) int {
-	// TODO: Return number of unique paths avoiding obstacles
-	// Use dp[i][j] = number of ways to reach cell (i,j)
-	// If grid[i][j] is obstacle (1), set dp[i][j] = 0
-	return 0
-}
+	m := len(obstacleGrid)
+	n := len(obstacleGrid[0])
 
-func main() {
-	grid1 := [][]int{{0, 0, 0}, {0, 1, 0}, {0, 0, 0}}
-	println(UniquePathsWithObstacles(grid1))  // Expected: 2
+	// If start or end is blocked, no paths exist
+	if obstacleGrid[0][0] == 1 || obstacleGrid[m-1][n-1] == 1 {
+		return 0
+	}
 
-	grid2 := [][]int{{0, 1}, {0, 0}}
-	println(UniquePathsWithObstacles(grid2))  // Expected: 1
+	// dp[i][j] = number of ways to reach cell (i,j)
+	dp := make([][]int, m)
+	for i := range dp {
+		dp[i] = make([]int, n)
+	}
 
-	grid3 := [][]int{{0}}
-	println(UniquePathsWithObstacles(grid3))  // Expected: 1
+	dp[0][0] = 1 // Starting position
+
+	// Fill first column
+	for i := 1; i < m; i++ {
+		if obstacleGrid[i][0] == 0 {
+			dp[i][0] = dp[i-1][0]
+		}
+	}
+
+	// Fill first row
+	for j := 1; j < n; j++ {
+		if obstacleGrid[0][j] == 0 {
+			dp[0][j] = dp[0][j-1]
+		}
+	}
+
+	// Fill the rest of the dp table
+	for i := 1; i < m; i++ {
+		for j := 1; j < n; j++ {
+			if obstacleGrid[i][j] == 0 {
+				dp[i][j] = dp[i-1][j] + dp[i][j-1]
+			}
+		}
+	}
+
+	return dp[m-1][n-1]
 }`,
     testCode: `package main
 

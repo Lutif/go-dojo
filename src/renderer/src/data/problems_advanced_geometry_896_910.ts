@@ -268,17 +268,15 @@ Output: true (they overlap in the region [1,1,2,2])
 - Each rectangle has positive area`,
     code: `package main
 
-// Rectangle represents an axis-aligned rectangle with bottom-left and top-right corners
-type Rectangle struct {
-    X1, Y1 int // bottom-left
-    X2, Y2 int // top-right
-}
-
-// RectanglesOverlap determines if two rectangles have overlapping area (not just touching).
 func RectanglesOverlap(r1, r2 Rectangle) bool {
-    // TODO: Check if rectangles have area of intersection
-    // Use interval overlap logic on both x and y axes
-    return false
+    // Check if x intervals overlap (strictly)
+    xOverlap := r1.X1 < r2.X2 && r2.X1 < r1.X2
+
+    // Check if y intervals overlap (strictly)
+    yOverlap := r1.Y1 < r2.Y2 && r2.Y1 < r1.Y2
+
+    // Both x and y must overlap for rectangles to overlap
+    return xOverlap && yOverlap
 }
 `,
     testCode: `package main
@@ -382,12 +380,40 @@ Output: true (point is inside)
 - Polygon vertices are distinct and form a simple polygon (no self-intersections)`,
     code: `package main
 
-// PointInPolygon determines if a point is inside a polygon using ray casting.
 func PointInPolygon(point Point, polygon []Point) bool {
-    // TODO: Implement ray casting algorithm
-    // Cast a ray from point to the right (positive x direction)
-    // Count intersections with polygon edges
-    // If count is odd, point is inside
+    n := len(polygon)
+    count := 0
+
+    for i := 0; i < n; i++ {
+        p1 := polygon[i]
+        p2 := polygon[(i+1)%n]
+
+        // Check if ray to the right crosses this edge
+        if rayIntersectsEdge(point, p1, p2) {
+            count++
+        }
+    }
+
+    return count%2 == 1
+}
+
+func rayIntersectsEdge(point, p1, p2 Point) bool {
+    // Ray is cast from point to positive x direction
+    // Edge is between p1 and p2
+
+    // Check if point is within y-range of edge
+    if (p1.Y <= point.Y && point.Y < p2.Y) ||
+        (p2.Y <= point.Y && point.Y < p1.Y) {
+
+        // Calculate x-coordinate of intersection
+        x := p1.X + (point.Y-p1.Y)*(p2.X-p1.X)/(p2.Y-p1.Y)
+
+        // Check if intersection is to the right of the point
+        if point.X < x {
+            return true
+        }
+    }
+
     return false
 }
 `,
@@ -527,14 +553,48 @@ Output: [[0,0], [2,0], [2,2], [1,1]] (in CCW order)
 - No three consecutive points are collinear`,
     code: `package main
 
-// ConvexHull returns points forming the convex hull using Graham scan.
-// Returns points in counterclockwise order starting from the bottom-left point.
+import "sort"
+
 func ConvexHull(points []Point) []Point {
-    // TODO: Implement Graham scan algorithm
-    // 1. Find the point with lowest y (and leftmost if tie)
-    // 2. Sort other points by polar angle with respect to start point
-    // 3. Process points: add to hull if left turn, otherwise pop and retry
-    return []Point{}
+    if len(points) <= 3 {
+        return points
+    }
+
+    // Find the bottom-most point (or leftmost if tie)
+    start := points[0]
+    startIdx := 0
+    for i := 1; i < len(points); i++ {
+        if points[i].Y < start.Y || (points[i].Y == start.Y && points[i].X < start.X) {
+            start = points[i]
+            startIdx = i
+        }
+    }
+
+    // Swap start point to index 0
+    points[0], points[startIdx] = points[startIdx], points[0]
+
+    // Sort by polar angle
+    sort.Slice(points[1:], func(i, j int) bool {
+        o := orientation(start, points[i+1], points[j+1])
+        if o == 0 {
+            // If collinear, closer point comes first
+            d1 := (points[i+1].X-start.X)*(points[i+1].X-start.X) + (points[i+1].Y-start.Y)*(points[i+1].Y-start.Y)
+            d2 := (points[j+1].X-start.X)*(points[j+1].X-start.X) + (points[j+1].Y-start.Y)*(points[j+1].Y-start.Y)
+            return d1 < d2
+        }
+        return o == 2 // counterclockwise comes first
+    })
+
+    hull := []Point{}
+    for _, p := range points {
+        // Remove points that make clockwise turn
+        for len(hull) > 1 && orientation(hull[len(hull)-2], hull[len(hull)-1], p) != 2 {
+            hull = hull[:len(hull)-1]
+        }
+        hull = append(hull, p)
+    }
+
+    return hull
 }
 `,
     testCode: `package main
@@ -814,12 +874,18 @@ Output: 1.0 (the horizontal distance to the x-axis)
 
 import "math"
 
-// PerpendicularDistance calculates the perpendicular distance from a point to a line.
-// Line is defined by two points p1 and p2 (infinite line, not segment).
 func PerpendicularDistance(point, p1, p2 Point) float64 {
-    // TODO: Use cross product formula
-    // Distance = |cross product| / line length
-    return 0
+    // Use formula: |ax + by + c| / sqrt(a^2 + b^2)
+    // Line equation: (y2-y1)x - (x2-x1)y + (x2-x1)y1 - (y2-y1)x1 = 0
+
+    a := float64(p2.Y - p1.Y)
+    b := float64(-(p2.X - p1.X))
+    c := float64((p2.X-p1.X)*p1.Y - (p2.Y-p1.Y)*p1.X)
+
+    numerator := math.Abs(a*float64(point.X) + b*float64(point.Y) + c)
+    denominator := math.Sqrt(a*a + b*b)
+
+    return numerator / denominator
 }
 `,
     testCode: `package main
@@ -1103,9 +1169,19 @@ Output: (1, -1) (reflected across x-axis)
 
 // ReflectPoint returns the reflection of point across the line defined by p1 and p2.
 func ReflectPoint(point, p1, p2 Point) Point {
-    // TODO: Find perpendicular from point to line
-    // Extend to twice that distance on the other side
-    return Point{}
+    // Line coefficients: ax + by + c = 0
+    a := p2.Y - p1.Y
+    b := -(p2.X - p1.X)
+    c := (p2.X-p1.X)*p1.Y - (p2.Y-p1.Y)*p1.X
+
+    // Denominator
+    denom := a*a + b*b
+
+    // Reflected point formula
+    x := point.X*denom - 2*a*(a*point.X+b*point.Y+c)
+    y := point.Y*denom - 2*b*(a*point.X+b*point.Y+c)
+
+    return Point{x / denom, y / denom}
 }
 `,
     testCode: `package main
@@ -1326,12 +1402,30 @@ Output: 0.5 (maximum area triangle)
 - Return area with precision to 2 decimal places`,
     code: `package main
 
+import "math"
+
 // MaxTriangleArea finds the maximum area of a triangle from given points.
 func MaxTriangleArea(points []Point) float64 {
-    // TODO: Try all combinations of three points
-    // Calculate area for each valid triangle
-    // Return maximum area
-    return 0
+    n := len(points)
+    maxArea := 0.0
+
+    for i := 0; i < n; i++ {
+        for j := i + 1; j < n; j++ {
+            for k := j + 1; k < n; k++ {
+                area := triangleAreaFloat(points[i], points[j], points[k])
+                if area > maxArea {
+                    maxArea = area
+                }
+            }
+        }
+    }
+
+    return maxArea
+}
+
+func triangleAreaFloat(p1, p2, p3 Point) float64 {
+    crossProduct := (p2.X-p1.X)*(p3.Y-p1.Y) - (p3.X-p1.X)*(p2.Y-p1.Y)
+    return math.Abs(float64(crossProduct)) / 2.0
 }
 `,
     testCode: `package main

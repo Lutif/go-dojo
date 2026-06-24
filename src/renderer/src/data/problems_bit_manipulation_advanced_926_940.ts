@@ -1326,17 +1326,71 @@ Output: 2
 - grid[i][j] is either 0 or 1`,
     code: `package main
 
-import "fmt"
-
 func ShortestBridge(grid [][]int) int {
-	// TODO: Find minimum 0s to flip to connect two islands
-	// Approach: DFS to mark first island, BFS to find distance to second
-	return 0
-}
+	n := len(grid)
+	visited := make([][]bool, n)
+	for i := 0; i < n; i++ {
+		visited[i] = make([]bool, n)
+	}
 
-func main() {
-	grid1 := [][]int{{1, 1, 0}, {0, 1, 0}, {1, 0, 1}}
-	fmt.Println(ShortestBridge(grid1)) // Expected: 2
+	// DFS to mark first island
+	var dfs func(i, j int)
+	dfs = func(i, j int) {
+		if i < 0 || i >= n || j < 0 || j >= n || visited[i][j] || grid[i][j] == 0 {
+			return
+		}
+		visited[i][j] = true
+		dfs(i+1, j)
+		dfs(i-1, j)
+		dfs(i, j+1)
+		dfs(i, j-1)
+	}
+
+	found := false
+	for i := 0; i < n && !found; i++ {
+		for j := 0; j < n && !found; j++ {
+			if grid[i][j] == 1 && !visited[i][j] {
+				dfs(i, j)
+				found = true
+			}
+		}
+	}
+
+	// BFS from first island to find second
+	queue := make([][2]int, 0)
+	for i := 0; i < n; i++ {
+		for j := 0; j < n; j++ {
+			if visited[i][j] {
+				queue = append(queue, [2]int{i, j})
+			}
+		}
+	}
+
+	directions := [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
+	distance := 0
+
+	for len(queue) > 0 {
+		nextQueue := make([][2]int, 0)
+		for _, pos := range queue {
+			i, j := pos[0], pos[1]
+			for _, dir := range directions {
+				ni, nj := i+dir[0], j+dir[1]
+				if ni >= 0 && ni < n && nj >= 0 && nj < n {
+					if grid[ni][nj] == 1 {
+						return distance
+					}
+					if !visited[ni][nj] {
+						visited[ni][nj] = true
+						nextQueue = append(nextQueue, [2]int{ni, nj})
+					}
+				}
+			}
+		}
+		queue = nextQueue
+		distance++
+	}
+
+	return distance
 }`,
     testCode: `package main
 
@@ -1657,16 +1711,57 @@ Explanation: Initially we have an empty sequence. We stamp "ab" at index 0 to ge
 - 1 <= stamp.length() <= target.length() <= 1000`,
     code: `package main
 
-import "fmt"
-
 func MovesToStamp(stamp string, target string) []int {
-	// TODO: Return indices of stamp placements to form target (in reverse)
-	// Approach: Work backwards, match stamp patterns and unmatch
-	return []int{}
-}
+	s := []rune(target)
+	result := make([]int, 0)
+	stampLen := len(stamp)
+	targetLen := len(s)
 
-func main() {
-	fmt.Println(MovesToStamp("ab", "aaab")) // Expected: [0,1]
+	// Work backwards: try to match stamp pattern
+	for i := 0; i < targetLen; i++ {
+		if s[i] == '?' {
+			continue
+		}
+
+		matched := false
+		for start := 0; start <= i && start+stampLen <= targetLen; start++ {
+			canMatch := true
+			for j := 0; j < stampLen; j++ {
+				if s[start+j] != '?' && s[start+j] != rune(stamp[j]) {
+					canMatch = false
+					break
+				}
+			}
+
+			if canMatch {
+				// Replace matched part with ?
+				for j := 0; j < stampLen; j++ {
+					s[start+j] = '?'
+				}
+				result = append(result, start)
+				matched = true
+				break
+			}
+		}
+
+		if !matched && s[i] != '?' {
+			return []int{}
+		}
+	}
+
+	// Check if all positions are replaced with ?
+	for i := 0; i < targetLen; i++ {
+		if s[i] != '?' {
+			return []int{}
+		}
+	}
+
+	// Reverse result
+	for i, j := 0, len(result)-1; i < j; i, j = i+1, j-1 {
+		result[i], result[j] = result[j], result[i]
+	}
+
+	return result
 }`,
     testCode: `package main
 

@@ -1,0 +1,8 @@
+{
+  "hooks": {
+    "PreToolUse": []
+  },
+  "permissions": {
+    "defaultMode": "acceptEdits"
+  }
+}

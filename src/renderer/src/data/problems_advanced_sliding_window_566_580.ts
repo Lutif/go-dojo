@@ -1190,17 +1190,30 @@ So count is higher.
     code: `package main
 
 func countValidWindows(nums []int, limit int) int {
-	// TODO: Count subarrays where max - min <= limit
-	// Use sliding window with deque or multiset for tracking min/max
-	// For each right position, find all valid left positions
-	// Use monotonic deques to efficiently track min and max
-	// Time: O(n), Space: O(n)
-	return 0
-}
+	count := 0
+	n := len(nums)
 
-func main() {
-	println(countValidWindows([]int{1, 3, 5, 2, 3, 1}, 1))  // Expected: 10
-	println(countValidWindows([]int{1, 2, 3}, 0))            // Expected: 3
+	for i := 0; i < n; i++ {
+		minVal := nums[i]
+		maxVal := nums[i]
+
+		for j := i; j < n; j++ {
+			if nums[j] < minVal {
+				minVal = nums[j]
+			}
+			if nums[j] > maxVal {
+				maxVal = nums[j]
+			}
+
+			if maxVal-minVal <= limit {
+				count++
+			} else {
+				break
+			}
+		}
+	}
+
+	return count
 }`,
     testCode: `package main
 

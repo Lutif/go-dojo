@@ -248,18 +248,52 @@ Explanation: Pattern found at indices 0, 1, and 2.
     code: `package main
 
 func BoyerMooreSearch(text string, pattern string) []int {
-	// TODO: Implement Boyer-Moore algorithm
-	// Uses bad character table for right-to-left scanning
-	// Generally faster than KMP for real-world texts
-	return []int{}
-}
+	if len(pattern) == 0 || len(pattern) > len(text) {
+		return []int{}
+	}
 
-func main() {
-	result := BoyerMooreSearch("ABABDABACDABABCABAB", "ABABCABAB")
-	println(len(result)) // Expected: 1
+	// Build bad character table
+	badChar := make(map[byte]int)
+	for i := 0; i < len(pattern); i++ {
+		badChar[pattern[i]] = i
+	}
 
-	result2 := BoyerMooreSearch("AAAA", "AA")
-	println(len(result2)) // Expected: 3
+	result := []int{}
+	s := 0 // shift of pattern with respect to text
+
+	for s <= len(text)-len(pattern) {
+		j := len(pattern) - 1
+
+		// Compare from right to left
+		for j >= 0 && pattern[j] == text[s+j] {
+			j--
+		}
+
+		if j < 0 {
+			// Pattern found at position s
+			result = append(result, s)
+			// Continue searching for more occurrences
+			shift := 1
+			if s+len(pattern) < len(text) {
+				if val, exists := badChar[text[s+len(pattern)]]; exists {
+					shift = len(pattern) - val - 1
+				}
+			}
+			s += shift
+		} else {
+			// Mismatch at position j
+			shift := 1
+			if val, exists := badChar[text[s+j]]; exists {
+				shift = j - val
+			}
+			if shift < 1 {
+				shift = 1
+			}
+			s += shift
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -393,18 +427,55 @@ Explanation: Pattern found at index 3.
     code: `package main
 
 func RabinKarpSearch(text string, pattern string) []int {
-	// TODO: Implement Rabin-Karp algorithm with rolling hash
-	// Compute hash for pattern and sliding window of text
-	// Check for hash matches and verify actual string matches
-	return []int{}
-}
+	if len(pattern) == 0 || len(pattern) > len(text) {
+		return []int{}
+	}
 
-func main() {
-	result := RabinKarpSearch("ABABDABACDABABCABAB", "ABABCABAB")
-	println(len(result)) // Expected: 1
+	const prime = 101
+	const base = 256
 
-	result2 := RabinKarpSearch("aabaab", "aab")
-	println(len(result2)) // Expected: 2
+	patternHash := 0
+	textHash := 0
+	basePower := 1
+
+	// Precompute base^(m-1) % prime
+	for i := 0; i < len(pattern)-1; i++ {
+		basePower = (basePower * base) % prime
+	}
+
+	// Compute hash for pattern
+	for i := 0; i < len(pattern); i++ {
+		patternHash = (patternHash*base + int(pattern[i])) % prime
+	}
+
+	// Compute hash for first window of text
+	for i := 0; i < len(pattern); i++ {
+		textHash = (textHash*base + int(text[i])) % prime
+	}
+
+	result := []int{}
+
+	// Slide the window
+	for i := 0; i <= len(text)-len(pattern); i++ {
+		if patternHash == textHash {
+			// Verify actual match to avoid hash collisions
+			if text[i:i+len(pattern)] == pattern {
+				result = append(result, i)
+			}
+		}
+
+		// Compute hash for next window
+		if i < len(text)-len(pattern) {
+			textHash = (int(text[i])*basePower)%prime + textHash
+			textHash = (textHash - int(text[i])*basePower) % prime
+			textHash = (textHash*base + int(text[i+len(pattern)])) % prime
+			if textHash < 0 {
+				textHash += prime
+			}
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -536,19 +607,50 @@ Explanation: Pattern found at indices 0 and 3.
     code: `package main
 
 func ZAlgorithmSearch(text string, pattern string) []int {
-	// TODO: Implement Z-Algorithm
+	if len(pattern) == 0 || len(pattern) > len(text) {
+		return []int{}
+	}
+
 	// Create concatenated string: pattern + "$" + text
-	// Build Z-array for concatenated string
-	// Positions where Z[i] == len(pattern) indicate matches
-	return []int{}
-}
+	combined := pattern + "$" + text
+	n := len(combined)
+	z := make([]int, n)
 
-func main() {
-	result := ZAlgorithmSearch("ABABDABACDABABCABAB", "ABABCABAB")
-	println(len(result)) // Expected: 1
+	// Build Z-array
+	l, r := 0, 0
+	for i := 1; i < n; i++ {
+		if i > r {
+			l, r = i, i
+			for r < n && combined[r-l] == combined[r] {
+				r++
+			}
+			z[i] = r - l
+			r--
+		} else {
+			k := i - l
+			if z[k] < r-i+1 {
+				z[i] = z[k]
+			} else {
+				l = i
+				for r < n && combined[r-l] == combined[r] {
+					r++
+				}
+				z[i] = r - l
+				r--
+			}
+		}
+	}
 
-	result2 := ZAlgorithmSearch("aabaab", "aab")
-	println(len(result2)) // Expected: 2
+	// Find positions where Z[i] == len(pattern)
+	result := []int{}
+	patLen := len(pattern)
+	for i := patLen + 1; i < n; i++ {
+		if z[i] == patLen {
+			result = append(result, i-patLen-1)
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 
@@ -1025,17 +1127,74 @@ Output: {
 - 1 <= patterns[i].length <= 100`,
     code: `package main
 
-func AhoCorasick(text string, patterns []string) map[string][]int {
-	// TODO: Implement Aho-Corasick algorithm
-	// Step 1: Build a trie from all patterns
-	// Step 2: Add failure links to the trie
-	// Step 3: Use failure links to efficiently search for all patterns
-	return map[string][]int{}
+type TrieNode struct {
+	children map[byte]*TrieNode
+	fail     *TrieNode
+	output   []string
 }
 
-func main() {
-	result := AhoCorasick("ushers", []string{"usher", "she", "hers"})
-	println(len(result)) // Expected: 3
+func AhoCorasick(text string, patterns []string) map[string][]int {
+	root := &TrieNode{children: make(map[byte]*TrieNode)}
+
+	// Build trie
+	for _, pattern := range patterns {
+		node := root
+		for i := 0; i < len(pattern); i++ {
+			c := pattern[i]
+			if _, exists := node.children[c]; !exists {
+				node.children[c] = &TrieNode{children: make(map[byte]*TrieNode)}
+			}
+			node = node.children[c]
+		}
+		node.output = append(node.output, pattern)
+	}
+
+	// Build failure links
+	queue := []*TrieNode{}
+	root.fail = root
+	for _, child := range root.children {
+		child.fail = root
+		queue = append(queue, child)
+	}
+
+	for len(queue) > 0 {
+		node := queue[0]
+		queue = queue[1:]
+
+		for c, child := range node.children {
+			queue = append(queue, child)
+			fail := node.fail
+			for fail != root && fail.children[c] == nil {
+				fail = fail.fail
+			}
+			if fail.children[c] != nil {
+				child.fail = fail.children[c]
+			} else {
+				child.fail = root
+			}
+			child.output = append(child.output, child.fail.output...)
+		}
+	}
+
+	// Search
+	result := make(map[string][]int)
+	node := root
+	for i := 0; i < len(text); i++ {
+		c := text[i]
+		for node != root && node.children[c] == nil {
+			node = node.fail
+		}
+		if node.children[c] != nil {
+			node = node.children[c]
+		}
+
+		for _, pattern := range node.output {
+			idx := i - len(pattern) + 1
+			result[pattern] = append(result[pattern], idx)
+		}
+	}
+
+	return result
 }`,
     testCode: `package main
 

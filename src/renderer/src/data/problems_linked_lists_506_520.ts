@@ -334,26 +334,27 @@ Output: [5]
 - 1 <= left <= right <= n`,
     code: `package main
 
-type ListNode struct {
-	Val  int
-	Next *ListNode
-}
-
-// ReverseBetween reverses the portion of a linked list from position left to right.
-// Positions are 1-indexed.
-// Returns the head of the modified list.
 func ReverseBetween(head *ListNode, left int, right int) *ListNode {
-	// TODO: Find the range [left, right] and reverse only that portion
-	// Create a dummy node to handle edge cases (e.g., reversing from position 1)
-	// Track: node before left, nodes in range, node after right
-	return nil
-}
+	// Create dummy node to handle edge case of reversing from position 1
+	dummy := &ListNode{Next: head}
 
-func main() {
-	// Test case 1: [1,2,3,4,5], left=2, right=4 -> [1,4,3,2,5]
-	head1 := &ListNode{Val: 1, Next: &ListNode{Val: 2, Next: &ListNode{Val: 3, Next: &ListNode{Val: 4, Next: &ListNode{Val: 5}}}}}
-	result1 := ReverseBetween(head1, 2, 4)
-	// Expected: 1,4,3,2,5
+	// Find the node before the left position
+	prev := dummy
+	for i := 0; i < left-1; i++ {
+		prev = prev.Next
+	}
+
+	// Start reversing from left position
+	curr := prev.Next
+	for i := 0; i < right-left; i++ {
+		// Move curr.Next to right after prev
+		temp := curr.Next
+		curr.Next = temp.Next
+		temp.Next = prev.Next
+		prev.Next = temp
+	}
+
+	return dummy.Next
 }`,
     testCode: `package main
 
@@ -498,27 +499,40 @@ Output: [3,2,1,4,5]
 - 0 <= Node.Val <= 1000`,
     code: `package main
 
-type ListNode struct {
-	Val  int
-	Next *ListNode
-}
-
-// ReverseKGroup reverses nodes of list k at a time.
-// If remaining nodes < k, leave them as is.
-// Returns the head of the modified list.
 func ReverseKGroup(head *ListNode, k int) *ListNode {
-	// TODO: Reverse k nodes at a time
-	// Count k nodes ahead to ensure we have a full group
-	// Reverse that group, connect to previous group
-	// Repeat for next k nodes
-	return nil
-}
+	// Create dummy node for consistent handling
+	dummy := &ListNode{Next: head}
+	prevGroup := dummy
 
-func main() {
-	// Test case 1: [1,2,3,4,5], k=2 -> [2,1,4,3,5]
-	head1 := &ListNode{Val: 1, Next: &ListNode{Val: 2, Next: &ListNode{Val: 3, Next: &ListNode{Val: 4, Next: &ListNode{Val: 5}}}}}
-	result1 := ReverseKGroup(head1, 2)
-	// Expected: 2,1,4,3,5
+	for prevGroup.Next != nil {
+		// Check if there are at least k nodes remaining
+		kthNode := prevGroup
+		for i := 0; i < k; i++ {
+			kthNode = kthNode.Next
+			if kthNode == nil {
+				return dummy.Next
+			}
+		}
+
+		// Save the node after the kth node (next group's start)
+		nextGroup := kthNode.Next
+
+		// Reverse current group (k nodes)
+		curr := prevGroup.Next
+		for i := 0; i < k-1; i++ {
+			// Move curr.Next to right after prevGroup
+			temp := curr.Next
+			curr.Next = temp.Next
+			temp.Next = prevGroup.Next
+			prevGroup.Next = temp
+		}
+
+		// Move to next group
+		prevGroup = curr
+		curr.Next = nextGroup
+	}
+
+	return dummy.Next
 }`,
     testCode: `package main
 
@@ -670,26 +684,39 @@ Explanation: k=4, length=3, so k%length=1. Rotate by 1.
 - 0 <= k <= 2 * 10^9`,
     code: `package main
 
-type ListNode struct {
-	Val  int
-	Next *ListNode
-}
-
-// RotateRight rotates a linked list to the right by k places.
-// Returns the head of the rotated list.
 func RotateRight(head *ListNode, k int) *ListNode {
-	// TODO: Rotate the list right by k positions
-	// Edge case: empty list or k=0
-	// Find length, compute effective rotation (k % length)
-	// Connect tail to head (circular), then break at new position
-	return nil
-}
+	if head == nil || head.Next == nil || k == 0 {
+		return head
+	}
 
-func main() {
-	// Test case 1: [1,2,3,4,5], k=2 -> [4,5,1,2,3]
-	head1 := &ListNode{Val: 1, Next: &ListNode{Val: 2, Next: &ListNode{Val: 3, Next: &ListNode{Val: 4, Next: &ListNode{Val: 5}}}}}
-	result1 := RotateRight(head1, 2)
-	// Expected: 4,5,1,2,3
+	// Find length
+	length := 1
+	tail := head
+	for tail.Next != nil {
+		tail = tail.Next
+		length++
+	}
+
+	// Effective rotation
+	k = k % length
+	if k == 0 {
+		return head
+	}
+
+	// Connect tail to head (circular)
+	tail.Next = head
+
+	// Find new tail: move (length - k) steps from head
+	newTail := head
+	for i := 0; i < length-k-1; i++ {
+		newTail = newTail.Next
+	}
+
+	// New head is next of new tail
+	newHead := newTail.Next
+	newTail.Next = nil
+
+	return newHead
 }`,
     testCode: `package main
 
@@ -1025,23 +1052,38 @@ Explanation: Split into [1->2->1] and [3->4->3]
 - Input is a valid circular linked list`,
     code: `package main
 
-type ListNode struct {
-	Val  int
-	Next *ListNode
-}
-
-// SplitCircularList splits a circular linked list into two circular lists.
-// Returns [list1, list2] where both are circular.
 func SplitCircularList(head *ListNode) []*ListNode {
-	// TODO: Find middle using slow/fast pointers
-	// Break first circle at middle
-	// Create second circle from middle to original tail
-	// Return both heads
-	return nil
-}
+	if head == nil {
+		return []*ListNode{nil, nil}
+	}
 
-func main() {
-	// Test case: [1,2,3] circular -> [1,2] circular, [3] circular
+	if head.Next == head {
+		// Single node: first list has the node, second is empty
+		head.Next = nil
+		return []*ListNode{head, nil}
+	}
+
+	// Find middle using slow/fast pointers
+	slow, fast := head, head
+	for fast.Next != head && fast.Next.Next != head {
+		slow = slow.Next
+		fast = fast.Next.Next
+	}
+
+	// fast.Next is the last node in the original list
+	// slow is the middle node
+
+	// Create second list head
+	list2Head := slow.Next
+
+	// Break first circle: slow.Next points back to head
+	slow.Next = head
+
+	// Find last node of second list (one before it loops back to list2Head)
+	lastOfList2 := fast.Next
+	lastOfList2.Next = list2Head
+
+	return []*ListNode{head, list2Head}
 }`,
     testCode: `package main
 
@@ -1406,26 +1448,30 @@ Output: []
 - Both lists are sorted in non-decreasing order`,
     code: `package main
 
-type ListNode struct {
-	Val  int
-	Next *ListNode
-}
-
-// MergeTwoLists merges two sorted linked lists into one sorted list.
-// Returns the head of the merged list.
 func MergeTwoLists(list1 *ListNode, list2 *ListNode) *ListNode {
-	// TODO: Compare nodes from both lists and append the smaller one
-	// Use two pointers to traverse both lists
-	// Handle remaining nodes from the non-empty list
-	return nil
-}
+	dummy := &ListNode{}
+	curr := dummy
 
-func main() {
-	// Test case 1: [1,2,4] + [1,3,4] -> [1,1,2,3,4,4]
-	list1 := &ListNode{Val: 1, Next: &ListNode{Val: 2, Next: &ListNode{Val: 4}}}
-	list2 := &ListNode{Val: 1, Next: &ListNode{Val: 3, Next: &ListNode{Val: 4}}}
-	result := MergeTwoLists(list1, list2)
-	// Expected: 1,1,2,3,4,4
+	// Traverse both lists
+	for list1 != nil && list2 != nil {
+		if list1.Val <= list2.Val {
+			curr.Next = list1
+			list1 = list1.Next
+		} else {
+			curr.Next = list2
+			list2 = list2.Next
+		}
+		curr = curr.Next
+	}
+
+	// Attach remaining nodes
+	if list1 != nil {
+		curr.Next = list1
+	} else {
+		curr.Next = list2
+	}
+
+	return dummy.Next
 }`,
     testCode: `package main
 
@@ -1564,23 +1610,50 @@ Output: []
 
 import "container/heap"
 
-type ListNode struct {
-	Val  int
-	Next *ListNode
+type minHeap []*ListNode
+
+func (h minHeap) Len() int           { return len(h) }
+func (h minHeap) Less(i, j int) bool { return h[i].Val < h[j].Val }
+func (h minHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+
+func (h *minHeap) Push(x interface{}) {
+	*h = append(*h, x.(*ListNode))
 }
 
-// MergeKLists merges k sorted linked lists into one sorted list.
-// Returns the head of the merged list.
+func (h *minHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
 func MergeKLists(lists []*ListNode) *ListNode {
-	// TODO: Use a min heap (priority queue) to efficiently get the smallest node
-	// Push the head of each list into the heap
-	// Repeatedly pop the smallest and push its next node
-	// Connect nodes to form the result
-	return nil
-}
+	h := &minHeap{}
+	heap.Init(h)
 
-func main() {
-	// Test case: [[1,4,5],[1,3,4],[2,6]] -> [1,1,2,3,4,4,5,6]
+	// Push head of each non-empty list
+	for _, list := range lists {
+		if list != nil {
+			heap.Push(h, list)
+		}
+	}
+
+	dummy := &ListNode{}
+	curr := dummy
+
+	// Repeatedly pop smallest and push its next
+	for h.Len() > 0 {
+		node := heap.Pop(h).(*ListNode)
+		curr.Next = node
+		curr = curr.Next
+
+		if node.Next != nil {
+			heap.Push(h, node.Next)
+		}
+	}
+
+	return dummy.Next
 }`,
     testCode: `package main
 
@@ -1913,39 +1986,76 @@ Both operations must run in O(1) average time complexity.
 - At most 2 * 10^4 calls to get and put.`,
     code: `package main
 
-// LRUCache is a Least Recently Used cache with O(1) get and put.
+type Node struct {
+	Key  int
+	Val  int
+	Prev *Node
+	Next *Node
+}
+
 type LRUCache struct {
-	// TODO: Implement using doubly-linked list + hash map
-	// Hash map: key -> node pointer
-	// Doubly-linked list: most recently used at head, least at tail
+	capacity int
+	cache    map[int]*Node
+	head     *Node // Most recently used
+	tail     *Node // Least recently used
 }
 
-// NewLRUCache creates a new LRU cache with given capacity.
 func NewLRUCache(capacity int) *LRUCache {
-	// TODO: Initialize cache with capacity
-	return nil
+	c := &LRUCache{
+		capacity: capacity,
+		cache:    make(map[int]*Node),
+	}
+	// Dummy nodes
+	c.head = &Node{}
+	c.tail = &Node{}
+	c.head.Next = c.tail
+	c.tail.Prev = c.head
+	return c
 }
 
-// Get returns the value for a key, -1 if not found.
-// Marks the key as recently used.
 func (c *LRUCache) Get(key int) int {
-	// TODO: Look up key, move to front if found, return value or -1
+	if node, exists := c.cache[key]; exists {
+		c.moveToFront(node)
+		return node.Val
+	}
 	return -1
 }
 
-// Put adds or updates a key-value pair.
-// If capacity exceeded, evicts least recently used key.
 func (c *LRUCache) Put(key int, value int) {
-	// TODO: Add/update key-value, move to front, evict LRU if needed
+	if node, exists := c.cache[key]; exists {
+		node.Val = value
+		c.moveToFront(node)
+		return
+	}
+
+	// New key
+	node := &Node{Key: key, Val: value}
+	c.cache[key] = node
+	c.addToFront(node)
+
+	// Evict if over capacity
+	if len(c.cache) > c.capacity {
+		lru := c.tail.Prev
+		c.removeNode(lru)
+		delete(c.cache, lru.Key)
+	}
 }
 
-func main() {
-	// Test case: Operations on LRU cache
-	cache := NewLRUCache(2)
-	// Put(1, 1); cache is {1=1}
-	// Put(2, 2); cache is {1=1, 2=2}
-	// Get(1) returns 1; cache is {2=2, 1=1}
-	// Put(3, 3); evicts key 2; cache is {1=1, 3=3}
+func (c *LRUCache) moveToFront(node *Node) {
+	c.removeNode(node)
+	c.addToFront(node)
+}
+
+func (c *LRUCache) addToFront(node *Node) {
+	node.Next = c.head.Next
+	node.Prev = c.head
+	c.head.Next.Prev = node
+	c.head.Next = node
+}
+
+func (c *LRUCache) removeNode(node *Node) {
+	node.Prev.Next = node.Next
+	node.Next.Prev = node.Prev
 }`,
     testCode: `package main
 
@@ -2095,41 +2205,104 @@ Both operations must run in O(1) average time complexity.
 - At most 2 * 10^5 calls to get and put.`,
     code: `package main
 
-// LFUCache is a Least Frequently Used cache with O(1) get and put.
+type Node struct {
+	Key      int
+	Val      int
+	Freq     int
+	Prev     *Node
+	Next     *Node
+}
+
 type LFUCache struct {
-	// TODO: Track frequency of each key
-	// For same frequency, track LRU order (doubly-linked list per frequency)
-	// Hash map: key -> node pointer
-	// Hash map: frequency -> list of nodes at that frequency
-	// Track min frequency
+	capacity int
+	minFreq  int
+	cache    map[int]*Node           // key -> node
+	freqList map[int]*Node           // freq -> doubly-linked list head
 }
 
-// NewLFUCache creates a new LFU cache with given capacity.
 func NewLFUCache(capacity int) *LFUCache {
-	// TODO: Initialize cache with capacity
-	return nil
+	return &LFUCache{
+		capacity: capacity,
+		minFreq:  0,
+		cache:    make(map[int]*Node),
+		freqList: make(map[int]*Node),
+	}
 }
 
-// Get returns the value for a key, -1 if not found.
-// Increments frequency and updates LRU within frequency group.
 func (c *LFUCache) Get(key int) int {
-	// TODO: Look up, increment frequency, move in LFU order
-	return -1
+	node, exists := c.cache[key]
+	if !exists {
+		return -1
+	}
+	c.incrementFreq(node)
+	return node.Val
 }
 
-// Put adds or updates a key-value pair.
-// Increments frequency. Evicts LFU key if capacity exceeded.
 func (c *LFUCache) Put(key int, value int) {
-	// TODO: Add/update, increment frequency, evict LFU if needed
+	if c.capacity <= 0 {
+		return
+	}
+
+	if node, exists := c.cache[key]; exists {
+		node.Val = value
+		c.incrementFreq(node)
+		return
+	}
+
+	// New key
+	if len(c.cache) >= c.capacity {
+		c.evict()
+	}
+
+	node := &Node{Key: key, Val: value, Freq: 1}
+	c.cache[key] = node
+	c.addToFreqList(1, node)
+	c.minFreq = 1
 }
 
-func main() {
-	// Test case: Operations on LFU cache
-	cache := NewLFUCache(2)
-	// Put(1, 1); cache is {1=1}
-	// Put(2, 2); cache is {1=1, 2=2}
-	// Get(1) returns 1, freq 1->2; cache is {1=1, 2=2}
-	// Put(3, 3); evicts key 2 (freq=1); cache is {1=1, 3=3}
+func (c *LFUCache) incrementFreq(node *Node) {
+	oldFreq := node.Freq
+	c.removeFromFreqList(oldFreq, node)
+
+	node.Freq++
+	newFreq := node.Freq
+	c.addToFreqList(newFreq, node)
+
+	if c.freqList[oldFreq] == nil {
+		if oldFreq == c.minFreq {
+			c.minFreq = newFreq
+		}
+	}
+}
+
+func (c *LFUCache) addToFreqList(freq int, node *Node) {
+	if c.freqList[freq] == nil {
+		head := &Node{}
+		tail := &Node{}
+		head.Next = tail
+		tail.Prev = head
+		c.freqList[freq] = head
+	}
+
+	head := c.freqList[freq]
+	node.Next = head.Next
+	node.Prev = head
+	head.Next.Prev = node
+	head.Next = node
+}
+
+func (c *LFUCache) removeFromFreqList(freq int, node *Node) {
+	node.Prev.Next = node.Next
+	node.Next.Prev = node.Prev
+}
+
+func (c *LFUCache) evict() {
+	head := c.freqList[c.minFreq]
+	lru := head.Prev
+	if lru != head {
+		c.removeFromFreqList(c.minFreq, lru)
+		delete(c.cache, lru.Key)
+	}
 }`,
     testCode: `package main
 

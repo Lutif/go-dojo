@@ -212,13 +212,35 @@ Output: 1
 **Note:** This version adds constraints on duplicate heights and requires returning indices in addition to area.`,
     code: `package main
 
-// ContainerWithMostWater finds the two lines that form a container with max area.
-// Returns (maxArea, leftIndex, rightIndex)
+// ContainerWithMostWater finds maximum area between two lines.
+// Time: O(n), Space: O(1)
 func ContainerWithMostWater(height []int) (int, int, int) {
-	// TODO: Use two pointers from left and right
-	// Area = min(height[left], height[right]) * (right - left)
-	// Always move the pointer with smaller height
-	return 0, 0, 0
+	left, right := 0, len(height)-1
+	maxArea := 0
+	resultI, resultJ := 0, 0
+
+	for left < right {
+		width := right - left
+		h := height[left]
+		if height[right] < h {
+			h = height[right]
+		}
+		area := width * h
+
+		if area > maxArea {
+			maxArea = area
+			resultI = left
+			resultJ = right
+		}
+
+		if height[left] < height[right] {
+			left++
+		} else {
+			right--
+		}
+	}
+
+	return maxArea, resultI, resultJ
 }
 `,
     testCode: `package main
@@ -1239,24 +1261,39 @@ Output: false
 
 import "unicode"
 
-// ValidPalindromeAdvanced checks if string is valid palindrome.
-// Returns (isPalindrome, processedLength, mismatchCount)
+// ValidPalindromeAdvanced checks palindrome with detailed metrics.
+// Time: O(n), Space: O(1)
 func ValidPalindromeAdvanced(s string) (bool, int, int) {
-	// TODO: Use two pointers from both ends
-	// Skip non-alphanumeric characters
-	// Compare with case insensitivity
-	// Count mismatches
-	return false, 0, 0
-}
+	left, right := 0, len(s)-1
+	procLen := 0
+	mismatches := 0
 
-func isAlphanumeric(r rune) bool {
-	// TODO: Check if rune is alphanumeric
-	return false
-}
+	for left < right {
+		// Skip non-alphanumeric on left
+		for left < right && !unicode.IsLetter(rune(s[left])) && !unicode.IsDigit(rune(s[left])) {
+			left++
+		}
 
-func toLower(r rune) rune {
-	// TODO: Convert rune to lowercase
-	return r
+		// Skip non-alphanumeric on right
+		for left < right && !unicode.IsLetter(rune(s[right])) && !unicode.IsDigit(rune(s[right])) {
+			right--
+		}
+
+		procLen++
+
+		leftChar := unicode.ToLower(rune(s[left]))
+		rightChar := unicode.ToLower(rune(s[right]))
+
+		if leftChar != rightChar {
+			mismatches++
+			return false, procLen, mismatches
+		}
+
+		left++
+		right--
+	}
+
+	return true, procLen, mismatches
 }
 `,
     testCode: `package main

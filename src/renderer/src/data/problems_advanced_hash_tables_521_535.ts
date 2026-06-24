@@ -1601,13 +1601,73 @@ alien_order = "" (invalid)
 **Your task:** Write AlienDictionary to derive the character ordering using topological sort with hash maps.`,
     code: `package main
 
-// AlienDictionary derives the ordering of characters from sorted words.
-// Returns empty string if no valid ordering exists.
 func AlienDictionary(words []string) string {
-	// TODO: build graph of character precedence
-	// use topological sort (Kahn's or DFS)
-	// detect cycles with hash map for colors (white/gray/black)
-	return ""
+	// Build adjacency list and in-degree map
+	graph := make(map[rune][]rune)
+	inDegree := make(map[rune]int)
+
+	for _, word := range words {
+		for _, ch := range word {
+			if _, exists := inDegree[ch]; !exists {
+				inDegree[ch] = 0
+				graph[ch] = []rune{}
+			}
+		}
+	}
+
+	// Build graph edges from word pairs
+	for i := 0; i < len(words)-1; i++ {
+		w1, w2 := words[i], words[i+1]
+		minLen := len(w1)
+		if len(w2) < minLen {
+			minLen = len(w2)
+		}
+
+		for j := 0; j < minLen; j++ {
+			if w1[j] != w2[j] {
+				from := rune(w1[j])
+				to := rune(w2[j])
+				if len(graph[from]) == 0 || graph[from][len(graph[from])-1] != to {
+					graph[from] = append(graph[from], to)
+					inDegree[to]++
+				}
+				break
+			}
+		}
+
+		// Invalid if w1 is prefix of w2 but longer
+		if len(w1) > len(w2) && w1[:len(w2)] == w2 {
+			return ""
+		}
+	}
+
+	// Kahn's algorithm for topological sort
+	queue := []rune{}
+	for ch, degree := range inDegree {
+		if degree == 0 {
+			queue = append(queue, ch)
+		}
+	}
+
+	result := []rune{}
+	for len(queue) > 0 {
+		ch := queue[0]
+		queue = queue[1:]
+		result = append(result, ch)
+
+		for _, neighbor := range graph[ch] {
+			inDegree[neighbor]--
+			if inDegree[neighbor] == 0 {
+				queue = append(queue, neighbor)
+			}
+		}
+	}
+
+	if len(result) != len(inDegree) {
+		return "" // Cycle detected
+	}
+
+	return string(result)
 }
 `,
     testCode: `package main

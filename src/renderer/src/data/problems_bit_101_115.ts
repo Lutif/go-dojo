@@ -933,17 +933,22 @@ Output: 99
 - Each element in nums appears exactly three times except for one element which appears once.`,
     code: `package main
 
-import "fmt"
-
 func SingleNumberII(nums []int) int {
-	// TODO: Find element appearing once while others appear three times
-	// Approach: Count bits at each position, result[i] = sum[i] % 3
-	return 0
-}
-
-func main() {
-	fmt.Println(SingleNumberII([]int{2, 2, 3, 2}))          // Expected: 3
-	fmt.Println(SingleNumberII([]int{0, 1, 0, 1, 0, 1, 99})) // Expected: 99
+	result := 0
+	for i := 0; i < 32; i++ {
+		sum := 0
+		for _, num := range nums {
+			sum += (num >> uint(i)) & 1
+		}
+		if sum%3 == 1 {
+			result |= (1 << uint(i))
+		}
+	}
+	// Handle sign bit for negative numbers
+	if (result >> 31) == 1 {
+		result = -(1 << 31) + (result & ((1 << 31) - 1))
+	}
+	return result
 }`,
     testCode: `package main
 
@@ -1047,17 +1052,27 @@ Output: [-1,0]
 - Each element appears twice except for two that appear once.`,
     code: `package main
 
-import "fmt"
-
 func SingleNumberIII(nums []int) []int {
-	// TODO: Find two elements appearing once while others appear twice
-	// Approach: XOR all, find differing bit, partition into groups
-	return []int{}
-}
+	// XOR all numbers - result has bits set where two numbers differ
+	xor := 0
+	for _, num := range nums {
+		xor ^= num
+	}
 
-func main() {
-	fmt.Println(SingleNumberIII([]int{1, 2, 1, 3, 2, 5})) // Expected: [3,5]
-	fmt.Println(SingleNumberIII([]int{-1, 0}))             // Expected: [-1,0]
+	// Find rightmost differing bit (mask)
+	mask := xor & (-xor)
+
+	// Partition numbers based on bit: one group has bit set, other doesn't
+	num1, num2 := 0, 0
+	for _, num := range nums {
+		if (num & mask) == 0 {
+			num1 ^= num
+		} else {
+			num2 ^= num
+		}
+	}
+
+	return []int{num1, num2}
 }`,
     testCode: `package main
 
