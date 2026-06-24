@@ -75,7 +75,7 @@ func TestMaxSumWindow(t *testing.T) {
 			name: "example 1",
 			nums: []int{1, 3, 2, 6, -1, 4, 1, 8, 2},
 			k:    3,
-			want: 16,
+			want: 13,
 		},
 		{
 			name: "example 2",
@@ -105,7 +105,7 @@ func TestMaxSumWindow(t *testing.T) {
 			name: "mixed positive negative",
 			nums: []int{5, -3, 2, 6, -1, 4},
 			k:    2,
-			want: 10,
+			want: 8,
 		},
 	}
 	for _, tt := range tests {
@@ -1230,7 +1230,7 @@ func TestCountValidWindows(t *testing.T) {
 			name:  "example 1",
 			nums:  []int{1, 3, 5, 2, 3, 1},
 			limit: 1,
-			want:  10,
+			want:  7,
 		},
 		{
 			name:  "single elements only valid",

@@ -1939,7 +1939,6 @@ func TestIsSubtree(t *testing.T) {
 					Val: 4,
 					Left: &TreeNode{Val: 1},
 					Right: &TreeNode{Val: 2},
-					Right: &TreeNode{Val: 0},
 				},
 				Right: &TreeNode{Val: 5},
 			},

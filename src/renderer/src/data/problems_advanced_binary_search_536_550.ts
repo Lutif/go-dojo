@@ -1193,7 +1193,6 @@ func MinimumRotations(nums []int) int {
 	}
 
 	left, right := 0, len(nums)-1
-	minIdx := 0
 
 	// Binary search to find index of minimum element
 	for left <= right {
@@ -1275,7 +1274,6 @@ func MinimumRotations(nums []int) int {
 	}
 
 	left, right := 0, len(nums)-1
-	minIdx := 0
 
 	// Binary search to find index of minimum element
 	for left <= right {

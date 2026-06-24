@@ -1366,6 +1366,9 @@ func maximizeXor(nums []int, queries [][]int) []int {
 	// Build binary trie
 	for _, num := range nums {
 		node := root
+		if num < node.minVal {
+			node.minVal = num
+		}
 		for i := 29; i >= 0; i-- {
 			bit := (num >> uint(i)) & 1
 			if node.children[bit] == nil {
@@ -1462,6 +1465,9 @@ func maximizeXor(nums []int, queries [][]int) []int {
 	// Build binary trie
 	for _, num := range nums {
 		node := root
+		if num < node.minVal {
+			node.minVal = num
+		}
 		for i := 29; i >= 0; i-- {
 			bit := (num >> uint(i)) & 1
 			if node.children[bit] == nil {

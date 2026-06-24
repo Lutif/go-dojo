@@ -1706,32 +1706,45 @@ func dfsMultiple(node *TreeNode, x int) *TreeNode {
 		return nil
 	}
 
-	// Recursively process children, accumulating values from multiples
-	left := dfsMultiple(node.Left, x)
-	right := dfsMultiple(node.Right, x)
-
-	// Merge children: if a child node is returned, take its children
+	// Process children first
+	var leftChild *TreeNode
+	var leftVal int
 	if node.Left != nil {
-		if left != nil {
-			node.Left = left
-		} else {
-			// Child was a multiple, was removed, but we need to keep its children
-			if node.Left.Left != nil || node.Left.Right != nil {
-				// This doesn't work - left is now the merged child
-			}
-			node.Val += node.Left.Val
-		}
-	}
-	if node.Right != nil {
-		if right != nil {
-			node.Right = right
-		} else {
-			node.Val += node.Right.Val
+		leftChild = dfsMultiple(node.Left, x)
+		if leftChild == nil && node.Left != nil {
+			// Child was removed because it's a multiple, accumulate its value
+			leftVal = node.Left.Val
 		}
 	}
 
-	// If current node is a multiple, return nil to signal to parent to merge
+	var rightChild *TreeNode
+	var rightVal int
+	if node.Right != nil {
+		rightChild = dfsMultiple(node.Right, x)
+		if rightChild == nil && node.Right != nil {
+			// Child was removed because it's a multiple, accumulate its value
+			rightVal = node.Right.Val
+		}
+	}
+
+	node.Left = leftChild
+	node.Right = rightChild
+	node.Val += leftVal + rightVal
+
+	// If current node is multiple after accumulation, merge with children
 	if node.Val%x == 0 {
+		if node.Left != nil && node.Right != nil {
+			node.Left.Val += node.Val
+			node.Left.Right = node.Right
+			return node.Left
+		} else if node.Left != nil {
+			node.Left.Val += node.Val
+			return node.Left
+		} else if node.Right != nil {
+			node.Right.Val += node.Val
+			return node.Right
+		}
+		// No children - return nil (this node is removed)
 		return nil
 	}
 
@@ -1835,32 +1848,45 @@ func dfsMultiple(node *TreeNode, x int) *TreeNode {
 		return nil
 	}
 
-	// Recursively process children, accumulating values from multiples
-	left := dfsMultiple(node.Left, x)
-	right := dfsMultiple(node.Right, x)
-
-	// Merge children: if a child node is returned, take its children
+	// Process children first
+	var leftChild *TreeNode
+	var leftVal int
 	if node.Left != nil {
-		if left != nil {
-			node.Left = left
-		} else {
-			// Child was a multiple, was removed, but we need to keep its children
-			if node.Left.Left != nil || node.Left.Right != nil {
-				// This doesn't work - left is now the merged child
-			}
-			node.Val += node.Left.Val
-		}
-	}
-	if node.Right != nil {
-		if right != nil {
-			node.Right = right
-		} else {
-			node.Val += node.Right.Val
+		leftChild = dfsMultiple(node.Left, x)
+		if leftChild == nil && node.Left != nil {
+			// Child was removed because it's a multiple, accumulate its value
+			leftVal = node.Left.Val
 		}
 	}
 
-	// If current node is a multiple, return nil to signal to parent to merge
+	var rightChild *TreeNode
+	var rightVal int
+	if node.Right != nil {
+		rightChild = dfsMultiple(node.Right, x)
+		if rightChild == nil && node.Right != nil {
+			// Child was removed because it's a multiple, accumulate its value
+			rightVal = node.Right.Val
+		}
+	}
+
+	node.Left = leftChild
+	node.Right = rightChild
+	node.Val += leftVal + rightVal
+
+	// If current node is multiple after accumulation, merge with children
 	if node.Val%x == 0 {
+		if node.Left != nil && node.Right != nil {
+			node.Left.Val += node.Val
+			node.Left.Right = node.Right
+			return node.Left
+		} else if node.Left != nil {
+			node.Left.Val += node.Val
+			return node.Left
+		} else if node.Right != nil {
+			node.Right.Val += node.Val
+			return node.Right
+		}
+		// No children - return nil (this node is removed)
 		return nil
 	}
 
