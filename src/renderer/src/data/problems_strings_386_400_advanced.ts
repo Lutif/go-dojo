@@ -2153,7 +2153,7 @@ func TestMinimumRaggedness(t *testing.T) {
 		{
 			[]string{"listen", "to", "many", "not", "very", "close"},
 			10,
-			1,
+			5,
 		},
 		{
 			[]string{"a"},

@@ -1590,12 +1590,14 @@ func (this *FileSystem) Create(path string, value int) bool {
 	}
 
 	node := this.root
-	// Check all parent paths exist
+	// Check all parent paths exist (must be created explicitly via Create())
 	for i := 0; i < len(validParts)-1; i++ {
 		part := validParts[i]
-		if child, exists := node.children[part]; exists && child.exists {
+		if child, ok := node.children[part]; ok && child.exists {
+			// Parent was explicitly created, so it's valid
 			node = child
 		} else {
+			// Parent either doesn't exist or wasn't explicitly created
 			return false
 		}
 	}
@@ -1699,12 +1701,14 @@ func (this *FileSystem) Create(path string, value int) bool {
 	}
 
 	node := this.root
-	// Check all parent paths exist
+	// Check all parent paths exist (must be created explicitly via Create())
 	for i := 0; i < len(validParts)-1; i++ {
 		part := validParts[i]
-		if child, exists := node.children[part]; exists && child.exists {
+		if child, ok := node.children[part]; ok && child.exists {
+			// Parent was explicitly created, so it's valid
 			node = child
 		} else {
+			// Parent either doesn't exist or wasn't explicitly created
 			return false
 		}
 	}
