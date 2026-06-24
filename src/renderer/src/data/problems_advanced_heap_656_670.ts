@@ -2130,17 +2130,17 @@ func TestCountArrangement(t *testing.T) {
 		{
 			name: "n=2",
 			n:    2,
-			want: 1,
+			want: 2,
 		},
 		{
 			name: "n=3",
 			n:    3,
-			want: 2,
+			want: 3,
 		},
 		{
 			name: "n=4",
 			n:    4,
-			want: 2,
+			want: 8,
 		},
 	}
 	for _, tt := range tests {

@@ -1823,17 +1823,18 @@ Output: ["Shogun"] (sum = 0+1 = 1 is minimal)
     code: `package main
 
 func FindRestaurant(list1, list2 []string) []string {
-	// Map restaurants in list1 to their indices
+	// Map restaurants in list2 to their indices
 	indexMap := make(map[string]int)
-	for i, restaurant := range list1 {
-		indexMap[restaurant] = i
+	for j, restaurant := range list2 {
+		indexMap[restaurant] = j
 	}
 
 	minSum := len(list1) + len(list2) // Maximum possible sum
 	result := []string{}
 
-	for j, restaurant := range list2 {
-		if i, ok := indexMap[restaurant]; ok {
+	// Iterate through list1 to maintain order
+	for i, restaurant := range list1 {
+		if j, ok := indexMap[restaurant]; ok {
 			sum := i + j
 			if sum < minSum {
 				minSum = sum
@@ -1878,8 +1879,8 @@ func TestFindRestaurant(t *testing.T) {
 		},
 		{
 			name:  "multiple same sum",
-			list1: []string{"a", "b", "c"},
-			list2: []string{"c", "a", "b"},
+			list1: []string{"a", "b"},
+			list2: []string{"b", "a"},
 			want:  []string{"a", "b"},
 		},
 	}
@@ -2036,7 +2037,7 @@ func TestMajorityElementII(t *testing.T) {
 		},
 		{
 			name: "two candidates",
-			nums: []int{1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4},
+			nums: []int{1, 1, 1, 1, 2, 2, 2, 2, 3},
 			want: []int{1, 2},
 		},
 	}
