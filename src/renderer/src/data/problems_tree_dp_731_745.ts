@@ -902,25 +902,22 @@ type TreeNode struct {
 }
 
 func btreeGameWinningMove(root *TreeNode, n int, x int) bool {
-	// Alice wins if she can control more than n/2 nodes
-	// After Alice colors x, she controls x's subtree
-	// Bob will color the parent's other subtree or parent itself
-	// Alice wins if her subtree is > n/2
+	// If x is the root, Alice can choose between left and right subtrees
+	// If x is not the root, Bob will color the parent, so Alice is limited to x's subtree
 
+	// If x is the root, Alice wins if she can control one subtree > n/2
+	if root.Val == x {
+		leftSize := getSize(root.Left)
+		rightSize := getSize(root.Right)
+		return leftSize > n/2 || rightSize > n/2
+	}
+
+	// If x is not the root, Alice wins if x's subtree > n/2
 	var xNode *TreeNode
 	findNode(root, x, &xNode)
 
-	leftSize := getSize(xNode.Left)
-	rightSize := getSize(xNode.Right)
-
-	// Alice controls the larger of the three regions:
-	// 1. Left subtree of x
-	// 2. Right subtree of x
-	// 3. Rest of tree (when Bob must control the parent)
-	parentSize := n - 1 - leftSize - rightSize
-
-	aliceMax := maxInt(leftSize, maxInt(rightSize, parentSize))
-	return aliceMax > n/2
+	xSubtreeSize := getSize(xNode)
+	return xSubtreeSize > n/2
 }
 
 func findNode(node *TreeNode, x int, result **TreeNode) bool {
@@ -1022,25 +1019,22 @@ type TreeNode struct {
 }
 
 func btreeGameWinningMove(root *TreeNode, n int, x int) bool {
-	// Alice wins if she can control more than n/2 nodes
-	// After Alice colors x, she controls x's subtree
-	// Bob will color the parent's other subtree or parent itself
-	// Alice wins if her subtree is > n/2
+	// If x is the root, Alice can choose between left and right subtrees
+	// If x is not the root, Bob will color the parent, so Alice is limited to x's subtree
 
+	// If x is the root, Alice wins if she can control one subtree > n/2
+	if root.Val == x {
+		leftSize := getSize(root.Left)
+		rightSize := getSize(root.Right)
+		return leftSize > n/2 || rightSize > n/2
+	}
+
+	// If x is not the root, Alice wins if x's subtree > n/2
 	var xNode *TreeNode
 	findNode(root, x, &xNode)
 
-	leftSize := getSize(xNode.Left)
-	rightSize := getSize(xNode.Right)
-
-	// Alice controls the larger of the three regions:
-	// 1. Left subtree of x
-	// 2. Right subtree of x
-	// 3. Rest of tree (when Bob must control the parent)
-	parentSize := n - 1 - leftSize - rightSize
-
-	aliceMax := maxInt(leftSize, maxInt(rightSize, parentSize))
-	return aliceMax > n/2
+	xSubtreeSize := getSize(xNode)
+	return xSubtreeSize > n/2
 }
 
 func findNode(node *TreeNode, x int, result **TreeNode) bool {
