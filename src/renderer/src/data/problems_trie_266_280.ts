@@ -2543,7 +2543,7 @@ func longestWord(words []string) string {
 
 	// Check and insert words one by one, return the first valid one
 	for _, word := range words {
-		if len(word) == 1 || isBuilt(word, root) {
+		if isBuilt(word, root) {
 			// Insert word into trie
 			node := root
 			for _, ch := range word {
@@ -2567,6 +2567,11 @@ func isBuilt(word string, root *TrieNode) bool {
 	if len(word) == 0 {
 		return false
 	}
+	// Single character words are always valid if root is empty
+	if len(word) == 1 && len(root.children) == 0 {
+		return true
+	}
+
 	node := root
 	for i, ch := range word {
 		if child, exists := node.children[ch]; exists {

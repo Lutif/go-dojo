@@ -2462,9 +2462,9 @@ func MaxCoins(nums []int) int {
 	}
 
 	// dp[left][right] = max coins bursting all balloons between left and right (exclusive)
-	dp := make([][]int, n+2)
+	dp := make([][]int, n+3)
 	for i := range dp {
-		dp[i] = make([]int, n+2)
+		dp[i] = make([]int, n+3)
 	}
 
 	// len is the distance between left and right
@@ -2544,6 +2544,14 @@ func MaxCoins(nums []int) int {
 	balloons[0] = 1
 	balloons[n+1] = 1
 	for i := 0; i < n; i++ {
+		balloons[i+1] = nums[i]
+	}
+
+	// dp[left][right] = max coins bursting all balloons between left and right (exclusive)
+	dp := make([][]int, n+3)
+	for i := range dp {
+		dp[i] = make([]int, n+3)
+	}
 		balloons[i+1] = nums[i]
 	}
 
