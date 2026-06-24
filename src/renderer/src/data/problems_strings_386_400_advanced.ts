@@ -472,12 +472,10 @@ func RabinKarpSearch(text string, pattern string) []int {
 
 		// Compute hash for next window
 		if i < len(text)-len(pattern) {
-			textHash = (int(text[i])*basePower)%prime + textHash
-			textHash = (textHash - int(text[i])*basePower) % prime
+			// Remove leftmost character
+			textHash = (textHash - (int(text[i])*basePower)%prime + prime) % prime
+			// Shift left and add new rightmost character
 			textHash = (textHash*base + int(text[i+len(pattern)])) % prime
-			if textHash < 0 {
-				textHash += prime
-			}
 		}
 	}
 
@@ -558,12 +556,10 @@ func RabinKarpSearch(text string, pattern string) []int {
 
 		// Compute hash for next window
 		if i < len(text)-len(pattern) {
-			textHash = (int(text[i])*basePower)%prime + textHash
-			textHash = (textHash - int(text[i])*basePower) % prime
+			// Remove leftmost character
+			textHash = (textHash - (int(text[i])*basePower)%prime + prime) % prime
+			// Shift left and add new rightmost character
 			textHash = (textHash*base + int(text[i+len(pattern)])) % prime
-			if textHash < 0 {
-				textHash += prime
-			}
 		}
 	}
 
