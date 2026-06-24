@@ -1610,7 +1610,7 @@ func TestMinCostPaintHouse(t *testing.T) {
 		{
 			name:  "example 1",
 			costs: [][]int{{17, 2, 17}, {16, 16, 5}, {14, 3, 17}},
-			want:  21,
+			want:  10,
 		},
 		{
 			name:  "simple",
@@ -1630,7 +1630,7 @@ func TestMinCostPaintHouse(t *testing.T) {
 		{
 			name:  "higher second",
 			costs: [][]int{{1, 1, 1}, {2, 2, 2}},
-			want:  2,
+			want:  3,
 		},
 	}
 

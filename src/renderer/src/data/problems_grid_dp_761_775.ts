@@ -2802,7 +2802,7 @@ func TestFindPaths(t *testing.T) {
 			maxMove:     3,
 			startRow:    0,
 			startColumn: 1,
-			want:        10,
+			want:        12,
 		},
 		{
 			name:        "single cell",
@@ -2829,7 +2829,7 @@ func TestFindPaths(t *testing.T) {
 			maxMove:     2,
 			startRow:    0,
 			startColumn: 0,
-			want:        4,
+			want:        6,
 		},
 		{
 			name:        "center position",
@@ -2838,7 +2838,7 @@ func TestFindPaths(t *testing.T) {
 			maxMove:     1,
 			startRow:    1,
 			startColumn: 1,
-			want:        4,
+			want:        0,
 		},
 	}
 
