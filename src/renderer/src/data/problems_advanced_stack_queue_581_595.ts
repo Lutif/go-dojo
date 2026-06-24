@@ -1669,39 +1669,34 @@ Output: true
     code: `package main
 
 func CheckValidString(s string) bool {
-	openCount := 0
-	starCount := 0
+	// Track min and max possible open parentheses count
+	minOpen := 0
+	maxOpen := 0
 
 	for i := 0; i < len(s); i++ {
 		if s[i] == '(' {
-			openCount++
-		} else if s[i] == '*' {
-			starCount++
-		} else {
-			if openCount > 0 {
-				openCount--
-			} else if starCount > 0 {
-				starCount--
-			} else {
-				return false
-			}
+			minOpen++
+			maxOpen++
+		} else if s[i] == ')' {
+			minOpen--
+			maxOpen--
+		} else { // '*'
+			minOpen-- // '*' acts as ')'
+			maxOpen++ // '*' acts as '('
+		}
+
+		// If maxOpen < 0, too many ')'
+		if maxOpen < 0 {
+			return false
+		}
+		// If minOpen < 0, we have flexibility, so reset to 0
+		if minOpen < 0 {
+			minOpen = 0
 		}
 	}
 
-	starCount = 0
-	for i := len(s) - 1; i >= 0; i-- {
-		if s[i] == '(' {
-			if starCount > 0 {
-				starCount--
-			} else {
-				return false
-			}
-		} else if s[i] == '*' {
-			starCount++
-		}
-	}
-
-	return true
+	// At end, minOpen should be 0 (all '(' can be matched)
+	return minOpen == 0
 }`,
     testCode: `package main
 
