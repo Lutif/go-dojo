@@ -1045,7 +1045,7 @@ func TestLongestOnes(t *testing.T) {
 			name: "example 2",
 			nums: []int{0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1},
 			k:    3,
-			want: 10,
+			want: 12,
 		},
 		{
 			name: "single zero no flip",
