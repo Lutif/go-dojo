@@ -1178,7 +1178,7 @@ func TestLongestSubstringNonRepeating(t *testing.T) {
 		{
 			name:   "space and symbols",
 			input:  "a b! a",
-			substr: "b! a",
+			substr: "a b!",
 			len:    4,
 		},
 	}
