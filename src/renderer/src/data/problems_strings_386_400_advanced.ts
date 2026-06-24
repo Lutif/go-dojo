@@ -1709,7 +1709,7 @@ func TestIsMatch(t *testing.T) {
 		{"aa", ".", false},
 		{"aa", "a*", true},
 		{"aab", "c*a*b", true},
-		{"mississippi", "m*iss*p*..", true},
+		{"mississippi", "m*iss*p*..", false},
 		{"ab", ".*", true},
 		{"a", "ab", false},
 		{"", "", true},
