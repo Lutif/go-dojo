@@ -1787,7 +1787,7 @@ func TestMinCostPaintHouseII(t *testing.T) {
 		{
 			name:  "simple",
 			costs: [][]int{{1, 3}, {2, 4}},
-			want:  4,
+			want:  5,
 		},
 		{
 			name:  "single house",
@@ -1797,12 +1797,12 @@ func TestMinCostPaintHouseII(t *testing.T) {
 		{
 			name:  "two houses",
 			costs: [][]int{{1, 2, 3}, {1, 4, 6}},
-			want:  2,
+			want:  3,
 		},
 		{
 			name:  "four colors",
 			costs: [][]int{{1, 2, 3, 4}, {5, 1, 6, 7}},
-			want:  6,
+			want:  2,
 		},
 	}
 
