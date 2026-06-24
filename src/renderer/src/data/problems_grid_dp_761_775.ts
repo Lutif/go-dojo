@@ -1835,7 +1835,7 @@ func TestLargestDivisibleSubset(t *testing.T) {
 		{
 			name: "mixed divisibles",
 			nums: []int{1, 2, 3, 4, 6, 8, 12},
-			want: 5,
+			want: 4,
 		},
 	}
 
