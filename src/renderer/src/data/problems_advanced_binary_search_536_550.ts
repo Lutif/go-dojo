@@ -517,6 +517,11 @@ Explanation: target 13 is not in the array so return -1.
 - The array length is between 1 and 10^4.`,
     code: `package main
 
+// ArrayReader interface for accessing unknown size array
+type ArrayReader interface {
+	Get(index int) int
+}
+
 func SearchUnknownSizeArray(reader ArrayReader, target int) int {
 	// Step 1: Find the right boundary
 	right := 1
