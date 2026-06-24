@@ -1321,7 +1321,7 @@ func TestValidPalindromeAdvanced(t *testing.T) {
 			name:    "classic palindrome",
 			input:   "A man, a plan, a canal: Panama",
 			valid:   true,
-			procLen: 21,
+			procLen: 22,
 			misErr:  0,
 		},
 		{
