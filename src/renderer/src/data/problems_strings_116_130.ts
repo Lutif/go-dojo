@@ -2148,7 +2148,8 @@ Explanation: The minimum window containing all characters of s2 is "aab".
 func MinWindow(s1 string, s2 string) string {
 	m, n := len(s1), len(s2)
 
-	// dp[i][j] = starting index of minimum window in s1[0..i-1] containing s2[0..j-1] as subsequence
+	// dp[i][j] = the start index of the minimum window in s1[0..i-1]
+	// that contains all characters of s2[0..j-1] as a subsequence.
 	// -1 means no such window exists
 	dp := make([][]int, m+1)
 	for i := range dp {
@@ -2158,7 +2159,7 @@ func MinWindow(s1 string, s2 string) string {
 		}
 	}
 
-	// Base case: empty s2 always has a window
+	// Base case: all prefixes of s1 have a window for empty s2
 	for i := 0; i <= m; i++ {
 		dp[i][0] = i
 	}
@@ -2166,10 +2167,23 @@ func MinWindow(s1 string, s2 string) string {
 	// Fill DP table
 	for i := 1; i <= m; i++ {
 		for j := 1; j <= n; j++ {
-			if s1[i-1] == s2[j-1] {
-				dp[i][j] = dp[i-1][j-1]
-			} else {
-				dp[i][j] = dp[i-1][j]
+			// Option 1: Don't use s1[i-1], inherit from dp[i-1][j]
+			dp[i][j] = dp[i-1][j]
+
+			// Option 2: If s1[i-1] == s2[j-1], use it to match s2[j-1]
+			// The new window would start from where s2[0..j-2] was matched
+			if s1[i-1] == s2[j-1] && dp[i-1][j-1] != -1 {
+				// Current window: from dp[i-1][j-1] to i (length = i - dp[i-1][j-1])
+				// Previous window: from dp[i-1][j] to i-1 (length = i-1 - dp[i-1][j])
+				if dp[i-1][j] == -1 {
+					dp[i][j] = dp[i-1][j-1]
+				} else {
+					currLen := i - dp[i-1][j-1]
+					prevLen := (i - 1) - dp[i-1][j]
+					if currLen < prevLen {
+						dp[i][j] = dp[i-1][j-1]
+					}
+				}
 			}
 		}
 	}
@@ -2178,9 +2192,8 @@ func MinWindow(s1 string, s2 string) string {
 		return ""
 	}
 
-	// Find the shortest window
 	start := dp[m][n]
-	return s1[start : start+(m-dp[m][n])]
+	return s1[start:m]
 }`,
     testCode: `package main
 
@@ -2212,7 +2225,8 @@ func TestMinWindowSubsequence(t *testing.T) {
 func MinWindow(s1 string, s2 string) string {
 	m, n := len(s1), len(s2)
 
-	// dp[i][j] = starting index of minimum window in s1[0..i-1] containing s2[0..j-1] as subsequence
+	// dp[i][j] = the start index of the minimum window in s1[0..i-1]
+	// that contains all characters of s2[0..j-1] as a subsequence.
 	// -1 means no such window exists
 	dp := make([][]int, m+1)
 	for i := range dp {
@@ -2222,7 +2236,7 @@ func MinWindow(s1 string, s2 string) string {
 		}
 	}
 
-	// Base case: empty s2 always has a window
+	// Base case: all prefixes of s1 have a window for empty s2
 	for i := 0; i <= m; i++ {
 		dp[i][0] = i
 	}
@@ -2230,10 +2244,23 @@ func MinWindow(s1 string, s2 string) string {
 	// Fill DP table
 	for i := 1; i <= m; i++ {
 		for j := 1; j <= n; j++ {
-			if s1[i-1] == s2[j-1] {
-				dp[i][j] = dp[i-1][j-1]
-			} else {
-				dp[i][j] = dp[i-1][j]
+			// Option 1: Don't use s1[i-1], inherit from dp[i-1][j]
+			dp[i][j] = dp[i-1][j]
+
+			// Option 2: If s1[i-1] == s2[j-1], use it to match s2[j-1]
+			// The new window would start from where s2[0..j-2] was matched
+			if s1[i-1] == s2[j-1] && dp[i-1][j-1] != -1 {
+				// Current window: from dp[i-1][j-1] to i (length = i - dp[i-1][j-1])
+				// Previous window: from dp[i-1][j] to i-1 (length = i-1 - dp[i-1][j])
+				if dp[i-1][j] == -1 {
+					dp[i][j] = dp[i-1][j-1]
+				} else {
+					currLen := i - dp[i-1][j-1]
+					prevLen := (i - 1) - dp[i-1][j]
+					if currLen < prevLen {
+						dp[i][j] = dp[i-1][j-1]
+					}
+				}
 			}
 		}
 	}
@@ -2242,9 +2269,8 @@ func MinWindow(s1 string, s2 string) string {
 		return ""
 	}
 
-	// Find the shortest window
 	start := dp[m][n]
-	return s1[start : start+(m-dp[m][n])]
+	return s1[start:m]
 }`,
     hints: [
       'Use DP where dp[i][j] represents the starting index of the minimum window in s1[0..i-1] containing s2[0..j-1].',

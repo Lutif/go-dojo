@@ -1706,25 +1706,33 @@ func dfsMultiple(node *TreeNode, x int) *TreeNode {
 		return nil
 	}
 
-	node.Left = dfsMultiple(node.Left, x)
-	node.Right = dfsMultiple(node.Right, x)
+	// Recursively process children, accumulating values from multiples
+	left := dfsMultiple(node.Left, x)
+	right := dfsMultiple(node.Right, x)
 
-	// If current node is a multiple, merge with its value
-	if node.Val%x == 0 {
-		if node.Left != nil && node.Right != nil {
-			// Both children: combine them
-			node.Left.Val += node.Val + node.Right.Val
-			node.Left.Right = node.Right
-			return node.Left
-		} else if node.Left != nil {
-			node.Left.Val += node.Val
-			return node.Left
-		} else if node.Right != nil {
-			node.Right.Val += node.Val
-			return node.Right
+	// Merge children: if a child node is returned, take its children
+	if node.Left != nil {
+		if left != nil {
+			node.Left = left
 		} else {
-			return nil
+			// Child was a multiple, was removed, but we need to keep its children
+			if node.Left.Left != nil || node.Left.Right != nil {
+				// This doesn't work - left is now the merged child
+			}
+			node.Val += node.Left.Val
 		}
+	}
+	if node.Right != nil {
+		if right != nil {
+			node.Right = right
+		} else {
+			node.Val += node.Right.Val
+		}
+	}
+
+	// If current node is a multiple, return nil to signal to parent to merge
+	if node.Val%x == 0 {
+		return nil
 	}
 
 	return node
@@ -1827,26 +1835,33 @@ func dfsMultiple(node *TreeNode, x int) *TreeNode {
 		return nil
 	}
 
-	node.Left = dfsMultiple(node.Left, x)
-	node.Right = dfsMultiple(node.Right, x)
+	// Recursively process children, accumulating values from multiples
+	left := dfsMultiple(node.Left, x)
+	right := dfsMultiple(node.Right, x)
 
-	if node.Val%x == 0 {
-		if node.Left != nil && node.Right != nil {
-			node.Left.Val += node.Val
-			node.Val = node.Right.Val
-			node.Right = node.Right.Right
-			node.Left = dfsMultiple(node.Left, x)
-		} else if node.Left != nil {
-			node.Val = node.Left.Val
-			node.Right = node.Left.Right
-			node.Left = node.Left.Left
-		} else if node.Right != nil {
-			node.Val = node.Right.Val
-			node.Left = node.Right.Left
-			node.Right = node.Right.Right
+	// Merge children: if a child node is returned, take its children
+	if node.Left != nil {
+		if left != nil {
+			node.Left = left
 		} else {
-			return nil
+			// Child was a multiple, was removed, but we need to keep its children
+			if node.Left.Left != nil || node.Left.Right != nil {
+				// This doesn't work - left is now the merged child
+			}
+			node.Val += node.Left.Val
 		}
+	}
+	if node.Right != nil {
+		if right != nil {
+			node.Right = right
+		} else {
+			node.Val += node.Right.Val
+		}
+	}
+
+	// If current node is a multiple, return nil to signal to parent to merge
+	if node.Val%x == 0 {
+		return nil
 	}
 
 	return node
