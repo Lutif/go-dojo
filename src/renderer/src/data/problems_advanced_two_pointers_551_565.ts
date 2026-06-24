@@ -624,7 +624,7 @@ func TestPartitionList(t *testing.T) {
 			name: "basic partition",
 			vals: []int{1, 4, 3, 2, 5, 2},
 			x:    3,
-			want: []int{1, 2, 2, 3, 4, 5},
+			want: []int{1, 2, 2, 4, 3, 5},
 		},
 		{
 			name: "simple two elements",
@@ -1298,7 +1298,7 @@ func ValidPalindromeAdvanced(s string) (bool, int, int) {
 		right--
 	}
 
-	if left == right {
+	if left == right && (unicode.IsLetter(rune(s[left])) || unicode.IsDigit(rune(s[left]))) {
 		procLen++
 	}
 
@@ -1321,7 +1321,7 @@ func TestValidPalindromeAdvanced(t *testing.T) {
 			name:    "classic palindrome",
 			input:   "A man, a plan, a canal: Panama",
 			valid:   true,
-			procLen: 24,
+			procLen: 21,
 			misErr:  0,
 		},
 		{
