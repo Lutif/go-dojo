@@ -963,8 +963,8 @@ func TestRepeatedStringMatch(t *testing.T) {
 	}{
 		{
 			name: "example 1",
-			a:    "abcd",
-			b:    "cdcdcdcd",
+			a:    "ab",
+			b:    "ababab",
 			want: 3,
 		},
 		{
