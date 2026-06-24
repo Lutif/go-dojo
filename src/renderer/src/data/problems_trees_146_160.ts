@@ -2591,6 +2591,13 @@ func height(node *TreeNode) int {
 		return left + 1
 	}
 	return right + 1
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
 }`,
     solution: `package main
 
