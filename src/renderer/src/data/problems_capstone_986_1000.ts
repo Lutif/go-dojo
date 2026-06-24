@@ -1149,6 +1149,13 @@ Output: false
 - x and y are guaranteed to exist in the tree`,
     code: `package main
 
+// TreeNode definition for binary tree
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
 func isCousins(root *TreeNode, x int, y int) bool {
 	var xParent, yParent *TreeNode
 	var xDepth, yDepth int
