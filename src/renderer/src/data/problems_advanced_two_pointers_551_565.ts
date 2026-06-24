@@ -2274,6 +2274,9 @@ func TestMedianSortedArrays(t *testing.T) {
 			if isSingle != tt.isSingle {
 				t.Errorf("isSingle: got %v, want %v", isSingle, tt.isSingle)
 			}
+			if low != tt.low || high != tt.high {
+				t.Errorf("bounds: got (%d, %d), want (%d, %d)", low, high, tt.low, tt.high)
+			}
 		})
 	}
 }
