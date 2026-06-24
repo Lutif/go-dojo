@@ -1102,7 +1102,7 @@ func TestMaxProfitWithCooldown(t *testing.T) {
 		{
 			name:   "example 1",
 			prices: []int{3, 1, 4},
-			want:   0,
+			want:   3,
 		},
 		{
 			name:   "example 2",
