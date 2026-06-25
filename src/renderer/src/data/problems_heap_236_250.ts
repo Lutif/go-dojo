@@ -475,20 +475,24 @@ func topKFrequent(words []string, k int) []string {
 		}
 	}
 
-	// Extract words from heap and reverse
-	result := make([]string, 0, k)
+	// Extract words from heap
+	result := make([]WordFreq, 0, k)
 	for h.Len() > 0 {
-		result = append(result, heap.Pop(h).(WordFreq).word)
+		result = append(result, heap.Pop(h).(WordFreq))
 	}
-	sort.Sort(sort.Reverse(sort.StringSlice(result)))
-	reverse(result)
-	return result
-}
-
-func reverse(s []string) {
-	for i, j := 0, len(s)-1; i < j; i, j = i+1, j-1 {
-		s[i], s[j] = s[j], s[i]
+	// Sort by frequency DESC, then by word ASC
+	sort.Slice(result, func(i, j int) bool {
+		if result[i].count != result[j].count {
+			return result[i].count > result[j].count
+		}
+		return result[i].word < result[j].word
+	})
+	// Extract just the words
+	output := make([]string, len(result))
+	for i, wf := range result {
+		output[i] = wf.word
 	}
+	return output
 }`,
     testCode: `package main
 
@@ -508,7 +512,7 @@ func TestTopKFrequent(t *testing.T) {
 			name:  "example 1",
 			words: []string{"the", "day", "is", "sunny", "the", "the", "the", "day", "is", "is"},
 			k:     4,
-			want:  []string{"the", "day", "is", "sunny"},
+			want:  []string{"the", "is", "day", "sunny"},
 		},
 		{
 			name:  "example 2",
@@ -589,20 +593,24 @@ func topKFrequent(words []string, k int) []string {
 		}
 	}
 
-	// Extract words from heap and reverse
-	result := make([]string, 0, k)
+	// Extract words from heap
+	result := make([]WordFreq, 0, k)
 	for h.Len() > 0 {
-		result = append(result, heap.Pop(h).(WordFreq).word)
+		result = append(result, heap.Pop(h).(WordFreq))
 	}
-	sort.Sort(sort.Reverse(sort.StringSlice(result)))
-	reverse(result)
-	return result
-}
-
-func reverse(s []string) {
-	for i, j := 0, len(s)-1; i < j; i, j = i+1, j-1 {
-		s[i], s[j] = s[j], s[i]
+	// Sort by frequency DESC, then by word ASC
+	sort.Slice(result, func(i, j int) bool {
+		if result[i].count != result[j].count {
+			return result[i].count > result[j].count
+		}
+		return result[i].word < result[j].word
+	})
+	// Extract just the words
+	output := make([]string, len(result))
+	for i, wf := range result {
+		output[i] = wf.word
 	}
+	return output
 }`,
     hints: [
       'Build a frequency map of all words.',

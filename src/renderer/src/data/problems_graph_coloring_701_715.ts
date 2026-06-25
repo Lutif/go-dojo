@@ -777,7 +777,6 @@ Seat students: 0, 7, 3, 5, 1, 6, 2, 4
     code: `package main
 
 // FindBestSeat finds optimal seat maintaining minimum distance
-// Time: O(m) where m is number of occupied seats, Space: O(1)
 func FindBestSeat(occupied []int, n int, d int) int {
 	if len(occupied) == 0 {
 		return 0
@@ -787,39 +786,48 @@ func FindBestSeat(occupied []int, n int, d int) int {
 	bestSeat := 0
 
 	// Check space before first occupied seat
-	if occupied[0] >= d {
+	if occupied[0] > d {
 		maxDist = occupied[0]
 		bestSeat = 0
 	}
 
 	// Check spaces between consecutive occupied seats
 	for i := 0; i < len(occupied)-1; i++ {
-		// Space between occupied[i] and occupied[i+1]
 		left := occupied[i]
 		right := occupied[i+1]
 
-		// How many seats can fit?
-		gap := (right - left) / (d + 1) * (d + 1)
-		mid := left + gap
+		// Can we fit someone with distance d in between?
+		// Need: (p - left) >= d and (right - p) >= d
+		// So: left + d <= p <= right - d
+		if left + d > right - d {
+			continue // Gap too small
+		}
 
-		// Distance to nearest occupied seat
-		dist := (mid - left) / (d + 1)
+		// Best position is closest to the middle of the gap
+		p := (left + right) / 2
+		dist := minInt(p - left, right - p)
 
 		if dist > maxDist {
 			maxDist = dist
-			bestSeat = mid
+			bestSeat = p
 		}
 	}
 
 	// Check space after last occupied seat
 	lastOccupied := occupied[len(occupied)-1]
 	distFromEnd := n - 1 - lastOccupied
-
 	if distFromEnd > maxDist {
 		bestSeat = n - 1
 	}
 
 	return bestSeat
+}
+
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -884,7 +892,6 @@ func TestFindBestSeat(t *testing.T) {
     solution: `package main
 
 // FindBestSeat finds optimal seat maintaining minimum distance
-// Time: O(m) where m is number of occupied seats, Space: O(1)
 func FindBestSeat(occupied []int, n int, d int) int {
 	if len(occupied) == 0 {
 		return 0
@@ -894,39 +901,48 @@ func FindBestSeat(occupied []int, n int, d int) int {
 	bestSeat := 0
 
 	// Check space before first occupied seat
-	if occupied[0] >= d {
+	if occupied[0] > d {
 		maxDist = occupied[0]
 		bestSeat = 0
 	}
 
 	// Check spaces between consecutive occupied seats
 	for i := 0; i < len(occupied)-1; i++ {
-		// Space between occupied[i] and occupied[i+1]
 		left := occupied[i]
 		right := occupied[i+1]
 
-		// How many seats can fit?
-		gap := (right - left) / (d + 1) * (d + 1)
-		mid := left + gap
+		// Can we fit someone with distance d in between?
+		// Need: (p - left) >= d and (right - p) >= d
+		// So: left + d <= p <= right - d
+		if left + d > right - d {
+			continue // Gap too small
+		}
 
-		// Distance to nearest occupied seat
-		dist := (mid - left) / (d + 1)
+		// Best position is closest to the middle of the gap
+		p := (left + right) / 2
+		dist := minInt(p - left, right - p)
 
 		if dist > maxDist {
 			maxDist = dist
-			bestSeat = mid
+			bestSeat = p
 		}
 	}
 
 	// Check space after last occupied seat
 	lastOccupied := occupied[len(occupied)-1]
 	distFromEnd := n - 1 - lastOccupied
-
 	if distFromEnd > maxDist {
 		bestSeat = n - 1
 	}
 
 	return bestSeat
+}
+
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }`,
     hints: [
       'If no students are seated, seat the first at position 0.',
