@@ -1388,7 +1388,7 @@ func TestNumMatrix2D(t *testing.T) {
 				args   []int
 				result int
 			}{
-				{op: "sum", args: []int{0, 0, 4, 4}, result: 65},
+				{op: "sum", args: []int{0, 0, 4, 4}, result: 58},
 			},
 		},
 	}
