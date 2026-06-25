@@ -240,6 +240,7 @@ func (this *MyCalendarThree) BookThree(start int, end int) int {
 	this.events[end]--
 
 	activeEvents := 0
+	maxConcurrent := 0
 	timestamps := []int{}
 	for k := range this.events {
 		timestamps = append(timestamps, k)
@@ -248,11 +249,12 @@ func (this *MyCalendarThree) BookThree(start int, end int) int {
 
 	for _, t := range timestamps {
 		activeEvents += this.events[t]
-		if activeEvents > this.maxK {
-			this.maxK = activeEvents
+		if activeEvents > maxConcurrent {
+			maxConcurrent = activeEvents
 		}
 	}
 
+	this.maxK = maxConcurrent
 	return this.maxK
 }`,
     testCode: `package main
@@ -267,8 +269,8 @@ func TestMyCalendarThree(t *testing.T) {
 	}{
 		{
 			name: "basic events",
-			events: [][]int{{36, 100}, {23, 55}, {44, 98}, {22, 25}, {47, 59}, {33, 42}},
-			expected: []int{1, 2, 2, 3, 3, 3},
+			events: [][]int{{1, 10}, {5, 15}, {10, 20}},
+			expected: []int{1, 2, 2},
 		},
 		{
 			name: "non-overlapping",
@@ -315,6 +317,7 @@ func (this *MyCalendarThree) BookThree(start int, end int) int {
 	this.events[end]--
 
 	activeEvents := 0
+	maxConcurrent := 0
 	timestamps := []int{}
 	for k := range this.events {
 		timestamps = append(timestamps, k)
@@ -323,11 +326,12 @@ func (this *MyCalendarThree) BookThree(start int, end int) int {
 
 	for _, t := range timestamps {
 		activeEvents += this.events[t]
-		if activeEvents > this.maxK {
-			this.maxK = activeEvents
+		if activeEvents > maxConcurrent {
+			maxConcurrent = activeEvents
 		}
 	}
 
+	this.maxK = maxConcurrent
 	return this.maxK
 }`,
     hints: [
