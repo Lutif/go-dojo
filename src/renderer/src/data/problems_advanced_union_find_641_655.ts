@@ -2313,8 +2313,6 @@ Explanation: The endWord "cog" is not in wordList.
 - All words in wordList are unique`,
     code: `package main
 
-import "fmt"
-
 func ladderLength(beginWord string, endWord string, wordList []string) int {
 	wordSet := make(map[string]bool)
 	for _, word := range wordList {
@@ -2368,11 +2366,6 @@ func getNeighbors(word string, wordSet map[string]bool, visited map[string]bool)
 	}
 
 	return neighbors
-}
-
-func main() {
-	wordList := []string{"hot", "dot", "dog", "lot", "log", "cog"}
-	fmt.Println(ladderLength("hit", "cog", wordList))
 }`,
     testCode: `package main
 
@@ -2388,7 +2381,7 @@ func TestLadderLength(t *testing.T) {
 		{"hit", "cog", []string{"hot", "dot", "dog", "lot", "log", "cog"}, 5},
 		{"hit", "cog", []string{"hot", "dot", "dog", "lot", "log"}, 0},
 		{"hot", "dog", []string{"hot", "dog"}, 0},
-		{"red", "tax", []string{"ted", "tex", "red", "tax", "tad", "tax"}, 5},
+		{"red", "tax", []string{"ted", "tex", "red", "tax", "tad"}, 4},
 	}
 
 	for _, tt := range tests {
@@ -2399,8 +2392,6 @@ func TestLadderLength(t *testing.T) {
 	}
 }`,
     solution: `package main
-
-import "fmt"
 
 func ladderLength(beginWord string, endWord string, wordList []string) int {
 	wordSet := make(map[string]bool)
@@ -2455,11 +2446,6 @@ func getNeighbors(word string, wordSet map[string]bool, visited map[string]bool)
 	}
 
 	return neighbors
-}
-
-func main() {
-	wordList := []string{"hot", "dot", "dog", "lot", "log", "cog"}
-	fmt.Println(ladderLength("hit", "cog", wordList))
 }`,
     hints: [
       'Use BFS to explore the shortest path from beginWord to endWord level by level.',
