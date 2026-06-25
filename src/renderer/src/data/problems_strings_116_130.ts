@@ -1197,7 +1197,7 @@ func TestFullJustify(t *testing.T) {
 		{
 			[]string{"This", "is", "an", "example", "of", "text", "justification."},
 			16,
-			[]string{"This    is    an", "example of text", "justification.  "},
+			[]string{"This    is    an", "example  of text", "justification.  "},
 		},
 		{
 			[]string{"What", "must", "be", "acknowledgment", "shall", "be"},
