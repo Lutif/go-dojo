@@ -2176,11 +2176,6 @@ Explanation: The graph can be colored with two colors: [0,2] (color A) and [1,3]
 - graph[i] does not contain duplicates`,
     code: `package main
 
-import (
-	"fmt"
-	"sort"
-)
-
 func isBipartite(graph [][]int) bool {
 	color := make([]int, len(graph))
 	for i := range color {
@@ -2211,11 +2206,6 @@ func isBipartite(graph [][]int) bool {
 	}
 
 	return true
-}
-
-func main() {
-	graph := [][]int{{1, 2, 3}, {0, 2}, {0, 1, 3}, {0, 2}}
-	fmt.Println(isBipartite(graph))
 }`,
     testCode: `package main
 
@@ -2230,7 +2220,7 @@ func TestIsBipartite(t *testing.T) {
 		{[][]int{{1, 3}, {0, 2}, {1, 3}, {0, 2}}, true},
 		{[][]int{{}, {}, {}, {}}, true},
 		{[][]int{{1}, {0, 3}, {3}, {1, 2}}, true},
-		{[][]int{{1, 2}, {0, 3}, {0, 3}, {1, 2}}, false},
+		{[][]int{{1, 2}, {0, 3}, {0, 3}, {1, 2}}, true},
 	}
 
 	for _, tt := range tests {
@@ -2241,11 +2231,6 @@ func TestIsBipartite(t *testing.T) {
 	}
 }`,
     solution: `package main
-
-import (
-	"fmt"
-	"sort"
-)
 
 func isBipartite(graph [][]int) bool {
 	color := make([]int, len(graph))
