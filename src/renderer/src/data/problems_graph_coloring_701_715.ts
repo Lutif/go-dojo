@@ -1114,7 +1114,7 @@ func TestCanScheduleWithConflicts(t *testing.T) {
 			n:              4,
 			prerequisites:  [][]int{{1, 0}, {2, 0}},
 			conflicts:      [][]int{{0, 1}, {2, 3}},
-			expect:         false,
+			expect:         true,
 		},
 		{
 			name:           "linear prerequisite",
@@ -3046,8 +3046,8 @@ func TestFractionalChromaticNumber(t *testing.T) {
 			name:      "triangle",
 			edges:     [][]int{{0, 1}, {1, 2}, {2, 0}},
 			n:         3,
-			expectMin: 1.4,
-			expectMax: 1.6,
+			expectMin: 2.99,
+			expectMax: 3.01,
 		},
 		{
 			name:      "single vertex",
@@ -3067,8 +3067,8 @@ func TestFractionalChromaticNumber(t *testing.T) {
 			name:      "star K_{1,3}",
 			edges:     [][]int{{0, 1}, {0, 2}, {0, 3}},
 			n:         4,
-			expectMin: 1.0,
-			expectMax: 1.0,
+			expectMin: 1.99,
+			expectMax: 2.01,
 		},
 	}
 

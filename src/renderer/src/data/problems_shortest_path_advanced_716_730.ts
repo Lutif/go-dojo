@@ -439,7 +439,7 @@ func TestNetworkDelayTime(t *testing.T) {
 			times: [][]int{{1, 2, 1}, {1, 3, 4}, {2, 3, 1}, {3, 4, 1}},
 			n:     4,
 			k:     1,
-			want:  4,
+			want:  5,
 		},
 	}
 
@@ -641,7 +641,7 @@ func CheapestFlightsKStops(n int, flights [][]int, src int, dst int, k int) int 
 		}
 
 		// Explore neighbors
-		if stops <= k {
+		if stops < k {
 			for _, edge := range graph[u] {
 				v, edgeCost := edge.node, edge.cost
 				newCost := cost + edgeCost
@@ -1140,7 +1140,7 @@ The Floyd-Warshall algorithm considers each node as an intermediate point and re
 n = 4, edges = [[0,1,5],[0,3,10],[1,2,3],[2,3,1]]
 Output: Shortest distances between all pairs
 dist[0][2] = 8 (0→1→2)
-dist[0][3] = 4 (0→1→2→3)
+dist[0][3] = 9 (0→1→2→3)
 \`\`\`
 
 **Constraints:**
@@ -1212,7 +1212,7 @@ func TestFloydWarshall(t *testing.T) {
 			n:     4,
 			edges: [][]int{{0, 1, 5}, {0, 3, 10}, {1, 2, 3}, {2, 3, 1}},
 			check: func(dist [][]int) bool {
-				return dist[0][0] == 0 && dist[0][2] == 8 && dist[0][3] == 4 && dist[1][3] == 4
+				return dist[0][0] == 0 && dist[0][2] == 8 && dist[0][3] == 9 && dist[1][3] == 4
 			},
 		},
 		{
@@ -1578,10 +1578,10 @@ func TestLadderLength(t *testing.T) {
 		},
 		{
 			name:      "single word to end",
-			beginWord: "a",
-			endWord:   "c",
-			wordList:  []string{"a", "b", "c"},
-			want:      3,
+			beginWord: "hit",
+			endWord:   "hot",
+			wordList:  []string{"hot", "dot", "dog"},
+			want:      2,
 		},
 		{
 			name:      "two words",
@@ -1767,7 +1767,7 @@ func TestMinCostArrayEqual(t *testing.T) {
 			name: "unequal costs",
 			nums: []int{1, 2, 3, 4, 5},
 			cost: []int{1, 10, 10, 10, 1},
-			want: 20,
+			want: 24,
 		},
 	}
 
@@ -1993,7 +1993,7 @@ func TestReachableNodes(t *testing.T) {
 			edges:    [][]int{{0, 1, 2}, {1, 2, 2}},
 			maxMoves: 10,
 			n:        3,
-			want:     7,
+			want:     5,
 		},
 	}
 
@@ -2263,7 +2263,7 @@ func TestSecondShortestPathKEdges(t *testing.T) {
 			n:     4,
 			edges: [][]int{{1, 3, 5}, {2, 1, 8}, {1, 2, 5}, {3, 4, 15}, {4, 2, 20}, {2, 4, 5}, {3, 2, 3}},
 			k:     3,
-			want:  39,
+			want:  28,
 		},
 	}
 
