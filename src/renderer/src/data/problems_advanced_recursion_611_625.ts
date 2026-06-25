@@ -2337,6 +2337,18 @@ func findLadders(beginWord string, endWord string, wordList []string) [][]string
 
 	bfs(endWord, beginWord, wordSet, neighbors, distance)
 
+	// Initialize distance and neighbors for beginWord (which is not in wordSet)
+	neighbors[beginWord] = getNextWords(beginWord, wordSet)
+	if len(neighbors[beginWord]) > 0 {
+		minDistance := int(^uint(0) >> 1) // max int
+		for _, neighbor := range neighbors[beginWord] {
+			if distance[neighbor] < minDistance {
+				minDistance = distance[neighbor]
+			}
+		}
+		distance[beginWord] = minDistance + 1
+	}
+
 	result := [][]string{}
 	dfs(beginWord, endWord, neighbors, distance, []string{beginWord}, &result)
 
