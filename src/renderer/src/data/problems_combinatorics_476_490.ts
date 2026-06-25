@@ -1670,7 +1670,7 @@ func TestFindWords(t *testing.T) {
                 {'c', 'd'},
             },
             words:     []string{"ab", "ba", "cd", "dc"},
-            wantCount: 2,
+            wantCount: 4,
         },
     }
 

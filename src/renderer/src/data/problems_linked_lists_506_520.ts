@@ -2389,7 +2389,7 @@ func TestLFUCache(t *testing.T) {
 		{"get 2", "get", 2, 0, -1},
 		{"get 3", "get", 3, 0, 3},
 		{"put 4", "put", 4, 4, 0},
-		{"get 1", "get", 1, 0, 1},
+		{"get 1", "get", 1, 0, -1},
 		{"get 3", "get", 3, 0, 3},
 		{"get 4", "get", 4, 0, 4},
 	}

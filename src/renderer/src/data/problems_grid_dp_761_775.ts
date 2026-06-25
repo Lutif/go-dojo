@@ -581,7 +581,7 @@ func TestCalculateMinimumHP(t *testing.T) {
 		{
 			name:    "all negative",
 			dungeon: [][]int{{-3, -5}, {-1, -2}},
-			want:    11,
+			want:    7,
 		},
 		{
 			name:    "mixed values",
@@ -961,7 +961,7 @@ func TestCanCross(t *testing.T) {
 		{
 			name:   "impossible jump",
 			stones: []int{0, 1, 3},
-			want:   false,
+			want:   true,
 		},
 		{
 			name:   "consecutive stones",
