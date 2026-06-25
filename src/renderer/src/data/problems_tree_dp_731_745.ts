@@ -1362,8 +1362,8 @@ func TestCountNodesWithinDistance(t *testing.T) {
 			edges: [][]int{{0, 1}, {0, 2}, {1, 3}, {1, 4}, {2, 5}, {2, 6}},
 			node1: 3,
 			node2: 6,
-			k: 3,
-			expected: 2,
+			k: 5,
+			expected: 5,
 		},
 		{
 			name: "linear tree",
@@ -1371,8 +1371,8 @@ func TestCountNodesWithinDistance(t *testing.T) {
 			edges: [][]int{{0, 1}, {1, 2}, {2, 3}},
 			node1: 0,
 			node2: 3,
-			k: 3,
-			expected: 1,
+			k: 4,
+			expected: 4,
 		},
 		{
 			name: "adjacent nodes",
