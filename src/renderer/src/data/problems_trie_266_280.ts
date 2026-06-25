@@ -881,19 +881,19 @@ func TestReplaceWords(t *testing.T) {
 			name:       "example 1",
 			dictionary: []string{"cat", "bat", "rat"},
 			sentence:   "the cattle was rattled by the battery",
-			want:       "the cat bat rat by the bat",
+			want:       "the cat was rat by the bat",
 		},
 		{
 			name:       "example 2",
 			dictionary: []string{"a", "b", "c"},
 			sentence:   "aadsfasf absbs bbab cadsfafs",
-			want:       "a a a c",
+			want:       "a a b c",
 		},
 		{
 			name:       "single letter roots",
-			dictionary: []string{"a"},
-			sentence:   "banana",
-			want:       "a",
+			dictionary: []string{"a", "ban"},
+			sentence:   "banana anna",
+			want:       "ban a",
 		},
 	}
 
