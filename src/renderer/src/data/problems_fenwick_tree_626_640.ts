@@ -375,7 +375,7 @@ func TestInversionCount(t *testing.T) {
 		{
 			name: "duplicates",
 			nums: []int{3, 1, 3, 2, 1},
-			want: 5,
+			want: 6,
 		},
 		{
 			name: "single element",
