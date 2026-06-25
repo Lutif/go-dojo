@@ -1173,6 +1173,10 @@ func FullJustify(words []string, maxWidth int) []string {
 					}
 				}
 			}
+			// Pad any remaining space at the end
+			if len(line) < maxWidth {
+				line += strings.Repeat(" ", maxWidth-len(line))
+			}
 		}
 
 		result = append(result, line)
@@ -1270,6 +1274,10 @@ func FullJustify(words []string, maxWidth int) []string {
 						}
 					}
 				}
+			}
+			// Pad any remaining space at the end
+			if len(line) < maxWidth {
+				line += strings.Repeat(" ", maxWidth-len(line))
 			}
 		}
 
