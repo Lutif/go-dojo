@@ -799,7 +799,7 @@ func TestNextGreaterElement(t *testing.T) {
 			name:  "decreasing",
 			nums1: []int{5, 4, 3},
 			nums2: []int{1, 2, 3, 4, 5},
-			want:  []int{-1, -1, -1},
+			want:  []int{-1, 5, 4},
 		},
 		{
 			name:  "all have next",
@@ -946,7 +946,7 @@ func TestNextGreaterElementCircular(t *testing.T) {
 		{
 			name: "decreasing",
 			nums: []int{5, 4, 3},
-			want: []int{-1, -1, -1},
+			want: []int{-1, 5, 5},
 		},
 	}
 

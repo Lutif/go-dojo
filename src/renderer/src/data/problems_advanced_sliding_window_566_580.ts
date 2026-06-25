@@ -634,8 +634,8 @@ func TestSlidingPuzzle(t *testing.T) {
 		},
 		{
 			name:   "multiple moves",
-			board:  [][]int{{1, 2, 3}, {5, 4, 0}, {7, 8, 6}},
-			target: [][]int{{1, 2, 3}, {4, 5, 0}, {7, 8, 6}},
+			board:  [][]int{{1, 2, 3}, {4, 0, 5}, {7, 8, 6}},
+			target: [][]int{{1, 0, 3}, {4, 2, 5}, {7, 8, 6}},
 			want:   2,
 		},
 	}
