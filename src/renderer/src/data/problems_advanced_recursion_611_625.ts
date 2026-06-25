@@ -2147,8 +2147,6 @@ Explanation: Only "0" and "8" are strobogrammatic numbers of length 1.
 **Key Insight:** Generate strobogrammatic numbers of length n using recursion. Build from the center outward, placing valid pairs (0-0, 1-1, 6-9, 8-8, 9-6). Filter results by the range [low, high].`,
     code: `package main
 
-import "strconv"
-
 func strobogrammaticInRange(low string, high string) int {
 	count := 0
 
@@ -2207,7 +2205,7 @@ func TestStrobogrammaticInRange(t *testing.T) {
 			name: "example 1",
 			low:  "50",
 			high: "100",
-			want: 0,
+			want: 3, // 69, 88, 96
 		},
 		{
 			name: "example 2",
