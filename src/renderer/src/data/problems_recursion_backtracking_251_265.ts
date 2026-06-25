@@ -1591,11 +1591,11 @@ func backtrackIP(start int, dotCount int, path string, s string, result *[]strin
 	}
 
 	// Try parts of length 1, 2, 3
-	for len := 1; len <= 3 && start+len <= len(s); len++ {
-		part := s[start : start+len]
+	for partLen := 1; partLen <= 3 && start+partLen <= len(s); partLen++ {
+		part := s[start : start+partLen]
 
 		// Check for leading zeros
-		if len > 1 && part[0] == '0' {
+		if partLen > 1 && part[0] == '0' {
 			continue
 		}
 
@@ -1605,7 +1605,7 @@ func backtrackIP(start int, dotCount int, path string, s string, result *[]strin
 			continue
 		}
 
-		backtrackIP(start+len, dotCount+1, path+part+".", s, result)
+		backtrackIP(start+partLen, dotCount+1, path+part+".", s, result)
 	}
 }`,
     testCode: `package main
@@ -1700,11 +1700,11 @@ func backtrackIP(start int, dotCount int, path string, s string, result *[]strin
 	}
 
 	// Try parts of length 1, 2, 3
-	for len := 1; len <= 3 && start+len <= len(s); len++ {
-		part := s[start : start+len]
+	for partLen := 1; partLen <= 3 && start+partLen <= len(s); partLen++ {
+		part := s[start : start+partLen]
 
 		// Check for leading zeros
-		if len > 1 && part[0] == '0' {
+		if partLen > 1 && part[0] == '0' {
 			continue
 		}
 
@@ -1714,7 +1714,7 @@ func backtrackIP(start int, dotCount int, path string, s string, result *[]strin
 			continue
 		}
 
-		backtrackIP(start+len, dotCount+1, path+part+".", s, result)
+		backtrackIP(start+partLen, dotCount+1, path+part+".", s, result)
 	}
 }`,
     hints: [
