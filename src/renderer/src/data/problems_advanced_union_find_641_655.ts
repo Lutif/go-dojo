@@ -552,11 +552,19 @@ func numIslands2(m int, n int, positions [][]int) []int {
 
 		land[idx] = true
 		islandCount++
+		// Initialize idx in union-find
+		if uf.parent[idx] == -1 {
+			uf.parent[idx] = idx
+		}
 
 		for _, d := range directions {
 			nr, nc := r+d[0], c+d[1]
 			nidx := nr*n + nc
 			if nr >= 0 && nr < m && nc >= 0 && nc < n && land[nidx] {
+				// Initialize neighbor in UF if not already done
+				if uf.parent[nidx] == -1 {
+					uf.parent[nidx] = nidx
+				}
 				if uf.Union(idx, nidx) {
 					islandCount--
 				}
@@ -667,11 +675,19 @@ func numIslands2(m int, n int, positions [][]int) []int {
 
 		land[idx] = true
 		islandCount++
+		// Initialize idx in union-find
+		if uf.parent[idx] == -1 {
+			uf.parent[idx] = idx
+		}
 
 		for _, d := range directions {
 			nr, nc := r+d[0], c+d[1]
 			nidx := nr*n + nc
 			if nr >= 0 && nr < m && nc >= 0 && nc < n && land[nidx] {
+				// Initialize neighbor in UF if not already done
+				if uf.parent[nidx] == -1 {
+					uf.parent[nidx] = nidx
+				}
 				if uf.Union(idx, nidx) {
 					islandCount--
 				}
