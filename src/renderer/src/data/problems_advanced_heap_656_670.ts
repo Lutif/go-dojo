@@ -708,10 +708,7 @@ Add 7: {3,7}
 - 1 <= value <= 10^4`,
     code: `package main
 
-import (
-	"container/heap"
-	"slices"
-)
+import "container/heap"
 
 type Element struct {
 	val int
@@ -810,10 +807,7 @@ func TestProcessStream(t *testing.T) {
 }`,
     solution: `package main
 
-import (
-	"container/heap"
-	"slices"
-)
+import "container/heap"
 
 type Element struct {
 	val int
