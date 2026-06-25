@@ -767,10 +767,10 @@ func TestAddOperators(t *testing.T) {
 			want:   []string{"5"},
 		},
 		{
-			name:   "multiplication precedence",
-			num:    "2+3*2",
-			target: 8,
-			want:   []string{},
+			name:   "negative result",
+			num:    "12",
+			target: -1,
+			want:   []string{"1-2"},
 		},
 	}
 
@@ -793,37 +793,41 @@ func TestAddOperators(t *testing.T) {
 }
 
 func evalExpression(expr string) int {
-	// Simple evaluator respecting operator precedence
-	sum := 0
-	last := 0
-	op := '+'
-	i := 0
-	for i < len(expr) {
-		if expr[i] >= '0' && expr[i] <= '9' {
-			num := 0
-			for i < len(expr) && expr[i] >= '0' && expr[i] <= '9' {
-				num = num*10 + int(expr[i]-'0')
-				i++
-			}
-			switch op {
-			case '+':
-				sum += last
-				last = num
-			case '-':
-				sum += last
-				last = -num
-			case '*':
-				last *= num
-			}
-			i--
-		}
-		i++
-		if i < len(expr) {
-			op = rune(expr[i])
+	// Parse expression into numbers and operators
+	var nums []int
+	var ops []rune
+	num := 0
+	for _, ch := range expr {
+		if ch >= '0' && ch <= '9' {
+			num = num*10 + int(ch-'0')
+		} else {
+			nums = append(nums, num)
+			ops = append(ops, ch)
+			num = 0
 		}
 	}
-	sum += last
-	return sum
+	nums = append(nums, num)
+
+	// Handle multiplication first
+	for i := 0; i < len(ops); i++ {
+		if ops[i] == '*' {
+			nums[i] = nums[i] * nums[i+1]
+			nums = append(nums[:i+1], nums[i+2:]...)
+			ops = append(ops[:i], ops[i+1:]...)
+			i--
+		}
+	}
+
+	// Handle addition and subtraction left to right
+	result := nums[0]
+	for i := 0; i < len(ops); i++ {
+		if ops[i] == '+' {
+			result += nums[i+1]
+		} else if ops[i] == '-' {
+			result -= nums[i+1]
+		}
+	}
+	return result
 }`,
     solution: `package main
 
@@ -1336,7 +1340,7 @@ func TestIsMatch(t *testing.T) {
 		{"aa", "a", false},
 		{"aa", "a*", true},
 		{"ab", ".*", true},
-		{"ab", ".*..", false},
+		{"ab", ".*..", true},
 		{"mississippi", "mis*is*p*.", false},
 		{"a", "ab*", true},
 		{"aab", "c*a*b", true},
