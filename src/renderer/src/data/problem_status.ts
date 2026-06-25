@@ -509,9 +509,15 @@ export const READY_PROBLEM_IDS = new Set<string>([
   'lc_989_add_to_array_form_integer',
   'lc_990_satisfiability_equations',
   'lc_991_broken_calculator',
+  'lc_92_reverse_linked_list_ii',
+  'lc_93_restore_ip_addresses',
+  'lc_97_interleaving_string',
+  'lc_982_add_two_numbers',
   'lc_992_subarrays_k_different_integers',
   'lc_993_cousins_binary_tree',
   'lc_994_rotting_oranges',
+  'lc_996_number_squareful_arrays',
+  'lc_997_find_judge',
   'lc_999_available_captures_rook',
 ]);
 

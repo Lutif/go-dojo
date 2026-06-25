@@ -98,8 +98,8 @@ func TestLongestCommonSubsequence(t *testing.T) {
 		{"abc", "abc", 3},
 		{"abc", "def", 0},
 		{"a", "a", 1},
-		{"abcdef", "fbdamn", 3},
-		{"oxcpqrsvwf", "sxyspmqpnz", 2},
+		{"abcdef", "fbdamn", 2},
+		{"oxcpqrsvwf", "sxyspmqpnz", 3},
 	}
 
 	for _, tt := range tests {
