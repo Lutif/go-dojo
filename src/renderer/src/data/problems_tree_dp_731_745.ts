@@ -919,13 +919,13 @@ func btreeGameWinningMove(root *TreeNode, n int, x int) bool {
 	var xNode *TreeNode
 	findNode(root, x, &xNode)
 
-	// Only compute leftSize and rightSize; don't use parentSize
 	leftSize := getSize(xNode.Left)
 	rightSize := getSize(xNode.Right)
+	parentSize := n - leftSize - rightSize - 1  // Total minus left, right, and x itself
 
-	// Alice wins if either child subtree is > n/2
-	// (Alice can expand into that subtree while Bob blocks the other direction)
-	return leftSize > n/2 || rightSize > n/2
+	// Alice wins if any one region (left, right, or parent) is > n/2
+	// She can expand into that region while Bob is blocked elsewhere
+	return leftSize > n/2 || rightSize > n/2 || parentSize > n/2
 }
 
 func findNode(node *TreeNode, x int, result **TreeNode) bool {
@@ -974,11 +974,11 @@ func TestBtreeGameWinningMove(t *testing.T) {
 			name: "alice wins",
 			root: &TreeNode{
 				Val: 1,
-				Left: &TreeNode{Val: 2, Left: &TreeNode{Val: 3}, Right: &TreeNode{Val: 5}},
-				Right: &TreeNode{Val: 4},
+				Left: &TreeNode{Val: 2, Left: &TreeNode{Val: 3, Left: &TreeNode{Val: 4}, Right: &TreeNode{Val: 5}}, Right: &TreeNode{Val: 6}},
+				Right: &TreeNode{Val: 7},
 			},
-			n: 5,
-			x: 2,
+			n: 7,
+			x: 1,
 			expected: true,
 		},
 		{
@@ -1005,7 +1005,7 @@ func TestBtreeGameWinningMove(t *testing.T) {
 			},
 			n: 5,
 			x: 5,
-			expected: false,
+			expected: true,
 		},
 	}
 
@@ -1036,13 +1036,13 @@ func btreeGameWinningMove(root *TreeNode, n int, x int) bool {
 	var xNode *TreeNode
 	findNode(root, x, &xNode)
 
-	// Only compute leftSize and rightSize; don't use parentSize
 	leftSize := getSize(xNode.Left)
 	rightSize := getSize(xNode.Right)
+	parentSize := n - leftSize - rightSize - 1  // Total minus left, right, and x itself
 
-	// Alice wins if either child subtree is > n/2
-	// (Alice can expand into that subtree while Bob blocks the other direction)
-	return leftSize > n/2 || rightSize > n/2
+	// Alice wins if any one region (left, right, or parent) is > n/2
+	// She can expand into that region while Bob is blocked elsewhere
+	return leftSize > n/2 || rightSize > n/2 || parentSize > n/2
 }
 
 func findNode(node *TreeNode, x int, result **TreeNode) bool {
