@@ -1954,10 +1954,7 @@ func constructArray(n int, k int) []int {
 }`,
     testCode: `package main
 
-import (
-	"slices"
-	"testing"
-)
+import "testing"
 
 func countDistinctDifferences(arr []int) int {
 	seen := make(map[int]bool)
