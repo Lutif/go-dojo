@@ -3023,7 +3023,6 @@ func isIndependentSet(adj [][]bool, n int, mask int) bool {
     testCode: `package main
 
 import (
-	"math"
 	"testing"
 )
 

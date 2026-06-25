@@ -2215,7 +2215,7 @@ func SecondShortestPathKEdges(n int, edges [][]int, k int) int {
 			continue
 		}
 
-		// Skip if this distance is not one of the best two
+		// Skip if this distance is worse than both best distances found
 		if dist > best[u][edgesCnt][1] {
 			continue
 		}
@@ -2234,7 +2234,7 @@ func SecondShortestPathKEdges(n int, edges [][]int, k int) int {
 				best[v][newEdges][1] = best[v][newEdges][0]
 				best[v][newEdges][0] = newDist
 				heap.Push(pq, kEdgeItem{newDist, v, newEdges})
-			} else if newDist < best[v][newEdges][1] && newDist != best[v][newEdges][0] {
+			} else if newDist < best[v][newEdges][1] {
 				best[v][newEdges][1] = newDist
 				heap.Push(pq, kEdgeItem{newDist, v, newEdges})
 			}
@@ -2749,7 +2749,7 @@ func TestMinCostDiscounts(t *testing.T) {
 			n:     4,
 			edges: [][]int{{1, 2, 5}, {1, 3, 10}, {2, 4, 3}, {3, 4, 4}},
 			k:     1,
-			want:  7,
+			want:  5,
 		},
 	}
 
@@ -2933,13 +2933,6 @@ func MinTimeVisitAllCells(grid [][]int) int {
 	pq := &cellHeap{cellItem{0, 0, 0}}
 	heap.Init(pq)
 
-	maxVal := 0
-	for i := 0; i < m; i++ {
-		for j := 0; j < n; j++ {
-			maxVal = max(maxVal, grid[i][j])
-		}
-	}
-
 	dirs := [][2]int{{0, 1}, {0, -1}, {1, 0}, {-1, 0}}
 
 	for pq.Len() > 0 {
@@ -2951,11 +2944,11 @@ func MinTimeVisitAllCells(grid [][]int) int {
 		}
 		visited[r][c] = true
 
-		// If we've visited all cells with time <= maxVal, we're done
+		// Check if we've visited all cells
 		allVisited := true
 		for i := 0; i < m && allVisited; i++ {
 			for j := 0; j < n && allVisited; j++ {
-				if grid[i][j] <= time && !visited[i][j] {
+				if !visited[i][j] {
 					allVisited = false
 				}
 			}
@@ -3005,7 +2998,7 @@ func TestMinTimeVisitAllCells(t *testing.T) {
 		{
 			name: "basic",
 			grid: [][]int{{0, 1}, {3, 2}},
-			want: -1,
+			want: 3,
 		},
 	}
 
@@ -3062,13 +3055,6 @@ func MinTimeVisitAllCells(grid [][]int) int {
 	pq := &cellHeap{cellItem{0, 0, 0}}
 	heap.Init(pq)
 
-	maxVal := 0
-	for i := 0; i < m; i++ {
-		for j := 0; j < n; j++ {
-			maxVal = max(maxVal, grid[i][j])
-		}
-	}
-
 	dirs := [][2]int{{0, 1}, {0, -1}, {1, 0}, {-1, 0}}
 
 	for pq.Len() > 0 {
@@ -3080,11 +3066,11 @@ func MinTimeVisitAllCells(grid [][]int) int {
 		}
 		visited[r][c] = true
 
-		// If we've visited all cells with time <= maxVal, we're done
+		// Check if we've visited all cells
 		allVisited := true
 		for i := 0; i < m && allVisited; i++ {
 			for j := 0; j < n && allVisited; j++ {
-				if grid[i][j] <= time && !visited[i][j] {
+				if !visited[i][j] {
 					allVisited = false
 				}
 			}

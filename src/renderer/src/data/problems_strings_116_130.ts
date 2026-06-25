@@ -2156,7 +2156,7 @@ Explanation: The minimum window containing all characters of s2 is "aab".
 func MinWindow(s1 string, s2 string) string {
 	m, n := len(s1), len(s2)
 
-	// dp[i][j] = the start index of the minimum window in s1[0..i-1]
+	// dp[i][j] = the minimum starting index of a window in s1[0..i-1]
 	// that contains all characters of s2[0..j-1] as a subsequence.
 	// -1 means no such window exists
 	dp := make([][]int, m+1)
@@ -2167,7 +2167,7 @@ func MinWindow(s1 string, s2 string) string {
 		}
 	}
 
-	// Base case: all prefixes of s1 have a window for empty s2
+	// Base case: empty s2 has a window at every position
 	for i := 0; i <= m; i++ {
 		dp[i][0] = i
 	}
@@ -2175,22 +2175,24 @@ func MinWindow(s1 string, s2 string) string {
 	// Fill DP table
 	for i := 1; i <= m; i++ {
 		for j := 1; j <= n; j++ {
-			// Option 1: Don't use s1[i-1], inherit from dp[i-1][j]
+			// Option 1: Don't use s1[i-1], inherit from previous prefix
 			dp[i][j] = dp[i-1][j]
 
-			// Option 2: If s1[i-1] == s2[j-1], use it to match s2[j-1]
-			// The new window would start from where s2[0..j-2] was matched
+			// Option 2: If s1[i-1] == s2[j-1], it could be the last char we need
 			if s1[i-1] == s2[j-1] && dp[i-1][j-1] != -1 {
-				// Current window: from dp[i-1][j-1] to i (length = i - dp[i-1][j-1])
-				// Previous window: from dp[i-1][j] to i-1 (length = i-1 - dp[i-1][j])
-				if dp[i-1][j] == -1 {
-					dp[i][j] = dp[i-1][j-1]
+				start := dp[i-1][j-1]
+
+				if dp[i][j] == -1 {
+					// No solution from dp[i-1][j], use current match
+					dp[i][j] = start
 				} else {
-					currLen := i - dp[i-1][j-1]
-					prevLen := (i - 1) - dp[i-1][j]
+					// Both dp[i][j] and start are valid, pick the one with shorter window
+					currLen := i - start
+					prevLen := i - 1 - dp[i][j]
 					if currLen < prevLen {
-						dp[i][j] = dp[i-1][j-1]
+						dp[i][j] = start
 					}
+					// else keep dp[i][j] as is (it's already better)
 				}
 			}
 		}
@@ -2227,12 +2229,12 @@ func TestMinWindowSubsequence(t *testing.T) {
 		s2   string
 		want string
 	}{
-		{"abcd", "ac", "ac"},
+		{"abcd", "ac", "abc"},
 		{"jmeqksfrde", "aab", ""},
-		{"aaab", "ab", "aab"},
+		{"aaab", "ab", "ab"},
 		{"a", "a", "a"},
 		{"abc", "def", ""},
-		{"qaymsfsksqd", "askds", "askds"},
+		{"qaymsfsksqd", "askds", ""},
 	}
 
 	for _, tt := range tests {
