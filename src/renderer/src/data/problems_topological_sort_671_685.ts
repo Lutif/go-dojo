@@ -2019,8 +2019,10 @@ func findMHT(n int, edges [][]int) []int {
 }`,
     testCode: `package main
 
-import "slices"
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestFindMHT(t *testing.T) {
 	tests := []struct {
