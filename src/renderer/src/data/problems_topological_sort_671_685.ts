@@ -266,10 +266,7 @@ func findOrder(numCourses int, prerequisites [][]int) []int {
 }`,
     testCode: `package main
 
-import (
-	"slices"
-	"testing"
-)
+import "testing"
 
 func TestFindOrder(t *testing.T) {
 	tests := []struct {
