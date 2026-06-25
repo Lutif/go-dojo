@@ -100,7 +100,16 @@ func (uf *UnionFind) Union(x, y int) bool {
 }
 
 func findRedundantConnection(edges [][]int) []int {
-	uf := NewUnionFind(len(edges))
+	maxNode := 0
+	for _, edge := range edges {
+		if edge[0] > maxNode {
+			maxNode = edge[0]
+		}
+		if edge[1] > maxNode {
+			maxNode = edge[1]
+		}
+	}
+	uf := NewUnionFind(maxNode)
 	for _, edge := range edges {
 		if !uf.Union(edge[0], edge[1]) {
 			return edge
@@ -194,7 +203,16 @@ func (uf *UnionFind) Union(x, y int) bool {
 }
 
 func findRedundantConnection(edges [][]int) []int {
-	uf := NewUnionFind(len(edges))
+	maxNode := 0
+	for _, edge := range edges {
+		if edge[0] > maxNode {
+			maxNode = edge[0]
+		}
+		if edge[1] > maxNode {
+			maxNode = edge[1]
+		}
+	}
+	uf := NewUnionFind(maxNode)
 	for _, edge := range edges {
 		if !uf.Union(edge[0], edge[1]) {
 			return edge

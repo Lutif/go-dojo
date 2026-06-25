@@ -871,8 +871,9 @@ func CountDistinctInRanges(nums []int, queries [][]int) []int {
 		// Add all elements from currentRight down to q.right
 		for currentRight >= q.right {
 			val := nums[currentRight]
-			if prevIdx, seen := lastSeen[val]; !seen || prevIdx < currentRight {
-				// First occurrence in current sweep, or previous occurrence is to the left
+			prevIdx, seen := lastSeen[val]
+			// Only add to BIT if this is the first time we see this value, or previous seen was to the right
+			if !seen || prevIdx > currentRight {
 				addBIT(currentRight)
 				lastSeen[val] = currentRight
 			}
@@ -998,8 +999,9 @@ func CountDistinctInRanges(nums []int, queries [][]int) []int {
 		// Add all elements from currentRight down to q.right
 		for currentRight >= q.right {
 			val := nums[currentRight]
-			if prevIdx, seen := lastSeen[val]; !seen || prevIdx > currentRight {
-				// First occurrence in current sweep, or previous occurrence is to the right
+			prevIdx, seen := lastSeen[val]
+			// Only add to BIT if this is the first time we see this value, or previous seen was to the right
+			if !seen || prevIdx > currentRight {
 				addBIT(currentRight)
 				lastSeen[val] = currentRight
 			}
@@ -1783,22 +1785,46 @@ getMax(0, 1, 1, 1) -> 4
     code: `package main
 
 type PointUpdateGrid struct {
-	// TODO: Store grid values and implement point update with max queries
-	// For range max queries, you may use 2D segment tree or sparse approach
+	grid [][]int
+	m    int
+	n    int
 }
 
 func NewPointUpdateGrid(m int, n int, initialVal int) *PointUpdateGrid {
-	// TODO: Initialize grid with default values
-	return &PointUpdateGrid{}
+	grid := make([][]int, m)
+	for i := range grid {
+		grid[i] = make([]int, n)
+		for j := range grid[i] {
+			grid[i][j] = initialVal
+		}
+	}
+	return &PointUpdateGrid{
+		grid: grid,
+		m:    m,
+		n:    n,
+	}
 }
 
 func (pug *PointUpdateGrid) UpdatePoint(x int, y int, val int) {
-	// TODO: Update single point
+	if x >= 0 && x < pug.m && y >= 0 && y < pug.n {
+		pug.grid[x][y] = val
+	}
 }
 
 func (pug *PointUpdateGrid) GetMax(x1 int, y1 int, x2 int, y2 int) int {
-	// TODO: Query maximum in rectangular region
-	return 0
+	if x1 < 0 || y1 < 0 || x2 >= pug.m || y2 >= pug.n || x1 > x2 || y1 > y2 {
+		return 0
+	}
+
+	maxVal := pug.grid[x1][y1]
+	for i := x1; i <= x2; i++ {
+		for j := y1; j <= y2; j++ {
+			if pug.grid[i][j] > maxVal {
+				maxVal = pug.grid[i][j]
+			}
+		}
+	}
+	return maxVal
 }`,
     testCode: `package main
 
