@@ -2059,7 +2059,7 @@ func TestFindMHT(t *testing.T) {
 			name:     "linear chain",
 			n:        5,
 			edges:    [][]int{{0, 1}, {1, 2}, {2, 3}, {3, 4}},
-			expected: []int{1, 2},
+			expected: []int{2},
 		},
 	}
 
