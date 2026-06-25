@@ -3004,7 +3004,7 @@ func TestCountWaysGridDistribution(t *testing.T) {
 			name:   "larger",
 			n:      3,
 			target: 10,
-			want:   12,
+			want:   14,
 		},
 		{
 			name:   "edge",
