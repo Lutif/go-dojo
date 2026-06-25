@@ -2757,7 +2757,6 @@ Here are the specific rules:
 
 import (
 	"sort"
-	"strings"
 )
 
 type TrieNode struct {
@@ -2884,7 +2883,6 @@ func TestAutocompleteSystem(t *testing.T) {
 
 import (
 	"sort"
-	"strings"
 )
 
 type TrieNode struct {
