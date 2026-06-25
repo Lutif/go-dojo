@@ -2364,7 +2364,6 @@ Explanation: No beneficial swap, return original.
     code: `package main
 
 import (
-	"fmt"
 	"strconv"
 )
 
