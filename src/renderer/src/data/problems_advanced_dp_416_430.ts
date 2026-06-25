@@ -1154,28 +1154,21 @@ func MaxProfitCooldown(prices []int) int {
 		return 0
 	}
 
-	n := len(prices)
-	// buy[i] = max profit after potentially buying at or before day i (currently holding)
-	// sell[i] = max profit after potentially selling at or before day i (not holding)
-	// cooldown[i] = max profit at day i (must cooldown, just sold)
-	buy := make([]int, n)
-	sell := make([]int, n)
-	cooldown := make([]int, n)
+	// hold: max profit if currently holding stock
+	// rest: max profit if not holding and can buy
+	// cooldown: max profit if not holding and in cooldown
+	hold, rest, cooldown := -prices[0], 0, 0
 
-	buy[0] = -prices[0] // Must buy on first day if we have any transaction
-	sell[0] = 0
-	cooldown[0] = 0
+	for i := 1; i < len(prices); i++ {
+		// New states based on old states
+		newHold := max(hold, rest-prices[i])         // hold previous or buy from rest
+		newRest := max(rest, cooldown)               // rest or finish cooldown
+		newCooldown := hold + prices[i]              // sell from holding state
 
-	for i := 1; i < n; i++ {
-		// To buy: either we were holding before, or we cooldown and now buy
-		buy[i] = max(buy[i-1], cooldown[i-1]-prices[i])
-		// To be in cooldown (just sold): sell today at current price
-		cooldown[i] = buy[i-1] + prices[i]
-		// To sell/rest: either we don't sell (keep previous sell/cooldown max), or we just sold
-		sell[i] = max(sell[i-1], cooldown[i])
+		hold, rest, cooldown = newHold, newRest, newCooldown
 	}
 
-	return sell[n-1]
+	return max(rest, cooldown)
 }
 
 func max(a, b int) int {
@@ -1197,7 +1190,7 @@ func TestMaxProfitCooldown(t *testing.T) {
 		{
 			name:   "example 1",
 			prices: []int{3, 1, 4},
-			want:   0,
+			want:   3,
 		},
 		{
 			name:   "example 2",
@@ -1242,28 +1235,21 @@ func MaxProfitCooldown(prices []int) int {
 		return 0
 	}
 
-	n := len(prices)
-	// buy[i] = max profit after potentially buying at or before day i (currently holding)
-	// sell[i] = max profit after potentially selling at or before day i (not holding)
-	// cooldown[i] = max profit at day i (must cooldown, just sold)
-	buy := make([]int, n)
-	sell := make([]int, n)
-	cooldown := make([]int, n)
+	// hold: max profit if currently holding stock
+	// rest: max profit if not holding and can buy
+	// cooldown: max profit if not holding and in cooldown
+	hold, rest, cooldown := -prices[0], 0, 0
 
-	buy[0] = -prices[0] // Must buy on first day if we have any transaction
-	sell[0] = 0
-	cooldown[0] = 0
+	for i := 1; i < len(prices); i++ {
+		// New states based on old states
+		newHold := max(hold, rest-prices[i])         // hold previous or buy from rest
+		newRest := max(rest, cooldown)               // rest or finish cooldown
+		newCooldown := hold + prices[i]              // sell from holding state
 
-	for i := 1; i < n; i++ {
-		// To buy: either we were holding before, or we cooldown and now buy
-		buy[i] = max(buy[i-1], cooldown[i-1]-prices[i])
-		// To be in cooldown (just sold): sell today at current price
-		cooldown[i] = buy[i-1] + prices[i]
-		// To sell/rest: either we don't sell (keep previous sell/cooldown max), or we just sold
-		sell[i] = max(sell[i-1], cooldown[i])
+		hold, rest, cooldown = newHold, newRest, newCooldown
 	}
 
-	return sell[n-1]
+	return max(rest, cooldown)
 }
 
 func max(a, b int) int {
