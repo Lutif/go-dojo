@@ -764,7 +764,7 @@ func TestIsInterleave(t *testing.T) {
 			s1:   "aab",
 			s2:   "ab",
 			s3:   "aaabb",
-			want: false,
+			want: true,
 		},
 		{
 			name: "all empty",
@@ -792,7 +792,7 @@ func TestIsInterleave(t *testing.T) {
 			s1:   "aa",
 			s2:   "bb",
 			s3:   "abab",
-			want: false,
+			want: true,
 		},
 	}
 

@@ -694,6 +694,6 @@ export const PROBLEM_STATS = {
   total: 685,
   ready: 514,
   broken: 172,
-  passRate: 75.0%,
+  passRate: 75.0,
   lastUpdated: '2026-06-25T11:01:37.007Z',
 };
