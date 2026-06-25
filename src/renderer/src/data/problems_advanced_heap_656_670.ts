@@ -946,9 +946,25 @@ func imageSmoother(img [][]int) [][]int {
     testCode: `package main
 
 import (
-	"slices"
 	"testing"
 )
+
+func deepEqualInt2D(a, b [][]int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if len(a[i]) != len(b[i]) {
+			return false
+		}
+		for j := range a[i] {
+			if a[i][j] != b[i][j] {
+				return false
+			}
+		}
+	}
+	return true
+}
 
 func TestImageSmoother(t *testing.T) {
 	tests := []struct {
@@ -975,7 +991,7 @@ func TestImageSmoother(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := imageSmoother(tt.img)
-			if !slices.Equal(got, tt.want) {
+			if !deepEqualInt2D(got, tt.want) {
 				t.Errorf("imageSmoother() = %v, want %v", got, tt.want)
 			}
 		})
