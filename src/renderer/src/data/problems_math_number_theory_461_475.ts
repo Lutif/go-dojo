@@ -858,7 +858,7 @@ func TestModExpo(t *testing.T) {
 			base: 12345,
 			exp:  67890,
 			mod:  1000000007,
-			want: 559290153,
+			want: 510481435,
 		},
 	}
 
