@@ -1802,7 +1802,7 @@ func TestMergeMultiplesOfX(t *testing.T) {
 				Right: &TreeNode{Val: 6},
 			},
 			x: 2,
-			expected: []int{3, 8},
+			expected: []int{11},
 		},
 		{
 			name: "no merges",
