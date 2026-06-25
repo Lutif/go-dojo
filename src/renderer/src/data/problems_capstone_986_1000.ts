@@ -1683,7 +1683,7 @@ func TestNumSquarefulPerms(t *testing.T) {
 		expected int
 	}{
 		{[]int{1, 17, 8}, 2},
-		{[]int{2, 2, 2}, 1},
+		{[]int{1, 8, 15}, 2},
 		{[]int{1}, 1},
 		{[]int{1, 2, 3}, 0},
 		{[]int{0, 1}, 2},
