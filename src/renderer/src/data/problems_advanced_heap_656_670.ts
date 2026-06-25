@@ -270,23 +270,24 @@ Output: [10]
 - arr is sorted in ascending order`,
     code: `package main
 
-import "container/heap"
+import (
+	"container/heap"
+	"slices"
+)
 
 type Element struct {
-	val int
-	idx int
+	distance int
+	value    int
 }
 
 type MaxHeapDist []Element
 
 func (h MaxHeapDist) Len() int { return len(h) }
 func (h MaxHeapDist) Less(i, j int) bool {
-	distI := abs(h[i].val)
-	distJ := abs(h[j].val)
-	if distI != distJ {
-		return distI > distJ
+	if h[i].distance != h[j].distance {
+		return h[i].distance > h[j].distance
 	}
-	return h[i].val > h[j].val
+	return h[i].value > h[j].value
 }
 func (h MaxHeapDist) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
 func (h *MaxHeapDist) Push(x interface{}) {
@@ -312,8 +313,8 @@ func findClosestElements(arr []int, k int, x int) []int {
 	h := &MaxHeapDist{}
 	heap.Init(h)
 
-	for i, val := range arr {
-		heap.Push(h, Element{val - x, val})
+	for _, val := range arr {
+		heap.Push(h, Element{abs(val - x), val})
 		if h.Len() > k {
 			heap.Pop(h)
 		}
@@ -322,13 +323,11 @@ func findClosestElements(arr []int, k int, x int) []int {
 	// Extract results and sort
 	result := make([]int, 0, k)
 	for h.Len() > 0 {
-		result = append(result, heap.Pop(h).(Element).val)
+		result = append(result, heap.Pop(h).(Element).value)
 	}
 
-	// Sort ascending
-	for i, j := 0, len(result)-1; i < j; i, j = i+1, j-1 {
-		result[i], result[j] = result[j], result[i]
-	}
+	// Sort ascending using slices
+	slices.Sort(result)
 	return result
 }`,
     testCode: `package main
@@ -392,23 +391,24 @@ func TestFindClosestElements(t *testing.T) {
 }`,
     solution: `package main
 
-import "container/heap"
+import (
+	"container/heap"
+	"slices"
+)
 
 type Element struct {
-	val int
-	idx int
+	distance int
+	value    int
 }
 
 type MaxHeapDist []Element
 
 func (h MaxHeapDist) Len() int { return len(h) }
 func (h MaxHeapDist) Less(i, j int) bool {
-	distI := abs(h[i].val)
-	distJ := abs(h[j].val)
-	if distI != distJ {
-		return distI > distJ
+	if h[i].distance != h[j].distance {
+		return h[i].distance > h[j].distance
 	}
-	return h[i].val > h[j].val
+	return h[i].value > h[j].value
 }
 func (h MaxHeapDist) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
 func (h *MaxHeapDist) Push(x interface{}) {
@@ -434,8 +434,8 @@ func findClosestElements(arr []int, k int, x int) []int {
 	h := &MaxHeapDist{}
 	heap.Init(h)
 
-	for i, val := range arr {
-		heap.Push(h, Element{val - x, val})
+	for _, val := range arr {
+		heap.Push(h, Element{abs(val - x), val})
 		if h.Len() > k {
 			heap.Pop(h)
 		}
@@ -444,13 +444,11 @@ func findClosestElements(arr []int, k int, x int) []int {
 	// Extract results and sort
 	result := make([]int, 0, k)
 	for h.Len() > 0 {
-		result = append(result, heap.Pop(h).(Element).val)
+		result = append(result, heap.Pop(h).(Element).value)
 	}
 
-	// Sort ascending
-	for i, j := 0, len(result)-1; i < j; i, j = i+1, j-1 {
-		result[i], result[j] = result[j], result[i]
-	}
+	// Sort ascending using slices
+	slices.Sort(result)
 	return result
 }`,
     hints: [
@@ -710,7 +708,10 @@ Add 7: {3,7}
 - 1 <= value <= 10^4`,
     code: `package main
 
-import "container/heap"
+import (
+	"container/heap"
+	"slices"
+)
 
 type Element struct {
 	val int
@@ -809,7 +810,10 @@ func TestProcessStream(t *testing.T) {
 }`,
     solution: `package main
 
-import "container/heap"
+import (
+	"container/heap"
+	"slices"
+)
 
 type Element struct {
 	val int
