@@ -501,9 +501,9 @@ func TestFindWords(t *testing.T) {
 		{
 			name: "example 1",
 			board: [][]byte{
-				{'o', 'a', 'a'},
-				{'e', 't', 'a'},
-				{'t', 'a', 't'},
+				{'o', 'a', 'e'},
+				{'a', 't', 'a'},
+				{'t', 'h', 'r'},
 			},
 			words: []string{"oath", "pea", "eat", "rain"},
 			want:  []string{"eat", "oath"},
