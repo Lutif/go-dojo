@@ -1777,32 +1777,6 @@ getMax(0, 1, 1, 1) -> 4
 - 1 <= m, n <= 100
 - -1000 <= values <= 1000
 - Multiple update and query operations`,
-    code: `'lc_633_point_updates_rectangle_query',
-    title: 'Point Updates and Rectangle Queries',
-    category: 'Segment Trees',
-    difficulty: 'hard',
-    order: 633,
-    acceptanceRate: 20,
-    totalAttempts: 2340,
-    tags: ['Fenwick Tree', 'Difference Array', 'Range Update'],
-    description: `Support both point updates and range queries on a 2D grid.
-
-Operations:
-1. **Point Update**: Set grid[x][y] = val
-2. **Rectangle Max**: Find maximum value in rectangle (x1, y1) to (x2, y2)
-
-**Example:**
-\`\`\`
-grid = [[1, 2], [3, 4]]
-updatePoint(0, 0, 10)
-getMax(0, 0, 1, 1) -> 10
-getMax(0, 1, 1, 1) -> 4
-\`\`\`
-
-**Constraints:**
-- 1 <= m, n <= 100
-- -1000 <= values <= 1000
-- Multiple update and query operations`,
     code: `package main
 
 type PointUpdateGrid struct {
