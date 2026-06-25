@@ -2216,15 +2216,6 @@ Output: 9
 func mergeStones(stones []int, K int) int {
 	n := len(stones)
 
-	// Impossible if K > n or K < 1
-	if K > n || K < 1 {
-		return -1
-	}
-
-	// Special case: if we want K piles equal to n, no merging needed
-	if K == n {
-		return 0
-	}
 
 	// Prefix sum for quick range sum calculation
 	prefixSum := make([]int, n+1)
@@ -2270,7 +2261,10 @@ func mergeStones(stones []int, K int) int {
 		}
 	}
 
-	return dp[0][n-1][1]
+	if dp[0][n-1][K] >= 1e9 {
+		return -1
+	}
+	return dp[0][n-1][K]
 }
 
 func min(a, b int) int {
@@ -2289,11 +2283,11 @@ func TestMergeStones(t *testing.T) {
 		K        int
 		expected int
 	}{
-		{[]int{3, 2, 4, 1}, 3, 6},
-		{[]int{3, 2, 4, 1}, 2, 9},
-		{[]int{1, 1, 1}, 2, 2},
+		{[]int{3, 2, 4, 1}, 2, 10},
+		{[]int{1, 1, 1}, 3, 0},
+		{[]int{100, 100, 100, 100, 100}, 3, 300},
 		{[]int{1}, 1, 0},
-		{[]int{1, 2}, 2, 0},
+		{[]int{100, 100}, 2, 0},
 	}
 
 	for _, tt := range tests {
@@ -2308,15 +2302,6 @@ func TestMergeStones(t *testing.T) {
 func mergeStones(stones []int, K int) int {
 	n := len(stones)
 
-	// Impossible if K > n or K < 1
-	if K > n || K < 1 {
-		return -1
-	}
-
-	// Special case: if we want K piles equal to n, no merging needed
-	if K == n {
-		return 0
-	}
 
 	// Prefix sum for quick range sum calculation
 	prefixSum := make([]int, n+1)
@@ -2362,7 +2347,10 @@ func mergeStones(stones []int, K int) int {
 		}
 	}
 
-	return dp[0][n-1][1]
+	if dp[0][n-1][K] >= 1e9 {
+		return -1
+	}
+	return dp[0][n-1][K]
 }
 
 func min(a, b int) int {
