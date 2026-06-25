@@ -868,8 +868,8 @@ func CountDistinctInRanges(nums []int, queries [][]int) []int {
 		// Add all elements from currentRight down to q.right
 		for currentRight >= q.right {
 			val := nums[currentRight]
-			if prevIdx, seen := lastSeen[val]; !seen || prevIdx > currentRight {
-				// First occurrence in current sweep, or previous occurrence is to the right
+			if prevIdx, seen := lastSeen[val]; !seen || prevIdx < currentRight {
+				// First occurrence in current sweep, or previous occurrence is to the left
 				addBIT(currentRight)
 				lastSeen[val] = currentRight
 			}
