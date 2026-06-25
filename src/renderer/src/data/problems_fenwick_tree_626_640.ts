@@ -515,16 +515,19 @@ func (s *SparseTable) Add(pos int, val int) {
 	old := s.positions[pos]
 	s.positions[pos] = val
 
-	// Rebuild coordinates if new position added
+	// Rebuild coordinates if new position added or removed
+	shouldRebuild := false
 	if old == 0 && val != 0 {
-		s.rebuildCoordinates()
+		shouldRebuild = true
 	} else if old != 0 && val == 0 {
 		delete(s.positions, pos)
-		s.rebuildCoordinates()
+		shouldRebuild = true
 	}
 
-	// Update tree if coordinates are set
-	if len(s.rankMap) > 0 {
+	if shouldRebuild {
+		s.rebuildCoordinates()
+	} else if len(s.rankMap) > 0 {
+		// Update tree only if not rebuilding
 		rank, exists := s.rankMap[pos]
 		if exists {
 			delta := val - old
