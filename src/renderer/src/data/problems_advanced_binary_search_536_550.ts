@@ -1207,6 +1207,9 @@ func MinimumRotations(nums []int) int {
 		if nums[mid] > nums[right] {
 			// Right half is unsorted, minimum is in right
 			left = mid + 1
+		} else if nums[mid] == nums[right] {
+			// Handle duplicates: shrink right to avoid infinite loop
+			right--
 		} else {
 			// Left half is unsorted (or mid is the minimum)
 			right = mid
@@ -1288,6 +1291,9 @@ func MinimumRotations(nums []int) int {
 		if nums[mid] > nums[right] {
 			// Right half is unsorted, minimum is in right
 			left = mid + 1
+		} else if nums[mid] == nums[right] {
+			// Handle duplicates: shrink right to avoid infinite loop
+			right--
 		} else {
 			// Left half is unsorted (or mid is the minimum)
 			right = mid
