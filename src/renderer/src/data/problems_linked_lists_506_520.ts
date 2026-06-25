@@ -2334,6 +2334,8 @@ func (c *LFUCache) addToFreqList(freq int, node *Node) {
 		tail := &Node{}
 		head.Next = tail
 		tail.Prev = head
+		head.Prev = tail
+		tail.Next = head
 		c.freqList[freq] = head
 	}
 
@@ -2347,11 +2349,20 @@ func (c *LFUCache) addToFreqList(freq int, node *Node) {
 func (c *LFUCache) removeFromFreqList(freq int, node *Node) {
 	node.Prev.Next = node.Next
 	node.Next.Prev = node.Prev
+	// Clean up empty frequency list
+	head := c.freqList[freq]
+	if head.Next == head.Prev {
+		delete(c.freqList, freq)
+	}
 }
 
 func (c *LFUCache) evict() {
 	head := c.freqList[c.minFreq]
-	lru := head.Prev
+	if head == nil {
+		return
+	}
+	// LRU is the last data node: head.Prev points to tail, tail.Prev is the last data node
+	lru := head.Prev.Prev
 	if lru != head {
 		c.removeFromFreqList(c.minFreq, lru)
 		delete(c.cache, lru.Key)
@@ -2477,6 +2488,8 @@ func (c *LFUCache) addToFreqList(freq int, node *Node) {
 		tail := &Node{}
 		head.Next = tail
 		tail.Prev = head
+		head.Prev = tail
+		tail.Next = head
 		c.freqList[freq] = head
 	}
 
@@ -2490,11 +2503,20 @@ func (c *LFUCache) addToFreqList(freq int, node *Node) {
 func (c *LFUCache) removeFromFreqList(freq int, node *Node) {
 	node.Prev.Next = node.Next
 	node.Next.Prev = node.Prev
+	// Clean up empty frequency list
+	head := c.freqList[freq]
+	if head.Next == head.Prev {
+		delete(c.freqList, freq)
+	}
 }
 
 func (c *LFUCache) evict() {
 	head := c.freqList[c.minFreq]
-	lru := head.Prev
+	if head == nil {
+		return
+	}
+	// LRU is the last data node: head.Prev points to tail, tail.Prev is the last data node
+	lru := head.Prev.Prev
 	if lru != head {
 		c.removeFromFreqList(c.minFreq, lru)
 		delete(c.cache, lru.Key)
