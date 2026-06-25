@@ -2756,6 +2756,12 @@ Output: {duration: 19, criticalPath: [0,1,3], slack: {0:0, 1:0, 2:1, 3:0}}
 - 0 <= dependencies.length <= 1000`,
     code: `package main
 
+type CriticalPathResult struct {
+	Duration     int
+	CriticalPath []int
+	SlackTime    map[int]int
+}
+
 func findCriticalPath(n int, durations []int, dependencies [][]int) CriticalPathResult {
 	// Build graph
 	graph := make([][]int, n)
@@ -3114,7 +3120,6 @@ func resolveDependencies(modules []Module) ResolutionResult {
     testCode: `package main
 
 import (
-	"slices"
 	"testing"
 )
 
