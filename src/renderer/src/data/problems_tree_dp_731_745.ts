@@ -2620,9 +2620,9 @@ func TestMaxKDivisibleComponents(t *testing.T) {
 			name: "basic tree",
 			n: 4,
 			edges: [][]int{{0, 1}, {0, 2}, {0, 3}},
-			values: []int{1, 8, 1, 4},
+			values: []int{6, 6, 6, 6},
 			k: 6,
-			expected: 2,
+			expected: 4,
 		},
 		{
 			name: "linear tree",
