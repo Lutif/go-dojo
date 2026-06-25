@@ -2633,7 +2633,7 @@ func TestCountRangeSum(t *testing.T) {
 			nums:  []int{-2,1,-2,1,3},
 			lower: -1,
 			upper: 2,
-			want:  3,
+			want:  8,
 		},
 		{
 			name:  "single element",
