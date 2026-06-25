@@ -2105,7 +2105,7 @@ func min(a, b int) int {
   },
 
   {
-    id: 'lc_415_minimum_swaps_to_group_all_1s_together',
+    id: 'lc_727_minimum_window_subsequence',
     title: 'Minimum Window Subsequence',
     category: 'String Algorithms',
     difficulty: 'hard',
