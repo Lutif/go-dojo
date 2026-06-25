@@ -865,7 +865,7 @@ func TestBoundaryOfBinaryTree(t *testing.T) {
 					Right: &TreeNode{Val: 7},
 				},
 			},
-			expected: []int{1, 2, 4, 5, 7, 3},
+			expected: []int{1, 2, 4, 5, 6, 7, 3},
 		},
 	}
 
