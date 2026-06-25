@@ -2514,7 +2514,7 @@ func MaxCoins(nums []int) int {
 		}
 	}
 
-	return dp[0][n+1]
+	return dp[0][n+2]
 }
 
 func max(a, b int) int {
@@ -2556,7 +2556,7 @@ func TestMaxCoins(t *testing.T) {
 		{
 			name: "with zero",
 			nums: []int{1, 0, 1},
-			want: 1,
+			want: 2,
 		},
 	}
 
@@ -2586,14 +2586,6 @@ func MaxCoins(nums []int) int {
 	for i := range dp {
 		dp[i] = make([]int, n+3)
 	}
-		balloons[i+1] = nums[i]
-	}
-
-	// dp[left][right] = max coins bursting all balloons between left and right (exclusive)
-	dp := make([][]int, n+2)
-	for i := range dp {
-		dp[i] = make([]int, n+2)
-	}
 
 	// len is the distance between left and right
 	for len := 2; len <= n+2; len++ {
@@ -2608,7 +2600,7 @@ func MaxCoins(nums []int) int {
 		}
 	}
 
-	return dp[0][n+1]
+	return dp[0][n+2]
 }
 
 func max(a, b int) int {
