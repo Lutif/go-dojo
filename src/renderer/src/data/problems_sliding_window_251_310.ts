@@ -1864,7 +1864,7 @@ func TestMinOperations(t *testing.T) {
 		{
 			name: "example 3",
 			nums: []int{3, 2, 20, 15, 100, 100, 6},
-			x:    150,
+			x:    5,
 			want: 2,
 		},
 	}
