@@ -2779,7 +2779,7 @@ func regionsBySlashes(grid []string) int {
 	}
 
 	for i := 0; i < n; i++ {
-		for j := 0; j < n; j++ {
+		for j := 0; j < len(grid[i]); j++ {
 			if grid[i][j] == '/' {
 				expanded[3*i][3*j+2] = 1
 				expanded[3*i+1][3*j+1] = 1
@@ -2894,7 +2894,7 @@ func regionsBySlashes(grid []string) int {
 	}
 
 	for i := 0; i < n; i++ {
-		for j := 0; j < n; j++ {
+		for j := 0; j < len(grid[i]); j++ {
 			if grid[i][j] == '/' {
 				expanded[3*i][3*j+2] = 1
 				expanded[3*i+1][3*j+1] = 1
@@ -3015,7 +3015,17 @@ func minimumCost(n int, connections [][]int) int {
 		return connections[i][2] < connections[j][2]
 	})
 
-	uf := NewUnionFind(n)
+	// Handle both 0-indexed and 1-indexed cities
+	maxCity := 0
+	for _, conn := range connections {
+		if conn[0] > maxCity {
+			maxCity = conn[0]
+		}
+		if conn[1] > maxCity {
+			maxCity = conn[1]
+		}
+	}
+	uf := NewUnionFind(maxCity + 1)
 	totalCost := 0
 	edgeCount := 0
 
@@ -3111,7 +3121,17 @@ func minimumCost(n int, connections [][]int) int {
 		return connections[i][2] < connections[j][2]
 	})
 
-	uf := NewUnionFind(n)
+	// Handle both 0-indexed and 1-indexed cities
+	maxCity := 0
+	for _, conn := range connections {
+		if conn[0] > maxCity {
+			maxCity = conn[0]
+		}
+		if conn[1] > maxCity {
+			maxCity = conn[1]
+		}
+	}
+	uf := NewUnionFind(maxCity + 1)
 	totalCost := 0
 	edgeCount := 0
 
