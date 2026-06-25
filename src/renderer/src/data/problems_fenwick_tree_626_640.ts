@@ -2442,7 +2442,7 @@ func TestPrefixSuffixDistinct(t *testing.T) {
 		{
 			name: "with duplicates",
 			nums: []int{1, 2, 2, 3, 1},
-			want: [][]int{{0, 3}, {1, 2}, {1, 2}, {2, 1}, {3, 0}},
+			want: [][]int{{0, 3}, {1, 3}, {2, 2}, {2, 1}, {3, 0}},
 		},
 		{
 			name: "all distinct",
