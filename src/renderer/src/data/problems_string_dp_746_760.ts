@@ -482,8 +482,8 @@ func TestIsMatch(t *testing.T) {
 		{"a vs .", "a", ".", true},
 		{"a vs a*", "a", "a*", true},
 		{"a vs b*a*c*a", "a", "b*a*c*a", true},
-		{"", "", "", true},
-		{"a", "", false},
+		{"empty vs empty", "", "", true},
+		{"a vs empty", "a", "", false},
 	}
 
 	for _, tt := range tests {
@@ -1124,7 +1124,7 @@ func TestIsMatchWildcard(t *testing.T) {
 		{"a vs *", "a", "*", true},
 		{"a vs ?", "a", "?", true},
 		{"aa vs *a", "aa", "*a", true},
-		{"", "*", true},
+		{"empty vs *", "", "*", true},
 	}
 
 	for _, tt := range tests {
