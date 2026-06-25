@@ -1976,7 +1976,7 @@ func TestCalculateMinimumHP(t *testing.T) {
 		{
 			name:    "example 1",
 			dungeon: [][]int{{-3, 5, -4}, {2, 0, -1}, {5, -10, 8}},
-			want:    7,
+			want:    4,
 		},
 		{
 			name:    "zero damage",
@@ -2001,7 +2001,7 @@ func TestCalculateMinimumHP(t *testing.T) {
 		{
 			name:    "large negative",
 			dungeon: [][]int{{-10, -10}, {-10, -10}},
-			want:    40,
+			want:    31,
 		},
 	}
 
