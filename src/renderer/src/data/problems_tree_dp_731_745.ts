@@ -105,9 +105,9 @@ func TestMyCalendarTwo(t *testing.T) {
 		},
 		{
 			name: "overlapping events",
-			operations: []string{"MyCalendarTwo", "book", "book", "book"},
-			values: [][]int{{}, {47, 50}, {33, 41}, {39, 45}},
-			expected: []interface{}{nil, true, true, false},
+			operations: []string{"MyCalendarTwo", "book", "book", "book", "book"},
+			values: [][]int{{}, {47, 50}, {33, 41}, {39, 45}, {38, 46}},
+			expected: []interface{}{nil, true, true, true, false},
 		},
 		{
 			name: "consecutive bookings",
