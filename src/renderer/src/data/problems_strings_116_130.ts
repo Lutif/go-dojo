@@ -2193,7 +2193,21 @@ func MinWindow(s1 string, s2 string) string {
 	}
 
 	start := dp[m][n]
-	return s1[start:m]
+
+	// Find the end position by matching s2 characters in order from start
+	end := m
+	j := 0
+	for i := start; i < m && j < n; i++ {
+		if s1[i] == s2[j] {
+			j++
+			if j == n {
+				end = i + 1
+				break
+			}
+		}
+	}
+
+	return s1[start:end]
 }`,
     testCode: `package main
 
@@ -2270,7 +2284,21 @@ func MinWindow(s1 string, s2 string) string {
 	}
 
 	start := dp[m][n]
-	return s1[start:m]
+
+	// Find the end position by matching s2 characters in order from start
+	end := m
+	j := 0
+	for i := start; i < m && j < n; i++ {
+		if s1[i] == s2[j] {
+			j++
+			if j == n {
+				end = i + 1
+				break
+			}
+		}
+	}
+
+	return s1[start:end]
 }`,
     hints: [
       'Use DP where dp[i][j] represents the starting index of the minimum window in s1[0..i-1] containing s2[0..j-1].',

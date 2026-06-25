@@ -1228,7 +1228,9 @@ func strongPasswordChecker(password string) int {
 	if n < 6 {
 		return max(missing, 6-n)
 	} else if n <= 20 {
-		return max(missing, repeats)
+		// Replacements for missing types can also help break repeating sequences
+		// So the effective repeats needed is max(0, repeats - missing)
+		return max(missing, max(0, repeats-missing))
 	} else {
 		return (n - 20) + max(missing, repeats)
 	}
@@ -1304,7 +1306,9 @@ func strongPasswordChecker(password string) int {
 	if n < 6 {
 		return max(missing, 6-n)
 	} else if n <= 20 {
-		return max(missing, repeats)
+		// Replacements for missing types can also help break repeating sequences
+		// So the effective repeats needed is max(0, repeats - missing)
+		return max(missing, max(0, repeats-missing))
 	} else {
 		return (n - 20) + max(missing, repeats)
 	}
