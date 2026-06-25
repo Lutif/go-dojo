@@ -1180,7 +1180,7 @@ func TestIsSubPath(t *testing.T) {
 				},
 				Right: &TreeNode{
 					Val: 4,
-					Left: &TreeNode{Val: 2},
+					Left: &TreeNode{Val: 2, Right: &TreeNode{Val: 8}},
 					Right: &TreeNode{Val: 8},
 				},
 			},
