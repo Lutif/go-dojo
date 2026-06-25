@@ -636,7 +636,7 @@ func TestSlidingPuzzle(t *testing.T) {
 			name:   "multiple moves",
 			board:  [][]int{{1, 2, 3}, {4, 0, 5}, {7, 8, 6}},
 			target: [][]int{{1, 0, 3}, {4, 2, 5}, {7, 8, 6}},
-			want:   2,
+			want:   1,
 		},
 	}
 	for _, tt := range tests {
