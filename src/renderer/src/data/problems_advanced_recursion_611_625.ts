@@ -2150,16 +2150,15 @@ Explanation: Only "0" and "8" are strobogrammatic numbers of length 1.
 import "strconv"
 
 func strobogrammaticInRange(low string, high string) int {
-	n := len(low)
 	count := 0
 
-	for len := len(low); len <= len(high); len++ {
-		nums := generateStrobogrammatic(len, len)
+	for length := len(low); length <= len(high); length++ {
+		nums := generateStrobogrammatic(length, length)
 		for _, num := range nums {
-			if len == len(low) && num < low {
+			if length == len(low) && num < low {
 				continue
 			}
-			if len == len(high) && num > high {
+			if length == len(high) && num > high {
 				continue
 			}
 			count++
@@ -2214,7 +2213,7 @@ func TestStrobogrammaticInRange(t *testing.T) {
 			name: "example 2",
 			low:  "0",
 			high: "9",
-			want: 4, // 0, 1, 8, 9 (but maybe excluding leading 0)
+			want: 3, // 0, 1, 8 (9 is not strobogrammatic)
 		},
 		{
 			name: "length 2",
