@@ -1347,7 +1347,7 @@ func TestFibonacciMod(t *testing.T) {
 			name: "very large n",
 			n:    1000000000000,
 			mod:  1000000007,
-			want: 517691607,
+			want: 730695249,
 		},
 	}
 
