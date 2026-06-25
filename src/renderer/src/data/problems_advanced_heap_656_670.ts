@@ -1636,11 +1636,12 @@ func checkPossibility(nums []int) bool {
 			// Check which is valid
 
 			if i >= 2 && nums[i] < nums[i-2] {
-				// Can't lower nums[i] enough, so modify nums[i-1]
-				nums[i-1] = nums[i]
-			} else {
-				// Modify nums[i] to nums[i-1] (or skip if i==1)
+				// nums[i] is too small to be reached by lowering nums[i-1]
+				// Must modify nums[i] to nums[i-1]
 				nums[i] = nums[i-1]
+			} else {
+				// Safe to modify nums[i-1] to nums[i]
+				nums[i-1] = nums[i]
 			}
 		}
 	}
