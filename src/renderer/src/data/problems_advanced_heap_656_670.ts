@@ -1923,6 +1923,15 @@ Explanation: The differences are [2, 1]. There are 2 distinct differences.
 
 func constructArray(n int, k int) []int {
 	result := make([]int, n)
+
+	// Special case: k=1 means all differences are the same (just return monotonic)
+	if k == 1 {
+		for i := 0; i < n; i++ {
+			result[i] = i + 1
+		}
+		return result
+	}
+
 	left := 1
 	right := n
 
