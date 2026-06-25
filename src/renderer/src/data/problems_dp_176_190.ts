@@ -881,18 +881,35 @@ func NumDecodingsII(s string) int {
 				two = 15 // 11-19, 21-26 (9 + 6)
 			} else if s[i-1] >= '0' && s[i-1] <= '6' {
 				two = 2 // 1X, 2X valid for X in [0-6]
-			} else {
+			} else if s[i-1] >= '7' && s[i-1] <= '9' {
 				two = 1 // only 1X valid for X in [7-9]
+			} else {
+				// s[i-1] == '0': only 10, 20 valid
+				two = 2
+			}
+		} else if s[i-2] == '1' {
+			if s[i-1] == '*' {
+				two = 9 // 11-19 (9 ways)
+			} else {
+				twoDigit := (s[i-2]-'0')*10 + (s[i-1] - '0')
+				if twoDigit >= 10 && twoDigit <= 26 {
+					two = 1
+				}
+			}
+		} else if s[i-2] == '2' {
+			if s[i-1] == '*' {
+				two = 6 // 21-26 (6 ways)
+			} else {
+				twoDigit := (s[i-2]-'0')*10 + (s[i-1] - '0')
+				if twoDigit >= 10 && twoDigit <= 26 {
+					two = 1
+				}
 			}
 		} else if s[i-2] != '0' {
 			twoDigit := (s[i-2]-'0')*10 + (s[i-1] - '0')
 			if twoDigit >= 10 && twoDigit <= 26 {
 				two = 1
 			}
-		}
-
-		if s[i-2] == '*' && s[i-1] == '0' {
-			two = 2 // only 10, 20 valid
 		}
 
 		dp[i] = (int64(one)*dp[i-1] + int64(two)*dp[i-2]) % MOD
@@ -987,18 +1004,35 @@ func NumDecodingsII(s string) int {
 				two = 15 // 11-19, 21-26 (9 + 6)
 			} else if s[i-1] >= '0' && s[i-1] <= '6' {
 				two = 2 // 1X, 2X valid for X in [0-6]
-			} else {
+			} else if s[i-1] >= '7' && s[i-1] <= '9' {
 				two = 1 // only 1X valid for X in [7-9]
+			} else {
+				// s[i-1] == '0': only 10, 20 valid
+				two = 2
+			}
+		} else if s[i-2] == '1' {
+			if s[i-1] == '*' {
+				two = 9 // 11-19 (9 ways)
+			} else {
+				twoDigit := (s[i-2]-'0')*10 + (s[i-1] - '0')
+				if twoDigit >= 10 && twoDigit <= 26 {
+					two = 1
+				}
+			}
+		} else if s[i-2] == '2' {
+			if s[i-1] == '*' {
+				two = 6 // 21-26 (6 ways)
+			} else {
+				twoDigit := (s[i-2]-'0')*10 + (s[i-1] - '0')
+				if twoDigit >= 10 && twoDigit <= 26 {
+					two = 1
+				}
 			}
 		} else if s[i-2] != '0' {
 			twoDigit := (s[i-2]-'0')*10 + (s[i-1] - '0')
 			if twoDigit >= 10 && twoDigit <= 26 {
 				two = 1
 			}
-		}
-
-		if s[i-2] == '*' && s[i-1] == '0' {
-			two = 2 // only 10, 20 valid
 		}
 
 		dp[i] = (int64(one)*dp[i-1] + int64(two)*dp[i-2]) % MOD
