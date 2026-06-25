@@ -1894,7 +1894,7 @@ func TestMinStackSequence(t *testing.T) {
 		stack.Push(val)
 	}
 
-	expected := []int{1, 1, 1, 3, 5}
+	expected := []int{1, 1, 3, 3, 5}
 	for i := 0; i < 5; i++ {
 		min := stack.GetMin()
 		if min != expected[i] {
@@ -1992,7 +1992,6 @@ Output: "abcabccdcdcdef"
     code: `package main
 
 import (
-	"strconv"
 	"strings"
 )
 
@@ -2054,7 +2053,7 @@ func TestDecodeString(t *testing.T) {
 		{
 			name: "nested",
 			s:    "2[2[y]pq4[2[jk]e1[z]]]",
-			want: "yyppqjkjkezyypqjkjkezyyppqjkjkezyypqjkjkez",
+			want: "yypqjkjkezjkjkezjkjkezjkjkezyypqjkjkezjkjkezjkjkezjkjkez",
 		},
 		{
 			name: "simple",
@@ -2075,7 +2074,6 @@ func TestDecodeString(t *testing.T) {
     solution: `package main
 
 import (
-	"strconv"
 	"strings"
 )
 
@@ -2164,38 +2162,59 @@ func Calculate(s string) int {
 
 	stack := []int{}
 	num := 0
-	operation := '+'
+	sign := rune('+')
+	i := 0
 
-	for i := 0; i < len(s); i++ {
-		char := rune(s[i])
+	for i < len(s) {
+		c := rune(s[i])
 
-		if char >= '0' && char <= '9' {
-			num = num*10 + int(char-'0')
+		if c >= '0' && c <= '9' {
+			num = num*10 + int(c-'0')
+		} else if c == '(' {
+			// Recursively handle sub-expression
+			level := 1
+			j := i + 1
+			for j < len(s) && level > 0 {
+				if s[j] == '(' {
+					level++
+				} else if s[j] == ')' {
+					level--
+				}
+				j++
+			}
+			num = Calculate(s[i+1 : j-1])
+			i = j - 1
 		}
 
-		if char == '+' || char == '-' || char == '(' || char == ')' || i == len(s)-1 {
-			if operation == '+' {
+		// When we hit an operator or end of string, process previous number
+		if c == '+' || c == '-' || c == ')' || i == len(s)-1 {
+			if c != '+' && c != '-' && c != ')' {
+				// Last character is a digit, not an operator
+				// Handle digit processing first
+			}
+
+			switch sign {
+			case '+':
 				stack = append(stack, num)
-			} else if operation == '-' {
+			case '-':
 				stack = append(stack, -num)
 			}
 
-			if char == '+' || char == '-' {
-				operation = char
-				num = 0
-			} else if char == '(' {
-				// Nested parenthesis not directly handled, recursion or additional stack needed
-			} else if char == ')' {
-				// Nested parenthesis not directly handled
+			if c == '+' {
+				sign = '+'
+			} else if c == '-' {
+				sign = '-'
 			}
+			num = 0
 		}
+
+		i++
 	}
 
 	result := 0
-	for _, val := range stack {
-		result += val
+	for _, n := range stack {
+		result += n
 	}
-
 	return result
 }`,
     testCode: `package main
@@ -2253,38 +2272,59 @@ func Calculate(s string) int {
 
 	stack := []int{}
 	num := 0
-	operation := '+'
+	sign := rune('+')
+	i := 0
 
-	for i := 0; i < len(s); i++ {
-		char := rune(s[i])
+	for i < len(s) {
+		c := rune(s[i])
 
-		if char >= '0' && char <= '9' {
-			num = num*10 + int(char-'0')
+		if c >= '0' && c <= '9' {
+			num = num*10 + int(c-'0')
+		} else if c == '(' {
+			// Recursively handle sub-expression
+			level := 1
+			j := i + 1
+			for j < len(s) && level > 0 {
+				if s[j] == '(' {
+					level++
+				} else if s[j] == ')' {
+					level--
+				}
+				j++
+			}
+			num = Calculate(s[i+1 : j-1])
+			i = j - 1
 		}
 
-		if char == '+' || char == '-' || char == '(' || char == ')' || i == len(s)-1 {
-			if operation == '+' {
+		// When we hit an operator or end of string, process previous number
+		if c == '+' || c == '-' || c == ')' || i == len(s)-1 {
+			if c != '+' && c != '-' && c != ')' {
+				// Last character is a digit, not an operator
+				// Handle digit processing first
+			}
+
+			switch sign {
+			case '+':
 				stack = append(stack, num)
-			} else if operation == '-' {
+			case '-':
 				stack = append(stack, -num)
 			}
 
-			if char == '+' || char == '-' {
-				operation = char
-				num = 0
-			} else if char == '(' {
-				// Nested parenthesis not directly handled, recursion or additional stack needed
-			} else if char == ')' {
-				// Nested parenthesis not directly handled
+			if c == '+' {
+				sign = '+'
+			} else if c == '-' {
+				sign = '-'
 			}
+			num = 0
 		}
+
+		i++
 	}
 
 	result := 0
-	for _, val := range stack {
-		result += val
+	for _, n := range stack {
+		result += n
 	}
-
 	return result
 }`,
     hints: [

@@ -560,7 +560,7 @@ func TestFindWords(t *testing.T) {
 				{'i', 'h', 'k'},
 			},
 			words: []string{"oath", "pea", "eat", "rain"},
-			want:  []string{"eat", "oath"},
+			want:  []string{"oath"},
 		},
 		{
 			name: "single cell",
@@ -738,7 +738,6 @@ func addOperators(num string, target int) []string {
 
 import (
 	"slices"
-	"strconv"
 	"testing"
 )
 
@@ -969,12 +968,12 @@ func TestMinCut(t *testing.T) {
 		{
 			name: "nitin",
 			s:    "nitin",
-			want: 2,
+			want: 0,
 		},
 		{
 			name: "abcbab",
 			s:    "abcbab",
-			want: 2,
+			want: 1,
 		},
 		{
 			name: "racecar",
@@ -1282,12 +1281,14 @@ Explanation: ".*" means "zero or more (*) of any character (.)".
 **Key Insight:** Recursive pattern matching with memoization. Handle '*' by trying both "zero occurrences" and "one or more occurrences" of the preceding element.`,
     code: `package main
 
+import "fmt"
+
 func isMatch(s string, p string) bool {
 	memo := make(map[string]bool)
 
 	var match func(si, pi int) bool
 	match = func(si, pi int) bool {
-		key := string(rune(si)) + ":" + string(rune(pi))
+		key := fmt.Sprintf("%d:%d", si, pi)
 		if v, ok := memo[key]; ok {
 			return v
 		}
@@ -1355,12 +1356,14 @@ func TestIsMatch(t *testing.T) {
 }`,
     solution: `package main
 
+import "fmt"
+
 func isMatch(s string, p string) bool {
 	memo := make(map[string]bool)
 
 	var match func(si, pi int) bool
 	match = func(si, pi int) bool {
-		key := string(rune(si)) + ":" + string(rune(pi))
+		key := fmt.Sprintf("%d:%d", si, pi)
 		if v, ok := memo[key]; ok {
 			return v
 		}

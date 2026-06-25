@@ -318,12 +318,12 @@ func TestLargestNumber(t *testing.T) {
 		{
 			"complex_ordering",
 			[]int{3, 2, 20, 34, 5, 14, 32},
-			"5343234322014",
+			"53433222014",
 		},
 		{
 			"large_numbers",
 			[]int{1000000000, 999999998, 999999999},
-			"999999999999999998001000000000",
+			"9999999999999999981000000000",
 		},
 	}
 
@@ -409,10 +409,6 @@ Explanation: Single character is always valid.
 - 1 <= s.length <= 500
 - s consists of lowercase English letters`,
     code: `package main
-
-import (
-	"sort"
-)
 
 func reorganizeString(s string) string {
 	// Count frequencies
@@ -547,10 +543,6 @@ func TestReorganizeString(t *testing.T) {
 	}
 }`,
     solution: `package main
-
-import (
-	"sort"
-)
 
 func reorganizeString(s string) string {
 	// Count frequencies
@@ -842,7 +834,7 @@ func TestCustomSortString(t *testing.T) {
 			"basic",
 			"cba",
 			"abacb",
-			[]string{"cbaca"},
+			[]string{"cbbaa"},
 		},
 		{
 			"partial_order",
@@ -2197,7 +2189,7 @@ func TestHIndex(t *testing.T) {
 		{
 			"basic",
 			[]int{0, 1, 3, 6},
-			3,
+			2,
 		},
 		{
 			"single",
