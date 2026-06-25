@@ -2275,10 +2275,10 @@ func TestAddTwoNumbers(t *testing.T) {
             want: []int{8, 9, 9, 9, 0, 0, 0, 1},
         },
         {
-            name: "no carry",
+            name: "carry propagation",
             l1:   []int{2, 4},
             l2:   []int{5, 6},
-            want: []int{7, 10},
+            want: []int{7, 0, 1},
         },
         {
             name: "single digits",
