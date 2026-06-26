@@ -1752,7 +1752,10 @@ func LongestRepeatingSubstring(s string) int {
 			// Both cannot point to same position (overlap)
 			if i != j && s[i-1] == s[j-1] {
 				dp[i][j] = dp[i-1][j-1] + 1
-				maxLen = max(maxLen, dp[i][j])
+				// Only count if no overlap: i-dp[i][j] >= j (first occurrence ends before second starts)
+				if i-dp[i][j] >= j {
+					maxLen = max(maxLen, dp[i][j])
+				}
 			}
 		}
 	}
@@ -1777,8 +1780,8 @@ func TestLongestRepeatingSubstring(t *testing.T) {
 		want int
 	}{
 		{"abab", "abab", 2},
-		{"ababab", "ababab", 3},
-		{"abcabcabcabc", "abcabcabcabc", 4},
+		{"ababab", "ababab", 2},
+		{"abcabcabcabc", "abcabcabcabc", 6},
 		{"no repeat", "abcd", 0},
 		{"entire string repeat", "abab", 2},
 		{"aaaa", "aaaa", 2},
@@ -1813,7 +1816,10 @@ func LongestRepeatingSubstring(s string) int {
 			// Both cannot point to same position (overlap)
 			if i != j && s[i-1] == s[j-1] {
 				dp[i][j] = dp[i-1][j-1] + 1
-				maxLen = max(maxLen, dp[i][j])
+				// Only count if no overlap: i-dp[i][j] >= j (first occurrence ends before second starts)
+				if i-dp[i][j] >= j {
+					maxLen = max(maxLen, dp[i][j])
+				}
 			}
 		}
 	}
