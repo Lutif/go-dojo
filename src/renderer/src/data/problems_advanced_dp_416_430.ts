@@ -69,6 +69,52 @@ func CanPartition(nums []int) bool {
 
 	return dp[target]
 }`,
+        testCode: `package main
+
+import "testing"
+
+func TestCanPartition(t *testing.T) {
+	tests := []struct {
+		name string
+		nums []int
+		want bool
+	}{
+		{
+			name: "example 1",
+			nums: []int{1, 5, 11, 5},
+			want: true,
+		},
+		{
+			name: "example 2",
+			nums: []int{2, 2, 1, 1},
+			want: true,
+		},
+		{
+			name: "example 3",
+			nums: []int{1, 2, 5},
+			want: false,
+		},
+		{
+			name: "single element",
+			nums: []int{1},
+			want: false,
+		},
+		{
+			name: "all same",
+			nums: []int{2, 2},
+			want: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := CanPartition(tt.nums)
+			if got != tt.want {
+				t.Errorf("CanPartition(%v) = %v, want %v", tt.nums, got, tt.want)
+			}
+		})
+	}
+}`,
     solution: `package main
 
 func CanPartition(nums []int) bool {
@@ -186,6 +232,52 @@ func max(a, b int) int {
 		return a
 	}
 	return b
+}`,
+        testCode: `package main
+
+import "testing"
+
+func TestLongestPalindromeSubseq(t *testing.T) {
+	tests := []struct {
+		name string
+		s    string
+		want int
+	}{
+		{
+			name: "example 1",
+			s:    "bbbab",
+			want: 4,
+		},
+		{
+			name: "example 2",
+			s:    "cbbd",
+			want: 2,
+		},
+		{
+			name: "single char",
+			s:    "a",
+			want: 1,
+		},
+		{
+			name: "all same",
+			s:    "aaaa",
+			want: 4,
+		},
+		{
+			name: "no repeats",
+			s:    "abcde",
+			want: 1,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := LongestPalindromeSubseq(tt.s)
+			if got != tt.want {
+				t.Errorf("LongestPalindromeSubseq(%s) = %d, want %d", tt.s, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
@@ -308,6 +400,58 @@ func max(a, b int) int {
 	}
 	return b
 }`,
+        testCode: `package main
+
+import "testing"
+
+func TestLongestCommonSubsequence(t *testing.T) {
+	tests := []struct {
+		name  string
+		text1 string
+		text2 string
+		want  int
+	}{
+		{
+			name:  "example 1",
+			text1: "abcde",
+			text2: "ace",
+			want:  3,
+		},
+		{
+			name:  "example 2",
+			text1: "abc",
+			text2: "abc",
+			want:  3,
+		},
+		{
+			name:  "no common",
+			text1: "abc",
+			text2: "def",
+			want:  0,
+		},
+		{
+			name:  "empty text2",
+			text1: "abc",
+			text2: "",
+			want:  0,
+		},
+		{
+			name:  "single char",
+			text1: "a",
+			text2: "b",
+			want:  0,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := LongestCommonSubsequence(tt.text1, tt.text2)
+			if got != tt.want {
+				t.Errorf("LongestCommonSubsequence(%s, %s) = %d, want %d", tt.text1, tt.text2, got, tt.want)
+			}
+		})
+	}
+}`,
     solution: `package main
 
 func LongestCommonSubsequence(text1 string, text2 string) int {
@@ -421,6 +565,57 @@ func IsInterleave(s1 string, s2 string, s3 string) bool {
 	}
 
 	return dp[m][n]
+}`,
+        testCode: `package main
+
+import "testing"
+
+func TestIsInterleave(t *testing.T) {
+	tests := []struct {
+		name string
+		s1   string
+		s2   string
+		s3   string
+		want bool
+	}{
+		{
+			name: "example 1",
+			s1:   "aabcc",
+			s2:   "dbbca",
+			s3:   "aadbbcbcac",
+			want: true,
+		},
+		{
+			name: "example 2",
+			s1:   "aabcc",
+			s2:   "dbbca",
+			s3:   "aadbbbaccc",
+			want: false,
+		},
+		{
+			name: "empty s1",
+			s1:   "",
+			s2:   "ab",
+			s3:   "ab",
+			want: true,
+		},
+		{
+			name: "mismatch length",
+			s1:   "a",
+			s2:   "b",
+			s3:   "ab",
+			want: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := IsInterleave(tt.s1, tt.s2, tt.s3)
+			if got != tt.want {
+				t.Errorf("IsInterleave(%s, %s, %s) = %v, want %v", tt.s1, tt.s2, tt.s3, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
@@ -545,6 +740,58 @@ func min(a, b int) int {
 		return a
 	}
 	return b
+}`,
+        testCode: `package main
+
+import "testing"
+
+func TestMinDistance(t *testing.T) {
+	tests := []struct {
+		name  string
+		word1 string
+		word2 string
+		want  int
+	}{
+		{
+			name:  "example 1",
+			word1: "horse",
+			word2: "ros",
+			want:  3,
+		},
+		{
+			name:  "example 2",
+			word1: "intention",
+			word2: "execution",
+			want:  5,
+		},
+		{
+			name:  "same word",
+			word1: "abc",
+			word2: "abc",
+			want:  0,
+		},
+		{
+			name:  "empty word1",
+			word1: "",
+			word2: "abc",
+			want:  3,
+		},
+		{
+			name:  "empty word2",
+			word1: "abc",
+			word2: "",
+			want:  3,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := MinDistance(tt.word1, tt.word2)
+			if got != tt.want {
+				t.Errorf("MinDistance(%s, %s) = %d, want %d", tt.word1, tt.word2, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
@@ -702,6 +949,52 @@ func largestRectangleArea(heights []int) int {
 
 	return maxArea
 }`,
+        testCode: `package main
+
+import "testing"
+
+func TestMaximalRectangle(t *testing.T) {
+	tests := []struct {
+		name   string
+		matrix [][]string
+		want   int
+	}{
+		{
+			name: "example 1",
+			matrix: [][]string{
+				{"1", "0", "1", "0", "0"},
+				{"1", "0", "1", "1", "1"},
+				{"1", "1", "1", "1", "1"},
+				{"1", "0", "0", "1", "0"},
+			},
+			want: 6,
+		},
+		{
+			name: "example 2",
+			matrix: [][]string{
+				{"0"},
+			},
+			want: 0,
+		},
+		{
+			name: "all ones",
+			matrix: [][]string{
+				{"1", "1"},
+				{"1", "1"},
+			},
+			want: 4,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := MaximalRectangle(tt.matrix)
+			if got != tt.want {
+				t.Errorf("MaximalRectangle(%v) = %d, want %d", tt.matrix, got, tt.want)
+			}
+		})
+	}
+}`,
     solution: `package main
 
 func MaximalRectangle(matrix [][]string) int {
@@ -843,6 +1136,47 @@ func max(a, b int) int {
 	}
 	return b
 }`,
+        testCode: `package main
+
+import "testing"
+
+func TestMaxProfit(t *testing.T) {
+	tests := []struct {
+		name   string
+		prices []int
+		want   int
+	}{
+		{
+			name:   "example 1",
+			prices: []int{3, 3, 5, 0, 0, 3, 1, 4},
+			want:   6,
+		},
+		{
+			name:   "example 2",
+			prices: []int{1},
+			want:   0,
+		},
+		{
+			name:   "ascending",
+			prices: []int{1, 2, 3, 4, 5},
+			want:   4,
+		},
+		{
+			name:   "descending",
+			prices: []int{5, 4, 3, 2, 1},
+			want:   0,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := MaxProfitCooldown(tt.prices)
+			if got != tt.want {
+				t.Errorf("MaxProfit(%v) = %d, want %d", tt.prices, got, tt.want)
+			}
+		})
+	}
+}`,
     solution: `package main
 
 func MaxProfitCooldown(prices []int) int {
@@ -967,6 +1301,46 @@ func max(a, b int) int {
 		return a
 	}
 	return b
+}`,
+        testCode: `package main
+
+import "testing"
+
+func TestMaxProfit(t *testing.T) {
+	tests := []struct {
+		name   string
+		k      int
+		prices []int
+		want   int
+	}{
+		{
+			name:   "example 1",
+			k:      2,
+			prices: []int{3, 2, 6, 5, 0, 3},
+			want:   7,
+		},
+		{
+			name:   "example 2",
+			k:      2,
+			prices: []int{3, 3, 5, 0, 0, 3, 1, 4},
+			want:   6,
+		},
+		{
+			name:   "k=0",
+			k:      0,
+			prices: []int{3, 2, 6, 5, 0, 3},
+			want:   0,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := MaxProfitIV(tt.k, tt.prices)
+			if got != tt.want {
+				t.Errorf("MaxProfit(%d, %v) = %d, want %d", tt.k, tt.prices, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
@@ -1103,6 +1477,47 @@ func max(a, b int) int {
 		return a
 	}
 	return b
+}`,
+        testCode: `package main
+
+import "testing"
+
+func TestRemoveBoxes(t *testing.T) {
+	tests := []struct {
+		name  string
+		boxes []int
+		want  int
+	}{
+		{
+			name:  "example 1",
+			boxes: []int{1, 3, 2, 2, 2},
+			want:  11,
+		},
+		{
+			name:  "example 2",
+			boxes: []int{1, 1, 1},
+			want:  9,
+		},
+		{
+			name:  "single box",
+			boxes: []int{1},
+			want:  1,
+		},
+		{
+			name:  "all different",
+			boxes: []int{1, 2, 3},
+			want:  3,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := RemoveBoxes(tt.boxes)
+			if got != tt.want {
+				t.Errorf("RemoveBoxes(%v) = %d, want %d", tt.boxes, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
@@ -1254,6 +1669,47 @@ func min(a, b int) int {
 		return a
 	}
 	return b
+}`,
+        testCode: `package main
+
+import "testing"
+
+func TestMinCut(t *testing.T) {
+	tests := []struct {
+		name string
+		s    string
+		want int
+	}{
+		{
+			name: "example 1",
+			s:    "nitin",
+			want: 0,
+		},
+		{
+			name: "example 2",
+			s:    "aab",
+			want: 1,
+		},
+		{
+			name: "single char",
+			s:    "a",
+			want: 0,
+		},
+		{
+			name: "no palindrome",
+			s:    "abc",
+			want: 2,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := MinCut(tt.s)
+			if got != tt.want {
+				t.Errorf("MinCut(%s) = %d, want %d", tt.s, got, tt.want)
+			}
+		})
+	}
 }`,
     solution: `package main
 
