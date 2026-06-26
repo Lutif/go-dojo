@@ -312,7 +312,7 @@ func TestWordBreak(t *testing.T) {
 			name:     "catsandsanddog",
 			s:        "catsandsanddog",
 			wordDict: []string{"cat", "cats", "and", "sand", "dog"},
-			want:     false,
+			want:     true,
 		},
 		{
 			name:     "single word match",
