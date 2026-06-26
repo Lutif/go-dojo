@@ -1333,6 +1333,7 @@ func networkDelayTime(times [][]int, n int, k int) int {
 
 	// Dijkstra's algorithm
 	dist := make([]int, n+1)
+	visited := make([]bool, n+1)
 	for i := range dist {
 		dist[i] = 1<<31 - 1 // Max int
 	}
@@ -1344,7 +1345,7 @@ func networkDelayTime(times [][]int, n int, k int) int {
 		minNode := -1
 
 		for i := 1; i <= n; i++ {
-			if dist[i] < minDist {
+			if !visited[i] && dist[i] < minDist {
 				minDist = dist[i]
 				minNode = i
 			}
@@ -1354,10 +1355,7 @@ func networkDelayTime(times [][]int, n int, k int) int {
 			break
 		}
 
-		// Mark as visited by setting to processed state
-		if dist[minNode] == 1<<31-1 {
-			break // Unreachable node
-		}
+		visited[minNode] = true
 
 		// Update neighbors
 		for _, edge := range graph[minNode] {
@@ -1398,7 +1396,7 @@ func TestNetworkDelayTime(t *testing.T) {
 			n:        4,
 			times:    [][]int{{2, 1, 1}, {2, 3, 1}, {3, 4, 1}},
 			k:        2,
-			expected: 3,
+			expected: 2,
 		},
 		{
 			name:     "single node",
@@ -1442,12 +1440,13 @@ func TestNetworkDelayTime(t *testing.T) {
 }`,
     solution: `package main
 
+type pair struct {
+	node, time int
+}
+
 func networkDelayTime(times [][]int, n int, k int) int {
 	// Build adjacency list
 	graph := make([][]pair, n+1)
-	type pair struct {
-		node, time int
-	}
 
 	for _, time := range times {
 		from, to, weight := time[0], time[1], time[2]
@@ -1456,6 +1455,7 @@ func networkDelayTime(times [][]int, n int, k int) int {
 
 	// Dijkstra's algorithm
 	dist := make([]int, n+1)
+	visited := make([]bool, n+1)
 	for i := range dist {
 		dist[i] = 1<<31 - 1 // Max int
 	}
@@ -1467,7 +1467,7 @@ func networkDelayTime(times [][]int, n int, k int) int {
 		minNode := -1
 
 		for i := 1; i <= n; i++ {
-			if dist[i] < minDist {
+			if !visited[i] && dist[i] < minDist {
 				minDist = dist[i]
 				minNode = i
 			}
@@ -1477,10 +1477,7 @@ func networkDelayTime(times [][]int, n int, k int) int {
 			break
 		}
 
-		// Mark as visited by setting to processed state
-		if dist[minNode] == 1<<31-1 {
-			break // Unreachable node
-		}
+		visited[minNode] = true
 
 		// Update neighbors
 		for _, edge := range graph[minNode] {
@@ -1530,7 +1527,7 @@ func TestNetworkDelayTime(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		got := NetworkDelayTime(tt.times, tt.n, tt.k)
+		got := networkDelayTime(tt.times, tt.n, tt.k)
 		if got != tt.want {
 			t.Errorf("got %d, want %d", got, tt.want)
 		}
