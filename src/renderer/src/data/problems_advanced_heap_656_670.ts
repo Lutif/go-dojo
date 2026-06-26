@@ -1549,7 +1549,7 @@ func TestStrangePrinter(t *testing.T) {
 		{
 			name: "ababc",
 			s:    "ababc",
-			want: 3,
+			want: 4,
 		},
 		{
 			name: "aca",
@@ -1569,8 +1569,8 @@ func TestStrangePrinter(t *testing.T) {
 		{
 			name: "alternating",
 			s:    "abab",
-			want: 2,
-		}, // Original: 2, was correct
+			want: 3,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
