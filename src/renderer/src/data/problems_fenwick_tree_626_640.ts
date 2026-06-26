@@ -915,6 +915,50 @@ func (pq *ProductQuery) Update(index int, val int) {
 		}
 	}
 }`,
+    testCode: `package main
+
+import "testing"
+
+func TestProductQuery(t *testing.T) {
+	tests := []struct {
+		name  string
+		nums  []int
+		left  int
+		right int
+		want  int
+	}{
+		{
+			name:  "example 1",
+			nums:  []int{1, 2, 3, 4},
+			left:  1,
+			right: 2,
+			want:  4, // 1 * 4
+		},
+		{
+			name:  "single element",
+			nums:  []int{5},
+			left:  0,
+			right: 0,
+			want:  1,
+		},
+		{
+			name:  "two elements",
+			nums:  []int{2, 3},
+			left:  0,
+			right: 1,
+			want:  1,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			pq := NewProductQuery(tt.nums)
+			if got := pq.QueryProduct(tt.left, tt.right); got != tt.want {
+				t.Errorf("QueryProduct(%d, %d) = %v, want %v", tt.left, tt.right, got, tt.want)
+			}
+		})
+	}
+}`,
     hints: [
       'Compute prefix products: prefix[i] = product of all elements before index i.',
       'Compute suffix products: suffix[i] = product of all elements after index i.',
