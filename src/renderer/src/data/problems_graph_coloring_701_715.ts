@@ -950,6 +950,21 @@ func minInt(a, b int) int {
       'Check three types of intervals: before all occupied, between pairs, after all occupied.',
       'In each interval, calculate the best position and pick the global best.',
     ],
+    testCode: `package main
+
+import "testing"
+
+func TestExamRoom(t *testing.T) {
+	er := NewExamRoom(10)
+	tests := []int{0, 4, 2, 6, 5, 7, 1, 3, 5, 0}
+	for i, want := range tests {
+		got := er.Seat()
+		if got != want {
+			t.Errorf("Seat #%d: got %d, want %d", i+1, got, want)
+		}
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_704_schedule_classes_conflict'],
   },
@@ -3175,6 +3190,27 @@ func isIndependentSet(adj [][]bool, n int, mask int) bool {
       'Fractional chromatic number is always <= standard chromatic number.',
       'For cliques, fractional and standard chromatic numbers coincide.',
     ],
+    testCode: `package main
+
+import "testing"
+
+func TestFractionalColoring(t *testing.T) {
+	fc := NewFractionalColoring(4)
+	fc.AddRegion(0, 1, 0.5)
+	tests := []struct {
+		color  int
+		weight float64
+	}{
+		{0, 0.5},
+	}
+	regions := fc.GetRegionsByColor(0)
+	if len(regions) > 0 {
+		if regions[0][1] != tests[0].weight {
+			t.Errorf("got weight %f, want %f", regions[0][1], tests[0].weight)
+		}
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_701_minimum_graph_coloring'],
   },

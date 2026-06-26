@@ -2034,6 +2034,27 @@ func Constructor(words []string) WordFilter {
 
 	for i, word := range words {
 		wf.weights[i] = i
+
+		// Insert into prefix trie
+		node := prefixTrie
+		for _, ch := range word {
+			if _, exists := node.children[ch]; !exists {
+				node.children[ch] = &TrieNode{children: make(map[rune]*TrieNode)}
+			}
+			node = node.children[ch]
+			node.indices = append(node.indices, i)
+		}
+
+		// Insert into suffix trie (reversed)
+		node = suffixTrie
+		for j := len(word) - 1; j >= 0; j-- {
+			ch := rune(word[j])
+			if _, exists := node.children[ch]; !exists {
+				node.children[ch] = &TrieNode{children: make(map[rune]*TrieNode)}
+			}
+			node = node.children[ch]
+			node.indices = append(node.indices, i)
+		}
 	}
 
 	return wf
@@ -2135,6 +2156,27 @@ func Constructor(words []string) WordFilter {
 
 	for i, word := range words {
 		wf.weights[i] = i
+
+		// Insert into prefix trie
+		node := prefixTrie
+		for _, ch := range word {
+			if _, exists := node.children[ch]; !exists {
+				node.children[ch] = &TrieNode{children: make(map[rune]*TrieNode)}
+			}
+			node = node.children[ch]
+			node.indices = append(node.indices, i)
+		}
+
+		// Insert into suffix trie (reversed)
+		node = suffixTrie
+		for j := len(word) - 1; j >= 0; j-- {
+			ch := rune(word[j])
+			if _, exists := node.children[ch]; !exists {
+				node.children[ch] = &TrieNode{children: make(map[rune]*TrieNode)}
+			}
+			node = node.children[ch]
+			node.indices = append(node.indices, i)
+		}
 	}
 
 	return wf

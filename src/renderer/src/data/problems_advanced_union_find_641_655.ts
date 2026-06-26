@@ -704,6 +704,38 @@ func main() {
 	positions := [][]int{{0, 0}, {0, 1}, {2, 2}, {2, 1}}
 	fmt.Println(numIslands2(3, 3, positions))
 }`,
+    testCode: `package main
+
+import "testing"
+
+func TestNumIslands2(t *testing.T) {
+	tests := []struct {
+		m         int
+		n         int
+		positions [][]int
+		want      []int
+	}{
+		{
+			m:         3,
+			n:         3,
+			positions: [][]int{{0, 0}, {0, 1}, {2, 2}, {2, 1}},
+			want:      []int{1, 1, 2, 3},
+		},
+	}
+
+	for _, tt := range tests {
+		got := numIslands2(tt.m, tt.n, tt.positions)
+		if len(got) != len(tt.want) {
+			t.Errorf("got %v, want %v", got, tt.want)
+		}
+		for i, v := range got {
+			if v != tt.want[i] {
+				t.Errorf("got %v, want %v", got, tt.want)
+			}
+		}
+	}
+}
+`,
     hints: [
       'Use Union Find with a 2D grid coordinate mapping to 1D index (row*n + col).',
       'When adding a new land, increment the island count, then check all 4 adjacent cells.',
@@ -1393,6 +1425,31 @@ func main() {
 	logs := [][]int{{20190101, 0, 1}, {20190104, 3, 4}, {20190107, 2, 3}, {20190211, 1, 5}, {20190224, 2, 4}, {20190301, 0, 3}, {20190339, 5, 2}, {20190350, 1, 5}}
 	fmt.Println(earliestAcquaintance(logs, 6))
 }`,
+    testCode: `package main
+
+import "testing"
+
+func TestEarliestAcquaintance(t *testing.T) {
+	tests := []struct {
+		logs [][]int
+		n    int
+		want int
+	}{
+		{
+			logs: [][]int{{1, 0, 1}, {2, 0, 2}, {3, 1, 2}},
+			n:    3,
+			want: 3,
+		},
+	}
+
+	for _, tt := range tests {
+		got := earliestAcquaintance(tt.logs, tt.n)
+		if got != tt.want {
+			t.Errorf("got %d, want %d", got, tt.want)
+		}
+	}
+}
+`,
     hints: [
       'Sort the logs by timestamp to process friendship events in chronological order.',
       'Use Union Find to track how many separate components (groups of friends) exist.',
@@ -1599,6 +1656,31 @@ func main() {
 	connections := [][]int{{0, 1}, {1, 2}, {2, 0}, {1, 3}}
 	fmt.Println(criticalConnections(4, connections))
 }`,
+    testCode: `package main
+
+import "testing"
+
+func TestCriticalConnections(t *testing.T) {
+	tests := []struct {
+		n       int
+		edges   [][]int
+		wantLen int
+	}{
+		{
+			n:       4,
+			edges:   [][]int{{0, 1}, {1, 2}, {2, 0}, {1, 3}},
+			wantLen: 1,
+		},
+	}
+
+	for _, tt := range tests {
+		got := CriticalConnections(tt.n, tt.edges)
+		if len(got) != tt.wantLen {
+			t.Errorf("got %d critical connections, want %d", len(got), tt.wantLen)
+		}
+	}
+}
+`,
     hints: [
       'A bridge is an edge whose removal disconnects the graph or increases the number of components.',
       'Use Tarjan\'s algorithm: track discovery time and the lowest discovery time reachable from each node.',
@@ -2946,6 +3028,29 @@ func main() {
 	grid := []string{" /", "/ "}
 	fmt.Println(regionsBySlashes(grid))
 }`,
+    testCode: `package main
+
+import "testing"
+
+func TestRegionsCutBySlashes(t *testing.T) {
+	tests := []struct {
+		grid []string
+		want int
+	}{
+		{
+			grid: []string{" /", "/ "},
+			want: 4,
+		},
+	}
+
+	for _, tt := range tests {
+		got := regionsBySlashes(tt.grid)
+		if got != tt.want {
+			t.Errorf("got %d, want %d", got, tt.want)
+		}
+	}
+}
+`,
     hints: [
       'Expand each 1x1 cell to a 3x3 grid to represent the slash positions accurately.',
       'A \'/\' slash connects the top-right and bottom-left; a \'\\\' connects top-left and bottom-right.',

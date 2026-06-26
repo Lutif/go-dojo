@@ -1510,6 +1510,33 @@ func networkDelayTime(times [][]int, n int, k int) int {
       'If any node is unreachable, return -1.',
       'Track the minimum time to reach each node.',
     ],
+    testCode: `package main
+
+import "testing"
+
+func TestNetworkDelayTime(t *testing.T) {
+	tests := []struct {
+		times [][]int
+		n     int
+		k     int
+		want  int
+	}{
+		{
+			times: [][]int{{1, 2, 1}, {2, 3, 2}, {1, 3, 4}},
+			n:     3,
+			k:     1,
+			want:  4,
+		},
+	}
+
+	for _, tt := range tests {
+		got := NetworkDelayTime(tt.times, tt.n, tt.k)
+		if got != tt.want {
+			t.Errorf("got %d, want %d", got, tt.want)
+		}
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_671_course_schedule'],
   },
@@ -1715,6 +1742,31 @@ func countStronglyConnectedComponents(n int, edges [][]int) int {
       'Second DFS processes nodes in reverse finishing time order on reversed graph.',
       'Each DFS tree in step 2 is one strongly connected component.',
     ],
+    testCode: `package main
+
+import "testing"
+
+func TestCountConnectedComponents(t *testing.T) {
+	tests := []struct {
+		n    int
+		edges [][]int
+		want int
+	}{
+		{
+			n:     5,
+			edges: [][]int{{0, 1}, {1, 2}, {3, 4}},
+			want:  2,
+		},
+	}
+
+	for _, tt := range tests {
+		got := CountConnectedComponents(tt.n, tt.edges)
+		if got != tt.want {
+			t.Errorf("got %d, want %d", got, tt.want)
+		}
+	}
+}
+`,
     requires: ['lc_671_course_schedule'],
     relatedProblems: ['lc_673_alien_dictionary'],
   },
@@ -2329,6 +2381,31 @@ func maxInt(a, b int) int {
       'Track the earliest time each course can finish.',
       'A course can start only after all prerequisites finish.',
     ],
+    testCode: `package main
+
+import "testing"
+
+func TestMinNumberOfSemesters(t *testing.T) {
+	tests := []struct {
+		n       int
+		relations [][]int
+		want    int
+	}{
+		{
+			n:         3,
+			relations: [][]int{{1, 3}, {2, 3}},
+			want:      2,
+		},
+	}
+
+	for _, tt := range tests {
+		got := MinNumberOfSemesters(tt.n, tt.relations)
+		if got != tt.want {
+			t.Errorf("got %d, want %d", got, tt.want)
+		}
+	}
+}
+`,
     requires: ['lc_676_task_scheduling'],
     relatedProblems: ['lc_672_course_schedule_ii'],
   },
@@ -2722,6 +2799,31 @@ func validatePrereqGraph(n int, prerequisites [][]int) ValidationResult {
       'Count nodes that cannot be reached due to cycles (trapped nodes).',
       'A valid graph has no cycles and all nodes are reachable.',
     ],
+    testCode: `package main
+
+import "testing"
+
+func TestValidateGraph(t *testing.T) {
+	tests := []struct {
+		n     int
+		edges [][]int
+		want  bool
+	}{
+		{
+			n:     3,
+			edges: [][]int{{0, 1}, {1, 2}, {2, 0}},
+			want:  false,
+		},
+	}
+
+	for _, tt := range tests {
+		got := ValidateGraph(tt.n, tt.edges)
+		if got != tt.want {
+			t.Errorf("got %v, want %v", got, tt.want)
+		}
+	}
+}
+`,
     requires: ['lc_671_course_schedule'],
     relatedProblems: ['lc_682_task_execution_order'],
   },

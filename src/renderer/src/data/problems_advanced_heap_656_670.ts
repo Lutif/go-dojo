@@ -667,6 +667,29 @@ func isPossible(nums []int) bool {
 	}
 	return true
 }`,
+    testCode: `package main
+
+import "testing"
+
+func TestIsPossibleSplit(t *testing.T) {
+	tests := []struct {
+		nums []int
+		want bool
+	}{
+		{
+			nums: []int{1, 2, 3, 3, 4, 5},
+			want: true,
+		},
+	}
+
+	for _, tt := range tests {
+		got := IsPossibleSplit(tt.nums)
+		if got != tt.want {
+			t.Errorf("got %v, want %v", got, tt.want)
+		}
+	}
+}
+`,
     hints: [
       'Use a min-heap to track subsequences by their last element and length.',
       'For each number, greedily try to extend the subsequence with the smallest last element equal to num-1.',
@@ -1428,6 +1451,29 @@ func trapRainWater(heightMap [][]int) int {
 
 	return water
 }`,
+    testCode: `package main
+
+import "testing"
+
+func TestTrapRainWaterII(t *testing.T) {
+	tests := []struct {
+		heightMap [][]int
+		want      int
+	}{
+		{
+			heightMap: [][]int{{1, 4, 3, 1, 1, 1}, {3, 2, 1, 3, 2, 1}, {1, 3, 1, 3, 4, 1}},
+			want:      4,
+		},
+	}
+
+	for _, tt := range tests {
+		got := TrapRainWaterII(tt.heightMap)
+		if got != tt.want {
+			t.Errorf("got %d, want %d", got, tt.want)
+		}
+	}
+}
+`,
     hints: [
       'Use a min-heap to process cells from boundary inward, always picking the lowest boundary.',
       'Track the water level: as you move inward, the water level is determined by the minimum barrier height.',
@@ -1582,6 +1628,29 @@ func strangePrinter(s string) int {
 
 	return dp[0][n-1]
 }`,
+    testCode: `package main
+
+import "testing"
+
+func TestStrangePrinter(t *testing.T) {
+	tests := []struct {
+		s    string
+		want int
+	}{
+		{
+			s:    "ababc",
+			want: 3,
+		},
+	}
+
+	for _, tt := range tests {
+		got := StrangePrinter(tt.s)
+		if got != tt.want {
+			t.Errorf("got %d, want %d", got, tt.want)
+		}
+	}
+}
+`,
     hints: [
       'Use dynamic programming: dp[i][j] = min turns to print substring s[i:j+1].',
       'Base case: single character needs 1 turn.',
@@ -1872,6 +1941,29 @@ func pathSumIV(nums []int) int {
 
 	return dfs(1, 1)
 }`,
+    testCode: `package main
+
+import "testing"
+
+func TestPathSumIV(t *testing.T) {
+	tests := []struct {
+		nums []int
+		want int
+	}{
+		{
+			nums: []int{113, 215, 221},
+			want: 12,
+		},
+	}
+
+	for _, tt := range tests {
+		got := PathSumIV(tt.nums)
+		if got != tt.want {
+			t.Errorf("got %d, want %d", got, tt.want)
+		}
+	}
+}
+`,
     hints: [
       'Parse each number: first digit = depth, second = position in level, third = node value.',
       'Build a mapping of (depth, position) -> value.',
