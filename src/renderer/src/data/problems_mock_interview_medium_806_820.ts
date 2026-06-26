@@ -278,7 +278,7 @@ func TestCountComponents(t *testing.T) {
 			name:  "complex_graph",
 			n:     6,
 			edges: [][]int{{0, 1}, {2, 3}, {4, 5}, {1, 2}},
-			want:  1,
+			want:  2,
 		},
 	}
 
@@ -428,7 +428,7 @@ func TestLengthOfLIS(t *testing.T) {
 		{
 			name: "example_2",
 			nums: []int{0, 1, 0, 4, 4, 4, 3, 4, 1},
-			want: 2,
+			want: 4,
 		},
 		{
 			name: "already_sorted",
@@ -2303,12 +2303,12 @@ func TestMaxArea(t *testing.T) {
 		{
 			name:   "increasing",
 			height: []int{1, 2, 3, 4, 5},
-			want:   8,
+			want:   6,
 		},
 		{
 			name:   "decreasing",
 			height: []int{5, 4, 3, 2, 1},
-			want:   8,
+			want:   6,
 		},
 		{
 			name:   "tall_ends",
