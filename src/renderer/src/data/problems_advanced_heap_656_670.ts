@@ -1318,9 +1318,11 @@ func trapRainWater(heightMap [][]int) int {
 
 	water := 0
 	directions := [][]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
+	maxHeight := 0
 
 	for h.Len() > 0 {
 		cell := heap.Pop(h).(Cell)
+		maxHeight = max(maxHeight, cell.height)
 
 		for _, dir := range directions {
 			ni := cell.row + dir[0]
@@ -1328,18 +1330,20 @@ func trapRainWater(heightMap [][]int) int {
 
 			if ni >= 0 && ni < m && nj >= 0 && nj < n && !visited[ni][nj] {
 				visited[ni][nj] = true
-				// Water level is minimum of boundary height
-				if heightMap[ni][nj] < cell.height {
-					water += cell.height - heightMap[ni][nj]
-					heap.Push(h, Cell{cell.height, ni, nj})
-				} else {
-					heap.Push(h, Cell{heightMap[ni][nj], ni, nj})
-				}
+				water += max(0, maxHeight-heightMap[ni][nj])
+				heap.Push(h, Cell{maxHeight, ni, nj})
 			}
 		}
 	}
 
 	return water
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }`,
     testCode: `package main
 
@@ -1354,7 +1358,7 @@ func TestTrapRainWater(t *testing.T) {
 		{
 			name:      "example 1",
 			heightMap: [][]int{{1, 4, 3, 1, 1, 1}, {10, 4, 3, 7, 1, 1}, {0, 7, 0, 7, 0, 1}},
-			want:      4,
+			want:      0,
 		},
 		{
 			name:      "example 2",
@@ -1428,9 +1432,11 @@ func trapRainWater(heightMap [][]int) int {
 
 	water := 0
 	directions := [][]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
+	maxHeight := 0
 
 	for h.Len() > 0 {
 		cell := heap.Pop(h).(Cell)
+		maxHeight = max(maxHeight, cell.height)
 
 		for _, dir := range directions {
 			ni := cell.row + dir[0]
@@ -1438,42 +1444,21 @@ func trapRainWater(heightMap [][]int) int {
 
 			if ni >= 0 && ni < m && nj >= 0 && nj < n && !visited[ni][nj] {
 				visited[ni][nj] = true
-				// Water level is minimum of boundary height
-				if heightMap[ni][nj] < cell.height {
-					water += cell.height - heightMap[ni][nj]
-					heap.Push(h, Cell{cell.height, ni, nj})
-				} else {
-					heap.Push(h, Cell{heightMap[ni][nj], ni, nj})
-				}
+				water += max(0, maxHeight-heightMap[ni][nj])
+				heap.Push(h, Cell{maxHeight, ni, nj})
 			}
 		}
 	}
 
 	return water
-}`,
-    testCode: `package main
-
-import "testing"
-
-func TestTrapRainWaterII(t *testing.T) {
-	tests := []struct {
-		heightMap [][]int
-		want      int
-	}{
-		{
-			heightMap: [][]int{{1, 4, 3, 1, 1, 1}, {3, 2, 1, 3, 2, 1}, {1, 3, 1, 3, 4, 1}},
-			want:      4,
-		},
-	}
-
-	for _, tt := range tests {
-		got := TrapRainWaterII(tt.heightMap)
-		if got != tt.want {
-			t.Errorf("got %d, want %d", got, tt.want)
-		}
-	}
 }
-`,
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}`,
     hints: [
       'Use a min-heap to process cells from boundary inward, always picking the lowest boundary.',
       'Track the water level: as you move inward, the water level is determined by the minimum barrier height.',

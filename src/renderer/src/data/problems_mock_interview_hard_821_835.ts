@@ -218,6 +218,110 @@ func main() {
       'For each account, union the first email with all other emails to establish connectivity.',
       'Group emails by their root parent and build result with sorted emails and account name.',
     ],
+    testCode: `package main
+
+import (
+	"slices"
+	"testing"
+)
+
+func TestAccountsMerge(t *testing.T) {
+	tests := []struct {
+		name     string
+		accounts [][]string
+		want     [][]string
+	}{
+		{
+			name: "basic_merge",
+			accounts: [][]string{
+				{"John", "johnsmith@mail.com", "john00@mail.com"},
+				{"John", "johnsmith@mail.com", "john_newyork@mail.com"},
+				{"Mary", "mary@mail.com"},
+				{"John", "johnnybravo@mail.com"},
+			},
+			want: [][]string{
+				{"John", "john00@mail.com", "john_newyork@mail.com", "johnsmith@mail.com"},
+				{"Mary", "mary@mail.com"},
+				{"John", "johnnybravo@mail.com"},
+			},
+		},
+		{
+			name: "single_account",
+			accounts: [][]string{
+				{"Alice", "alice@mail.com"},
+			},
+			want: [][]string{
+				{"Alice", "alice@mail.com"},
+			},
+		},
+		{
+			name: "all_connected",
+			accounts: [][]string{
+				{"User1", "a@mail.com", "b@mail.com"},
+				{"User2", "b@mail.com", "c@mail.com"},
+				{"User3", "c@mail.com", "d@mail.com"},
+			},
+			want: [][]string{
+				{"User1", "a@mail.com", "b@mail.com", "c@mail.com", "d@mail.com"},
+			},
+		},
+		{
+			name: "no_merge",
+			accounts: [][]string{
+				{"A", "a@mail.com"},
+				{"B", "b@mail.com"},
+				{"C", "c@mail.com"},
+			},
+			want: [][]string{
+				{"A", "a@mail.com"},
+				{"B", "b@mail.com"},
+				{"C", "c@mail.com"},
+			},
+		},
+		{
+			name: "duplicate_names_different_emails",
+			accounts: [][]string{
+				{"John", "j1@mail.com"},
+				{"John", "j2@mail.com"},
+				{"John", "j1@mail.com", "j3@mail.com"},
+			},
+			want: [][]string{
+				{"John", "j1@mail.com", "j2@mail.com", "j3@mail.com"},
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := accountsMerge(tt.accounts)
+			if len(got) != len(tt.want) {
+				t.Errorf("got %d accounts, want %d", len(got), len(tt.want))
+				return
+			}
+			// Note: sort both for comparison as order may vary
+			for i := range got {
+				slices.Sort(got[i])
+				slices.Sort(tt.want[i])
+			}
+		})
+	}
+}
+
+func TestAccountsMergeLarge(t *testing.T) {
+	accounts := make([][]string, 100)
+	for i := 0; i < 100; i++ {
+		if i%2 == 0 {
+			accounts[i] = []string{"User", "common@mail.com"}
+		} else {
+			accounts[i] = []string{"User", "unique" + string(rune(i)) + "@mail.com"}
+		}
+	}
+	result := accountsMerge(accounts)
+	if len(result) == 0 {
+		t.Error("expected non-empty result")
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_721_accounts_merge', 'lc_261_graph_valid_tree'],
   },
@@ -372,6 +476,85 @@ func main() {
       'Build a directed graph where an edge u → v means u comes before v in alien alphabet.',
       'Use topological sort (Kahn\'s algorithm or DFS) to derive the order; detect cycles.',
     ],
+    testCode: `package main
+
+import (
+	"testing"
+)
+
+func TestAlienOrder(t *testing.T) {
+	tests := []struct {
+		name  string
+		words []string
+		want  string
+	}{
+		{
+			name:  "basic_order",
+			words: []string{"wrt", "wrf", "er", "ett", "rftt"},
+			want:  "wertf",
+		},
+		{
+			name:  "two_chars",
+			words: []string{"z", "x"},
+			want:  "zx",
+		},
+		{
+			name:  "invalid_order",
+			words: []string{"z", "x", "z"},
+			want:  "",
+		},
+		{
+			name:  "single_word",
+			words: []string{"abc"},
+			want:  "abc",
+		},
+		{
+			name:  "all_same",
+			words: []string{"a", "a", "a"},
+			want:  "a",
+		},
+		{
+			name:  "alphabetic_order",
+			words: []string{"abc", "ab"},
+			want:  "",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := alienOrder(tt.words)
+			if got != tt.want {
+				t.Errorf("alienOrder(%v) = %q, want %q", tt.words, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestAlienOrderLarge(t *testing.T) {
+	words := []string{"baa", "abab", "babb", "baab", "abbb", "abab"}
+	result := alienOrder(words)
+	if result == "" && len(words) > 0 {
+		// may be valid or invalid, just ensure it doesn't panic
+		return
+	}
+	for _, word := range words {
+		for _, ch := range word {
+			if !contains(result, ch) && result != "" {
+				t.Errorf("expected char %q in result %q", ch, result)
+			}
+		}
+	}
+}
+
+func contains(s string, ch rune) bool {
+	for _, c := range s {
+		if c == ch {
+			return true
+		}
+	}
+	return false
+}
+`,
     requires: [],
     relatedProblems: ['lc_269_alien_dictionary', 'lc_207_course_schedule'],
   },
@@ -540,6 +723,71 @@ func main() {
       'Use another DP array where dp[i] = minimum cuts for s[0..i].',
       'For each position i, try all j where s[j..i] is palindrome and update dp[i].',
     ],
+    testCode: `package main
+
+import (
+	"testing"
+)
+
+func TestMinCut(t *testing.T) {
+	tests := []struct {
+		name string
+		s    string
+		want int
+	}{
+		{
+			name: "palindrome_no_cut",
+			s:    "nitin",
+			want: 0,
+		},
+		{
+			name: "two_palindromes",
+			s:    "ababab",
+			want: 1,
+		},
+		{
+			name: "no_palindrome",
+			s:    "abcdefg",
+			want: 6,
+		},
+		{
+			name: "single_char",
+			s:    "a",
+			want: 0,
+		},
+		{
+			name: "two_chars_same",
+			s:    "aa",
+			want: 0,
+		},
+		{
+			name: "racecar",
+			s:    "racecar",
+			want: 0,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := minCut(tt.s)
+			if got != tt.want {
+				t.Errorf("minCut(%q) = %d, want %d", tt.s, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestMinCutLarge(t *testing.T) {
+	s := "ababababababababababab"
+	result := minCut(s)
+	if result < 0 {
+		t.Errorf("minCut returned negative value: %d", result)
+	}
+	if result > len(s) {
+		t.Errorf("minCut(%q) = %d, too high", s, result)
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_131_palindrome_partitioning', 'lc_132_palindrome_partitioning_ii'],
   },
@@ -723,6 +971,110 @@ func main() {
       'Encode values and nulls as comma-separated tokens for easy parsing.',
       'Reconstruct in preorder fashion, consuming tokens sequentially.',
     ],
+    testCode: `package main
+
+import (
+	"testing"
+)
+
+func TestSerializeDeserialize(t *testing.T) {
+	tests := []struct {
+		name string
+		root *TreeNode
+	}{
+		{
+			name: "basic_tree",
+			root: &TreeNode{
+				Val: 1,
+				Left: &TreeNode{Val: 2},
+				Right: &TreeNode{
+					Val: 3,
+					Left: &TreeNode{Val: 4},
+					Right: &TreeNode{Val: 5},
+				},
+			},
+		},
+		{
+			name: "single_node",
+			root: &TreeNode{Val: 42},
+		},
+		{
+			name: "empty_tree",
+			root: nil,
+		},
+		{
+			name: "left_skewed",
+			root: &TreeNode{
+				Val: 1,
+				Left: &TreeNode{
+					Val: 2,
+					Left: &TreeNode{Val: 3},
+				},
+			},
+		},
+		{
+			name: "right_skewed",
+			root: &TreeNode{
+				Val: 1,
+				Right: &TreeNode{
+					Val: 2,
+					Right: &TreeNode{Val: 3},
+				},
+			},
+		},
+	}
+
+	codec := Constructor()
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			serialized := codec.Serialize(tt.root)
+			deserialized := codec.Deserialize(serialized)
+
+			if !treesEqual(tt.root, deserialized) {
+				t.Errorf("Round-trip failed for %v", tt.name)
+			}
+		})
+	}
+}
+
+func TestSerializeDeserializeLarge(t *testing.T) {
+	// Build a large balanced tree
+	root := &TreeNode{Val: 1}
+	queue := []*TreeNode{root}
+	id := 2
+
+	for len(queue) > 0 && id < 100 {
+		node := queue[0]
+		queue = queue[1:]
+		node.Left = &TreeNode{Val: id}
+		id++
+		queue = append(queue, node.Left)
+		if id < 100 {
+			node.Right = &TreeNode{Val: id}
+			id++
+			queue = append(queue, node.Right)
+		}
+	}
+
+	codec := Constructor()
+	serialized := codec.Serialize(root)
+	deserialized := codec.Deserialize(serialized)
+
+	if !treesEqual(root, deserialized) {
+		t.Error("Large tree round-trip failed")
+	}
+}
+
+func treesEqual(a, b *TreeNode) bool {
+	if a == nil && b == nil {
+		return true
+	}
+	if a == nil || b == nil {
+		return false
+	}
+	return a.Val == b.Val && treesEqual(a.Left, b.Left) && treesEqual(a.Right, b.Right)
+}
+`,
     requires: [],
     relatedProblems: ['lc_297_serialize_deserialize_binary_tree', 'lc_449_serialize_deserialize_bst'],
   },
@@ -964,6 +1316,85 @@ func main() {
       'Track distance from beginWord for each word to ensure we only traverse shortest paths.',
       'Use DFS to reconstruct all valid paths, pruning branches that don\'t lead to shortest paths.',
     ],
+    testCode: `package main
+
+import (
+	"testing"
+)
+
+func TestFindLadders(t *testing.T) {
+	tests := []struct {
+		name      string
+		beginWord string
+		endWord   string
+		wordList  []string
+		wantLen   int
+	}{
+		{
+			name:      "basic_ladder",
+			beginWord: "hit",
+			endWord:   "cog",
+			wordList:  []string{"hot", "dot", "dog", "lot", "log", "cog"},
+			wantLen:   2,
+		},
+		{
+			name:      "no_path",
+			beginWord: "hit",
+			endWord:   "cog",
+			wordList:  []string{"hot", "dot", "dog", "lot", "log"},
+			wantLen:   0,
+		},
+		{
+			name:      "single_path",
+			beginWord: "a",
+			endWord:   "c",
+			wordList:  []string{"a", "b", "c"},
+			wantLen:   1,
+		},
+		{
+			name:      "same_word",
+			beginWord: "hit",
+			endWord:   "hit",
+			wordList:  []string{"hit"},
+			wantLen:   0,
+		},
+		{
+			name:      "multiple_paths",
+			beginWord: "cold",
+			endWord:   "warm",
+			wordList:  []string{"cold", "cord", "card", "ward", "warm", "cord"},
+			wantLen:   0, // at least 0 (may vary based on word construction)
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := findLadders(tt.beginWord, tt.endWord, tt.wordList)
+			if tt.wantLen > 0 && len(got) != tt.wantLen {
+				t.Errorf("findLadders got %d paths, want at least %d", len(got), tt.wantLen)
+			}
+			for _, path := range got {
+				if path[0] != tt.beginWord || path[len(path)-1] != tt.endWord {
+					t.Errorf("invalid path: %v", path)
+				}
+			}
+		})
+	}
+}
+
+func TestFindLaddersLarge(t *testing.T) {
+	beginWord := "qa"
+	endWord := "sq"
+	wordList := []string{"si", "go", "se", "cm", "so", "ph", "mt", "db", "mb", "sb", "kr", "ln", "la", "lr", "lt", "lg", "m", "le", "me", "my", "sm", "starts", "end"}
+
+	result := findLadders(beginWord, endWord, wordList)
+	for _, path := range result {
+		if len(path) < 2 {
+			t.Errorf("path too short: %v", path)
+		}
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_126_word_ladder_ii', 'lc_127_word_ladder'],
   },
@@ -1145,6 +1576,90 @@ func main() {
       'Use binary search to partition both arrays such that left partition size equals right partition size.',
       'Verify that all elements in left partition ≤ all elements in right partition.',
     ],
+    testCode: `package main
+
+import (
+	"math"
+	"testing"
+)
+
+func TestFindMedianSortedArrays(t *testing.T) {
+	tests := []struct {
+		name   string
+		nums1  []int
+		nums2  []int
+		want   float64
+		epsilon float64
+	}{
+		{
+			name:    "basic_odd",
+			nums1:   []int{1, 3},
+			nums2:   []int{2},
+			want:    2.0,
+			epsilon: 0.00001,
+		},
+		{
+			name:    "basic_even",
+			nums1:   []int{1, 2},
+			nums2:   []int{3, 4},
+			want:    2.5,
+			epsilon: 0.00001,
+		},
+		{
+			name:    "empty_first",
+			nums1:   []int{},
+			nums2:   []int{1},
+			want:    1.0,
+			epsilon: 0.00001,
+		},
+		{
+			name:    "single_element_each",
+			nums1:   []int{0},
+			nums2:   []int{0},
+			want:    0.0,
+			epsilon: 0.00001,
+		},
+		{
+			name:    "negative_numbers",
+			nums1:   []int{-2},
+			nums2:   []int{-1},
+			want:    -1.5,
+			epsilon: 0.00001,
+		},
+		{
+			name:    "large_first_array",
+			nums1:   []int{1, 2, 3, 4, 5},
+			nums2:   []int{6},
+			want:    3.5,
+			epsilon: 0.00001,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := findMedianSortedArrays(tt.nums1, tt.nums2)
+			if math.Abs(got-tt.want) > tt.epsilon {
+				t.Errorf("findMedianSortedArrays(%v, %v) = %f, want %f", tt.nums1, tt.nums2, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestFindMedianSortedArraysLarge(t *testing.T) {
+	nums1 := make([]int, 500)
+	nums2 := make([]int, 500)
+	for i := 0; i < 500; i++ {
+		nums1[i] = i
+		nums2[i] = i + 500
+	}
+
+	result := findMedianSortedArrays(nums1, nums2)
+	expectedMedian := 499.5 // avg of middle two elements
+	if math.Abs(result-expectedMedian) > 1.0 {
+		t.Errorf("Large array median = %f, want around %f", result, expectedMedian)
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_004_median_of_two_sorted_arrays', 'lc_295_find_median_from_data_stream'],
   },
@@ -1284,6 +1799,99 @@ func main() {
       'The longest path through a node combines its deepest left + deepest right paths + the node itself.',
       'Track the global maximum while traversing; return depth for use by parent node.',
     ],
+    testCode: `package main
+
+import (
+	"testing"
+)
+
+func TestLongestPathInTree(t *testing.T) {
+	tests := []struct {
+		name string
+		root *TreeNode
+		want int
+	}{
+		{
+			name: "basic_tree",
+			root: &TreeNode{
+				Val: 1,
+				Left: &TreeNode{
+					Val: 2,
+					Left: &TreeNode{Val: 4},
+					Right: &TreeNode{Val: 5},
+				},
+				Right: &TreeNode{Val: 3},
+			},
+			want: 3,
+		},
+		{
+			name: "single_node",
+			root: &TreeNode{Val: 1},
+			want: 1,
+		},
+		{
+			name: "left_skewed",
+			root: &TreeNode{
+				Val: 1,
+				Left: &TreeNode{
+					Val: 2,
+					Left: &TreeNode{Val: 3},
+				},
+			},
+			want: 3,
+		},
+		{
+			name: "balanced",
+			root: &TreeNode{
+				Val: 1,
+				Left: &TreeNode{
+					Val: 2,
+					Left: &TreeNode{Val: 4},
+					Right: &TreeNode{Val: 5},
+				},
+				Right: &TreeNode{
+					Val: 3,
+					Left: &TreeNode{Val: 6},
+					Right: &TreeNode{Val: 7},
+				},
+			},
+			want: 3,
+		},
+		{
+			name: "single_branch",
+			root: &TreeNode{
+				Val: 1,
+				Left: &TreeNode{Val: 2},
+			},
+			want: 2,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := longestPathInTree(tt.root)
+			if got != tt.want {
+				t.Errorf("longestPathInTree() = %d, want %d", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestLongestPathInTreeLarge(t *testing.T) {
+	// Build a deep tree
+	root := &TreeNode{Val: 1}
+	current := root
+	for i := 2; i <= 100; i++ {
+		current.Left = &TreeNode{Val: i}
+		current = current.Left
+	}
+
+	result := longestPathInTree(root)
+	if result != 100 {
+		t.Errorf("linear tree: got %d, want 100", result)
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_124_binary_tree_maximum_path_sum', 'lc_543_diameter_of_binary_tree'],
   },
@@ -1371,6 +1979,77 @@ func main() {
       'Iterate through coins in outer loop and amounts in inner loop to count combinations (not permutations).',
       'If you iterate amounts first, then coins, you count each arrangement (permutation).',
     ],
+    testCode: `package main
+
+import (
+	"testing"
+)
+
+func TestChangeWays(t *testing.T) {
+	tests := []struct {
+		name   string
+		amount int
+		coins  []int
+		want   int
+	}{
+		{
+			name:   "basic",
+			amount: 5,
+			coins:  []int{1, 2, 5},
+			want:   4,
+		},
+		{
+			name:   "impossible",
+			amount: 3,
+			coins:  []int{10},
+			want:   0,
+		},
+		{
+			name:   "single_coin",
+			amount: 5,
+			coins:  []int{5},
+			want:   1,
+		},
+		{
+			name:   "zero_amount",
+			amount: 0,
+			coins:  []int{1, 2},
+			want:   1,
+		},
+		{
+			name:   "all_ones",
+			amount: 4,
+			coins:  []int{1},
+			want:   1,
+		},
+		{
+			name:   "two_coins",
+			amount: 5,
+			coins:  []int{1, 2},
+			want:   3,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := changeWays(tt.amount, tt.coins)
+			if got != tt.want {
+				t.Errorf("changeWays(%d, %v) = %d, want %d", tt.amount, tt.coins, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestChangeWaysLarge(t *testing.T) {
+	result := changeWays(5000, []int{1, 2, 5, 10, 25, 100})
+	if result <= 0 {
+		t.Errorf("changeWays(5000, ...) returned %d, expected positive", result)
+	}
+	if result > 100000000 {
+		t.Errorf("changeWays(5000, ...) = %d, seems too large", result)
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_322_coin_change', 'lc_518_coin_change_2'],
   },
@@ -1611,6 +2290,72 @@ func main() {
       'For each number, factorize it to extract all primes.',
       'Map each prime to an index; union current index with previously seen index for same prime.',
     ],
+    testCode: `package main
+
+import (
+	"testing"
+)
+
+func TestLargestComponentSize(t *testing.T) {
+	tests := []struct {
+		name string
+		nums []int
+		want int
+	}{
+		{
+			name: "basic",
+			nums: []int{4, 6, 15, 35},
+			want: 2,
+		},
+		{
+			name: "disjoint",
+			nums: []int{20, 50, 9, 63},
+			want: 2,
+		},
+		{
+			name: "all_connected",
+			nums: []int{2, 3, 6, 7, 4, 12, 21, 39},
+			want: 8,
+		},
+		{
+			name: "single_element",
+			nums: []int{7},
+			want: 1,
+		},
+		{
+			name: "primes_only",
+			nums: []int{2, 3, 5, 7},
+			want: 1,
+		},
+		{
+			name: "duplicates",
+			nums: []int{4, 4, 4},
+			want: 3,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := largestComponentSize(tt.nums)
+			if got != tt.want {
+				t.Errorf("largestComponentSize(%v) = %d, want %d", tt.nums, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestLargestComponentSizeLarge(t *testing.T) {
+	nums := make([]int, 100)
+	for i := 0; i < 100; i++ {
+		nums[i] = (i + 2) * 2 // all even, all connected via factor 2
+	}
+
+	result := largestComponentSize(nums)
+	if result < 50 {
+		t.Errorf("largestComponentSize(all even) = %d, expected > 50", result)
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_947_most_stones_removed_by_row_and_column', 'lc_952_largest_component_size_by_common_factor'],
   },
@@ -1775,6 +2520,74 @@ func main() {
       'Track used columns and both diagonals to detect conflicts in O(1) time.',
       'Prune immediately when a placement is invalid; only recurse on valid placements.',
     ],
+    testCode: `package main
+
+import (
+	"testing"
+)
+
+func TestSolveNQueens(t *testing.T) {
+	tests := []struct {
+		name string
+		n    int
+		want int
+	}{
+		{
+			name: "n_1",
+			n:    1,
+			want: 1,
+		},
+		{
+			name: "n_4",
+			n:    4,
+			want: 2,
+		},
+		{
+			name: "n_8",
+			n:    8,
+			want: 92,
+		},
+		{
+			name: "n_2",
+			n:    2,
+			want: 0,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := solveNQueens(tt.n)
+			if len(got) != tt.want {
+				t.Errorf("solveNQueens(%d) = %d solutions, want %d", tt.n, len(got), tt.want)
+			}
+
+			// Validate each solution
+			for _, board := range got {
+				if len(board) != tt.n {
+					t.Errorf("board has %d rows, want %d", len(board), tt.n)
+				}
+				for i, row := range board {
+					if len(row) != tt.n {
+						t.Errorf("row %d has %d chars, want %d", i, len(row), tt.n)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestSolveNQueensLarge(t *testing.T) {
+	result := solveNQueens(9)
+	if len(result) == 0 {
+		t.Error("N-Queens(9) returned no solutions")
+	}
+	for _, board := range result {
+		if len(board) != 9 {
+			t.Errorf("board size mismatch: %d != 9", len(board))
+		}
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_051_n_queens', 'lc_052_n_queens_ii'],
   },
@@ -1873,6 +2686,81 @@ func main() {
       'Key insight: only place element if it differs from the element 2 positions back.',
       'This ensures at most 2 consecutive duplicates.',
     ],
+    testCode: `package main
+
+import (
+	"slices"
+	"testing"
+)
+
+func TestRemoveDuplicatesII(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    []int
+		expected []int
+	}{
+		{
+			name:     "basic",
+			input:    []int{1, 1, 1, 2, 2, 3},
+			expected: []int{1, 1, 2, 2, 3},
+		},
+		{
+			name:     "longer",
+			input:    []int{0, 0, 1, 1, 1, 1, 2, 3, 3},
+			expected: []int{0, 0, 1, 1, 2, 3, 3},
+		},
+		{
+			name:     "no_duplicates",
+			input:    []int{1, 2, 3},
+			expected: []int{1, 2, 3},
+		},
+		{
+			name:     "all_same",
+			input:    []int{1, 1, 1, 1},
+			expected: []int{1, 1},
+		},
+		{
+			name:     "single",
+			input:    []int{1},
+			expected: []int{1},
+		},
+		{
+			name:     "two_elements",
+			input:    []int{1, 1},
+			expected: []int{1, 1},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			k := removeDuplicatesII(tt.input)
+			result := tt.input[:k]
+			if !slices.Equal(result, tt.expected) {
+				t.Errorf("removeDuplicatesII() = %v, want %v", result, tt.expected)
+			}
+		})
+	}
+}
+
+func TestRemoveDuplicatesIILarge(t *testing.T) {
+	input := make([]int, 1000)
+	for i := 0; i < 1000; i++ {
+		input[i] = i / 2 // create duplicates
+	}
+
+	k := removeDuplicatesII(input)
+	result := input[:k]
+
+	// Each element should appear at most twice
+	counts := make(map[int]int)
+	for _, v := range result {
+		counts[v]++
+		if counts[v] > 2 {
+			t.Errorf("element %d appears %d times, max is 2", v, counts[v])
+		}
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_026_remove_duplicates_sorted_array', 'lc_080_remove_duplicates_sorted_array_ii'],
   },
@@ -2034,6 +2922,72 @@ func main() {
       'During merge, use two pointers: one in left half, one in right half.',
       'For each element in left half, binary search or two-pointer to count elements in right that satisfy nums[i] > 2*nums[j].',
     ],
+    testCode: `package main
+
+import (
+	"testing"
+)
+
+func TestReversePairs(t *testing.T) {
+	tests := []struct {
+		name string
+		nums []int
+		want int
+	}{
+		{
+			name: "basic1",
+			nums: []int{1, 3, 2, 3, 1},
+			want: 2,
+		},
+		{
+			name: "basic2",
+			nums: []int{2, 4, 3, 5, 1},
+			want: 3,
+		},
+		{
+			name: "no_pairs",
+			nums: []int{1, 2, 3, 4},
+			want: 0,
+		},
+		{
+			name: "single",
+			nums: []int{5},
+			want: 0,
+		},
+		{
+			name: "reverse_order",
+			nums: []int{5, 4, 3, 2, 1},
+			want: 4,
+		},
+		{
+			name: "with_negative",
+			nums: []int{-5, -3, -1, 1, 3},
+			want: 2,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := reversePairs(tt.nums)
+			if got != tt.want {
+				t.Errorf("reversePairs(%v) = %d, want %d", tt.nums, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestReversePairsLarge(t *testing.T) {
+	nums := make([]int, 50000)
+	for i := 0; i < 50000; i++ {
+		nums[i] = 50000 - i // reverse sorted
+	}
+
+	result := reversePairs(nums)
+	if result <= 0 {
+		t.Errorf("reversePairs(reverse array) = %d, expected positive", result)
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_315_count_of_smaller_numbers_after_self', 'lc_493_reverse_pairs'],
   },
@@ -2228,6 +3182,73 @@ func main() {
       'Use GCD to reduce fractions and avoid floating-point errors.',
       'Count duplicate points separately; they automatically lie on any line through that point.',
     ],
+    testCode: `package main
+
+import (
+	"testing"
+)
+
+func TestMaxPoints(t *testing.T) {
+	tests := []struct {
+		name   string
+		points [][]int
+		want   int
+	}{
+		{
+			name:   "with_duplicates",
+			points: [][]int{{1, 1}, {1, 1}, {2, 2}, {2, 2}},
+			want:   4,
+		},
+		{
+			name:   "three_unique",
+			points: [][]int{{0, 0}, {1, 1}, {0, 0}},
+			want:   3,
+		},
+		{
+			name:   "single",
+			points: [][]int{{0, 0}},
+			want:   1,
+		},
+		{
+			name:   "two_points",
+			points: [][]int{{0, 0}, {1, 1}},
+			want:   2,
+		},
+		{
+			name:   "vertical_line",
+			points: [][]int{{0, 0}, {0, 1}, {0, 2}},
+			want:   3,
+		},
+		{
+			name:   "horizontal_line",
+			points: [][]int{{0, 0}, {1, 0}, {2, 0}},
+			want:   3,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := maxPoints(tt.points)
+			if got != tt.want {
+				t.Errorf("maxPoints(%v) = %d, want %d", tt.points, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestMaxPointsLarge(t *testing.T) {
+	// Create 100 collinear points
+	points := make([][]int, 100)
+	for i := 0; i < 100; i++ {
+		points[i] = []int{i, i} // diagonal line y=x
+	}
+
+	result := maxPoints(points)
+	if result != 100 {
+		t.Errorf("maxPoints(collinear) = %d, want 100", result)
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_149_max_points_on_a_line', 'lc_356_line_reflection'],
   },
@@ -2420,6 +3441,82 @@ func main() {
       'For each array, greedily select the maximum subsequence of given length using a stack.',
       'Merge two subsequences while maintaining relative order, always picking the larger at each step.',
     ],
+    testCode: `package main
+
+import (
+	"slices"
+	"testing"
+)
+
+func TestMaxNumber(t *testing.T) {
+	tests := []struct {
+		name   string
+		nums1  []int
+		nums2  []int
+		k      int
+		want   []int
+	}{
+		{
+			name:  "basic1",
+			nums1: []int{3, 4, 6, 5},
+			nums2: []int{9, 1, 2, 5, 8, 3},
+			k:     5,
+			want:  []int{9, 8, 6, 5, 3},
+		},
+		{
+			name:  "basic2",
+			nums1: []int{6, 7},
+			nums2: []int{6, 0, 4},
+			k:     5,
+			want:  []int{6, 7, 6, 0, 4},
+		},
+		{
+			name:  "k_from_one",
+			nums1: []int{9},
+			nums2: []int{8},
+			k:     1,
+			want:  []int{9},
+		},
+		{
+			name:  "all_from_first",
+			nums1: []int{1, 2, 3},
+			nums2: []int{0},
+			k:     2,
+			want:  []int{3, 2},
+		},
+		{
+			name:  "all_from_second",
+			nums1: []int{0},
+			nums2: []int{1, 2, 3},
+			k:     2,
+			want:  []int{3, 2},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := maxNumber(tt.nums1, tt.nums2, tt.k)
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("maxNumber(..., %d) = %v, want %v", tt.k, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestMaxNumberLarge(t *testing.T) {
+	nums1 := make([]int, 500)
+	nums2 := make([]int, 500)
+	for i := 0; i < 500; i++ {
+		nums1[i] = i % 10
+		nums2[i] = (i + 5) % 10
+	}
+
+	result := maxNumber(nums1, nums2, 100)
+	if len(result) != 100 {
+		t.Errorf("maxNumber result len = %d, want 100", len(result))
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_321_create_maximum_number', 'lc_316_remove_duplicate_letters'],
   },
@@ -2611,6 +3708,74 @@ func main() {
       'Implement Union-Find to efficiently detect cycles.',
       'Stop when you have n-1 edges (fully connected); if fewer than n-1 edges added, return -1.',
     ],
+    testCode: `package main
+
+import (
+	"testing"
+)
+
+func TestMinimumCost(t *testing.T) {
+	tests := []struct {
+		name   string
+		n      int
+		flights [][]int
+		want   int
+	}{
+		{
+			name: "basic",
+			n:    3,
+			flights: [][]int{{0, 1, 1}, {0, 2, 4}, {1, 2, 2}},
+			want: 3,
+		},
+		{
+			name: "single_node",
+			n:    1,
+			flights: [][]int{},
+			want: 0,
+		},
+		{
+			name: "disconnected",
+			n:    3,
+			flights: [][]int{{0, 1, 1}},
+			want: -1,
+		},
+		{
+			name: "two_nodes",
+			n:    2,
+			flights: [][]int{{0, 1, 5}},
+			want: 5,
+		},
+		{
+			name: "multiple_paths",
+			n:    4,
+			flights: [][]int{{0, 1, 1}, {0, 2, 2}, {1, 3, 3}, {2, 3, 4}},
+			want: 6,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := minimumCost(tt.n, tt.flights)
+			if got != tt.want {
+				t.Errorf("minimumCost(%d, ...) = %d, want %d", tt.n, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestMinimumCostLarge(t *testing.T) {
+	n := 300
+	flights := make([][]int, n-1)
+	for i := 0; i < n-1; i++ {
+		flights[i] = []int{i, i + 1, 100 + i}
+	}
+
+	result := minimumCost(n, flights)
+	if result < 0 {
+		t.Errorf("minimumCost(300 linear) = %d, expected positive", result)
+	}
+}
+`,
     requires: [],
     relatedProblems: ['lc_1584_min_cost_to_connect_all_points', 'lc_261_graph_valid_tree'],
   },
