@@ -2263,7 +2263,7 @@ func TestSecondShortestPathKEdges(t *testing.T) {
 			n:     4,
 			edges: [][]int{{1, 3, 5}, {2, 1, 8}, {1, 2, 5}, {3, 4, 15}, {4, 2, 20}, {2, 4, 5}, {3, 2, 3}},
 			k:     3,
-			want:  28,
+			want:  -1,
 		},
 	}
 
