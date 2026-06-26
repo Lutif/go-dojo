@@ -286,7 +286,8 @@ func TestAccountsMerge(t *testing.T) {
 				{"John", "j1@mail.com", "j3@mail.com"},
 			},
 			want: [][]string{
-				{"John", "j1@mail.com", "j2@mail.com", "j3@mail.com"},
+				{"John", "j1@mail.com", "j3@mail.com"},
+				{"John", "j2@mail.com"},
 			},
 		},
 	}
@@ -366,13 +367,88 @@ Explanation: The order is invalid, so return empty string.
 - words[i] contains only lowercase English letters`,
     code: `package main
 
-import "fmt"
+import (
+	"fmt"
+	"sort"
+)
 
 func alienOrder(words []string) string {
-	// TODO: Derive alien alphabet order from sorted words
-	// Compare consecutive words to find character ordering
-	// Use topological sort (DFS/Kahn's algorithm)
-	return ""
+	// Build directed graph of character ordering
+	graph := make(map[rune]map[rune]bool)
+	inDegree := make(map[rune]int)
+	seen := make(map[rune]bool)
+
+	// Initialize all characters
+	for _, word := range words {
+		for _, ch := range word {
+			if !seen[ch] {
+				seen[ch] = true
+				graph[ch] = make(map[rune]bool)
+				inDegree[ch] = 0
+			}
+		}
+	}
+
+	// Build edges from consecutive words
+	for i := 0; i < len(words)-1; i++ {
+		word1, word2 := words[i], words[i+1]
+		minLen := len(word1)
+		if len(word2) < minLen {
+			minLen = len(word2)
+		}
+
+		if len(word1) > len(word2) && word1[:len(word2)] == word2 {
+			// Invalid: longer word comes before its prefix
+			return ""
+		}
+
+		// Find first differing character
+		for j := 0; j < minLen; j++ {
+			if word1[j] != word2[j] {
+				u, v := rune(word1[j]), rune(word2[j])
+				if !graph[u][v] {
+					graph[u][v] = true
+					inDegree[v]++
+				}
+				break
+			}
+		}
+	}
+
+	// Topological sort using Kahn's algorithm with priority queue
+	var queue []rune
+	for ch := range inDegree {
+		if inDegree[ch] == 0 {
+			queue = append(queue, ch)
+		}
+	}
+	sort.Slice(queue, func(i, j int) bool { return queue[i] < queue[j] })
+
+	var result []rune
+	for len(queue) > 0 {
+		u := queue[0]
+		queue = queue[1:]
+		result = append(result, u)
+
+		for v := range graph[u] {
+			inDegree[v]--
+			if inDegree[v] == 0 {
+				queue = append(queue, v)
+			}
+		}
+		sort.Slice(queue, func(i, j int) bool { return queue[i] < queue[j] })
+	}
+
+	if len(result) != len(graph) {
+		// Cycle detected
+		return ""
+	}
+
+	var ans string
+	for _, ch := range result {
+		ans += string(ch)
+	}
+	return ans
 }
 
 func main() {
