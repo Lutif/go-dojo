@@ -1780,7 +1780,7 @@ func TestPrefixSuffixDistinct(t *testing.T) {
 		{
 			name: "no duplicates",
 			nums: []int{1, 2, 3},
-			want: [][]int{{0, 3}, {1, 2}, {2, 1}},
+			want: [][]int{{0, 2}, {1, 1}, {2, 0}},
 		},
 	}
 
@@ -2091,17 +2091,22 @@ func TestFindKthMissing(t *testing.T) {
 		{
 			name:      "simple",
 			n:         3,
-			positions: []int{0, 1},
-			want:      []int{3, 2},
+			positions: []int{1, 3, 2},
+			want:      []int{2, 3, 0},
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := FindKthMissing(tt.n, tt.positions)
+			if len(got) != len(tt.want) {
+				t.Errorf("got %v, want %v", got, tt.want)
+				return
+			}
 			for i, v := range got {
 				if v != tt.want[i] {
 					t.Errorf("got %v, want %v", got, tt.want)
+					break
 				}
 			}
 		})
@@ -2239,20 +2244,20 @@ import "testing"
 
 func TestFrequencyQueryKth(t *testing.T) {
 	fq := NewFrequencyQueryKth()
-	
+
 	fq.Increment(1)
 	fq.Increment(1)
 	fq.Increment(2)
 	fq.Increment(3)
-	
-	freq1 := fq.GetKthMostFrequent(1)
-	if freq1 != 1 {
-		t.Errorf("GetKthMostFrequent(1) = %d, want 1", freq1)
+
+	kth1 := fq.GetKth(1)
+	if kth1 != 1 {
+		t.Errorf("GetKth(1) = %d, want 1", kth1)
 	}
-	
-	freq2 := fq.GetKthMostFrequent(2)
-	if freq2 != 2 {
-		t.Errorf("GetKthMostFrequent(2) = %d, want 2", freq2)
+
+	kth2 := fq.GetKth(2)
+	if kth2 != 2 {
+		t.Errorf("GetKth(2) = %d, want 2", kth2)
 	}
 }
 `,
