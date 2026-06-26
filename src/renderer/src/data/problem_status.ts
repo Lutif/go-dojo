@@ -181,6 +181,7 @@ export const READY_PROBLEM_IDS = new Set<string>([
   'lc_473_combinatorics_nck',
   'lc_474_digit_sum_dp',
   'lc_474_ones_and_zeroes',
+  'lc_474_ones_and_zeros',
   'lc_475_bell_numbers',
   'lc_476_permutations',
   'lc_477_permutations_ii',
@@ -736,8 +737,8 @@ export const BROKEN_PROBLEM_IDS = new Set<string>([
 
 export const AUDIT_STATS = {
   total: 686,
-  ready: 601,
-  broken: 85,
-  passRate: '87.6%',
+  ready: 602,
+  broken: 84,
+  passRate: '87.8%',
   lastUpdated: new Date().toISOString(),
 };
