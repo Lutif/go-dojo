@@ -2163,10 +2163,10 @@ func TestPartition(t *testing.T) {
 	}{
 		{"aab", 2},
 		{"a", 1},
-		{"ab", 2},
+		{"ab", 1},
 		{"aba", 2},
-		{"nitin", 4},
-		{"aaa", 5},
+		{"nitin", 3},
+		{"aaa", 4},
 	}
 
 	for _, tt := range tests {
