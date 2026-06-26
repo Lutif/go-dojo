@@ -2150,28 +2150,6 @@ Output: [1.414...] (closest pair at distance sqrt(2) between (0,0) and (1,1) or 
 - 2 <= points.length <= 10^4
 - -10^4 <= coordinates <= 10^4
 - Return minimum distance with precision to 2 decimal places`,
-    code: `'lc_910_closest_pair_optimal',
-    title: 'Closest Pair - Divide and Conquer',
-    category: 'Arrays',
-    difficulty: 'hard',
-    order: 910,
-    acceptanceRate: 48,
-    totalAttempts: 2850,
-    tags: ['Geometry', 'Coordinates', 'Divide and Conquer'],
-    description: `Find the closest pair of points among n points using divide-and-conquer algorithm.
-
-Achieve O(n log n) time complexity instead of naive O(n²).
-
-**Example:**
-\`\`\`
-Points: [[0,0], [1,1], [5,5], [2,2]]
-Output: [1.414...] (closest pair at distance sqrt(2) between (0,0) and (1,1) or (1,1) and (2,2))
-\`\`\`
-
-**Constraints:**
-- 2 <= points.length <= 10^4
-- -10^4 <= coordinates <= 10^4
-- Return minimum distance with precision to 2 decimal places`,
     code: `package main
 
 import "math"
@@ -2186,52 +2164,6 @@ func ClosestPairDistance(points []Point) float64 {
     return 0
 }
 `,
-    testCode: `package main
-
-import (
-    "math"
-    "testing"
-)
-
-func TestClosestPairDistance(t *testing.T) {
-    tests := []struct {
-        name     string
-        points   []Point
-        wantMin  float64
-        wantMax  float64
-    }{
-        {
-            name:     "simple pair",
-            points:   []Point{{0, 0}, {1, 0}},
-            wantMin:  0.99,
-            wantMax:  1.01,
-        },
-        {
-            name:     "multiple pairs",
-            points:   []Point{{0, 0}, {1, 1}, {5, 5}, {2, 2}},
-            wantMin:  1.4,
-            wantMax:  1.5,
-        },
-        {
-            name:     "grid",
-            points:   []Point{{0, 0}, {1, 0}, {0, 1}, {1, 1}},
-            wantMin:  0.99,
-            wantMax:  1.01,
-        },
-    }
-
-    for _, tt := range tests {
-        t.Run(tt.name, func(t *testing.T) {
-            got := ClosestPairDistance(tt.points)
-            if got < tt.wantMin || got > tt.wantMax {
-                t.Errorf("ClosestPairDistance() = %.2f, want in [%.2f, %.2f]",
-                    got, tt.wantMin, tt.wantMax)
-            }
-        })
-    }
-}
-`,
-    solution: ``,
     testCode: `package main
 
 import (

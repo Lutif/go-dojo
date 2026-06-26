@@ -2444,37 +2444,6 @@ Explanation: After any merge, there are 2 piles left. We cannot merge exactly 3 
 - 1 <= n <= 30
 - 1 <= k <= n
 - 1 <= stones[i] <= 100`,
-    code: `'lc_1000_minimum_cost_to_merge_stones',
-    title: 'Minimum Cost to Merge Stones',
-    category: 'Dynamic Programming',
-    difficulty: 'hard',
-    order: 429,
-    acceptanceRate: 48,
-    totalAttempts: 1500,
-    tags: ['Dynamic Programming', 'Interval DP', 'Memoization'],
-    description: `There are n piles of stones arranged in a row. The cost of merging a group of consecutive piles into one pile is the sum of stones in those piles.
-
-Merge the stones so that there is only 1 pile remaining. But you are only allowed to merge \`k\` consecutive piles at a time. Return the minimum cost to merge all piles of stones into one pile. If it is impossible, return -1.
-
-**Example 1:**
-\`\`\`
-Input: stones = [3,2,4,1], k = 2
-Output: 20
-Explanation: Merge [3,2] -> cost 5. Merge [4,1] -> cost 5. Merge [5,5] -> cost 10. Total cost 20.
-\`\`\`
-
-**Example 2:**
-\`\`\`
-Input: stones = [3,2,4,1], k = 3
-Output: -1
-Explanation: After any merge, there are 2 piles left. We cannot merge exactly 3 piles, so it's impossible to merge to 1 pile.
-\`\`\`
-
-**Constraints:**
-- n == stones.length
-- 1 <= n <= 30
-- 1 <= k <= n
-- 1 <= stones[i] <= 100`,
     code: `package main
 
 func MergeStones(stones []int, k int) int {

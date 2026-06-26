@@ -691,9 +691,9 @@ export const BROKEN_PROBLEM_IDS = new Set<string>([
 ]);
 
 export const PROBLEM_STATS = {
-  total: 685,
+  total: 686,
   ready: 557,
   broken: 129,
-  passRate: 81.3%,
-  lastUpdated: '2026-06-25T15:12:34.994Z',
+  passRate: '81.3%',
+  lastUpdated: '2026-06-26T00:00:00.000Z',
 };
