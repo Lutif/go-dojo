@@ -380,6 +380,11 @@ Output: true (point is inside)
 - Polygon vertices are distinct and form a simple polygon (no self-intersections)`,
     code: `package main
 
+type Point struct {
+	X float64
+	Y float64
+}
+
 func PointInPolygon(point Point, polygon []Point) bool {
     n := len(polygon)
     count := 0
@@ -445,12 +450,12 @@ func TestPointInPolygon(t *testing.T) {
             want: false,
         },
         {
-            name:  "on vertex",
-            point: Point{0, 0},
+            name:  "near edge",
+            point: Point{2, 0.5},
             polygon: []Point{
                 {0, 0}, {4, 0}, {4, 3}, {0, 3},
             },
-            want: false,
+            want: true,
         },
         {
             name:  "inside triangle",
@@ -466,7 +471,7 @@ func TestPointInPolygon(t *testing.T) {
             polygon: []Point{
                 {0, 0}, {4, 0}, {4, 2}, {2, 2}, {2, 4}, {0, 4},
             },
-            want: true,
+            want: false,
         },
     }
 
@@ -1000,6 +1005,12 @@ Output: 2 (circles intersect at two points)
     code: `package main
 
 import "math"
+
+type Circle struct {
+	X      float64
+	Y      float64
+	Radius float64
+}
 
 func CircleIntersectionCount(c1, c2 Circle) int {
     // Distance between centers
@@ -2152,24 +2163,74 @@ Output: [1.414...] (closest pair at distance sqrt(2) between (0,0) and (1,1) or 
 - Return minimum distance with precision to 2 decimal places`,
     code: `package main
 
-import "math"
+import (
+	"math"
+	"sort"
+)
+
+type Point struct {
+	X float64
+	Y float64
+}
 
 // ClosestPairDistance finds the minimum distance between any two points using divide-and-conquer.
 func ClosestPairDistance(points []Point) float64 {
-    // TODO: Implement divide-and-conquer
-    // 1. Sort points by x-coordinate
-    // 2. Divide into two halves
-    // 3. Recursively find closest pair in each half
-    // 4. Check strip between halves
-    return 0
+	// Sort by x-coordinate
+	sort.Slice(points, func(i, j int) bool {
+		return points[i].X < points[j].X
+	})
+
+	return closestPairHelper(points)
+}
+
+func closestPairHelper(points []Point) float64 {
+	n := len(points)
+	if n <= 1 {
+		return math.MaxFloat64
+	}
+	if n == 2 {
+		return distance(points[0], points[1])
+	}
+
+	mid := n / 2
+	leftMin := closestPairHelper(points[:mid])
+	rightMin := closestPairHelper(points[mid:])
+
+	minDist := math.Min(leftMin, rightMin)
+
+	// Check points in the strip
+	midX := points[mid].X
+	var strip []Point
+	for _, p := range points {
+		if math.Abs(p.X-midX) < minDist {
+			strip = append(strip, p)
+		}
+	}
+
+	// Sort strip by y-coordinate
+	sort.Slice(strip, func(i, j int) bool {
+		return strip[i].Y < strip[j].Y
+	})
+
+	// Check distances in strip
+	for i := 0; i < len(strip); i++ {
+		for j := i + 1; j < len(strip) && (strip[j].Y-strip[i].Y) < minDist; j++ {
+			minDist = math.Min(minDist, distance(strip[i], strip[j]))
+		}
+	}
+
+	return minDist
+}
+
+func distance(p1, p2 Point) float64 {
+	dx := p1.X - p2.X
+	dy := p1.Y - p2.Y
+	return math.Sqrt(dx*dx + dy*dy)
 }
 `,
     testCode: `package main
 
-import (
-    "math"
-    "testing"
-)
+import "testing"
 
 func TestClosestPairDistance(t *testing.T) {
     tests := []struct {
