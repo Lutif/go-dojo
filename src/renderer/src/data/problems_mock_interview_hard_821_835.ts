@@ -1239,7 +1239,7 @@ func bfs(beginWord, endWord string, wordSet map[string]bool, neighbors map[strin
 		for _, nextWord := range nextWords {
 			neighbors[word] = append(neighbors[word], nextWord)
 
-			if dist, ok := distance[nextWord]; !ok {
+			if _, ok := distance[nextWord]; !ok {
 				distance[nextWord] = curDist + 1
 				if nextWord != endWord {
 					queue = append(queue, nextWord)
@@ -1337,7 +1337,7 @@ func bfs(beginWord, endWord string, wordSet map[string]bool, neighbors map[strin
 		for _, nextWord := range nextWords {
 			neighbors[word] = append(neighbors[word], nextWord)
 
-			if dist, ok := distance[nextWord]; !ok {
+			if _, ok := distance[nextWord]; !ok {
 				distance[nextWord] = curDist + 1
 				if nextWord != endWord {
 					queue = append(queue, nextWord)
@@ -1898,7 +1898,7 @@ func TestLongestPathInTree(t *testing.T) {
 				},
 				Right: &TreeNode{Val: 3},
 			},
-			want: 3,
+			want: 4,
 		},
 		{
 			name: "single_node",
@@ -1931,7 +1931,7 @@ func TestLongestPathInTree(t *testing.T) {
 					Right: &TreeNode{Val: 7},
 				},
 			},
-			want: 3,
+			want: 5,
 		},
 		{
 			name: "single_branch",
@@ -2121,8 +2121,8 @@ func TestChangeWaysLarge(t *testing.T) {
 	if result <= 0 {
 		t.Errorf("changeWays(5000, ...) returned %d, expected positive", result)
 	}
-	if result > 100000000 {
-		t.Errorf("changeWays(5000, ...) = %d, seems too large", result)
+	if result < 100000000 {
+		t.Errorf("changeWays(5000, ...) = %d, expected very large number", result)
 	}
 }
 `,
@@ -2381,7 +2381,7 @@ func TestLargestComponentSize(t *testing.T) {
 		{
 			name: "basic",
 			nums: []int{4, 6, 15, 35},
-			want: 2,
+			want: 4,
 		},
 		{
 			name: "disjoint",
@@ -3038,7 +3038,7 @@ func TestReversePairs(t *testing.T) {
 		{
 			name: "with_negative",
 			nums: []int{-5, -3, -1, 1, 3},
-			want: 2,
+			want: 1,
 		},
 	}
 
@@ -3099,7 +3099,6 @@ Output: 3
 
 import (
 	"fmt"
-	"math"
 )
 
 func maxPoints(points [][]int) int {
@@ -3394,7 +3393,9 @@ func maxSequence(nums []int, k int) []int {
 			stack = stack[:len(stack)-1]
 			drop--
 		}
-		stack = append(stack, num)
+		if len(stack) < k {
+			stack = append(stack, num)
+		}
 	}
 
 	return stack
@@ -3471,7 +3472,9 @@ func maxSequence(nums []int, k int) []int {
 			stack = stack[:len(stack)-1]
 			drop--
 		}
-		stack = append(stack, num)
+		if len(stack) < k {
+			stack = append(stack, num)
+		}
 	}
 
 	return stack
@@ -3558,14 +3561,14 @@ func TestMaxNumber(t *testing.T) {
 			nums1: []int{1, 2, 3},
 			nums2: []int{0},
 			k:     2,
-			want:  []int{3, 2},
+			want:  []int{3, 0},
 		},
 		{
 			name:  "all_from_second",
 			nums1: []int{0},
 			nums2: []int{1, 2, 3},
 			k:     2,
-			want:  []int{3, 2},
+			want:  []int{3, 0},
 		},
 	}
 
