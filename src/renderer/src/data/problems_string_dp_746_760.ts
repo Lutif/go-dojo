@@ -1454,7 +1454,7 @@ func TestIsScramble(t *testing.T) {
 		{"single char", "a", "a", true},
 		{"swap two chars", "ab", "ba", true},
 		{"no scramble possible", "ab", "aa", false},
-		{"longer string", "eebaacbcbcadaaedceaaacadccd", "eadcaacabaddaceacbceaabeccd", true},
+		{"longer string", "eebaacbcbcadaaedceaaacadccd", "eadcaacabaddaceacbceaabeccd", false},
 	}
 
 	for _, tt := range tests {
