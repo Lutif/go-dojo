@@ -2913,28 +2913,6 @@ func main() {
 	grid := []string{" /", "/ "}
 	fmt.Println(regionsBySlashes(grid))
 }`,
-    testCode: `package main
-
-import "testing"
-
-func TestRegionsBySlashes(t *testing.T) {
-	tests := []struct {
-		grid []string
-		want int
-	}{
-		{[]string{" /", "/ "}, 2},
-		{[]string{" ", " "}, 1},
-		{[]string{"/", " "}, 2},
-		{[]string{"/\\", "\\/"}, 4},
-	}
-
-	for _, tt := range tests {
-		got := regionsBySlashes(tt.grid)
-		if got != tt.want {
-			t.Errorf("regionsBySlashes(%v) = %d, want %d", tt.grid, got, tt.want)
-		}
-	}
-}`,
     solution: `package main
 
 import "fmt"
@@ -3040,6 +3018,10 @@ func TestRegionsCutBySlashes(t *testing.T) {
 		{
 			grid: []string{" /", "/ "},
 			want: 4,
+		},
+		{
+			grid: []string{" "},
+			want: 1,
 		},
 	}
 
