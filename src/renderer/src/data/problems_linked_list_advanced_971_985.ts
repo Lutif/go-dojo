@@ -779,7 +779,12 @@ func TestLRUCache(t *testing.T) {
 
     for _, tt := range tests {
         t.Run(tt.name, func(t *testing.T) {
-            cache := NewLRUCache(2)
+            var cache *LRUCache
+            if tt.name == "single capacity" {
+                cache = NewLRUCache(1)
+            } else {
+                cache = NewLRUCache(2)
+            }
             for _, o := range tt.ops {
                 if o.op == "put" {
                     cache.Put(o.key, o.value)
