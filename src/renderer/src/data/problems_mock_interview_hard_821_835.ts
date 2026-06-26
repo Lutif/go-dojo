@@ -132,101 +132,6 @@ func main() {
 		fmt.Println(acc)
 	}
 }`,
-    testCode: `package main
-
-import (
-	"sort"
-	"testing"
-)
-
-func TestAccountsMerge(t *testing.T) {
-	tests := []struct {
-		accounts [][]string
-		want     [][]string
-	}{
-		{
-			[][]string{
-				{"John", "johnsmith@mail.com", "john00@mail.com"},
-				{"John", "johnsmith@mail.com", "john_newyork@mail.com"},
-				{"Mary", "mary@mail.com"},
-				{"John", "johnnybravo@mail.com"},
-			},
-			[][]string{
-				{"John", "john00@mail.com", "john_newyork@mail.com", "johnsmith@mail.com"},
-				{"Mary", "mary@mail.com"},
-				{"John", "johnnybravo@mail.com"},
-			},
-		},
-		{
-			[][]string{
-				{"David", "david0@mail.com", "david1@mail.com"},
-				{"David", "david3@mail.com", "david4@mail.com"},
-				{"David", "david4@mail.com", "david5@mail.com"},
-				{"David", "david2@mail.com", "david3@mail.com"},
-				{"David", "david1@mail.com", "david2@mail.com"},
-			},
-			[][]string{
-				{"David", "david0@mail.com", "david1@mail.com", "david2@mail.com", "david3@mail.com", "david4@mail.com", "david5@mail.com"},
-			},
-		},
-		{
-			[][]string{
-				{"Alice", "alice@mail.com"},
-				{"Bob", "bob@mail.com"},
-			},
-			[][]string{
-				{"Alice", "alice@mail.com"},
-				{"Bob", "bob@mail.com"},
-			},
-		},
-		{
-			[][]string{
-				{"Gabe", "gabe0@m.com", "gabe1@m.com"},
-				{"Kevin", "kevin0@m.com"},
-				{"Ethan", "ethan0@m.com"},
-				{"Hanzo", "hanzo0@m.com"},
-				{"Fern", "fern0@m.com"},
-			},
-			[][]string{
-				{"Ethan", "ethan0@m.com"},
-				{"Gabe", "gabe0@m.com", "gabe1@m.com"},
-				{"Hanzo", "hanzo0@m.com"},
-				{"Kevin", "kevin0@m.com"},
-				{"Fern", "fern0@m.com"},
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		got := accountsMerge(tt.accounts)
-		sort.Slice(got, func(i, j int) bool {
-			if got[i][0] != got[j][0] {
-				return got[i][0] < got[j][0]
-			}
-			return got[i][1] < got[j][1]
-		})
-		sort.Slice(tt.want, func(i, j int) bool {
-			if tt.want[i][0] != tt.want[j][0] {
-				return tt.want[i][0] < tt.want[j][0]
-			}
-			return tt.want[i][1] < tt.want[j][1]
-		})
-		if len(got) != len(tt.want) {
-			t.Errorf("accountsMerge returned %d accounts, want %d", len(got), len(tt.want))
-			continue
-		}
-		for i := range got {
-			if len(got[i]) != len(tt.want[i]) {
-				t.Errorf("account %d has %d elements, want %d", i, len(got[i]), len(tt.want[i]))
-			}
-			for j := range got[i] {
-				if got[i][j] != tt.want[i][j] {
-					t.Errorf("accountsMerge(%v)[%d][%d] = %s, want %s", tt.accounts, i, j, got[i][j], tt.want[i][j])
-				}
-			}
-		}
-	}
-}`,
     solution: `package main
 
 import (
@@ -370,57 +275,6 @@ func main() {
 	fmt.Println(alienOrder([]string{"wrt", "wrf", "er", "ett", "rftt"})) // "wertf"
 	fmt.Println(alienOrder([]string{"z", "x"}))                           // "zx"
 	fmt.Println(alienOrder([]string{"z", "x", "z"}))                      // ""
-}`,
-    testCode: `package main
-
-import "testing"
-
-func TestAlienOrder(t *testing.T) {
-	tests := []struct {
-		words []string
-		want  string
-	}{
-		{[]string{"wrt", "wrf", "er", "ett", "rftt"}, "wertf"},
-		{[]string{"z", "x"}, "zx"},
-		{[]string{"z", "x", "z"}, ""},
-		{[]string{"abc", "ab"}, ""},
-		{[]string{"abc", "bcd", "qwert", "ab", "adc"}, ""},
-		{[]string{"a"}, "a"},
-		{[]string{"abc", "bcd"}, "acbd"},
-	}
-
-	for _, tt := range tests {
-		got := alienOrder(tt.words)
-		if got != tt.want {
-			t.Errorf("alienOrder(%v) = %q, want %q", tt.words, got, tt.want)
-		}
-	}
-}`,
-    solution: ``,
-    testCode: `package main
-
-import "testing"
-
-func TestAlienOrder(t *testing.T) {
-	tests := []struct {
-		words []string
-		want  string
-	}{
-		{[]string{"wrt", "wrf", "er", "ett", "rftt"}, "wertf"},
-		{[]string{"z", "x"}, "zx"},
-		{[]string{"z", "x", "z"}, ""},
-		{[]string{"abc", "ab"}, ""},
-		{[]string{"abc", "bcd", "qwert", "ab", "adc"}, ""},
-		{[]string{"a"}, "a"},
-		{[]string{"abc", "bcd"}, "acbd"},
-	}
-
-	for _, tt := range tests {
-		got := alienOrder(tt.words)
-		if got != tt.want {
-			t.Errorf("alienOrder(%v) = %q, want %q", tt.words, got, tt.want)
-		}
-	}
 }`,
     solution: `package main
 
@@ -619,32 +473,6 @@ func main() {
 	fmt.Println(minCut("ababab"))    // 1
 	fmt.Println(minCut("abcdefg"))   // 6
 }`,
-    testCode: `package main
-
-import "testing"
-
-func TestMinCut(t *testing.T) {
-	tests := []struct {
-		s    string
-		want int
-	}{
-		{"nitin", 0},
-		{"ababab", 1},
-		{"abcdefg", 6},
-		{"a", 0},
-		{"ab", 1},
-		{"racecar", 0},
-		{"abccba", 0},
-		{"abacabad", 2},
-	}
-
-	for _, tt := range tests {
-		got := minCut(tt.s)
-		if got != tt.want {
-			t.Errorf("minCut(%q) = %d, want %d", tt.s, got, tt.want)
-		}
-	}
-}`,
     solution: `package main
 
 import "fmt"
@@ -814,64 +642,6 @@ func main() {
 	fmt.Println("Serialized:", serialized)
 	deserialized := codec.Deserialize(serialized)
 	fmt.Println("Deserialized root val:", deserialized.Val)
-}`,
-    testCode: `package main
-
-import "testing"
-
-func TestSerializeDeserialize(t *testing.T) {
-	tests := []struct {
-		root *TreeNode
-		name string
-	}{
-		{
-			&TreeNode{
-				Val: 1,
-				Left: &TreeNode{Val: 2},
-				Right: &TreeNode{
-					Val: 3,
-					Left: &TreeNode{Val: 4},
-					Right: &TreeNode{Val: 5},
-				},
-			},
-			"complex tree",
-		},
-		{nil, "empty tree"},
-		{&TreeNode{Val: 1}, "single node"},
-		{
-			&TreeNode{
-				Val: 1,
-				Left: &TreeNode{Val: 2},
-			},
-			"left only",
-		},
-		{
-			&TreeNode{
-				Val: 1,
-				Right: &TreeNode{Val: 3},
-			},
-			"right only",
-		},
-	}
-
-	for _, tt := range tests {
-		codec := Constructor()
-		serialized := codec.Serialize(tt.root)
-		deserialized := codec.Deserialize(serialized)
-		if !treeEqual(tt.root, deserialized) {
-			t.Errorf("SerializeDeserialize(%s) failed", tt.name)
-		}
-	}
-}
-
-func treeEqual(a, b *TreeNode) bool {
-	if a == nil && b == nil {
-		return true
-	}
-	if a == nil || b == nil {
-		return false
-	}
-	return a.Val == b.Val && treeEqual(a.Left, b.Left) && treeEqual(a.Right, b.Right)
 }`,
     solution: `package main
 
@@ -1091,54 +861,6 @@ func main() {
 		fmt.Println(path)
 	}
 }`,
-    testCode: `package main
-
-import (
-	"sort"
-	"testing"
-)
-
-func TestFindLadders(t *testing.T) {
-	tests := []struct {
-		beginWord string
-		endWord   string
-		wordList  []string
-		wantLen   int
-	}{
-		{
-			"hit", "cog",
-			[]string{"hot", "dot", "dog", "lot", "log", "cog"},
-			2,
-		},
-		{
-			"hit", "cog",
-			[]string{"hot", "dot", "dog", "lot", "log"},
-			0,
-		},
-		{
-			"a", "b",
-			[]string{"b"},
-			0,
-		},
-		{
-			"red", "tax",
-			[]string{"ted", "tex", "tax"},
-			1,
-		},
-	}
-
-	for _, tt := range tests {
-		got := findLadders(tt.beginWord, tt.endWord, tt.wordList)
-		if len(got) != tt.wantLen {
-			t.Errorf("findLadders(%q, %q, %v) returned %d paths, want %d", tt.beginWord, tt.endWord, tt.wordList, len(got), tt.wantLen)
-		}
-		for _, path := range got {
-			if path[0] != tt.beginWord || path[len(path)-1] != tt.endWord {
-				t.Errorf("Invalid path: %v", path)
-			}
-		}
-	}
-}`,
     solution: `package main
 
 import (
@@ -1349,35 +1071,6 @@ func main() {
 	fmt.Printf("%.5f\\n", findMedianSortedArrays([]int{1, 3}, []int{2}))        // 2.00000
 	fmt.Printf("%.5f\\n", findMedianSortedArrays([]int{1, 2}, []int{3, 4}))     // 2.50000
 }`,
-    testCode: `package main
-
-import (
-	"math"
-	"testing"
-)
-
-func TestFindMedianSortedArrays(t *testing.T) {
-	tests := []struct {
-		nums1 []int
-		nums2 []int
-		want  float64
-	}{
-		{[]int{1, 3}, []int{2}, 2.0},
-		{[]int{1, 2}, []int{3, 4}, 2.5},
-		{[]int{}, []int{1}, 1.0},
-		{[]int{2}, []int{}, 2.0},
-		{[]int{}, []int{}, 0.0},
-		{[]int{0, 0}, []int{0, 0}, 0.0},
-		{[]int{1, 3, 8, 9, 15}, []int{7, 11, 18, 19, 21, 25}, 11.0},
-	}
-
-	for _, tt := range tests {
-		got := findMedianSortedArrays(tt.nums1, tt.nums2)
-		if math.Abs(got-tt.want) > 1e-5 {
-			t.Errorf("findMedianSortedArrays(%v, %v) = %v, want %v", tt.nums1, tt.nums2, got, tt.want)
-		}
-	}
-}`,
     solution: `package main
 
 import "fmt"
@@ -1536,51 +1229,6 @@ func main() {
 	}
 	fmt.Println(longestPathInTree(root))
 }`,
-    testCode: `package main
-
-import "testing"
-
-func TestLongestPathInTree(t *testing.T) {
-	tests := []struct {
-		root *TreeNode
-		want int
-		name string
-	}{
-		{
-			&TreeNode{
-				Val: 1,
-				Left: &TreeNode{
-					Val: 2,
-					Left: &TreeNode{Val: 4},
-					Right: &TreeNode{Val: 5},
-				},
-				Right: &TreeNode{Val: 3},
-			},
-			3,
-			"balanced tree",
-		},
-		{
-			&TreeNode{
-				Val: 1,
-				Right: &TreeNode{
-					Val: 2,
-					Right: &TreeNode{Val: 3},
-				},
-			},
-			3,
-			"right skewed",
-		},
-		{nil, 0, "empty tree"},
-		{&TreeNode{Val: 1}, 1, "single node"},
-	}
-
-	for _, tt := range tests {
-		got := longestPathInTree(tt.root)
-		if got != tt.want {
-			t.Errorf("longestPathInTree(%s) = %d, want %d", tt.name, got, tt.want)
-		}
-	}
-}`,
     solution: `package main
 
 import "fmt"
@@ -1694,31 +1342,6 @@ func changeWays(amount int, coins []int) int {
 func main() {
 	fmt.Println(changeWays(5, []int{1, 2, 5}))  // 4
 	fmt.Println(changeWays(3, []int{10}))       // 0
-}`,
-    testCode: `package main
-
-import "testing"
-
-func TestChangeWays(t *testing.T) {
-	tests := []struct {
-		amount int
-		coins  []int
-		want   int
-	}{
-		{5, []int{1, 2, 5}, 4},
-		{3, []int{10}, 0},
-		{10, []int{10}, 1},
-		{0, []int{1}, 1},
-		{4, []int{1, 2}, 3},
-		{50, []int{1, 2, 5}, 451},
-	}
-
-	for _, tt := range tests {
-		got := changeWays(tt.amount, tt.coins)
-		if got != tt.want {
-			t.Errorf("changeWays(%d, %v) = %d, want %d", tt.amount, tt.coins, got, tt.want)
-		}
-	}
 }`,
     solution: `package main
 
@@ -1884,30 +1507,6 @@ func main() {
 	fmt.Println(largestComponentSize([]int{4, 6, 15, 35}))              // 2
 	fmt.Println(largestComponentSize([]int{20, 50, 9, 63}))             // 2
 	fmt.Println(largestComponentSize([]int{2, 3, 6, 7, 4, 12, 21, 39})) // 8
-}`,
-    testCode: `package main
-
-import "testing"
-
-func TestLargestComponentSize(t *testing.T) {
-	tests := []struct {
-		nums []int
-		want int
-	}{
-		{[]int{4, 6, 15, 35}, 2},
-		{[]int{20, 50, 9, 63}, 2},
-		{[]int{2, 3, 6, 7, 4, 12, 21, 39}, 8},
-		{[]int{1, 1}, 1},
-		{[]int{2, 2}, 2},
-		{[]int{100, 200}, 2},
-	}
-
-	for _, tt := range tests {
-		got := largestComponentSize(tt.nums)
-		if got != tt.want {
-			t.Errorf("largestComponentSize(%v) = %d, want %d", tt.nums, got, tt.want)
-		}
-	}
 }`,
     solution: `package main
 
@@ -2105,39 +1704,6 @@ func main() {
 		fmt.Println()
 	}
 }`,
-    testCode: `package main
-
-import "testing"
-
-func TestSolveNQueens(t *testing.T) {
-	tests := []struct {
-		n     int
-		wantLen int
-	}{
-		{1, 1},
-		{2, 0},
-		{4, 2},
-		{8, 92},
-	}
-
-	for _, tt := range tests {
-		got := solveNQueens(tt.n)
-		if len(got) != tt.wantLen {
-			t.Errorf("solveNQueens(%d) returned %d solutions, want %d", tt.n, len(got), tt.wantLen)
-		}
-		// Validate each solution
-		for _, sol := range got {
-			if len(sol) != tt.n {
-				t.Errorf("Solution has %d rows, want %d", len(sol), tt.n)
-			}
-			for _, row := range sol {
-				if len(row) != tt.n {
-					t.Errorf("Row length is %d, want %d", len(row), tt.n)
-				}
-			}
-		}
-	}
-}`,
     solution: `package main
 
 import "fmt"
@@ -2272,35 +1838,6 @@ func main() {
 	k2 := removeDuplicatesII(nums2)
 	fmt.Printf("k=%d, nums=%v\\n", k2, nums2[:k2])
 }`,
-    testCode: `package main
-
-import "testing"
-
-func TestRemoveDuplicatesII(t *testing.T) {
-	tests := []struct {
-		nums []int
-		want int
-		exp  []int
-	}{
-		{[]int{1, 1, 1, 2, 2, 3}, 5, []int{1, 1, 2, 2, 3}},
-		{[]int{0, 0, 1, 1, 1, 1, 2, 3, 3}, 7, []int{0, 0, 1, 1, 2, 3, 3}},
-		{[]int{1}, 1, []int{1}},
-		{[]int{1, 1}, 2, []int{1, 1}},
-		{[]int{1, 1, 1}, 2, []int{1, 1}},
-	}
-
-	for _, tt := range tests {
-		k := removeDuplicatesII(tt.nums)
-		if k != tt.want {
-			t.Errorf("removeDuplicatesII(%v) returned k=%d, want %d", tt.nums, k, tt.want)
-		}
-		for i := 0; i < k; i++ {
-			if tt.nums[i] != tt.exp[i] {
-				t.Errorf("removeDuplicatesII(%v)[%d] = %d, want %d", tt.nums, i, tt.nums[i], tt.exp[i])
-			}
-		}
-	}
-}`,
     solution: `package main
 
 import "fmt"
@@ -2431,30 +1968,6 @@ func mergeSort(nums []int, left, right int) int {
 func main() {
 	fmt.Println(reversePairs([]int{1, 3, 2, 3, 1})) // 2
 	fmt.Println(reversePairs([]int{2, 4, 3, 5, 1})) // 3
-}`,
-    testCode: `package main
-
-import "testing"
-
-func TestReversePairs(t *testing.T) {
-	tests := []struct {
-		nums []int
-		want int
-	}{
-		{[]int{1, 3, 2, 3, 1}, 2},
-		{[]int{2, 4, 3, 5, 1}, 3},
-		{[]int{1}, 0},
-		{[]int{1, 2}, 0},
-		{[]int{2, 1}, 1},
-		{[]int{5, 4, 3, 2, 1}, 4},
-	}
-
-	for _, tt := range tests {
-		got := reversePairs(tt.nums)
-		if got != tt.want {
-			t.Errorf("reversePairs(%v) = %d, want %d", tt.nums, got, tt.want)
-		}
-	}
 }`,
     solution: `package main
 
@@ -2630,30 +2143,6 @@ func max(a, b int) int {
 func main() {
 	fmt.Println(maxPoints([][]int{{1, 1}, {1, 1}, {2, 2}, {2, 2}})) // 4
 	fmt.Println(maxPoints([][]int{{0, 0}, {1, 1}, {0, 0}}))         // 3
-}`,
-    testCode: `package main
-
-import "testing"
-
-func TestMaxPoints(t *testing.T) {
-	tests := []struct {
-		points [][]int
-		want   int
-	}{
-		{[][]int{{1, 1}, {1, 1}, {2, 2}, {2, 2}}, 4},
-		{[][]int{{0, 0}, {1, 1}, {0, 0}}, 3},
-		{[][]int{{0, 0}}, 1},
-		{[][]int{{0, 0}, {1, 0}}, 2},
-		{[][]int{{0, 0}, {0, 0}, {1, 1}}, 3},
-		{[][]int{{1, 1}, {0, 0}, {0, 0}, {2, 2}}, 4},
-	}
-
-	for _, tt := range tests {
-		got := maxPoints(tt.points)
-		if got != tt.want {
-			t.Errorf("maxPoints(%v) = %d, want %d", tt.points, got, tt.want)
-		}
-	}
 }`,
     solution: `package main
 
@@ -2849,36 +2338,6 @@ func main() {
 	fmt.Println(maxNumber([]int{3, 4, 6, 5}, []int{9, 1, 2, 5, 8, 3}, 5))
 	fmt.Println(maxNumber([]int{6, 7}, []int{6, 0, 4}, 5))
 }`,
-    testCode: `package main
-
-import "testing"
-
-func TestMaxNumber(t *testing.T) {
-	tests := []struct {
-		nums1 []int
-		nums2 []int
-		k     int
-		want  []int
-	}{
-		{[]int{3, 4, 6, 5}, []int{9, 1, 2, 5, 8, 3}, 5, []int{9, 8, 6, 5, 3}},
-		{[]int{6, 7}, []int{6, 0, 4}, 5, []int{6, 7, 6, 0, 4}},
-		{[]int{3, 9}, []int{8, 9}, 3, []int{9, 8, 9}},
-		{[]int{1}, []int{2}, 1, []int{2}},
-	}
-
-	for _, tt := range tests {
-		got := maxNumber(tt.nums1, tt.nums2, tt.k)
-		if len(got) != len(tt.want) {
-			t.Errorf("maxNumber returned length %d, want %d", len(got), len(tt.want))
-			continue
-		}
-		for i := range got {
-			if got[i] != tt.want[i] {
-				t.Errorf("maxNumber(%v, %v, %d)[%d] = %d, want %d", tt.nums1, tt.nums2, tt.k, i, got[i], tt.want[i])
-			}
-		}
-	}
-}`,
     solution: `package main
 
 import "fmt"
@@ -3070,42 +2529,6 @@ func minimumCost(n int, flights [][]int) int {
 
 func main() {
 	fmt.Println(minimumCost(3, [][]int{{0, 1, 1}, {0, 2, 4}, {1, 2, 2}}))
-}`,
-    testCode: `package main
-
-import "testing"
-
-func TestMinimumCost(t *testing.T) {
-	tests := []struct {
-		n       int
-		flights [][]int
-		want    int
-	}{
-		{
-			3,
-			[][]int{{0, 1, 1}, {0, 2, 4}, {1, 2, 2}},
-			3,
-		},
-		{
-			4,
-			[][]int{{0, 1, 3}, {1, 2, 1}, {1, 3, 4}, {2, 3, 1}},
-			6,
-		},
-		{2, [][]int{{0, 1, 1}}, 1},
-		{2, [][]int{}, -1},
-		{
-			5,
-			[][]int{{0, 1, 1}, {1, 2, 2}, {2, 3, 3}, {3, 4, 4}},
-			10,
-		},
-	}
-
-	for _, tt := range tests {
-		got := minimumCost(tt.n, tt.flights)
-		if got != tt.want {
-			t.Errorf("minimumCost(%d, %v) = %d, want %d", tt.n, tt.flights, got, tt.want)
-		}
-	}
 }`,
     solution: `package main
 

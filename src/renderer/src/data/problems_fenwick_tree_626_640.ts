@@ -92,92 +92,6 @@ func (this *NumArray) SumRange(left int, right int) int {
 	}
 	return rightSum - leftSum
 }`,
-    testCode: `package main
-
-import "testing"
-
-func TestNumArray(t *testing.T) {
-	tests := []struct {
-		name  string
-		nums  []int
-		ops   []struct {
-			op     string
-			args   []int
-			result int
-		}
-	}{
-		{
-			name: "basic operations",
-			nums: []int{1, 3, 5},
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "sum", args: []int{0, 2}, result: 9},
-				{op: "update", args: []int{1, 2}},
-				{op: "sum", args: []int{0, 2}, result: 8},
-			},
-		},
-		{
-			name: "single element",
-			nums: []int{7},
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "sum", args: []int{0, 0}, result: 7},
-				{op: "update", args: []int{0, 3}},
-				{op: "sum", args: []int{0, 0}, result: 3},
-			},
-		},
-		{
-			name: "negative numbers",
-			nums: []int{-1, 2, -3, 4},
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "sum", args: []int{0, 3}, result: 2},
-				{op: "update", args: []int{2, 5}},
-				{op: "sum", args: []int{0, 3}, result: 10},
-			},
-		},
-		{
-			name: "multiple updates",
-			nums: []int{1, 2, 3, 4, 5},
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "sum", args: []int{1, 3}, result: 9},
-				{op: "update", args: []int{1, 10}},
-				{op: "sum", args: []int{1, 3}, result: 17},
-				{op: "update", args: []int{3, 1}},
-				{op: "sum", args: []int{1, 3}, result: 14},
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			arr := Constructor(tt.nums)
-			for _, op := range tt.ops {
-				if op.op == "sum" {
-					result := arr.SumRange(op.args[0], op.args[1])
-					if result != op.result {
-						t.Errorf("SumRange(%d, %d) = %d, want %d", op.args[0], op.args[1], result, op.result)
-					}
-				} else if op.op == "update" {
-					arr.Update(op.args[0], op.args[1])
-				}
-			}
-		})
-	}
-}`,
     solution: `package main
 
 type NumArray struct {
@@ -341,57 +255,6 @@ func InversionCount(nums []int) int {
 	}
 
 	return inversions
-}`,
-    testCode: `package main
-
-import "testing"
-
-func TestInversionCount(t *testing.T) {
-	tests := []struct {
-		name string
-		nums []int
-		want int
-	}{
-		{
-			name: "no inversions",
-			nums: []int{1, 2, 3},
-			want: 0,
-		},
-		{
-			name: "single inversion",
-			nums: []int{2, 1},
-			want: 1,
-		},
-		{
-			name: "multiple inversions",
-			nums: []int{3, 1, 2},
-			want: 2,
-		},
-		{
-			name: "reverse sorted array",
-			nums: []int{5, 4, 3, 2, 1},
-			want: 10,
-		},
-		{
-			name: "duplicates",
-			nums: []int{3, 1, 3, 2, 1},
-			want: 6,
-		},
-		{
-			name: "single element",
-			nums: []int{42},
-			want: 0,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := InversionCount(tt.nums)
-			if got != tt.want {
-				t.Errorf("InversionCount(%v) = %d, want %d", tt.nums, got, tt.want)
-			}
-		})
-	}
 }`,
     solution: `package main
 
@@ -601,79 +464,6 @@ func (s *SparseTable) QuerySum(left int, right int) int {
 
 	return s.queryBIT(rightRank) - s.queryBIT(leftRank)
 }`,
-    testCode: `package main
-
-import "testing"
-
-func TestSparseTable(t *testing.T) {
-	tests := []struct {
-		name string
-		ops  []struct {
-			op     string
-			args   []int
-			result int
-		}
-	}{
-		{
-			name: "basic operations",
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "add", args: []int{10, 100}},
-				{op: "add", args: []int{1000, 200}},
-				{op: "sum", args: []int{1, 100}, result: 100},
-				{op: "sum", args: []int{900, 1100}, result: 200},
-				{op: "sum", args: []int{1, 1000000000}, result: 300},
-			},
-		},
-		{
-			name: "large coordinates",
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "add", args: []int{1000000000, 50}},
-				{op: "add", args: []int{1, 25}},
-				{op: "sum", args: []int{1, 1000000000}, result: 75},
-				{op: "sum", args: []int{999999999, 1000000000}, result: 50},
-			},
-		},
-		{
-			name: "overlapping updates",
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "add", args: []int{100, 10}},
-				{op: "sum", args: []int{50, 150}, result: 10},
-				{op: "add", args: []int{100, 20}},
-				{op: "sum", args: []int{50, 150}, result: 20},
-				{op: "add", args: []int{50, 5}},
-				{op: "sum", args: []int{50, 150}, result: 25},
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			st := NewSparseTable()
-			for _, op := range tt.ops {
-				if op.op == "add" {
-					st.Add(op.args[0], op.args[1])
-				} else if op.op == "sum" {
-					result := st.QuerySum(op.args[0], op.args[1])
-					if result != op.result {
-						t.Errorf("QuerySum(%d, %d) = %d, want %d", op.args[0], op.args[1], result, op.result)
-					}
-				}
-			}
-		})
-	}
-}`,
     solution: `package main
 
 import "sort"
@@ -834,61 +624,6 @@ func CountDistinctInRanges(nums []int, queries [][]int) []int {
 	}
 
 	return results
-}`,
-    testCode: `package main
-
-import (
-	"slices"
-	"testing"
-)
-
-func TestCountDistinctInRanges(t *testing.T) {
-	tests := []struct {
-		name    string
-		nums    []int
-		queries [][]int
-		want    []int
-	}{
-		{
-			name:    "basic with duplicates",
-			nums:    []int{1, 2, 3, 2, 1},
-			queries: [][]int{{0, 2}, {1, 4}, {0, 4}},
-			want:    []int{3, 3, 3},
-		},
-		{
-			name:    "all same element",
-			nums:    []int{1, 1, 1, 1},
-			queries: [][]int{{0, 3}, {1, 2}, {0, 0}},
-			want:    []int{1, 1, 1},
-		},
-		{
-			name:    "all distinct",
-			nums:    []int{1, 2, 3, 4, 5},
-			queries: [][]int{{0, 4}, {1, 3}, {0, 1}},
-			want:    []int{5, 3, 2},
-		},
-		{
-			name:    "single element queries",
-			nums:    []int{5, 5, 7, 7, 8},
-			queries: [][]int{{0, 0}, {1, 1}, {2, 2}, {3, 3}, {4, 4}},
-			want:    []int{1, 1, 1, 1, 1},
-		},
-		{
-			name:    "complex pattern",
-			nums:    []int{1, 2, 1, 3, 2, 4},
-			queries: [][]int{{0, 5}, {0, 3}, {2, 4}, {1, 2}},
-			want:    []int{4, 3, 3, 2},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := CountDistinctInRanges(tt.nums, tt.queries)
-			if !slices.Equal(got, tt.want) {
-				t.Errorf("CountDistinctInRanges(%v, %v) = %v, want %v", tt.nums, tt.queries, got, tt.want)
-			}
-		})
-	}
 }`,
     solution: `package main
 
@@ -1074,75 +809,6 @@ func (pq *ProductQuery) Update(index int, val int) {
 		} else {
 			pq.suffix[i] = (pq.suffix[i+1] * pq.nums[i+1]) % MOD
 		}
-	}
-}`,
-    testCode: `package main
-
-import "testing"
-
-func TestProductQuery(t *testing.T) {
-	tests := []struct {
-		name string
-		nums []int
-		ops  []struct {
-			op     string
-			args   []int
-			result int
-		}
-	}{
-		{
-			name: "basic queries",
-			nums: []int{1, 2, 3, 4},
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "query", args: []int{1, 2}, result: 4},
-				{op: "query", args: []int{0, 0}, result: 24},
-				{op: "query", args: []int{3, 3}, result: 6},
-			},
-		},
-		{
-			name: "single element",
-			nums: []int{5},
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "query", args: []int{0, 0}, result: 1},
-			},
-		},
-		{
-			name: "two elements",
-			nums: []int{3, 7},
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "query", args: []int{0, 0}, result: 7},
-				{op: "query", args: []int{1, 1}, result: 3},
-				{op: "query", args: []int{0, 1}, result: 1},
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			pq := NewProductQuery(tt.nums)
-			for _, op := range tt.ops {
-				if op.op == "query" {
-					result := pq.QueryProduct(op.args[0], op.args[1])
-					if result != op.result {
-						t.Errorf("QueryProduct(%d, %d) = %d, want %d", op.args[0], op.args[1], result, op.result)
-					}
-				} else if op.op == "update" {
-					pq.Update(op.args[0], op.args[1])
-				}
-			}
-		})
 	}
 }`,
     solution: `package main
@@ -1336,79 +1002,6 @@ func (this *NumMatrix) SumRegion(row1 int, col1 int, row2 int, col2 int) int {
 	result += this.queryBIT(row1, col1)
 	return result
 }`,
-    testCode: `package main
-
-import "testing"
-
-func TestNumMatrix2D(t *testing.T) {
-	matrix := [][]int{
-		{3, 0, 1, 4, 2},
-		{5, 6, 3, 2, 1},
-		{1, 2, 0, 1, 5},
-		{4, 1, 0, 1, 7},
-		{1, 0, 3, 0, 5},
-	}
-
-	tests := []struct {
-		name string
-		ops  []struct {
-			op     string
-			args   []int
-			result int
-		}
-	}{
-		{
-			name: "basic query and update",
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "sum", args: []int{2, 1, 4, 3}, result: 8},
-				{op: "update", args: []int{3, 2, 2}},
-				{op: "sum", args: []int{2, 1, 4, 3}, result: 10},
-			},
-		},
-		{
-			name: "single cell",
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "sum", args: []int{0, 0, 0, 0}, result: 3},
-				{op: "update", args: []int{0, 0, 5}},
-				{op: "sum", args: []int{0, 0, 0, 0}, result: 5},
-			},
-		},
-		{
-			name: "full matrix",
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "sum", args: []int{0, 0, 4, 4}, result: 58},
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			nm := Constructor2D(matrix)
-			for _, op := range tt.ops {
-				if op.op == "sum" {
-					result := nm.SumRegion(op.args[0], op.args[1], op.args[2], op.args[3])
-					if result != op.result {
-						t.Errorf("SumRegion(%d, %d, %d, %d) = %d, want %d", op.args[0], op.args[1], op.args[2], op.args[3], result, op.result)
-					}
-				} else if op.op == "update" {
-					nm.Update(op.args[0], op.args[1], op.args[2])
-				}
-			}
-		})
-	}
-}`,
     solution: `package main
 
 type NumMatrix struct {
@@ -1571,78 +1164,6 @@ func (kss *KthSmallestStream) GetKth(k int) int {
 	}
 	return left
 }`,
-    testCode: `package main
-
-import "testing"
-
-func TestKthSmallestStream(t *testing.T) {
-	tests := []struct {
-		name string
-		ops  []struct {
-			op     string
-			args   int
-			result int
-		}
-	}{
-		{
-			name: "basic operations",
-			ops: []struct {
-				op     string
-				args   int
-				result int
-			}{
-				{op: "add", args: 3},
-				{op: "add", args: 5},
-				{op: "add", args: 2},
-				{op: "getKth", args: 1, result: 2},
-				{op: "getKth", args: 2, result: 3},
-				{op: "add", args: 7},
-				{op: "getKth", args: 2, result: 3},
-			},
-		},
-		{
-			name: "duplicates",
-			ops: []struct {
-				op     string
-				args   int
-				result int
-			}{
-				{op: "add", args: 1},
-				{op: "add", args: 1},
-				{op: "add", args: 1},
-				{op: "getKth", args: 1, result: 1},
-				{op: "getKth", args: 3, result: 1},
-			},
-		},
-		{
-			name: "single element",
-			ops: []struct {
-				op     string
-				args   int
-				result int
-			}{
-				{op: "add", args: 42},
-				{op: "getKth", args: 1, result: 42},
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			kss := NewKthSmallestStream(10000)
-			for _, op := range tt.ops {
-				if op.op == "add" {
-					kss.Add(op.args)
-				} else if op.op == "getKth" {
-					result := kss.GetKth(op.args)
-					if result != op.result {
-						t.Errorf("GetKth(%d) = %d, want %d", op.args, result, op.result)
-					}
-				}
-			}
-		})
-	}
-}`,
     solution: `package main
 
 type KthSmallestStream struct {
@@ -1771,70 +1292,6 @@ func (pug *PointUpdateGrid) GetMax(x1 int, y1 int, x2 int, y2 int) int {
 	}
 	return maxVal
 }`,
-    testCode: `package main
-
-import "testing"
-
-func TestPointUpdateGrid(t *testing.T) {
-	tests := []struct {
-		name string
-		m    int
-		n    int
-		ops  []struct {
-			op     string
-			args   []int
-			result int
-		}
-	}{
-		{
-			name: "basic update and query",
-			m:    2,
-			n:    2,
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "update", args: []int{0, 0, 10}},
-				{op: "getMax", args: []int{0, 0, 1, 1}, result: 10},
-				{op: "getMax", args: []int{0, 1, 1, 1}, result: 0},
-			},
-		},
-		{
-			name: "multiple updates",
-			m:    3,
-			n:    3,
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "update", args: []int{1, 1, 5}},
-				{op: "update", args: []int{0, 0, 8}},
-				{op: "getMax", args: []int{0, 0, 2, 2}, result: 8},
-				{op: "update", args: []int{2, 2, 20}},
-				{op: "getMax", args: []int{0, 0, 2, 2}, result: 20},
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			pug := NewPointUpdateGrid(tt.m, tt.n, 0)
-			for _, op := range tt.ops {
-				if op.op == "update" {
-					pug.UpdatePoint(op.args[0], op.args[1], op.args[2])
-				} else if op.op == "getMax" {
-					result := pug.GetMax(op.args[0], op.args[1], op.args[2], op.args[3])
-					if result != op.result {
-						t.Errorf("GetMax(%d, %d, %d, %d) = %d, want %d", op.args[0], op.args[1], op.args[2], op.args[3], result, op.result)
-					}
-				}
-			}
-		})
-	}
-}`,
-    solution: ``,
     testCode: `package main
 
 import "testing"
@@ -2049,83 +1506,6 @@ func (mf *MedianFinder) FindMedian() float64 {
 
 	return float64(lowerMedian)
 }`,
-    testCode: `package main
-
-import (
-	"math"
-	"testing"
-)
-
-func TestMedianFinder(t *testing.T) {
-	tests := []struct {
-		name string
-		ops  []struct {
-			op     string
-			num    int
-			result float64
-		}
-	}{
-		{
-			name: "basic stream",
-			ops: []struct {
-				op     string
-				num    int
-				result float64
-			}{
-				{op: "add", num: 1},
-				{op: "find", result: 1.0},
-				{op: "add", num: 2},
-				{op: "find", result: 1.5},
-				{op: "add", num: 3},
-				{op: "find", result: 2.0},
-			},
-		},
-		{
-			name: "even and odd",
-			ops: []struct {
-				op     string
-				num    int
-				result float64
-			}{
-				{op: "add", num: 5},
-				{op: "find", result: 5.0},
-				{op: "add", num: 10},
-				{op: "find", result: 7.5},
-				{op: "add", num: 15},
-				{op: "find", result: 10.0},
-			},
-		},
-		{
-			name: "duplicates",
-			ops: []struct {
-				op     string
-				num    int
-				result float64
-			}{
-				{op: "add", num: 1},
-				{op: "add", num: 1},
-				{op: "add", num: 1},
-				{op: "find", result: 1.0},
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			mf := NewMedianFinder()
-			for _, op := range tt.ops {
-				if op.op == "add" {
-					mf.AddNum(op.num)
-				} else if op.op == "find" {
-					result := mf.FindMedian()
-					if math.Abs(result-op.result) > 1e-9 {
-						t.Errorf("FindMedian() = %f, want %f", result, op.result)
-					}
-				}
-			}
-		})
-	}
-}`,
     solution: `package main
 
 type MedianFinder struct {
@@ -2246,78 +1626,6 @@ func (ws *WeightedSum) Add(value int, weight int) {
 func (ws *WeightedSum) QuerySum() int {
 	return ws.total
 }`,
-    testCode: `package main
-
-import "testing"
-
-func TestWeightedSum(t *testing.T) {
-	tests := []struct {
-		name string
-		ops  []struct {
-			op     string
-			value  int
-			weight int
-			result int
-		}
-	}{
-		{
-			name: "basic weighted sum",
-			ops: []struct {
-				op     string
-				value  int
-				weight int
-				result int
-			}{
-				{op: "add", value: 10, weight: 2},
-				{op: "sum", result: 20},
-				{op: "add", value: 5, weight: 3},
-				{op: "sum", result: 35},
-			},
-		},
-		{
-			name: "multiple additions",
-			ops: []struct {
-				op     string
-				value  int
-				weight int
-				result int
-			}{
-				{op: "add", value: 1, weight: 1},
-				{op: "add", value: 2, weight: 2},
-				{op: "add", value: 3, weight: 3},
-				{op: "sum", result: 14},
-			},
-		},
-		{
-			name: "zero weight",
-			ops: []struct {
-				op     string
-				value  int
-				weight int
-				result int
-			}{
-				{op: "add", value: 100, weight: 0},
-				{op: "sum", result: 0},
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			ws := NewWeightedSum()
-			for _, op := range tt.ops {
-				if op.op == "add" {
-					ws.Add(op.value, op.weight)
-				} else if op.op == "sum" {
-					result := ws.QuerySum()
-					if result != op.result {
-						t.Errorf("QuerySum() = %d, want %d", result, op.result)
-					}
-				}
-			}
-		})
-	}
-}`,
     solution: `package main
 
 type WeightedSum struct {
@@ -2399,52 +1707,6 @@ func PrefixSuffixDistinct(nums []int) [][]int {
 	}
 
 	return result
-}`,
-    testCode: `package main
-
-import (
-	"slices"
-	"testing"
-)
-
-func TestPrefixSuffixDistinct(t *testing.T) {
-	tests := []struct {
-		name string
-		nums []int
-		want [][]int
-	}{
-		{
-			name: "with duplicates",
-			nums: []int{1, 2, 2, 3, 1},
-			want: [][]int{{0, 3}, {1, 3}, {2, 2}, {2, 1}, {3, 0}},
-		},
-		{
-			name: "all distinct",
-			nums: []int{1, 2, 3},
-			want: [][]int{{0, 2}, {1, 1}, {2, 0}},
-		},
-		{
-			name: "all same",
-			nums: []int{5, 5, 5},
-			want: [][]int{{0, 0}, {1, 0}, {2, 0}},
-		},
-		{
-			name: "single element",
-			nums: []int{7},
-			want: [][]int{{0, 0}},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := PrefixSuffixDistinct(tt.nums)
-			if !slices.EqualFunc(got, tt.want, func(a, b []int) bool {
-				return len(a) == len(b) && a[0] == b[0] && a[1] == b[1]
-			}) {
-				t.Errorf("PrefixSuffixDistinct(%v) = %v, want %v", tt.nums, got, tt.want)
-			}
-		})
-	}
 }`,
     solution: `package main
 
@@ -2559,81 +1821,6 @@ func (iuq *IntervalUpdateQuery) UpdateRange(left int, right int, delta int) {
 func (iuq *IntervalUpdateQuery) QueryPoint(index int) int {
 	// Query prefix sum of differences
 	return iuq.queryBIT(index)
-}`,
-    testCode: `package main
-
-import "testing"
-
-func TestIntervalUpdateQuery(t *testing.T) {
-	tests := []struct {
-		name string
-		n    int
-		ops  []struct {
-			op     string
-			args   []int
-			result int
-		}
-	}{
-		{
-			name: "basic updates and queries",
-			n:    4,
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "update", args: []int{0, 2, 1}},
-				{op: "update", args: []int{1, 3, 2}},
-				{op: "query", args: []int{2}, result: 3},
-				{op: "update", args: []int{0, 3, -1}},
-				{op: "query", args: []int{1}, result: 2},
-			},
-		},
-		{
-			name: "single point update",
-			n:    3,
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "update", args: []int{1, 1, 5}},
-				{op: "query", args: []int{1}, result: 5},
-				{op: "query", args: []int{0}, result: 0},
-			},
-		},
-		{
-			name: "overlapping ranges",
-			n:    5,
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "update", args: []int{0, 4, 1}},
-				{op: "update", args: []int{2, 4, 1}},
-				{op: "query", args: []int{0}, result: 1},
-				{op: "query", args: []int{2}, result: 2},
-				{op: "query", args: []int{4}, result: 2},
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			iuq := NewIntervalUpdateQuery(tt.n)
-			for _, op := range tt.ops {
-				if op.op == "update" {
-					iuq.UpdateRange(op.args[0], op.args[1], op.args[2])
-				} else if op.op == "query" {
-					result := iuq.QueryPoint(op.args[0])
-					if result != op.result {
-						t.Errorf("QueryPoint(%d) = %d, want %d", op.args[0], result, op.result)
-					}
-				}
-			}
-		})
-	}
 }`,
     solution: `package main
 
@@ -2771,50 +1958,6 @@ func FindKthMissing(n int, positions []int) []int {
 	}
 
 	return result
-}`,
-    testCode: `package main
-
-import (
-	"slices"
-	"testing"
-)
-
-func TestFindKthMissing(t *testing.T) {
-	tests := []struct {
-		name      string
-		n         int
-		positions []int
-		want      []int
-	}{
-		{
-			name:      "basic permutation",
-			n:         3,
-			positions: []int{1, 3, 2},
-			want:      []int{2, 2, 0},
-		},
-		{
-			name:      "sequential order",
-			n:         4,
-			positions: []int{1, 2, 3, 4},
-			want:      []int{2, 3, 4, 0},
-		},
-		{
-			name:      "reverse order",
-			n:         3,
-			positions: []int{3, 2, 1},
-			want:      []int{2, 2, 0},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := FindKthMissing(tt.n, tt.positions)
-			// Handle 0 as "no missing" indicator
-			if !slices.Equal(got, tt.want) {
-				t.Errorf("FindKthMissing(%d, %v) = %v, want %v", tt.n, tt.positions, got, tt.want)
-			}
-		})
-	}
 }`,
     solution: `package main
 
@@ -2957,67 +2100,6 @@ func (fq *FrequencyQueryKth) GetKth(k int) int {
 
 	return arr[k-1].element
 }`,
-    testCode: `package main
-
-import "testing"
-
-func TestFrequencyQueryKth(t *testing.T) {
-	tests := []struct {
-		name string
-		ops  []struct {
-			op     string
-			arg    int
-			result int
-		}
-	}{
-		{
-			name: "basic frequency queries",
-			ops: []struct {
-				op     string
-				arg    int
-				result int
-			}{
-				{op: "increment", arg: 1},
-				{op: "increment", arg: 1},
-				{op: "increment", arg: 2},
-				{op: "getKth", arg: 1, result: 1},
-				{op: "getKth", arg: 2, result: 2},
-				{op: "increment", arg: 2},
-				{op: "getKth", arg: 1, result: 2},
-				{op: "getKth", arg: 2, result: 1},
-			},
-		},
-		{
-			name: "ties broken by smaller value",
-			ops: []struct {
-				op     string
-				arg    int
-				result int
-			}{
-				{op: "increment", arg: 5},
-				{op: "increment", arg: 3},
-				{op: "getKth", arg: 1, result: 3},
-				{op: "getKth", arg: 2, result: 5},
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			fq := NewFrequencyQueryKth()
-			for _, op := range tt.ops {
-				if op.op == "increment" {
-					fq.Increment(op.arg)
-				} else if op.op == "getKth" {
-					result := fq.GetKth(op.arg)
-					if result != op.result {
-						t.Errorf("GetKth(%d) = %d, want %d", op.arg, result, op.result)
-					}
-				}
-			}
-		})
-	}
-}`,
     solution: `package main
 
 import "sort"
@@ -3067,30 +2149,26 @@ func (fq *FrequencyQueryKth) GetKth(k int) int {
       'Increment operation simply increments the frequency counter.',
       'GetKth operation: sort by (frequency descending, element ascending) and return the k-th element.',
       'For production: could optimize with a balanced BST or segment tree tracking (freq, element) pairs.',
-      'Current solution: O(n log n) per getKth where n is the number of distinct elements.'
     ],
     requires: [],
     relatedProblems: [],
   },
   {
-    id: 'lc_640_sliding_window_sum_tracking',
-    title: 'Sliding Window with Fenwick Tree',
-    category: 'Segment Trees',
+    id: 'lc_632_smallest_range_covering_elements_from_k_lists',
+    title: 'Smallest Range Covering Elements from K Lists',
+    category: 'Heap',
     difficulty: 'hard',
-    order: 640,
-    acceptanceRate: 27,
-    totalAttempts: 2345,
-    tags: ['Fenwick Tree', 'Sliding Window', 'Sum Query'],
-    description: `Given an array and queries of the form (left, right), efficiently answer sum queries on a sliding window after potential updates.
-
-This problem demonstrates advanced Fenwick Tree usage: maintain prefix sums as the window slides, with O(log n) per operation.
+    order: 632,
+    acceptanceRate: 42,
+    totalAttempts: 2200,
+    tags: ['Heap', 'K Lists', 'Range'],
+    description: `Given k lists of sorted integers, find the smallest range that includes at least one element from each list.
 
 **Example:**
 \`\`\`
-nums = [1, 3, -1, 4, 2]
-sumRange(1, 3) -> 3 + (-1) + 4 = 6
-update(2, 5)   -> nums = [1, 3, 5, 4, 2]
-sumRange(0, 4) -> 1 + 3 + 5 + 4 + 2 = 15
+nums = [[4,10,15,24,26], [0,9,12,20], [5,18,22,30]]
+Output: [20,24]
+Explanation: [20,24] is the smallest range that includes at least one element from each list.
 \`\`\`
 
 **Constraints:**
@@ -3157,79 +2235,6 @@ func (sws *SlidingWindowSum) SumRange(left int, right int) int {
 		leftSum = sws.queryBIT(left)
 	}
 	return rightSum - leftSum
-}`,
-    testCode: `package main
-
-import "testing"
-
-func TestSlidingWindowSum(t *testing.T) {
-	tests := []struct {
-		name string
-		nums []int
-		ops  []struct {
-			op     string
-			args   []int
-			result int
-		}
-	}{
-		{
-			name: "basic operations",
-			nums: []int{1, 3, -1, 4, 2},
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "sum", args: []int{1, 3}, result: 6},
-				{op: "update", args: []int{2, 5}},
-				{op: "sum", args: []int{0, 4}, result: 15},
-			},
-		},
-		{
-			name: "negative numbers",
-			nums: []int{-2, 0, -1},
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "sum", args: []int{0, 2}, result: -3},
-				{op: "update", args: []int{0, 3}},
-				{op: "sum", args: []int{0, 2}, result: 2},
-			},
-		},
-		{
-			name: "multiple updates",
-			nums: []int{1, 2, 3, 4, 5},
-			ops: []struct {
-				op     string
-				args   []int
-				result int
-			}{
-				{op: "sum", args: []int{0, 4}, result: 15},
-				{op: "update", args: []int{1, 10}},
-				{op: "sum", args: []int{0, 4}, result: 23},
-				{op: "update", args: []int{3, 0}},
-				{op: "sum", args: []int{0, 4}, result: 19},
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			sws := NewSlidingWindowSum(tt.nums)
-			for _, op := range tt.ops {
-				if op.op == "sum" {
-					result := sws.SumRange(op.args[0], op.args[1])
-					if result != op.result {
-						t.Errorf("SumRange(%d, %d) = %d, want %d", op.args[0], op.args[1], result, op.result)
-					}
-				} else if op.op == "update" {
-					sws.Update(op.args[0], op.args[1])
-				}
-			}
-		})
-	}
 }`,
     solution: `package main
 

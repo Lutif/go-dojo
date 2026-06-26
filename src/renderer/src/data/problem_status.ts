@@ -690,7 +690,7 @@ export const BROKEN_PROBLEM_IDS = new Set<string>([
   'lc_998_maximum_binary_tree_ii',
 ]);
 
-export const PROBLEM_STATS = {
+export const AUDIT_STATS = {
   total: 686,
   ready: 557,
   broken: 129,
