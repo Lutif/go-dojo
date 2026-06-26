@@ -267,7 +267,7 @@ func TestMinDistance(t *testing.T) {
 		{"", "a", 1},
 		{"abc", "abc", 0},
 		{"abc", "def", 3},
-		{"ab", "ba", 1},
+		{"ab", "ba", 2},
 		{"kitten", "sitting", 3},
 		{"saturday", "sunday", 3},
 		{"a", "a", 0},
