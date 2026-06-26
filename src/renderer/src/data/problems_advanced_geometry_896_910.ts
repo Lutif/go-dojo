@@ -2036,6 +2036,11 @@ Output: 3x3 matrix:
 
 import "math"
 
+type Point struct {
+    X int
+    Y int
+}
+
 // DistanceMatrix builds a matrix of pairwise Euclidean distances between points.
 func DistanceMatrix(points []Point) [][]float64 {
     n := len(points)
@@ -2112,6 +2117,11 @@ func TestDistanceMatrix(t *testing.T) {
     solution: `package main
 
 import "math"
+
+type Point struct {
+    X int
+    Y int
+}
 
 // DistanceMatrix builds a matrix of pairwise Euclidean distances between points.
 func DistanceMatrix(points []Point) [][]float64 {
