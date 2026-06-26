@@ -40,6 +40,11 @@ Output: []
 
 import "container/heap"
 
+type ListNode struct {
+    Val  int
+    Next *ListNode
+}
+
 type minHeap []*ListNode
 
 func (h minHeap) Len() int           { return len(h) }
@@ -106,7 +111,7 @@ func TestMergeKLists(t *testing.T) {
                 createList([]int{1, 3, 4}),
                 createList([]int{2, 6}),
             },
-            want: []int{1, 1, 2, 1, 3, 4, 4, 5, 6},
+            want: []int{1, 1, 2, 3, 4, 4, 5, 6},
         },
         {
             name: "empty lists",
