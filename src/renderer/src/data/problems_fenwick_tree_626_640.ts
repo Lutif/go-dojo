@@ -705,6 +705,49 @@ func CountDistinctInRanges(nums []int, queries [][]int) []int {
       'When we add position i, check if nums[i] has been seen at a position >= i. Only add to tree if it\'s a new distinct element.',
       'Process queries in sorted order to enable the sweep line optimization.'
     ],
+    testCode: `package main
+
+import "testing"
+
+func TestCountDistinctInRanges(t *testing.T) {
+	tests := []struct {
+		name    string
+		nums    []int
+		queries [][]int
+		want    []int
+	}{
+		{
+			name:    "simple ranges",
+			nums:    []int{1, 2, 3, 2, 1},
+			queries: [][]int{{0, 2}, {1, 4}, {0, 4}},
+			want:    []int{3, 3, 3},
+		},
+		{
+			name:    "single element",
+			nums:    []int{5},
+			queries: [][]int{{0, 0}},
+			want:    []int{1},
+		},
+		{
+			name:    "all same",
+			nums:    []int{1, 1, 1, 1},
+			queries: [][]int{{0, 3}},
+			want:    []int{1},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := CountDistinctInRanges(tt.nums, tt.queries)
+			for i, v := range got {
+				if v != tt.want[i] {
+					t.Errorf("got %v, want %v", v, tt.want[i])
+				}
+			}
+		})
+	}
+}
+`,
     requires: ['lc_626_range_sum_query_mutable'],
     relatedProblems: [],
   },
@@ -1084,6 +1127,36 @@ func (this *NumMatrix) SumRegion(row1 int, col1 int, row2 int, col2 int) int {
       'Query sum from (r2, c2) minus (r1-1, c2) minus (r2, c1-1) plus (r1-1, c1-1).',
       'Each update and query operation is O(log m * log n).'
     ],
+    testCode: `package main
+
+import "testing"
+
+func TestNumMatrix(t *testing.T) {
+	matrix := [][]int{{3, 0, 1, 4, 2}, {5, 6, 3, 2, 1}, {1, 2, 0, 1, 5}, {4, 1, 0, 1, 7}, {1, 0, 3, 0, 5}}
+	nm := Constructor2D(matrix)
+	
+	tests := []struct {
+		r1, c1, r2, c2 int
+		want           int
+	}{
+		{2, 1, 4, 3, 8},
+		{1, 1, 2, 2, 11},
+	}
+	
+	for _, tt := range tests {
+		got := nm.SumRegion(tt.r1, tt.c1, tt.r2, tt.c2)
+		if got != tt.want {
+			t.Errorf("SumRegion(%d,%d,%d,%d) = %d, want %d", tt.r1, tt.c1, tt.r2, tt.c2, got, tt.want)
+		}
+	}
+	
+	nm.Update(3, 2, 2)
+	got := nm.SumRegion(2, 1, 4, 3)
+	if got != 10 {
+		t.Errorf("After update, SumRegion(2,1,4,3) = %d, want 10", got)
+	}
+}
+`,
     requires: ['lc_626_range_sum_query_mutable'],
     relatedProblems: [],
   },
@@ -1744,6 +1817,40 @@ func PrefixSuffixDistinct(nums []int) [][]int {
       'Combine both arrays to form the result.',
       'Time: O(n), Space: O(n + unique_values).'
     ],
+    testCode: `package main
+
+import "testing"
+
+func TestPrefixSuffixDistinct(t *testing.T) {
+	tests := []struct {
+		name string
+		nums []int
+		want [][]int
+	}{
+		{
+			name: "example 1",
+			nums: []int{1, 2, 1},
+			want: [][]int{{0, 2}, {1, 1}, {0, 2}},
+		},
+		{
+			name: "no duplicates",
+			nums: []int{1, 2, 3},
+			want: [][]int{{0, 3}, {1, 2}, {2, 1}},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := PrefixSuffixDistinct(tt.nums)
+			for i, row := range got {
+				if row[0] != tt.want[i][0] || row[1] != tt.want[i][1] {
+					t.Errorf("got %v, want %v", got, tt.want)
+				}
+			}
+		})
+	}
+}
+`,
     requires: [],
     relatedProblems: [],
   },
@@ -2025,6 +2132,37 @@ func FindKthMissing(n int, positions []int) []int {
       'When all n numbers are filled (at step n), there are no more missing numbers.',
       'Time: O(n log^2 n) (n steps * log n binary search * log n BIT query).'
     ],
+    testCode: `package main
+
+import "testing"
+
+func TestFindKthMissing(t *testing.T) {
+	tests := []struct {
+		name      string
+		n         int
+		positions []int
+		want      []int
+	}{
+		{
+			name:      "simple",
+			n:         3,
+			positions: []int{0, 1},
+			want:      []int{3, 2},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := FindKthMissing(tt.n, tt.positions)
+			for i, v := range got {
+				if v != tt.want[i] {
+					t.Errorf("got %v, want %v", got, tt.want)
+				}
+			}
+		})
+	}
+}
+`,
     requires: ['lc_626_range_sum_query_mutable'],
     relatedProblems: [],
   },
@@ -2150,6 +2288,29 @@ func (fq *FrequencyQueryKth) GetKth(k int) int {
       'GetKth operation: sort by (frequency descending, element ascending) and return the k-th element.',
       'For production: could optimize with a balanced BST or segment tree tracking (freq, element) pairs.',
     ],
+    testCode: `package main
+
+import "testing"
+
+func TestFrequencyQueryKth(t *testing.T) {
+	fq := NewFrequencyQueryKth()
+	
+	fq.Increment(1)
+	fq.Increment(1)
+	fq.Increment(2)
+	fq.Increment(3)
+	
+	freq1 := fq.GetKthMostFrequent(1)
+	if freq1 != 1 {
+		t.Errorf("GetKthMostFrequent(1) = %d, want 1", freq1)
+	}
+	
+	freq2 := fq.GetKthMostFrequent(2)
+	if freq2 != 2 {
+		t.Errorf("GetKthMostFrequent(2) = %d, want 2", freq2)
+	}
+}
+`,
     requires: [],
     relatedProblems: [],
   },

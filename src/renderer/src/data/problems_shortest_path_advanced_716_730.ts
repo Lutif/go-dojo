@@ -640,8 +640,8 @@ func CheapestFlightsKStops(n int, flights [][]int, src int, dst int, k int) int 
 			continue
 		}
 
-		// Explore neighbors
-		if stops < k {
+		// Explore neighbors - can make up to k+1 flights total (k stops = k+1 edges)
+		if stops < k+1 {
 			for _, edge := range graph[u] {
 				v, edgeCost := edge.node, edge.cost
 				newCost := cost + edgeCost
@@ -657,7 +657,7 @@ func CheapestFlightsKStops(n int, flights [][]int, src int, dst int, k int) int 
 
 	// Find minimum cost to reach dst with any number of stops <= k
 	result := math.MaxInt32
-	for stops := 0; stops <= k; stops++ {
+	for stops := 0; stops <= k+1; stops++ {
 		result = min(result, minCost[dst][stops])
 	}
 
@@ -730,7 +730,7 @@ func TestCheapestFlightsKStops(t *testing.T) {
 			src:    0,
 			dst:    4,
 			k:      2,
-			want:   200,
+			want:   150,
 		},
 	}
 
@@ -809,8 +809,8 @@ func CheapestFlightsKStops(n int, flights [][]int, src int, dst int, k int) int 
 			continue
 		}
 
-		// Explore neighbors
-		if stops <= k {
+		// Explore neighbors - can make up to k+1 flights total (k stops = k+1 edges)
+		if stops < k+1 {
 			for _, edge := range graph[u] {
 				v, edgeCost := edge.node, edge.cost
 				newCost := cost + edgeCost
@@ -826,7 +826,7 @@ func CheapestFlightsKStops(n int, flights [][]int, src int, dst int, k int) int 
 
 	// Find minimum cost to reach dst with any number of stops <= k
 	result := math.MaxInt32
-	for stops := 0; stops <= k; stops++ {
+	for stops := 0; stops <= k+1; stops++ {
 		result = min(result, minCost[dst][stops])
 	}
 
