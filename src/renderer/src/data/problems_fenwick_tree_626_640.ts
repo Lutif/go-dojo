@@ -318,6 +318,46 @@ func InversionCount(nums []int) int {
 
 	return inversions
 }`,
+    testCode: `package main
+
+import "testing"
+
+func TestInversionCount(t *testing.T) {
+	tests := []struct {
+		name string
+		nums []int
+		want int
+	}{
+		{
+			name: "no inversions",
+			nums: []int{1, 2, 3},
+			want: 0,
+		},
+		{
+			name: "one inversion",
+			nums: []int{2, 1},
+			want: 1,
+		},
+		{
+			name: "three inversions",
+			nums: []int{3, 1, 2},
+			want: 2,
+		},
+		{
+			name: "reverse sorted",
+			nums: []int{4, 3, 2, 1},
+			want: 6,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := InversionCount(tt.nums); got != tt.want {
+				t.Errorf("InversionCount(%v) = %v, want %v", tt.nums, got, tt.want)
+			}
+		})
+	}
+}`,
     hints: [
       'Brute force would check all pairs: O(n²). We need to optimize using a Fenwick Tree.',
       'Key insight: process the array from right to left. For each element, count how many smaller elements have been seen (they form inversions).',
