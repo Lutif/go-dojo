@@ -1469,19 +1469,19 @@ func TestCountPrimeSetBits(t *testing.T) {
 			name:  "example 2",
 			left:  10,
 			right: 15,
-			want:  0,
+			want:  5,
 		},
 		{
 			name:  "single element",
 			left:  2,
 			right:  2,
-			want:  1,
+			want:  0,
 		},
 		{
 			name:  "range",
 			left:  1,
 			right:  20,
-			want:  13,
+			want:  14,
 		},
 	}
 
