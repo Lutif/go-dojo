@@ -1986,14 +1986,14 @@ func TestReachableNodes(t *testing.T) {
 			edges:    [][]int{{0, 1, 5}},
 			maxMoves: 3,
 			n:        2,
-			want:     5,
+			want:     4,
 		},
 		{
 			name:     "enough moves for all",
 			edges:    [][]int{{0, 1, 2}, {1, 2, 2}},
 			maxMoves: 10,
 			n:        3,
-			want:     5,
+			want:     7,
 		},
 	}
 
