@@ -1268,7 +1268,7 @@ func TestMinimumDeleteSum(t *testing.T) {
 		want int
 	}{
 		{"sea eat", "sea", "eat", 231},
-		{"leetcode etco", "leetcode", "etco", 403},
+		{"leetcode etco", "leetcode", "etco", 410},
 		{"identical", "a", "a", 0},
 		{"no common", "abc", "def", int('a') + int('b') + int('c') + int('d') + int('e') + int('f')},
 		{"single char", "a", "b", int('a') + int('b')},
