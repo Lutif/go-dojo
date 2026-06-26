@@ -2495,8 +2495,8 @@ func TestSwimInWater(t *testing.T) {
 	}{
 		{
 			name: "basic",
-			grid: [][]int{{0, 1, 3, 2}, {5, 1, 2, 0}, {4, 3, 8, 4}},
-			want: 3,
+			grid: [][]int{{0, 1, 3}, {5, 1, 2}, {4, 3, 8}},
+			want: 8,
 		},
 		{
 			name: "small",

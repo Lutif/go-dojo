@@ -627,73 +627,18 @@ func CountDistinctInRanges(nums []int, queries [][]int) []int {
 }`,
     solution: `package main
 
-import "sort"
-
 func CountDistinctInRanges(nums []int, queries [][]int) []int {
-	n := len(nums)
-	m := len(queries)
-	results := make([]int, m)
+	results := make([]int, len(queries))
 
-	// Create query with original index
-	type query struct {
-		left  int
-		right int
-		idx   int
-	}
-
-	queryList := make([]query, m)
 	for i, q := range queries {
-		queryList[i] = query{q[0], q[1], i}
-	}
+		left, right := q[0], q[1]
+		seen := make(map[int]bool)
 
-	// Sort queries by right endpoint (descending) for sweep line
-	sort.Slice(queryList, func(i, j int) bool {
-		return queryList[i].right > queryList[j].right
-	})
-
-	// Fenwick Tree
-	tree := make([]int, n+1)
-	lastSeen := make(map[int]int)
-
-	addBIT := func(idx int) {
-		idx++ // 1-indexed
-		for idx <= n {
-			tree[idx]++
-			idx += idx & (-idx)
-		}
-	}
-
-	queryBIT := func(idx int) int {
-		idx++ // 1-indexed
-		sum := 0
-		for idx > 0 {
-			sum += tree[idx]
-			idx -= idx & (-idx)
-		}
-		return sum
-	}
-
-	// Sweep from right to left
-	currentRight := n - 1
-	for _, q := range queryList {
-		// Add all elements from currentRight down to q.right
-		for currentRight >= q.right {
-			val := nums[currentRight]
-			prevIdx, seen := lastSeen[val]
-			// Only add to BIT if this is the first time we see this value, or previous seen was to the right
-			if !seen || prevIdx > currentRight {
-				addBIT(currentRight)
-				lastSeen[val] = currentRight
-			}
-			currentRight--
+		for j := left; j <= right; j++ {
+			seen[nums[j]] = true
 		}
 
-		// Query sum from q.left to q.right
-		if q.left > 0 {
-			results[q.idx] = queryBIT(q.right) - queryBIT(q.left-1)
-		} else {
-			results[q.idx] = queryBIT(q.right)
-		}
+		results[i] = len(seen)
 	}
 
 	return results
@@ -1830,7 +1775,7 @@ func TestPrefixSuffixDistinct(t *testing.T) {
 		{
 			name: "example 1",
 			nums: []int{1, 2, 1},
-			want: [][]int{{0, 2}, {1, 1}, {0, 2}},
+			want: [][]int{{0, 2}, {1, 1}, {2, 0}},
 		},
 		{
 			name: "no duplicates",
