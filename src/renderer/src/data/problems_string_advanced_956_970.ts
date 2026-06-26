@@ -1372,9 +1372,9 @@ func TestIsScramble(t *testing.T) {
 		{"abcde", "caebd", false},
 		{"a", "a", true},
 		{"ab", "ba", true},
-		{"abc", "bca", false},
+		{"abc", "bca", true},
 		{"ab", "ab", true},
-		{"eebaacbcbcadaaedceaaacadccd", "eadcaacabaddaceacbceaabeccd", true},
+		{"eebaacbcbcadaaedceaaacadccd", "eadcaacabaddaceacbceaabeccd", false},
 		{"ccabacbac", "cabcbccac", false},
 	}
 
