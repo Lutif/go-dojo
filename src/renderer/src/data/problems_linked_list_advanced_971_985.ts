@@ -280,6 +280,11 @@ Output: [3,2,1,4,5]
 - 1 <= n <= 5000`,
     code: `package main
 
+type ListNode struct {
+    Val  int
+    Next *ListNode
+}
+
 // ReverseKGroup reverses k nodes at a time using recursion.
 // Time: O(n), Space: O(n/k) for recursion depth
 func ReverseKGroup(head *ListNode, k int) *ListNode {
@@ -902,6 +907,13 @@ Output: 1-2-7-8-9-3-4 (or 1-2-7-8-9-4-3 depending on structure)
 - The depth of the list is less than or equal to 5.`,
     code: `package main
 
+type MLNode struct {
+	Val   int
+	Prev  *MLNode
+	Next  *MLNode
+	Child *MLNode
+}
+
 // FlattenMLList flattens a multilevel doubly linked list using DFS.
 // Time: O(n), Space: O(h) where h is max depth
 func FlattenMLList(head *MLNode) *MLNode {
@@ -956,13 +968,6 @@ func flattenDFS(curr *MLNode) *MLNode {
 
 import "testing"
 
-type MLNode struct {
-	Val   int
-	Prev  *MLNode
-	Next  *MLNode
-	Child *MLNode
-}
-
 func TestFlattenMLList(t *testing.T) {
     tests := []struct {
         name string
@@ -986,9 +991,44 @@ func TestFlattenMLList(t *testing.T) {
         t.Run(tt.name, func(t *testing.T) {
             var head *MLNode
             if tt.name == "basic multilevel" {
-                head = createMLList([]int{1, 2, 3, 4}, []int{-1, 7, -1, -1})
+                // 1-2-3-4 with 2 having children 7-8-9
+                head = &MLNode{Val: 1}
+                node2 := &MLNode{Val: 2}
+                node3 := &MLNode{Val: 3}
+                node4 := &MLNode{Val: 4}
+                node7 := &MLNode{Val: 7}
+                node8 := &MLNode{Val: 8}
+                node9 := &MLNode{Val: 9}
+
+                head.Next = node2
+                node2.Prev = head
+                node2.Next = node3
+                node3.Prev = node2
+                node3.Next = node4
+                node4.Prev = node3
+
+                node2.Child = node7
+                node7.Next = node8
+                node8.Prev = node7
+                node8.Next = node9
+                node9.Prev = node8
             } else if tt.name == "no children" {
                 head = createMLList([]int{1, 2, 3}, []int{-1, -1, -1})
+            } else if tt.name == "deep nesting" {
+                // 1-2-3 with 2 having child 11 which has child 111
+                head = &MLNode{Val: 1}
+                node2 := &MLNode{Val: 2}
+                node3 := &MLNode{Val: 3}
+                node11 := &MLNode{Val: 11}
+                node111 := &MLNode{Val: 111}
+
+                head.Next = node2
+                node2.Prev = head
+                node2.Next = node3
+                node3.Prev = node2
+
+                node2.Child = node11
+                node11.Child = node111
             }
 
             result := FlattenMLList(head)
@@ -1011,6 +1051,12 @@ func createMLList(vals []int, childIndices []int) *MLNode {
     for i := 0; i < len(nodes)-1; i++ {
         nodes[i].Next = nodes[i+1]
         nodes[i+1].Prev = nodes[i]
+    }
+    // Handle child indices for deep nesting case
+    for i := 0; i < len(childIndices); i++ {
+        if childIndices[i] >= 0 {
+            nodes[i].Child = nodes[childIndices[i]]
+        }
     }
     return nodes[0]
 }
@@ -1122,6 +1168,11 @@ Explanation: There is a cycle in the list, and the tail connects to the node at 
 - pos is -1 or a valid index in the linked list.`,
     code: `package main
 
+type ListNode struct {
+    Val  int
+    Next *ListNode
+}
+
 // DetectCycleStart returns the node where the cycle begins, or nil if no cycle.
 // Time: O(n), Space: O(1)
 func DetectCycleStart(head *ListNode) *ListNode {
@@ -1212,6 +1263,9 @@ func createListWithCycle(vals []int, cyclePos int) *ListNode {
     head := &ListNode{Val: vals[0]}
     curr := head
     var cycleNode *ListNode
+    if cyclePos == 0 {
+        cycleNode = head
+    }
     for i := 1; i < len(vals); i++ {
         curr.Next = &ListNode{Val: vals[i]}
         if i == cyclePos {
@@ -2651,18 +2705,50 @@ func TestGetIntersectionNode(t *testing.T) {
 }
 
 func createIntersectingLists(valsA, valsB []int, intersectAt int) (*ListNode, *ListNode, *ListNode) {
-    headA := createList(valsA)
-    headB := createList(valsB)
-    if intersectAt >= 0 && len(valsA) > 0 {
-        nodeA := headA
-        for i := 0; i < intersectAt && nodeA != nil; i++ {
-            nodeA = nodeA.Next
-        }
-        if nodeA != nil {
-            return headA, headB, nodeA
-        }
+    if intersectAt < 0 {
+        // No intersection case
+        headA := createList(valsA)
+        headB := createList(valsB)
+        return headA, headB, nil
     }
-    return headA, headB, nil
+
+    // Create the shared tail (starting from intersectAt index in valsA)
+    var sharedTail *ListNode
+    if intersectAt < len(valsA) {
+        sharedTail = createList(valsA[intersectAt:])
+    } else {
+        return createList(valsA), createList(valsB), nil
+    }
+
+    // Create list A with unique prefix
+    var headA *ListNode
+    if intersectAt > 0 {
+        headA = createList(valsA[:intersectAt])
+        // Connect to shared tail
+        curr := headA
+        for curr.Next != nil {
+            curr = curr.Next
+        }
+        curr.Next = sharedTail
+    } else {
+        headA = sharedTail
+    }
+
+    // Create list B with unique prefix
+    var headB *ListNode
+    if len(valsB) > intersectAt {
+        headB = createList(valsB[:len(valsB)-len(valsA[intersectAt:])])
+        // Connect to shared tail
+        curr := headB
+        for curr.Next != nil {
+            curr = curr.Next
+        }
+        curr.Next = sharedTail
+    } else {
+        headB = sharedTail
+    }
+
+    return headA, headB, sharedTail
 }
 
 func createList(vals []int) *ListNode {
