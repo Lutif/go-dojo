@@ -63,7 +63,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind() *UnionFind {
-	return &UnionFind{parent: make(map[string]string)}
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x string) string {
@@ -909,7 +909,7 @@ type TreeNode struct {
 type Codec struct{}
 
 func Constructor() Codec {
-	return Codec{}
+	// TODO: implement
 }
 
 // Serialize encodes a tree to a single string
@@ -2175,13 +2175,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind(n int) *UnionFind {
-	parent := make([]int, n)
-	size := make([]int, n)
-	for i := 0; i < n; i++ {
-		parent[i] = i
-		size[i] = 1
-	}
-	return &UnionFind{parent, size}
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x int) int {
@@ -3643,13 +3637,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind(n int) *UnionFind {
-	parent := make([]int, n)
-	rank := make([]int, n)
-	for i := 0; i < n; i++ {
-		parent[i] = i
-		rank[i] = 0
-	}
-	return &UnionFind{parent, rank}
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x int) int {

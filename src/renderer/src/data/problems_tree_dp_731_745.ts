@@ -42,10 +42,7 @@ type MyCalendarTwo struct {
 }
 
 func Constructor() MyCalendarTwo {
-	return MyCalendarTwo{
-		singles: [][]int{},
-		doubles: [][]int{},
-	}
+	// TODO: implement
 }
 
 func (this *MyCalendarTwo) Book(start int, end int) bool {
@@ -229,10 +226,7 @@ type MyCalendarThree struct {
 }
 
 func ConstructorThree() MyCalendarThree {
-	return MyCalendarThree{
-		events: make(map[int]int),
-		maxK:   0,
-	}
+	// TODO: implement
 }
 
 func (this *MyCalendarThree) BookThree(start int, end int) int {

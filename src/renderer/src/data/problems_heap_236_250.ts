@@ -238,10 +238,7 @@ type MedianFinder struct {
 }
 
 func Constructor() MedianFinder {
-	return MedianFinder{
-		maxHeap: IntMaxHeap{},
-		minHeap: IntMinHeap{},
-	}
+	// TODO: implement
 }
 
 func (this *MedianFinder) AddNum(num int) {
@@ -2175,10 +2172,7 @@ type MedianFinderHard struct {
 }
 
 func ConstructorHard() MedianFinderHard {
-	return MedianFinderHard{
-		maxHeap: IntMaxHeap{},
-		minHeap: IntMinHeap{},
-	}
+	// TODO: implement
 }
 
 func (this *MedianFinderHard) AddNum(num int) {

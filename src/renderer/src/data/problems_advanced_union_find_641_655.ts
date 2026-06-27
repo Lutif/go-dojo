@@ -69,12 +69,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind(n int) *UnionFind {
-	parent := make([]int, n+1)
-	rank := make([]int, n+1)
-	for i := 0; i <= n; i++ {
-		parent[i] = i
-	}
-	return &UnionFind{parent, rank}
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x int) int {
@@ -274,14 +269,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind(n int) *UnionFind {
-	parent := make([]int, n)
-	rank := make([]int, n)
-	size := make([]int, n)
-	for i := 0; i < n; i++ {
-		parent[i] = i
-		size[i] = 1
-	}
-	return &UnionFind{parent, rank, size}
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x int) int {
@@ -501,12 +489,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind(n int) *UnionFind {
-	parent := make([]int, n)
-	rank := make([]int, n)
-	for i := 0; i < n; i++ {
-		parent[i] = -1
-	}
-	return &UnionFind{parent, rank}
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x int) int {
@@ -784,7 +767,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind() *UnionFind {
-	return &UnionFind{make(map[string]string)}
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x string) string {
@@ -1050,12 +1033,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind(n int) *UnionFind {
-	parent := make([]int, n+1)
-	rank := make([]int, n+1)
-	for i := 0; i <= n; i++ {
-		parent[i] = i
-	}
-	return &UnionFind{parent, rank}
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x int) int {
@@ -1268,12 +1246,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind(n int) *UnionFind {
-	parent := make([]int, n)
-	rank := make([]int, n)
-	for i := 0; i < n; i++ {
-		parent[i] = i
-	}
-	return &UnionFind{parent, rank, n}
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x int) int {
@@ -1728,12 +1701,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind(n int) *UnionFind {
-	parent := make([]int, n+1)
-	rank := make([]int, n+1)
-	for i := 0; i <= n; i++ {
-		parent[i] = i
-	}
-	return &UnionFind{parent, rank}
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x int) int {
@@ -1928,12 +1896,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind(n int) *UnionFind {
-	parent := make([]int, n)
-	rank := make([]int, n)
-	for i := 0; i < n; i++ {
-		parent[i] = i
-	}
-	return &UnionFind{parent, rank, n}
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x int) int {
@@ -2106,11 +2069,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind() *UnionFind {
-	uf := &UnionFind{}
-	for i := 0; i < 26; i++ {
-		uf.parent[i] = i
-	}
-	return uf
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x int) int {
@@ -2830,12 +2789,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind(n int) *UnionFind {
-	parent := make([]int, n)
-	rank := make([]int, n)
-	for i := 0; i < n; i++ {
-		parent[i] = i
-	}
-	return &UnionFind{parent, rank}
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x int) int {
@@ -3083,12 +3037,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind(n int) *UnionFind {
-	parent := make([]int, n)
-	rank := make([]int, n)
-	for i := 0; i < n; i++ {
-		parent[i] = i
-	}
-	return &UnionFind{parent, rank}
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x int) int {

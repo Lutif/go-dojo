@@ -672,10 +672,7 @@ func (h *MinHeap) Pop() interface{} {
 }
 
 func Constructor() MedianFinder {
-	return MedianFinder{
-		small: MaxHeap{},
-		large: MinHeap{},
-	}
+	// TODO: implement
 }
 
 func (this *MedianFinder) AddNum(num int) {
@@ -1886,7 +1883,7 @@ type TreeNode struct {
 type Codec struct{}
 
 func Constructor() Codec {
-	return Codec{}
+	// TODO: implement
 }
 
 func (this *Codec) Serialize(root *TreeNode) string {

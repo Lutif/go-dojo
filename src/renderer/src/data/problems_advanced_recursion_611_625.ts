@@ -1972,7 +1972,7 @@ type TreeNode struct {
 type Codec struct{}
 
 func Constructor() *Codec {
-	return &Codec{}
+	// TODO: implement
 }
 
 func (this *Codec) serialize(root *TreeNode) string {

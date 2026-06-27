@@ -2106,13 +2106,7 @@ type BSTIterator struct {
 }
 
 func Constructor(root *TreeNode) BSTIterator {
-	iterator := BSTIterator{stack: []*TreeNode{}}
-	node := root
-	for node != nil {
-		iterator.stack = append(iterator.stack, node)
-		node = node.Left
-	}
-	return iterator
+	// TODO: implement
 }
 
 func (this *BSTIterator) Next() int {
@@ -2271,7 +2265,7 @@ type TreeNode struct {
 type Codec struct{}
 
 func Constructor() Codec {
-	return Codec{}
+	// TODO: implement
 }
 
 func (this *Codec) Serialize(root *TreeNode) string {

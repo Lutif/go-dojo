@@ -738,12 +738,7 @@ type UnionFind struct {
 }
 
 func NewUnionFind(n int) *UnionFind {
-	parent := make([]int, n)
-	rank := make([]int, n)
-	for i := 0; i < n; i++ {
-		parent[i] = i
-	}
-	return &UnionFind{parent, rank}
+	// TODO: implement
 }
 
 func (uf *UnionFind) Find(x int) int {

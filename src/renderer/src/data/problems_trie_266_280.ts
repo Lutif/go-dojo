@@ -49,12 +49,7 @@ type Trie struct {
 }
 
 func Constructor() Trie {
-	return Trie{
-		root: &TrieNode{
-			children: make(map[rune]*TrieNode),
-			isEnd:    false,
-		},
-	}
+	// TODO: implement
 }
 
 func (this *Trie) Insert(word string) {
@@ -240,12 +235,7 @@ type WordDictionary struct {
 }
 
 func Constructor() WordDictionary {
-	return WordDictionary{
-		root: &TrieNode{
-			children: make(map[rune]*TrieNode),
-			isEnd:    false,
-		},
-	}
+	// TODO: implement
 }
 
 func (this *WordDictionary) AddWord(word string) {
@@ -651,13 +641,7 @@ type MapSum struct {
 }
 
 func Constructor() MapSum {
-	return MapSum{
-		root: &TrieNode{
-			children: make(map[rune]*TrieNode),
-			value:    0,
-		},
-		keys: make(map[string]int),
-	}
+	// TODO: implement
 }
 
 func (this *MapSum) Insert(key string, val int) {
@@ -1013,31 +997,7 @@ type StreamChecker struct {
 }
 
 func Constructor(words []string) StreamChecker {
-	root := &TrieNode{
-		children: make(map[byte]*TrieNode),
-		isEnd:    false,
-	}
-
-	// Build trie from words
-	for _, word := range words {
-		node := root
-		for i := 0; i < len(word); i++ {
-			ch := word[i]
-			if _, exists := node.children[ch]; !exists {
-				node.children[ch] = &TrieNode{
-					children: make(map[byte]*TrieNode),
-					isEnd:    false,
-				}
-			}
-			node = node.children[ch]
-		}
-		node.isEnd = true
-	}
-
-	return StreamChecker{
-		root:         root,
-		currentNodes: []*TrieNode{root},
-	}
+	// TODO: implement
 }
 
 func (this *StreamChecker) Query(letter byte) bool {
@@ -1580,13 +1540,7 @@ type FileSystem struct {
 }
 
 func Constructor() FileSystem {
-	return FileSystem{
-		root: &TrieNode{
-			children: make(map[string]*TrieNode),
-			exists:   false,
-			value:    -1,
-		},
-	}
+	// TODO: implement
 }
 
 func (this *FileSystem) Create(path string, value int) bool {
@@ -1823,13 +1777,7 @@ type Trie2 struct {
 }
 
 func Constructor() Trie2 {
-	return Trie2{
-		root: &TrieNode{
-			children:  make(map[rune]*TrieNode),
-			wordCnt:   0,
-			prefixCnt: 0,
-		},
-	}
+	// TODO: implement
 }
 
 func (this *Trie2) Insert(word string) {
@@ -2018,46 +1966,7 @@ type WordFilter struct {
 }
 
 func Constructor(words []string) WordFilter {
-	prefixTrie := &TrieNode{
-		children: make(map[rune]*TrieNode),
-	}
-	suffixTrie := &TrieNode{
-		children: make(map[rune]*TrieNode),
-	}
-
-	wf := WordFilter{
-		prefixTrie: prefixTrie,
-		suffixTrie: suffixTrie,
-		words:      words,
-		weights:    make([]int, len(words)),
-	}
-
-	for i, word := range words {
-		wf.weights[i] = i
-
-		// Insert into prefix trie
-		node := prefixTrie
-		for _, ch := range word {
-			if _, exists := node.children[ch]; !exists {
-				node.children[ch] = &TrieNode{children: make(map[rune]*TrieNode)}
-			}
-			node = node.children[ch]
-			node.indices = append(node.indices, i)
-		}
-
-		// Insert into suffix trie (reversed)
-		node = suffixTrie
-		for j := len(word) - 1; j >= 0; j-- {
-			ch := rune(word[j])
-			if _, exists := node.children[ch]; !exists {
-				node.children[ch] = &TrieNode{children: make(map[rune]*TrieNode)}
-			}
-			node = node.children[ch]
-			node.indices = append(node.indices, i)
-		}
-	}
-
-	return wf
+	// TODO: implement
 }
 
 func (this *WordFilter) F(prefix, suffix string, index int) int {
@@ -2812,31 +2721,7 @@ type AutocompleteSystem struct {
 }
 
 func Constructor(sentences []string, times []int) AutocompleteSystem {
-	root := &TrieNode{
-		children: make(map[byte]*TrieNode),
-		freq:     make(map[string]int),
-	}
-
-	// Build trie with frequencies
-	for i, sentence := range sentences {
-		node := root
-		for j := 0; j < len(sentence); j++ {
-			ch := sentence[j]
-			if _, exists := node.children[ch]; !exists {
-				node.children[ch] = &TrieNode{
-					children: make(map[byte]*TrieNode),
-					freq:     make(map[string]int),
-				}
-			}
-			node = node.children[ch]
-			node.freq[sentence] += times[i]
-		}
-	}
-
-	return AutocompleteSystem{
-		root:            root,
-		currentSentence: "",
-	}
+	// TODO: implement
 }
 
 func (this *AutocompleteSystem) Input(c byte) []string {

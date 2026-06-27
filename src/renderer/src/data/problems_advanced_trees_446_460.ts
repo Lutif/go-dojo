@@ -1003,7 +1003,7 @@ type KthLargest struct {
 }
 
 func Constructor(root *TreeNode) KthLargest {
-    return KthLargest{root: root}
+	// TODO: implement
 }
 
 func (this *KthLargest) FindKthLargest(k int) int {
