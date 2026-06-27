@@ -1464,60 +1464,15 @@ Explanation: [[3,1]] is also accepted.
 import "fmt"
 
 func criticalConnections(n int, connections [][]int) [][]int {
-	adj := make([][]int, n)
-	for _, conn := range connections {
-		adj[conn[0]] = append(adj[conn[0]], conn[1])
-		adj[conn[1]] = append(adj[conn[1]], conn[0])
-	}
-
-	discovered := make([]int, n)
-	low := make([]int, n)
-	visited := make([]bool, n)
-	bridges := [][]int{}
-	time := 0
-
-	var dfs func(u, p int)
-	dfs = func(u, p int) {
-		visited[u] = true
-		discovered[u] = time
-		low[u] = time
-		time++
-
-		for _, v := range adj[u] {
-			if v == p {
-				continue
-			}
-			if visited[v] {
-				low[u] = min(low[u], discovered[v])
-			} else {
-				dfs(v, u)
-				low[u] = min(low[u], low[v])
-				if low[v] > discovered[u] {
-					bridges = append(bridges, []int{u, v})
-				}
-			}
-		}
-	}
-
-	for i := 0; i < n; i++ {
-		if !visited[i] {
-			dfs(i, -1)
-		}
-	}
-
-	return bridges
+	// TODO: implement
 }
 
 func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
+	// TODO: implement
 }
 
 func main() {
-	connections := [][]int{{0, 1}, {1, 2}, {2, 0}, {1, 3}}
-	fmt.Println(criticalConnections(4, connections))
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -2252,35 +2207,7 @@ Explanation: The graph can be colored with two colors: [0,2] (color A) and [1,3]
     code: `package main
 
 func isBipartite(graph [][]int) bool {
-	color := make([]int, len(graph))
-	for i := range color {
-		color[i] = -1
-	}
-
-	for i := 0; i < len(graph); i++ {
-		if color[i] != -1 {
-			continue
-		}
-
-		queue := []int{i}
-		color[i] = 0
-
-		for len(queue) > 0 {
-			u := queue[0]
-			queue = queue[1:]
-
-			for _, v := range graph[u] {
-				if color[v] == -1 {
-					color[v] = 1 - color[u]
-					queue = append(queue, v)
-				} else if color[v] == color[u] {
-					return false
-				}
-			}
-		}
-	}
-
-	return true
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -2389,58 +2316,11 @@ Explanation: The endWord "cog" is not in wordList.
     code: `package main
 
 func ladderLength(beginWord string, endWord string, wordList []string) int {
-	wordSet := make(map[string]bool)
-	for _, word := range wordList {
-		wordSet[word] = true
-	}
-
-	if !wordSet[endWord] {
-		return 0
-	}
-
-	queue := []string{beginWord}
-	visited := make(map[string]bool)
-	visited[beginWord] = true
-	distance := 1
-
-	for len(queue) > 0 {
-		size := len(queue)
-		distance++
-
-		for i := 0; i < size; i++ {
-			word := queue[0]
-			queue = queue[1:]
-
-			for neighbor := range getNeighbors(word, wordSet, visited) {
-				if neighbor == endWord {
-					return distance
-				}
-				queue = append(queue, neighbor)
-				visited[neighbor] = true
-			}
-		}
-	}
-
-	return 0
+	// TODO: implement
 }
 
 func getNeighbors(word string, wordSet map[string]bool, visited map[string]bool) map[string]bool {
-	neighbors := make(map[string]bool)
-	chars := []rune(word)
-
-	for i := 0; i < len(chars); i++ {
-		old := chars[i]
-		for c := 'a'; c <= 'z'; c++ {
-			chars[i] = c
-			newWord := string(chars)
-			if wordSet[newWord] && !visited[newWord] {
-				neighbors[newWord] = true
-			}
-		}
-		chars[i] = old
-	}
-
-	return neighbors
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -2560,62 +2440,11 @@ Explanation: Surrounded regions should not be on the border.
 import "fmt"
 
 func solve(board [][]byte) {
-	if len(board) == 0 || len(board[0]) == 0 {
-		return
-	}
-
-	m, n := len(board), len(board[0])
-
-	var dfs func(i, j int)
-	dfs = func(i, j int) {
-		if i < 0 || i >= m || j < 0 || j >= n || board[i][j] != 'O' {
-			return
-		}
-		board[i][j] = 'V'
-		dfs(i+1, j)
-		dfs(i-1, j)
-		dfs(i, j+1)
-		dfs(i, j-1)
-	}
-
-	for i := 0; i < m; i++ {
-		if board[i][0] == 'O' {
-			dfs(i, 0)
-		}
-		if board[i][n-1] == 'O' {
-			dfs(i, n-1)
-		}
-	}
-
-	for j := 0; j < n; j++ {
-		if board[0][j] == 'O' {
-			dfs(0, j)
-		}
-		if board[m-1][j] == 'O' {
-			dfs(m-1, j)
-		}
-	}
-
-	for i := 0; i < m; i++ {
-		for j := 0; j < n; j++ {
-			if board[i][j] == 'O' {
-				board[i][j] = 'X'
-			} else if board[i][j] == 'V' {
-				board[i][j] = 'O'
-			}
-		}
-	}
+	// TODO: implement
 }
 
 func main() {
-	board := [][]byte{
-		{'X', 'X', 'X', 'X'},
-		{'X', 'O', 'O', 'X'},
-		{'X', 'X', 'O', 'X'},
-		{'X', 'O', 'X', 'X'},
-	}
-	solve(board)
-	fmt.Println(board)
+	// TODO: implement
 }`,
     testCode: `package main
 

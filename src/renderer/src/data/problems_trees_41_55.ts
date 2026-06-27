@@ -52,34 +52,7 @@ type TreeNode struct {
 }
 
 func levelOrder(root *TreeNode) [][]int {
-	if root == nil {
-		return [][]int{}
-	}
-
-	result := [][]int{}
-	queue := []*TreeNode{root}
-
-	for len(queue) > 0 {
-		level := []int{}
-		levelSize := len(queue)
-
-		for i := 0; i < levelSize; i++ {
-			node := queue[0]
-			queue = queue[1:]
-			level = append(level, node.Val)
-
-			if node.Left != nil {
-				queue = append(queue, node.Left)
-			}
-			if node.Right != nil {
-				queue = append(queue, node.Right)
-			}
-		}
-
-		result = append(result, level)
-	}
-
-	return result
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -242,39 +215,7 @@ type TreeNode struct {
 }
 
 func levelOrderBottom(root *TreeNode) [][]int {
-	if root == nil {
-		return [][]int{}
-	}
-
-	result := [][]int{}
-	queue := []*TreeNode{root}
-
-	for len(queue) > 0 {
-		level := []int{}
-		levelSize := len(queue)
-
-		for i := 0; i < levelSize; i++ {
-			node := queue[0]
-			queue = queue[1:]
-			level = append(level, node.Val)
-
-			if node.Left != nil {
-				queue = append(queue, node.Left)
-			}
-			if node.Right != nil {
-				queue = append(queue, node.Right)
-			}
-		}
-
-		result = append(result, level)
-	}
-
-	// Reverse the result
-	for i := 0; i < len(result)/2; i++ {
-		result[i], result[len(result)-1-i] = result[len(result)-1-i], result[i]
-	}
-
-	return result
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -442,42 +383,7 @@ type TreeNode struct {
 }
 
 func zigzagLevelOrder(root *TreeNode) [][]int {
-	if root == nil {
-		return [][]int{}
-	}
-
-	result := [][]int{}
-	queue := []*TreeNode{root}
-	leftToRight := true
-
-	for len(queue) > 0 {
-		level := []int{}
-		levelSize := len(queue)
-
-		for i := 0; i < levelSize; i++ {
-			node := queue[0]
-			queue = queue[1:]
-			level = append(level, node.Val)
-
-			if node.Left != nil {
-				queue = append(queue, node.Left)
-			}
-			if node.Right != nil {
-				queue = append(queue, node.Right)
-			}
-		}
-
-		if !leftToRight {
-			for i := 0; i < len(level)/2; i++ {
-				level[i], level[len(level)-1-i] = level[len(level)-1-i], level[i]
-			}
-		}
-
-		result = append(result, level)
-		leftToRight = !leftToRight
-	}
-
-	return result
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -657,16 +563,7 @@ type TreeNode struct {
 }
 
 func hasPathSum(root *TreeNode, targetSum int) bool {
-	if root == nil {
-		return false
-	}
-
-	if root.Left == nil && root.Right == nil {
-		return root.Val == targetSum
-	}
-
-	return hasPathSum(root.Left, targetSum-root.Val) ||
-	       hasPathSum(root.Right, targetSum-root.Val)
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -791,24 +688,11 @@ type TreeNode struct {
 }
 
 func pathSum(root *TreeNode, targetSum int) [][]int {
-	result := [][]int{}
-	dfs(root, targetSum, []int{}, &result)
-	return result
+	// TODO: implement
 }
 
 func dfs(node *TreeNode, targetSum int, path []int, result *[][]int) {
-	if node == nil {
-		return
-	}
-
-	path = append(path, node.Val)
-
-	if node.Left == nil && node.Right == nil && node.Val == targetSum {
-		*result = append(*result, append([]int{}, path...))
-	}
-
-	dfs(node.Left, targetSum-node.Val, path, result)
-	dfs(node.Right, targetSum-node.Val, path, result)
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -972,23 +856,7 @@ type TreeNode struct {
 }
 
 func inorderTraversal(root *TreeNode) []int {
-	result := []int{}
-	stack := []*TreeNode{}
-	current := root
-
-	for current != nil || len(stack) > 0 {
-		for current != nil {
-			stack = append(stack, current)
-			current = current.Left
-		}
-
-		current = stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		result = append(result, current.Val)
-		current = current.Right
-	}
-
-	return result
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -1125,27 +993,7 @@ type TreeNode struct {
 }
 
 func preorderTraversal(root *TreeNode) []int {
-	result := []int{}
-	stack := []*TreeNode{}
-
-	if root != nil {
-		stack = append(stack, root)
-	}
-
-	for len(stack) > 0 {
-		node := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		result = append(result, node.Val)
-
-		if node.Right != nil {
-			stack = append(stack, node.Right)
-		}
-		if node.Left != nil {
-			stack = append(stack, node.Left)
-		}
-	}
-
-	return result
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -1287,29 +1135,7 @@ type TreeNode struct {
 }
 
 func postorderTraversal(root *TreeNode) []int {
-	result := []int{}
-	stack := []*TreeNode{}
-	current := root
-	var prev *TreeNode
-
-	for current != nil || len(stack) > 0 {
-		for current != nil {
-			stack = append(stack, current)
-			current = current.Left
-		}
-
-		peekNode := stack[len(stack)-1]
-
-		if peekNode.Right != nil && peekNode.Right != prev {
-			current = peekNode.Right
-		} else {
-			result = append(result, peekNode.Val)
-			prev = peekNode
-			stack = stack[:len(stack)-1]
-		}
-	}
-
-	return result
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -1450,17 +1276,7 @@ type TreeNode struct {
 }
 
 func lowestCommonAncestor(root, p, q *TreeNode) *TreeNode {
-	if root == nil {
-		return nil
-	}
-
-	if p.Val < root.Val && q.Val < root.Val {
-		return lowestCommonAncestor(root.Left, p, q)
-	} else if p.Val > root.Val && q.Val > root.Val {
-		return lowestCommonAncestor(root.Right, p, q)
-	}
-
-	return root
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -1602,22 +1418,7 @@ Constraints:
     code: `package main
 
 func lowestCommonAncestorBT(root, p, q *TreeNode) *TreeNode {
-	if root == nil || root == p || root == q {
-		return root
-	}
-
-	left := lowestCommonAncestorBT(root.Left, p, q)
-	right := lowestCommonAncestorBT(root.Right, p, q)
-
-	if left != nil && right != nil {
-		return root
-	}
-
-	if left != nil {
-		return left
-	}
-
-	return right
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -1793,20 +1594,11 @@ type TreeNode struct {
 }
 
 func isValidBST(root *TreeNode) bool {
-	return validate(root, math.MinInt64, math.MaxInt64)
+	// TODO: implement
 }
 
 func validate(node *TreeNode, min, max int64) bool {
-	if node == nil {
-		return true
-	}
-
-	if int64(node.Val) <= min || int64(node.Val) >= max {
-		return false
-	}
-
-	return validate(node.Left, min, int64(node.Val)) &&
-	       validate(node.Right, int64(node.Val), max)
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -1939,26 +1731,11 @@ type TreeNode struct {
 }
 
 func kthSmallest(root *TreeNode, k int) int {
-	result := 0
-	count := 0
-	inorder(root, &count, &result, k)
-	return result
+	// TODO: implement
 }
 
 func inorder(node *TreeNode, count *int, result *int, k int) {
-	if node == nil {
-		return
-	}
-
-	inorder(node.Left, count, result, k)
-
-	*count++
-	if *count == k {
-		*result = node.Val
-		return
-	}
-
-	inorder(node.Right, count, result, k)
+	// TODO: implement
 }`,
     testCode: `package main
 
@@ -2511,31 +2288,11 @@ Constraints:
     code: `package main
 
 func buildTree(preorder []int, inorder []int) *TreeNode {
-	if len(preorder) == 0 {
-		return nil
-	}
-
-	inorderMap := make(map[int]int)
-	for i, val := range inorder {
-		inorderMap[val] = i
-	}
-
-	return buildHelper(preorder, inorder, 0, len(preorder)-1, 0, len(inorder)-1, inorderMap)
+	// TODO: implement
 }
 
 func buildHelper(preorder []int, inorder []int, preStart, preEnd, inStart, inEnd int, inorderMap map[int]int) *TreeNode {
-	if preStart > preEnd || inStart > inEnd {
-		return nil
-	}
-
-	root := &TreeNode{Val: preorder[preStart]}
-	inIdx := inorderMap[preorder[preStart]]
-	leftSize := inIdx - inStart
-
-	root.Left = buildHelper(preorder, inorder, preStart+1, preStart+leftSize, inStart, inIdx-1, inorderMap)
-	root.Right = buildHelper(preorder, inorder, preStart+leftSize+1, preEnd, inIdx+1, inEnd, inorderMap)
-
-	return root
+	// TODO: implement
 }`,
     testCode: `package main
 
