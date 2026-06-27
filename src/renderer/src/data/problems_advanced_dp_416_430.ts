@@ -1852,13 +1852,6 @@ Explanation: After any merge, there are 2 piles left. We cannot merge exactly 3 
 
 func MergeStones(stones []int, k int) int {
 	// TODO: implement
-}
-
-func main() {
-	println(MergeStones([]int{3, 2, 4, 1}, 2))   // Expected: 20
-	println(MergeStones([]int{3, 2, 4, 1}, 3))   // Expected: -1
-	println(MergeStones([]int{1}, 1))            // Expected: 0
-	println(MergeStones([]int{1, 1}, 2))         // Expected: 2
 }`,
     testCode: `package main
 

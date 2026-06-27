@@ -328,12 +328,6 @@ func max(a, b int) int {
 		return a
 	}
 	return b
-}
-
-func main() {
-	println(LengthOfLIS([]int{10, 9, 2, 5, 3, 7, 101, 18})) // Expected: 4
-	println(LengthOfLIS([]int{0, 1, 0, 4, 4, 4, 3, 4, 1}))  // Expected: 3
-	println(LengthOfLIS([]int{1}))                           // Expected: 1
 }`,
     testCode: `package main
 
@@ -470,12 +464,6 @@ Output: 1
 
 func FindLengthOfLCIS(nums []int) int {
 	// TODO: implement
-}
-
-func main() {
-	println(FindLengthOfLCIS([]int{1, 3, 0, 4, 4, 5}))  // Expected: 3
-	println(FindLengthOfLCIS([]int{2, 2, 2, 2, 2}))     // Expected: 1
-	println(FindLengthOfLCIS([]int{1, 2, 3, 4, 5}))     // Expected: 5
 }`,
     testCode: `package main
 
@@ -875,12 +863,6 @@ func max(a, b int) int {
 		return a
 	}
 	return b
-}
-
-func main() {
-	println(Rob2([]int{1, 2, 3, 1}))       // Expected: 3
-	println(Rob2([]int{2, 7, 9, 3, 1}))    // Expected: 11
-	println(Rob2([]int{1}))                // Expected: 1
 }`,
     testCode: `package main
 
@@ -1653,17 +1635,6 @@ func min(a, b int) int {
 		return a
 	}
 	return b
-}
-
-func main() {
-	grid1 := [][]int{{1, 3, 1}, {1, 5, 1}, {4, 2, 1}}
-	println(MinPathSum(grid1))  // Expected: 7
-
-	grid2 := [][]int{{1, 2, 3}, {4, 5, 6}}
-	println(MinPathSum(grid2))  // Expected: 12
-
-	grid3 := [][]int{{1}}
-	println(MinPathSum(grid3))  // Expected: 1
 }`,
     testCode: `package main
 
