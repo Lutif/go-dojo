@@ -3,10 +3,10 @@ import { Exercise } from '../../types'
 const exercise: Exercise = {
   id: 'stdlib_20_time_basics',
   title: 'time Basics',
-  category: 'Standard Library',
-  subcategory: 'Time',
+  category: 'Basics',
+  subcategory: 'Core Library',
   difficulty: 'intermediate',
-  order: 20,
+  order: 105,
   description: `The \`time\` package handles dates, times, and durations:
 
 \`\`\`

@@ -3,10 +3,10 @@ import { Exercise } from '../../types'
 const exercise: Exercise = {
   id: 'stdlib_04_sort',
   title: 'sort Package',
-  category: 'Standard Library',
-  subcategory: 'Collections',
+  category: 'Basics',
+  subcategory: 'Core Library',
   difficulty: 'beginner',
-  order: 4,
+  order: 104,
   description: `You have a list of students with scores. You need to rank them (highest first), find the top 10, and answer "what's Alice's rank?" Sorting is the foundation for all of this.
 
 Go's \`sort\` package is powerful because it works on **any** type. For built-in types, it's simple; for custom types, you define the comparison function once and sort handles the rest.

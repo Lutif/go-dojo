@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react'
 import { ProjectStep, ProgressData, RunResult } from '../types'
+import { getExerciseById } from '../exercises'
 
 interface Props {
   steps: ProjectStep[]
@@ -79,7 +80,7 @@ export default function StepPanel({
                   ref={active ? activeRef : undefined}
                   onClick={() => { if (!locked) onSelectStep(step) }}
                   disabled={locked}
-                  title={locked ? `Locked — needs: ${step.requires.map(r => steps.find(s => s.id === r)?.title ?? r).join(', ')}` : step.title}
+                  title={locked ? `Locked — needs: ${step.requires.map(r => steps.find(s => s.id === r)?.title ?? getExerciseById(r)?.title ?? r).join(', ')}` : step.title}
                   className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold transition-all ${
                     active
                       ? 'bg-go-blue text-white ring-2 ring-go-blue/40 ring-offset-1 ring-offset-go-darker'

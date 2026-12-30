@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Error Handling',
   subcategory: 'Panic & Recover',
   difficulty: 'intermediate',
-  order: 7,
+  order: 8,
   description: `\`panic\` immediately stops normal execution. It should be reserved for truly unrecoverable situations:
 - Programming errors (index out of bounds, nil pointer)
 - Impossible states that indicate a bug

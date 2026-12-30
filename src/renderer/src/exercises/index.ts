@@ -4,16 +4,18 @@ import { exercises as basicsExercises } from './basics'
 import { exercises as typeSystemExercises } from './type-system'
 import { exercises as errorHandlingExercises } from './error-handling'
 import { exercises as concurrencyExercises } from './concurrency'
-import { exercises as stdlibExercises } from './stdlib'
+import { exercises as stdlibExercises, coreExercises } from './stdlib'
 import { exercises as patternsExercises } from './patterns'
 import { exercises as internalsExercises } from './internals'
 import { exercises as networkingExercises } from './networking'
 import { exercises as dataStorageExercises } from './data-storage'
 import { exercises as projectsExercises } from './projects'
 import { workspaceProjects } from './projects/workspaceProjects'
+import { REQUIRES } from '../data/dependencies'
 
 const allExercises: Exercise[] = [
   ...basicsExercises,
+  ...coreExercises,
   ...typeSystemExercises,
   ...errorHandlingExercises,
   ...concurrencyExercises,
@@ -52,10 +54,20 @@ export function getExerciseById(id: string): Exercise | undefined {
   return allExercises.find((e) => e.id === id)
 }
 
+// Workspace files hold the order of steps within a project; REQUIRES adds the
+// exercises a learner must finish first.
+const gatedProjects: WorkspaceProject[] = workspaceProjects.map((project) => ({
+  ...project,
+  steps: project.steps.map((step) => ({
+    ...step,
+    requires: [...step.requires, ...(REQUIRES[step.id] ?? [])],
+  })),
+}))
+
 export function getAllWorkspaceProjects(): WorkspaceProject[] {
-  return workspaceProjects
+  return gatedProjects
 }
 
 export function getWorkspaceProject(projectId: string): WorkspaceProject | undefined {
-  return workspaceProjects.find((p) => p.projectId === projectId)
+  return gatedProjects.find((p) => p.projectId === projectId)
 }

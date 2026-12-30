@@ -24,11 +24,16 @@ import _stdlib_23_crypto_hash from './stdlib_23_crypto_hash'
 import _stdlib_24_slog from './stdlib_24_slog'
 import _stdlib_25_testing from './stdlib_25_testing'
 
-export const exercises = [
+// Taught right after Basics: later categories depend on these.
+export const coreExercises = [
   _stdlib_01_fmt,
   _stdlib_02_strings,
   _stdlib_03_strconv,
   _stdlib_04_sort,
+  _stdlib_20_time_basics,
+]
+
+export const exercises = [
   _stdlib_05_io_reader,
   _stdlib_06_io_writer,
   _stdlib_07_bufio,
@@ -44,7 +49,6 @@ export const exercises = [
   _stdlib_17_html_template,
   _stdlib_18_text_template,
   _stdlib_19_regexp,
-  _stdlib_20_time_basics,
   _stdlib_21_time_ticker,
   _stdlib_22_math_rand,
   _stdlib_23_crypto_hash,

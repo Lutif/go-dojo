@@ -35,7 +35,7 @@ export default function App() {
   const [goVersion, setGoVersion] = useState<string | null>(null)
   const [filterCategory, setFilterCategory] = useState<Category | 'all' | 'bookmarks'>('all')
   const [searchQuery, setSearchQuery] = useState('')
-  const [lockedExercise, setLockedExercise] = useState<Exercise | null>(null)
+  const [lockedExercise, setLockedExercise] = useState<{ id: string; title: string } | null>(null)
   const [testMode, setTestMode] = useState(false)
   const [theme, setTheme] = useState<'dark' | 'paper'>(() =>
     (localStorage.getItem('go-dojo-theme') as 'dark' | 'paper') || 'dark'
@@ -203,9 +203,16 @@ export default function App() {
   )
 
   const selectProject = useCallback((project: WorkspaceProject) => {
+    const first = project.steps[0]
+    const { completed } = progressRef.current
+    // Locked until the prerequisites are done, unless the project was already started.
+    const started = project.steps.some((s) => completed[s.id])
+    if (!started && !first.requires.every((id) => completed[id])) {
+      setLockedExercise({ id: first.id, title: project.title })
+      return
+    }
     setSelectedExercise(null)
     setActiveProject(project)
-    const first = project.steps.find((s) => s.requires.length === 0) ?? project.steps[0]
     setActiveStep(first)
     setOutput(null)
     setShowHints(false)

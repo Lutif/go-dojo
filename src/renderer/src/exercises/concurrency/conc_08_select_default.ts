@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Select',
   difficulty: 'intermediate',
-  order: 11,
+  order: 9,
   description: `Sometimes you want to check if a channel has data WITHOUT getting stuck waiting. Adding a \`default\` case to \`select\` makes it non-blocking: if no channel is ready RIGHT NOW, \`default\` fires immediately and you move on with your life. This turns \`select\` from "wait for something" into "check if something is available."
 
 This is how you build polling, try-send, and try-receive patterns. It's the difference between blocking on the phone waiting for a call, versus quickly checking your voicemail and moving on.

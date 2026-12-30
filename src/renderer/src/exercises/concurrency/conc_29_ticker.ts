@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Select',
   difficulty: 'intermediate',
-  order: 13,
+  order: 11,
   description: `A heartbeat monitor doesn't check your pulse once -- it checks every second, forever. \`time.NewTicker(interval)\` creates a channel that receives a tick at regular intervals. It's your go-to for periodic tasks: health checks, polling, metrics collection, progress reporting.
 
 Important: always \`defer ticker.Stop()\` to release resources. An un-stopped ticker leaks a goroutine internally.

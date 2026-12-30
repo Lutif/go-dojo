@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Strings',
   difficulty: 'beginner',
-  order: 19,
+  order: 26,
   description: `A Go \`string\` holds a read-only **byte** slice under the hood, almost always in **UTF-8** text encoding. You cannot change a string in place: "editing" creates new strings, which is why the standard library is full of small helpers. The \`strings\` package is the first place to look: case changes (\`ToLower\` / \`ToUpper\`), substrings with \`Contains\`, \`Split\` with a separator, \`ReplaceAll\` for every occurrence, \`TrimSpace\` to strip leading and trailing whitespace, and more. The built-in \`len(s)\` counts **bytes**; to count runes, use a later exercise.
 
 **Your task:** import \`strings\` and implement \`Normalize\`, \`Censor\`, and \`WordCount\` with the right helpers and logic.`,

@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Error Handling',
   subcategory: 'Defer',
   difficulty: 'beginner',
-  order: 8,
+  order: 7,
   description: `\`defer\` schedules a function call to run when the enclosing function returns. Key rules:
 1. Deferred calls execute in **LIFO** order (last deferred = first executed)
 2. Arguments are evaluated **immediately** when defer is called

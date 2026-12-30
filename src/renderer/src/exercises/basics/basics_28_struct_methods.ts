@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Structs & Pointers',
   difficulty: 'beginner',
-  order: 28,
+  order: 34,
   description: `A **method** is like a function but declares a **receiver** before the function name, tying the function to a type. You call it with a value: \`circle.Area()\`. The receiver (here \`c\`) is how the method body gets the struct’s fields. If the method takes a **value** receiver, the method call receives a **copy** of the struct, which matters when you return "updated" state without mutating the original — the exercises below use that idea for \`Counter\` methods. Pointer receivers, which you will use later, are for mutating the original value in place. Method names are exported the same way as other identifiers (capital first letter to export from the package).
 
 \`\`\`

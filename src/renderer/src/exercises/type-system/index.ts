@@ -18,6 +18,7 @@ import _types_17_comparable_constraint from './types_17_comparable_constraint'
 import _types_18_method_sets from './types_18_method_sets'
 import _types_19_type_parameters from './types_19_type_parameters'
 import _types_20_constraints_package from './types_20_constraints_package'
+import _types_21_typed_nil from './types_21_typed_nil'
 
 export const exercises = [
   _types_01_interfaces,
@@ -30,6 +31,7 @@ export const exercises = [
   _types_08_type_aliases,
   _types_09_stringer_interface,
   _types_10_error_interface,
+  _types_21_typed_nil,
   _types_11_generic_functions,
   _types_12_generic_types,
   _types_13_generic_constraints,
