@@ -1,3 +1,4 @@
+import './monaco'
 import { createWebApi } from './api'
 
 // The app reads window.api as soon as it renders, so install it first.

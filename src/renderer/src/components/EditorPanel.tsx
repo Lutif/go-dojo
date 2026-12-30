@@ -22,8 +22,8 @@ export default function EditorPanel({ code, onChange, editorRef }: Props) {
   const [fontFamily, setFontFamily] = useState(currentFont())
 
   useEffect(() => {
-    // Configure Monaco environment for Electron
-    if (typeof window !== 'undefined') {
+    // Configure Monaco environment for Electron; src/web/monaco.ts does it for the web
+    if (window.api.platform === 'desktop') {
       (window as any).MonacoEnvironment = {
         getWorkerUrl: function(moduleId: string, label: string) {
           return 'data:text/javascript;charset=utf-8,' + encodeURIComponent('self.MonacoEnvironment={};')
