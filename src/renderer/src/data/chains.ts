@@ -8,6 +8,7 @@ import { TREES_CHAIN, TREES_PROBLEMS } from './chain_trees'
 import { DP_1D_CHAIN, DP_1D_PROBLEMS } from './chain_dp_1d'
 import { INTERVALS_HEAP_CHAIN, INTERVALS_HEAP_PROBLEMS } from './chain_intervals_heap'
 import { BACKTRACKING_TRIE_CHAIN, BACKTRACKING_TRIE_PROBLEMS } from './chain_backtracking_trie'
+import { GRAPHS_CHAIN, GRAPHS_PROBLEMS } from './chain_graphs'
 import { ADVANCED_DP_CHAIN, ADVANCED_DP_PROBLEMS } from './chain_advanced_dp'
 import { BIT_MATH_CHAIN, BIT_MATH_PROBLEMS } from './chain_bit_math'
 import { SYNTHESIS_CHAIN, SYNTHESIS_PROBLEMS } from './chain_synthesis'
@@ -45,6 +46,7 @@ export const CHAINS: ConceptChain[] = [
   DP_1D_CHAIN,
   INTERVALS_HEAP_CHAIN,
   BACKTRACKING_TRIE_CHAIN,
+  GRAPHS_CHAIN,
   ADVANCED_DP_CHAIN,
   BIT_MATH_CHAIN,
   SYNTHESIS_CHAIN,
@@ -61,6 +63,7 @@ export const CHAIN_PROBLEMS: Problem[] = [
   ...DP_1D_PROBLEMS,
   ...INTERVALS_HEAP_PROBLEMS,
   ...BACKTRACKING_TRIE_PROBLEMS,
+  ...GRAPHS_PROBLEMS,
   ...ADVANCED_DP_PROBLEMS,
   ...BIT_MATH_PROBLEMS,
   ...SYNTHESIS_PROBLEMS,
