@@ -1,3 +1,5 @@
+import { chainForStage, isChainProblem } from './chains'
+
 export interface PathStage {
   id: string
   number: number
@@ -6,6 +8,7 @@ export interface PathStage {
   teaches: string
   requires: string | null
   description: string
+  /** Batch `order` ranges. Ignored when the stage has a concept chain (see chains.ts). */
   orderRanges: Array<[number, number]>
   conceptChain: string[]
 }
@@ -19,7 +22,7 @@ export const LEARNING_PATH: PathStage[] = [
     teaches: 'Index into a sequence, scan with two indices',
     requires: null,
     description: 'The most primitive building block. Every data structure is arrays underneath. Two pointers replaces O(n²) nested loops with a single O(n) sweep.',
-    orderRanges: [[191, 205]],
+    orderRanges: [], // filled by ARRAYS_TWO_POINTERS_CHAIN
     conceptChain: ['index into array', 'sort first', 'left + right converge', 'O(n) instead of O(n²)'],
   },
   {
@@ -156,15 +159,16 @@ export const LEARNING_PATH: PathStage[] = [
   },
 ]
 
-export function getStageForProblem(order: number): PathStage | null {
-  for (const stage of LEARNING_PATH) {
-    for (const [lo, hi] of stage.orderRanges) {
-      if (order >= lo && order <= hi) return stage
-    }
-  }
-  return null
+export function getStageForProblem(problem: { id: string; order: number }): PathStage | null {
+  return LEARNING_PATH.find((stage) => problemsInStage(stage)(problem)) ?? null
 }
 
-export function problemsInStage(stage: PathStage): (p: { order: number }) => boolean {
-  return (p) => stage.orderRanges.some(([lo, hi]) => p.order >= lo && p.order <= hi)
+export function problemsInStage(stage: PathStage): (p: { id: string; order: number }) => boolean {
+  const chain = chainForStage(stage.id)
+  if (chain) {
+    const ids = new Set(chain.steps.map((s) => s.id))
+    return (p) => ids.has(p.id)
+  }
+  return (p) =>
+    !isChainProblem(p.id) && stage.orderRanges.some(([lo, hi]) => p.order >= lo && p.order <= hi)
 }

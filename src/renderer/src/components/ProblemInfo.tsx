@@ -58,10 +58,12 @@ export default function ProblemInfo({
         </h1>
 
         {/* Stats */}
-        <div className="flex items-center gap-4 text-[11px] text-go-muted/60">
-          <span>{problem.acceptanceRate}% acceptance</span>
-          <span>{problem.totalAttempts.toLocaleString()} attempts</span>
-        </div>
+        {problem.totalAttempts > 0 && (
+          <div className="flex items-center gap-4 text-[11px] text-go-muted/60">
+            <span>{problem.acceptanceRate}% acceptance</span>
+            <span>{problem.totalAttempts.toLocaleString()} attempts</span>
+          </div>
+        )}
 
         {/* Problem tags */}
         <div className="flex flex-wrap gap-1">

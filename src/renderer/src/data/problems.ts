@@ -1,4 +1,5 @@
 import { Problem } from '../types'
+import { CHAIN_PROBLEMS, applyChains } from './chains'
 import { ADVANCED_PROBLEMS_86_100 } from './ADVANCED_PROBLEMS_86_100'
 import { GREEDY_PROBLEMS_356_370 } from './GREEDY_PROBLEMS_356_370'
 import { MATRIX_GRID_PROBLEMS_131_145 } from './MATRIX_GRID_PROBLEMS_131_145'
@@ -57,6 +58,9 @@ import { PROBLEMS_TWO_POINTERS_GREEDY } from './problems_two_pointers_greedy_191
 import { PROBLEMS_UNION_FIND_221_235 } from './problems_union_find_221_235'
 
 const ALL_PROBLEMS: Problem[] = [
+  // Chain problems come first: de-duplication keeps the first copy of an id,
+  // so a chain's version replaces an older batch problem with the same id.
+  ...CHAIN_PROBLEMS,
   ...ADVANCED_PROBLEMS_86_100,
   ...GREEDY_PROBLEMS_356_370,
   ...MATRIX_GRID_PROBLEMS_131_145,
@@ -232,7 +236,7 @@ export const PROBLEMS: Problem[] = (() => {
     seen.add(p.id)
     unique.push(normalize(p))
   }
-  return unique.sort((a, b) => a.order - b.order)
+  return applyChains(unique.sort((a, b) => a.order - b.order))
 })()
 
 export function getAllProblems(): Problem[] {

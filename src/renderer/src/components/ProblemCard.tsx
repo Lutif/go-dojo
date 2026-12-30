@@ -51,16 +51,18 @@ export default function ProblemCard({ problem, status, onSelect }: Props) {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 text-[11px] text-go-muted/60 mb-2">
-        <span className="flex items-center gap-1">
-          <span className="text-go-muted/40">👥</span>
-          {problem.acceptanceRate}%
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="text-go-muted/40">⚡</span>
-          {problem.totalAttempts} attempts
-        </span>
-      </div>
+      {problem.totalAttempts > 0 && (
+        <div className="flex items-center gap-3 text-[11px] text-go-muted/60 mb-2">
+          <span className="flex items-center gap-1">
+            <span className="text-go-muted/40">👥</span>
+            {problem.acceptanceRate}%
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="text-go-muted/40">⚡</span>
+            {problem.totalAttempts} attempts
+          </span>
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-1">
         {problem.tags.slice(0, 3).map((tag) => (
