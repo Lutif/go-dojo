@@ -35,6 +35,7 @@ Every reference solution was run natively (Go 1.25.5, macOS arm64) and in the br
 | Pass on native Go | 172 | 84 |
 | Pass in the browser | 172 | 84 |
 
+Eight exercises were added after that comparison. All eight pass in the browser: 180 of 203 exercises, 84 of 96 steps.
 The same 35 solutions fail in both, so those failures are content problems.
 `conc_14_context_basic` fails at random on both (120 of 200 native runs), so a run may show one more failure.
 To repeat the browser half: `npm run dev:web`, then open http://localhost:1213/compat.html.
