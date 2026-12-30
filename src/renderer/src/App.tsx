@@ -8,7 +8,9 @@ import WorkspaceEditor from './components/WorkspaceEditor'
 import OutputPanel from './components/OutputPanel'
 import ExerciseInfo from './components/ExerciseInfo'
 import StepPanel from './components/StepPanel'
+import PaneTabs, { type Pane } from './components/PaneTabs'
 import ProgressDashboard from './components/ProgressDashboard'
+import { useNarrow } from './hooks/useNarrow'
 import { useWorkspace } from './hooks/useWorkspace'
 
 export default function App() {
@@ -101,9 +103,13 @@ export default function App() {
   }, [exercises, progress.completed])
 
   const exerciseUi = progress.exerciseUi ?? {}
-  const leftColumnCollapsed = exerciseUi.leftColumnCollapsed ?? false
+  // Phones show one pane at a time, and open the sidebar over the page.
+  const narrow = useNarrow()
+  const [narrowPane, setNarrowPane] = useState<Pane>('guide')
+  const [narrowSidebarOpen, setNarrowSidebarOpen] = useState(false)
+  const leftColumnCollapsed = !narrow && (exerciseUi.leftColumnCollapsed ?? false)
   const outputCollapsed = exerciseUi.outputCollapsed ?? false
-  const sidebarCollapsed = exerciseUi.sidebarCollapsed ?? false
+  const sidebarCollapsed = narrow ? !narrowSidebarOpen : exerciseUi.sidebarCollapsed ?? false
 
   const toggleExerciseUi = useCallback(
     (key: keyof ExerciseUi) => {
@@ -120,6 +126,12 @@ export default function App() {
     },
     []
   )
+
+  // Going to another page starts with its guide, sidebar closed
+  useEffect(() => {
+    setNarrowPane('guide')
+    setNarrowSidebarOpen(false)
+  }, [selectedExercise, activeProject, activeStep])
 
   // Load progress and check Go on mount
   useEffect(() => {
@@ -254,6 +266,7 @@ export default function App() {
   }, [currentCode, selectedExercise, testMode])
 
   const runCode = useCallback(async () => {
+    setNarrowPane('guide') // where the test output is
     if (activeProject && activeStep) {
       if (ws.running) return
       const result = await ws.runTests()
@@ -503,7 +516,8 @@ export default function App() {
         e.preventDefault()
         runCode()
       }
-      if ((e.metaKey || e.ctrlKey) && e.key === 'r') {
+      // In a browser this shortcut must keep reloading the page.
+      if (window.api.platform === 'desktop' && (e.metaKey || e.ctrlKey) && e.key === 'r') {
         e.preventDefault()
         resetExercise()
       }
@@ -532,7 +546,7 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen flex bg-go-darker overflow-hidden">
+    <div className="h-dvh flex bg-go-darker overflow-hidden">
       {/* Locked exercise modal */}
       {lockedExercise && (
         <div
@@ -614,7 +628,10 @@ export default function App() {
         onSelectProject={selectProject}
         onFilterCategory={setFilterCategory}
         onSearchQuery={setSearchQuery}
-        onToggleCollapse={() => toggleExerciseUi('sidebarCollapsed')}
+        onToggleCollapse={() => {
+          if (narrow) setNarrowSidebarOpen((open) => !open)
+          else toggleExerciseUi('sidebarCollapsed')
+        }}
         onGoToDashboard={goToDashboard}
         onStartTest={startTestMode}
         testModeActive={testMode}
@@ -625,8 +642,8 @@ export default function App() {
         {activeProject && activeStep ? (
           <>
             {/* Workspace project top bar */}
-            <div className="h-12 border-b border-go-border flex items-center px-4 justify-between bg-go-darker shrink-0">
-              <div className="flex items-center gap-3">
+            <div className="min-h-12 py-2 border-b border-go-border flex flex-wrap items-center gap-2 px-4 justify-between bg-go-darker shrink-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className={`inline-block w-2 h-2 rounded-full ${
                   progress.completed[activeStep.id] ? 'bg-go-success' : 'bg-go-muted'
                 }`} />
@@ -645,12 +662,12 @@ export default function App() {
                 </span>
                 <span
                   className="text-[10px] px-1.5 py-0.5 rounded bg-go-blue/15 text-go-blue/80 border border-go-blue/25"
-                  title="Multi-file workspace — files saved to disk automatically"
+                  title="Multi-file workspace — files are saved automatically"
                 >
                   Workspace
                 </span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setTheme(theme === 'dark' ? 'paper' : 'dark')}
                   className="px-2 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
@@ -670,13 +687,13 @@ export default function App() {
                   Aa
                 </button>
                 <button
-                  onClick={() => { setShowHints(!showHints); setShowSolution(false) }}
+                  onClick={() => { setShowHints(!showHints); setShowSolution(false); setNarrowPane('guide') }}
                   className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
                 >
                   {showHints ? 'Hide Hints' : 'Hints'}
                 </button>
                 <button
-                  onClick={() => { setShowSolution(!showSolution); setShowHints(false) }}
+                  onClick={() => { setShowSolution(!showSolution); setShowHints(false); setNarrowPane('guide') }}
                   className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
                 >
                   {showSolution ? 'Hide Solution' : 'Solution'}
@@ -689,13 +706,15 @@ export default function App() {
                 >
                   Build
                 </button>
-                <button
-                  onClick={ws.openInFinder}
-                  className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
-                  title="Open workspace folder"
-                >
-                  Folder
-                </button>
+                {window.api.platform === 'desktop' && (
+                  <button
+                    onClick={ws.openInFinder}
+                    className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                    title="Open workspace folder"
+                  >
+                    Folder
+                  </button>
+                )}
                 <button
                   onClick={runCode}
                   disabled={ws.running}
@@ -711,24 +730,28 @@ export default function App() {
               </div>
             </div>
 
+            {narrow && <PaneTabs pane={narrowPane} onSelect={setNarrowPane} />}
+
             {/* Workspace content area */}
             <div className="flex-1 flex min-h-0 w-full overflow-hidden">
               {/* Tutorial guide */}
-              <StepPanel
-                steps={activeProject.steps}
-                activeStepId={activeStep.id}
-                progress={progress}
-                output={ws.output ? { passed: ws.output.passed, output: ws.output.output, error: ws.output.error } : null}
-                running={ws.running}
-                showHints={showHints}
-                hintIndex={hintIndex}
-                showSolution={showSolution}
-                onSelectStep={selectStep}
-                onNextHint={() => setHintIndex(Math.min(hintIndex + 1, activeStep.hints.length - 1))}
-              />
+              <div className={narrowPane === 'guide' ? 'max-md:w-full h-full shrink-0' : 'max-md:hidden h-full shrink-0'}>
+                <StepPanel
+                  steps={activeProject.steps}
+                  activeStepId={activeStep.id}
+                  progress={progress}
+                  output={ws.output ? { passed: ws.output.passed, output: ws.output.output, error: ws.output.error } : null}
+                  running={ws.running}
+                  showHints={showHints}
+                  hintIndex={hintIndex}
+                  showSolution={showSolution}
+                  onSelectStep={selectStep}
+                  onNextHint={() => setHintIndex(Math.min(hintIndex + 1, activeStep.hints.length - 1))}
+                />
+              </div>
 
               {/* Workspace editor */}
-              <div className="flex-1 min-w-0 h-full overflow-hidden">
+              <div className={`flex-1 min-w-0 h-full overflow-hidden ${narrowPane === 'code' ? '' : 'max-md:hidden'}`}>
                 {ws.loading ? (
                   <div className="h-full flex items-center justify-center text-go-muted">
                     <div className="text-center space-y-2">
@@ -756,8 +779,8 @@ export default function App() {
         ) : selectedExercise ? (
           <>
             {/* Top bar */}
-            <div className="h-12 border-b border-go-border flex items-center px-4 justify-between bg-go-darker shrink-0">
-              <div className="flex items-center gap-3">
+            <div className="min-h-12 py-2 border-b border-go-border flex flex-wrap items-center gap-2 px-4 justify-between bg-go-darker shrink-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <button
                   onClick={prevExercise}
                   className="text-go-muted hover:text-go-text transition-colors text-sm"
@@ -819,7 +842,7 @@ export default function App() {
                   {progress.bookmarks?.[selectedExercise.id] ? '★' : '☆'}
                 </button>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setTheme(theme === 'dark' ? 'paper' : 'dark')}
                   className="px-2 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
@@ -843,20 +866,20 @@ export default function App() {
                 <button
                   onClick={resetExercise}
                   className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
-                  title="Reset (Cmd+R)"
+                  title={window.api.platform === 'desktop' ? 'Reset (Cmd+R)' : 'Reset'}
                 >
                   Reset
                 </button>
                 {!testMode && (
                   <>
                     <button
-                      onClick={() => { setShowHints(!showHints); setShowSolution(false) }}
+                      onClick={() => { setShowHints(!showHints); setShowSolution(false); setNarrowPane('guide') }}
                       className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
                     >
                       {showHints ? 'Hide Hints' : 'Hints'}
                     </button>
                     <button
-                      onClick={() => { setShowSolution(!showSolution); setShowHints(false) }}
+                      onClick={() => { setShowSolution(!showSolution); setShowHints(false); setNarrowPane('guide') }}
                       className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
                     >
                       {showSolution ? 'Hide Solution' : 'Solution'}
@@ -896,6 +919,8 @@ export default function App() {
               </div>
             </div>
 
+            {narrow && <PaneTabs pane={narrowPane} onSelect={setNarrowPane} />}
+
             {/* Content area */}
             <div className="flex-1 flex min-h-0 w-full overflow-hidden">
               {/* Left: Problem + output (full column can collapse for a wider editor) */}
@@ -912,8 +937,8 @@ export default function App() {
                   </button>
                 </div>
               ) : (
-                <div className="w-[380px] h-full flex flex-col border-r border-go-border shrink-0 overflow-hidden">
-                  <div className="h-9 flex items-center justify-between gap-2 px-3 bg-go-surface/30 text-xs shrink-0 border-b border-go-border/50">
+                <div className={`w-full md:w-[380px] ${narrowPane === 'guide' ? '' : 'max-md:hidden'} h-full flex flex-col border-r border-go-border shrink-0 overflow-hidden`}>
+                  <div className="max-md:hidden h-9 flex items-center justify-between gap-2 px-3 bg-go-surface/30 text-xs shrink-0 border-b border-go-border/50">
                     <span className="font-semibold text-go-text">Exercise</span>
                     <button
                       type="button"
@@ -953,7 +978,7 @@ export default function App() {
               )}
 
               {/* Right: Editor */}
-              <div className="flex-1 min-w-0 h-full overflow-hidden">
+              <div className={`flex-1 min-w-0 h-full overflow-hidden ${narrowPane === 'code' ? '' : 'max-md:hidden'}`}>
                 <EditorPanel
                   code={currentCode}
                   onChange={setCurrentCode}
@@ -969,8 +994,8 @@ export default function App() {
             status={status}
             prereqHints={PREREQ_HINTS}
             onSelectExercise={selectExercise}
-            onFilterCategory={(cat) => { setFilterCategory(cat) }}
-            onShowBookmarks={() => setFilterCategory('bookmarks')}
+            onFilterCategory={(cat) => { setFilterCategory(cat); setNarrowSidebarOpen(true) }}
+            onShowBookmarks={() => { setFilterCategory('bookmarks'); setNarrowSidebarOpen(true) }}
           />
         )}
       </div>

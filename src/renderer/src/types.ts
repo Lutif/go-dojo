@@ -124,30 +124,46 @@ export interface ProgressData {
   exerciseUi?: ExerciseUi
 }
 
+/** Moves progress in and out of the browser as a file. */
+export interface ProgressBackup {
+  export: () => Promise<void>
+  /** Asks first, then replaces the progress and reloads the page */
+  import: (file: File) => Promise<void>
+}
+
+/**
+ * Everything the renderer needs from its host. The desktop app implements it in
+ * src/preload over IPC, the web app in src/web/api.ts.
+ */
+export interface PlatformApi {
+  platform: 'desktop' | 'web'
+  runExercise: (code: string, testCode: string, goMod?: string) => Promise<RunResult>
+  runMultiFileExercise: (
+    files: { name: string; content: string }[],
+    testFiles: { name: string; content: string }[],
+    goMod?: string
+  ) => Promise<RunResult>
+  checkGo: () => Promise<{ installed: boolean; version: string | null }>
+  loadProgress: () => Promise<Record<string, any>>
+  saveProgress: (data: Record<string, any>) => Promise<boolean>
+  /** Web only: the desktop app keeps its progress in a file already */
+  backup?: ProgressBackup
+  workspace: {
+    init: (workspaceId: string, scaffold: WorkspaceScaffold) => Promise<WorkspaceState>
+    load: (workspaceId: string) => Promise<WorkspaceState | null>
+    readFile: (workspaceId: string, fileName: string) => Promise<string>
+    writeFile: (workspaceId: string, fileName: string, content: string) => Promise<void>
+    createFile: (workspaceId: string, fileName: string) => Promise<WorkspaceState>
+    deleteFile: (workspaceId: string, fileName: string) => Promise<WorkspaceState>
+    renameFile: (workspaceId: string, oldName: string, newName: string) => Promise<WorkspaceState>
+    runTests: (workspaceId: string, testPattern?: string) => Promise<WorkspaceRunResult>
+    runBuild: (workspaceId: string) => Promise<WorkspaceRunResult>
+    openInFinder: (workspaceId: string) => Promise<void>
+  }
+}
+
 declare global {
   interface Window {
-    api: {
-      runExercise: (code: string, testCode: string, goMod?: string) => Promise<RunResult>
-      runMultiFileExercise: (
-        files: { name: string; content: string }[],
-        testFiles: { name: string; content: string }[],
-        goMod?: string
-      ) => Promise<RunResult>
-      checkGo: () => Promise<{ installed: boolean; version: string | null }>
-      loadProgress: () => Promise<Record<string, any>>
-      saveProgress: (data: Record<string, any>) => Promise<boolean>
-      workspace: {
-        init: (workspaceId: string, scaffold: WorkspaceScaffold) => Promise<WorkspaceState>
-        load: (workspaceId: string) => Promise<WorkspaceState | null>
-        readFile: (workspaceId: string, fileName: string) => Promise<string>
-        writeFile: (workspaceId: string, fileName: string, content: string) => Promise<void>
-        createFile: (workspaceId: string, fileName: string) => Promise<WorkspaceState>
-        deleteFile: (workspaceId: string, fileName: string) => Promise<WorkspaceState>
-        renameFile: (workspaceId: string, oldName: string, newName: string) => Promise<WorkspaceState>
-        runTests: (workspaceId: string, testPattern?: string) => Promise<WorkspaceRunResult>
-        runBuild: (workspaceId: string) => Promise<WorkspaceRunResult>
-        openInFinder: (workspaceId: string) => Promise<void>
-      }
-    }
+    api: PlatformApi
   }
 }

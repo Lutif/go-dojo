@@ -1,5 +1,6 @@
 import React from 'react'
 import { Exercise, Category, ProgressData, ExerciseStatus } from '../types'
+import BackupFooter from './BackupFooter'
 import SkillTreeFlow from './SkillTreeFlow'
 
 interface Props {
@@ -217,7 +218,7 @@ export default function ProgressDashboard({
   return (
     <div className="h-full overflow-y-auto bg-go-darker">
       {/* ── A. Hero Bar ────────────────────────────────────────────────── */}
-      <div className="bg-gradient-to-r from-go-surface/80 to-go-surface2/60 border-b border-go-border/60 backdrop-blur px-8 py-6">
+      <div className="bg-gradient-to-r from-go-surface/80 to-go-surface2/60 border-b border-go-border/60 backdrop-blur px-4 md:px-8 py-6">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-go-blue font-bold text-2xl font-mono">Go</span>
@@ -235,7 +236,7 @@ export default function ProgressDashboard({
             </div>
 
             {/* Stats */}
-            <div className="flex gap-6">
+            <div className="flex flex-wrap gap-6">
               <div className="text-center">
                 <div className="text-2xl font-bold text-go-success">{completedCount}</div>
                 <div className="text-[11px] text-go-muted">Completed</div>
@@ -278,7 +279,7 @@ export default function ProgressDashboard({
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-8 py-6 space-y-8">
+      <div className="max-w-6xl mx-auto px-4 md:px-8 py-6 space-y-8">
         {/* ── Bookmarks ───────────────────────────────────────────────── */}
         {bookmarkedExercises.length > 0 && (
           <section>
@@ -327,7 +328,7 @@ export default function ProgressDashboard({
         {/* ── B. Category Progress Grid ────────────────────────────────── */}
         <section>
           <h2 className="text-sm font-semibold text-go-muted uppercase tracking-wider mb-3">Category Progress</h2>
-          <div className="grid grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
             {CATEGORIES.map((cat) => (
               <CategoryCard
                 key={cat}
@@ -405,6 +406,8 @@ export default function ProgressDashboard({
             </button>
           </div>
         )}
+
+        {window.api.backup && <BackupFooter backup={window.api.backup} />}
       </div>
     </div>
   )
