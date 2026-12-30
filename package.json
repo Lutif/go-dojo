@@ -13,6 +13,7 @@
     "build": "electron-vite build",
     "preview": "electron-vite preview",
     "start": "electron-vite preview",
+    "check:chains": "bun scripts/check-chains.ts",
     "build:go-web": "node scripts/build-go-web.mjs",
     "dev:web": "npm run build:go-web && vite --config vite.web.config.ts",
     "build:web": "npm run build:go-web && vite build --config vite.web.config.ts",

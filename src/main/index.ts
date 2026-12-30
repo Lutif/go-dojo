@@ -56,7 +56,7 @@ function createWindow(): void {
     minWidth: 1000,
     minHeight: 700,
     show: false,
-    backgroundColor: '#060a12',
+    backgroundColor: '#161926',
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 15, y: 15 },
     webPreferences: {

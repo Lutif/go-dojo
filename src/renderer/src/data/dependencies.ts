@@ -177,6 +177,16 @@ export const REQUIRES: Record<string, string[]> = {
   'patterns_23_state_machine':       ['basics_28_struct_methods', 'errors_01_basics', 'basics_24_maps', 'basics_29_pointers'],
   'patterns_24_pool':                ['conc_11_rwmutex', 'basics_23_slices', 'errors_01_basics', 'types_11_generic_functions'],
   'patterns_25_registry':            ['basics_24_maps', 'types_01_interfaces', 'errors_01_basics', 'stdlib_04_sort'],
+  'patterns_26_chain_of_responsibility': ['types_01_interfaces', 'errors_01_basics'],
+  'patterns_27_adapter':                 ['types_01_interfaces'],
+  'patterns_28_composite':               ['types_01_interfaces', 'basics_23_slices'],
+  'patterns_29_facade':                  ['types_01_interfaces'],
+  'patterns_30_prototype':               ['types_01_interfaces'],
+  'patterns_31_bridge':                  ['types_01_interfaces'],
+  'patterns_32_visitor':                 ['types_01_interfaces', 'basics_23_slices'],
+  'patterns_33_memento':                 ['types_01_interfaces', 'basics_23_slices'],
+  'patterns_34_proxy':                   ['types_01_interfaces'],
+  'patterns_35_mediator':                ['types_01_interfaces', 'basics_27_structs'],
 
   // ── Internals ─────────────────────────────────────────────────────────────
   // Actual order in 07-internals.ts:
@@ -277,6 +287,27 @@ export const REQUIRES: Record<string, string[]> = {
   'basics_36_nil_gotchas':       ['basics_17_for_range', 'basics_24_maps'],
   'basics_37_method_values':     ['basics_28_struct_methods', 'basics_29_pointers', 'basics_31_function_values'],
   'types_21_typed_nil':          ['types_10_error_interface', 'types_04_type_assertions', 'basics_29_pointers'],
+
+  // ── LeetCode Challenges ────────────────────────────────────────────────────
+  // Arrays
+  'lc_001_two_sum':           ['basics_24_maps', 'basics_16_for_loop'],
+  'lc_026_remove_duplicates': ['basics_23_slices', 'basics_16_for_loop'],
+  'lc_088_merge_sorted_array': ['basics_23_slices', 'basics_16_for_loop'],
+  'lc_003_longest_substring': ['basics_24_maps', 'basics_19_strings'],
+  'lc_015_three_sum':         ['stdlib_04_sort', 'basics_16_for_loop'],
+  'lc_121_buy_stock':         ['basics_16_for_loop'],
+  'lc_153_find_minimum':      ['basics_16_for_loop'],
+  // Hashing
+  'lc_242_valid_anagram':     ['basics_24_maps', 'basics_19_strings'],
+  'lc_049_group_anagrams':    ['basics_24_maps', 'stdlib_04_sort'],
+  'lc_347_top_k_frequent':    ['basics_24_maps', 'stdlib_04_sort'],
+  // Two Pointer
+  'lc_344_reverse_string':    ['basics_23_slices', 'basics_16_for_loop'],
+  // Strings
+  'lc_125_valid_palindrome':  ['basics_19_strings', 'basics_16_for_loop'],
+  'lc_005_longest_palindrome': ['basics_19_strings', 'basics_16_for_loop'],
+  // Sorting
+  'lc_056_merge_intervals':   ['stdlib_04_sort', 'basics_16_for_loop'],
 }
 
 // ── Exercise titles (verified against actual files) ───────────────────────
@@ -454,6 +485,21 @@ const EXERCISE_TITLES: Record<string, string> = {
   'proj-monkey-20': 'Evaluator — Environment & Variables',
   'proj-monkey-21': 'Evaluator — Functions & Closures',
   'proj-monkey-22': 'Evaluator — Capstone (Full Interpreter)',
+
+  'lc_001_two_sum': 'Two Sum',
+  'lc_026_remove_duplicates': 'Remove Duplicates from Sorted Array',
+  'lc_088_merge_sorted_array': 'Merge Sorted Array',
+  'lc_003_longest_substring': 'Longest Substring Without Repeating Characters',
+  'lc_015_three_sum': '3Sum',
+  'lc_121_buy_stock': 'Best Time to Buy and Sell Stock',
+  'lc_153_find_minimum': 'Find Minimum in Rotated Sorted Array',
+  'lc_242_valid_anagram': 'Valid Anagram',
+  'lc_049_group_anagrams': 'Group Anagrams',
+  'lc_347_top_k_frequent': 'Top K Frequent Elements',
+  'lc_344_reverse_string': 'Reverse String',
+  'lc_125_valid_palindrome': 'Valid Palindrome',
+  'lc_005_longest_palindrome': 'Longest Palindromic Substring',
+  'lc_056_merge_intervals': 'Merge Intervals',
   // Fundamentals additions
   'basics_31_function_values': 'Function Values', 'basics_32_closures': 'Closures',
   'basics_33_packages_exports': 'Packages and Exported Names', 'basics_34_shadowing': 'Variable Shadowing',

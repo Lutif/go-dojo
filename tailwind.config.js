@@ -16,10 +16,11 @@ module.exports = {
         'go-success': 'rgb(var(--color-go-success) / <alpha-value>)',
         'go-error':   'rgb(var(--color-go-error) / <alpha-value>)',
         'go-warning': 'rgb(var(--color-go-warning) / <alpha-value>)',
+        'go-gold':    'rgb(var(--color-gold) / <alpha-value>)',
       },
       fontFamily: {
         mono: ['var(--font-mono)', 'JetBrains Mono', 'Fira Code', 'Consolas', 'monospace'],
-        sans: ['var(--font-sans)', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        sans: ['var(--font-sans)', 'Sora', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
       }
     }
   },
