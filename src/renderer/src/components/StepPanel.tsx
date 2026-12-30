@@ -48,7 +48,7 @@ export default function StepPanel({
   }, [activeStepId])
 
   return (
-    <div className="h-full flex flex-col bg-go-darker/50 border-r border-go-border/50 overflow-hidden w-[380px] shrink-0">
+    <div className="h-full flex flex-col bg-go-darker/50 border-r border-go-border/50 overflow-hidden w-full md:w-[380px] shrink-0">
       {/* Progress header */}
       <div className="h-9 flex items-center justify-between px-3 bg-go-surface/30 text-xs shrink-0 border-b border-go-border/50">
         <span className="font-semibold text-go-text">Guide</span>
