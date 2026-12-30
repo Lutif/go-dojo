@@ -51,3 +51,31 @@ export async function update<T>(key: string, change: (current: T | undefined) =>
     tx.onabort = () => reject(failure ?? tx.error)
   })
 }
+
+export async function entries(): Promise<Record<string, unknown>> {
+  const db = await open()
+  return new Promise((resolve, reject) => {
+    const all: Record<string, unknown> = {}
+    const tx = db.transaction(STORE)
+    const req = tx.objectStore(STORE).openCursor()
+    req.onsuccess = () => {
+      const cursor = req.result
+      if (!cursor) return
+      all[String(cursor.key)] = cursor.value
+      cursor.continue()
+    }
+    tx.oncomplete = () => resolve(all)
+    tx.onabort = () => reject(tx.error)
+  })
+}
+
+/** Writes every entry, or none if one fails. Other keys stay as they are. */
+export async function putAll(values: Record<string, unknown>): Promise<void> {
+  const db = await open()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite')
+    for (const [key, value] of Object.entries(values)) tx.objectStore(STORE).put(value, key)
+    tx.oncomplete = () => resolve()
+    tx.onabort = () => reject(tx.error)
+  })
+}

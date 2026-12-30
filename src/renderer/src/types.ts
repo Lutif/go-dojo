@@ -124,6 +124,13 @@ export interface ProgressData {
   exerciseUi?: ExerciseUi
 }
 
+/** Moves progress in and out of the browser as a file. */
+export interface ProgressBackup {
+  export: () => Promise<void>
+  /** Asks first, then replaces the progress and reloads the page */
+  import: (file: File) => Promise<void>
+}
+
 /**
  * Everything the renderer needs from its host. The desktop app implements it in
  * src/preload over IPC, the web app in src/web/api.ts.
@@ -139,6 +146,8 @@ export interface PlatformApi {
   checkGo: () => Promise<{ installed: boolean; version: string | null }>
   loadProgress: () => Promise<Record<string, any>>
   saveProgress: (data: Record<string, any>) => Promise<boolean>
+  /** Web only: the desktop app keeps its progress in a file already */
+  backup?: ProgressBackup
   workspace: {
     init: (workspaceId: string, scaffold: WorkspaceScaffold) => Promise<WorkspaceState>
     load: (workspaceId: string) => Promise<WorkspaceState | null>

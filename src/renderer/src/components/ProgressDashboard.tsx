@@ -1,5 +1,6 @@
 import React from 'react'
 import { Exercise, Category, ProgressData, ExerciseStatus } from '../types'
+import BackupFooter from './BackupFooter'
 import SkillTreeFlow from './SkillTreeFlow'
 
 interface Props {
@@ -405,6 +406,8 @@ export default function ProgressDashboard({
             </button>
           </div>
         )}
+
+        {window.api.backup && <BackupFooter backup={window.api.backup} />}
       </div>
     </div>
   )

@@ -1,5 +1,6 @@
 import type { PlatformApi, WorkspaceState } from '../renderer/src/types'
 import * as store from './store'
+import { exportProgress, importProgress } from './backup'
 import { showDownload } from './download-status'
 import { GoToolchain } from './toolchain'
 
@@ -80,6 +81,8 @@ export function createWebApi(): PlatformApi {
       await store.update('progress', () => data)
       return true
     },
+
+    backup: { export: exportProgress, import: importProgress },
 
     workspace: {
       init: async (id, scaffold) =>
