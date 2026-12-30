@@ -1,0 +1,71 @@
+name: Build Web
+
+# Builds the static site and keeps it as an artifact. On master it also deploys to GitHub Pages.
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }} # never stop a deploy half way
+
+jobs:
+  build-web:
+    name: Build Web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5' # the version scripts/build-go-web.mjs ships
+          cache: false
+
+      - name: Cache the Go toolchain for the browser
+        uses: actions/cache@v4
+        with:
+          path: src/web/public/go
+          key: go-web-${{ hashFiles('scripts/build-go-web.mjs') }}
+
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+
+      - run: npm run build:web
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: go-dojo-web
+          path: dist/web
+          if-no-files-found: error
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        with:
+          path: dist/web
+
+  deploy:
+    name: Deploy to GitHub Pages
+    # Needs Settings > Pages > Source set to "GitHub Actions".
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    needs: build-web
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

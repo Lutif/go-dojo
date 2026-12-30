@@ -6,7 +6,7 @@ const project: WorkspaceProject = {
   "category": "Projects",
   "subcategory": "CLI Parser",
   "order": 10,
-  "difficulty": "expert",
+  "difficulty": "advanced",
   "workspaceScaffold": {
     "goMod": "module cli-parser\n\ngo 1.21\n",
     "files": [
@@ -35,7 +35,7 @@ const project: WorkspaceProject = {
         "Use strings.TrimLeft(arg, \"-\") to strip leading dashes",
         "Use strings.Index to find the first \"=\" and split manually so values containing \"=\" are preserved"
       ],
-      "solution": "",
+      "solution": "package main\n\nimport \"strings\"\n\n// ParseFlags parses command-line arguments in -key=value (or --key=value)\n// format. Arguments that don't match are ignored.\nfunc ParseFlags(args []string) map[string]string {\n\tflags := make(map[string]string)\n\tfor _, arg := range args {\n\t\tif !strings.HasPrefix(arg, \"-\") {\n\t\t\tcontinue\n\t\t}\n\t\ttrimmed := strings.TrimLeft(arg, \"-\")\n\n\t\t// Split on the first \"=\" only, so values may contain \"=\".\n\t\teqIdx := strings.Index(trimmed, \"=\")\n\t\tif eqIdx <= 0 {\n\t\t\tcontinue // no \"=\" or empty key\n\t\t}\n\t\tflags[trimmed[:eqIdx]] = trimmed[eqIdx+1:]\n\t}\n\treturn flags\n}\n\nfunc main() {}\n",
       "requires": []
     },
     {
@@ -68,7 +68,7 @@ const project: WorkspaceProject = {
       "testFiles": [
         {
           "name": "step03_test.go",
-          "content": "package main\n\nimport (\n\t\"testing\"\n)\n\nfunc TestParseOnlyFlags(t *testing.T) {\n\tr := Parse([]string{\"-name=Alice\", \"-port\", \"8080\"})\n\tif r.Flags[\"name\"] != \"Alice\" {\n\t\tt.Errorf(\"expected name=Alice, got %s\", r.Flags[\"name\"])\n\t}\n\tif r.Flags[\"port\"] != \"8080\" {\n\t\tt.Errorf(\"expected port=8080, got %s\", r.Flags[\"port\"])\n\t}\n\tif len(r.Positional) != 0 {\n\t\tt.Errorf(\"expected 0 positional args, got %d\", len(r.Positional))\n\t}\n}\n\nfunc TestParseOnlyPositional(t *testing.T) {\n\tr := Parse([]string{\"hello\", \"world\"})\n\tif len(r.Positional) != 2 {\n\t\tt.Fatalf(\"expected 2 positional args, got %d\", len(r.Positional))\n\t}\n\tif r.Positional[0] != \"hello\" || r.Positional[1] != \"world\" {\n\t\tt.Errorf(\"expected [hello, world], got %v\", r.Positional)\n\t}\n}\n\nfunc TestParseMixed(t *testing.T) {\n\tr := Parse([]string{\"-verbose\", \"build\", \"-output\", \"main\", \"extra\"})\n\tif r.Flags[\"verbose\"] != \"true\" {\n\t\tt.Errorf(\"expected verbose=true, got %s\", r.Flags[\"verbose\"])\n\t}\n\tif r.Flags[\"output\"] != \"main\" {\n\t\tt.Errorf(\"expected output=main, got %s\", r.Flags[\"output\"])\n\t}\n\tif len(r.Positional) != 2 {\n\t\tt.Fatalf(\"expected 2 positional args, got %d\", len(r.Positional))\n\t}\n\tif r.Positional[0] != \"build\" || r.Positional[1] != \"extra\" {\n\t\tt.Errorf(\"expected [build, extra], got %v\", r.Positional)\n\t}\n}\n\nfunc TestParseDoubleDash(t *testing.T) {\n\tr := Parse([]string{\"-name=Alice\", \"--\", \"-not-a-flag\", \"file.txt\"})\n\tif r.Flags[\"name\"] != \"Alice\" {\n\t\tt.Errorf(\"expected name=Alice, got %s\", r.Flags[\"name\"])\n\t}\n\tif len(r.Positional) != 2 {\n\t\tt.Fatalf(\"expected 2 positional args after --, got %d\", len(r.Positional))\n\t}\n\tif r.Positional[0] != \"-not-a-flag\" {\n\t\tt.Errorf(\"expected -not-a-flag as positional, got %s\", r.Positional[0])\n\t}\n}\n\nfunc TestParseEmpty(t *testing.T) {\n\tr := Parse([]string{})\n\tif len(r.Flags) != 0 {\n\t\tt.Errorf(\"expected 0 flags, got %d\", len(r.Flags))\n\t}\n\tif len(r.Positional) != 0 {\n\t\tt.Errorf(\"expected 0 positional, got %d\", len(r.Positional))\n\t}\n}\n"
+          "content": "package main\n\nimport (\n\t\"testing\"\n)\n\nfunc TestParseOnlyFlags(t *testing.T) {\n\tr := Parse([]string{\"-name=Alice\", \"-port\", \"8080\"})\n\tif r.Flags[\"name\"] != \"Alice\" {\n\t\tt.Errorf(\"expected name=Alice, got %s\", r.Flags[\"name\"])\n\t}\n\tif r.Flags[\"port\"] != \"8080\" {\n\t\tt.Errorf(\"expected port=8080, got %s\", r.Flags[\"port\"])\n\t}\n\tif len(r.Positional) != 0 {\n\t\tt.Errorf(\"expected 0 positional args, got %d\", len(r.Positional))\n\t}\n}\n\nfunc TestParseOnlyPositional(t *testing.T) {\n\tr := Parse([]string{\"hello\", \"world\"})\n\tif len(r.Positional) != 2 {\n\t\tt.Fatalf(\"expected 2 positional args, got %d\", len(r.Positional))\n\t}\n\tif r.Positional[0] != \"hello\" || r.Positional[1] != \"world\" {\n\t\tt.Errorf(\"expected [hello, world], got %v\", r.Positional)\n\t}\n}\n\nfunc TestParseMixed(t *testing.T) {\n\tr := Parse([]string{\"build\", \"-verbose\", \"-output\", \"main\", \"extra\"})\n\tif r.Flags[\"verbose\"] != \"true\" {\n\t\tt.Errorf(\"expected verbose=true, got %s\", r.Flags[\"verbose\"])\n\t}\n\tif r.Flags[\"output\"] != \"main\" {\n\t\tt.Errorf(\"expected output=main, got %s\", r.Flags[\"output\"])\n\t}\n\tif len(r.Positional) != 2 {\n\t\tt.Fatalf(\"expected 2 positional args, got %d\", len(r.Positional))\n\t}\n\tif r.Positional[0] != \"build\" || r.Positional[1] != \"extra\" {\n\t\tt.Errorf(\"expected [build, extra], got %v\", r.Positional)\n\t}\n}\n\nfunc TestParseDoubleDash(t *testing.T) {\n\tr := Parse([]string{\"-name=Alice\", \"--\", \"-not-a-flag\", \"file.txt\"})\n\tif r.Flags[\"name\"] != \"Alice\" {\n\t\tt.Errorf(\"expected name=Alice, got %s\", r.Flags[\"name\"])\n\t}\n\tif len(r.Positional) != 2 {\n\t\tt.Fatalf(\"expected 2 positional args after --, got %d\", len(r.Positional))\n\t}\n\tif r.Positional[0] != \"-not-a-flag\" {\n\t\tt.Errorf(\"expected -not-a-flag as positional, got %s\", r.Positional[0])\n\t}\n}\n\nfunc TestParseEmpty(t *testing.T) {\n\tr := Parse([]string{})\n\tif len(r.Flags) != 0 {\n\t\tt.Errorf(\"expected 0 flags, got %d\", len(r.Flags))\n\t}\n\tif len(r.Positional) != 0 {\n\t\tt.Errorf(\"expected 0 positional, got %d\", len(r.Positional))\n\t}\n}\n"
         }
       ],
       "testRunPattern": "step03_test.go",
@@ -129,7 +129,7 @@ const project: WorkspaceProject = {
     {
       "id": "proj-cli-06",
       "title": "Flag Validation & Defaults",
-      "difficulty": "expert",
+      "difficulty": "advanced",
       "description": "Add flag validation, required flags, and default values. This is the capstone step for the CLI parser.\n\n**Requirements:**\n- FlagSpec struct: Name, Required (bool), Default, Validate func(string) error\n- ValidateFlags(specs []FlagSpec, provided map[string]string) (map[string]string, error)\n- Apply defaults for missing non-required flags\n- Return error if a required flag is missing\n- Run the Validate function if provided; return its error on failure\n- Return the final merged map of flag values",
       "testFiles": [
         {

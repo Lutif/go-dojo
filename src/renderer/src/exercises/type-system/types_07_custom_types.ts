@@ -7,16 +7,40 @@ const exercise: Exercise = {
   subcategory: 'Types',
   difficulty: 'beginner',
   order: 7,
-  description: `You can create new named types based on existing ones with \`type\`:
+  description: `### Give meaning to raw types
+
+\`type\` creates a **new named type** based on an existing one. Same underlying representation, but the compiler treats them as distinct:
 
 \`\`\`
 type Celsius float64
 type Fahrenheit float64
+
+var c Celsius = 100.0
+var f Fahrenheit = 212.0
+
+// c = f   // compile error — different types!
 \`\`\`
 
-Even though both are based on \`float64\`, they're distinct types — you can't accidentally mix them. You can also add methods to custom types (but not to built-in types directly).
+This prevents accidentally mixing values that share the same raw type but mean different things.
 
-Your task: create custom types with meaningful semantics and methods.`,
+### Add methods to custom types
+
+You can attach methods to your named types (but not to built-in types like \`int\` directly):
+
+\`\`\`
+func (c Celsius) ToFahrenheit() Fahrenheit {
+    return Fahrenheit(c*9/5 + 32)
+}
+\`\`\`
+
+### Example: temperature
+
+\`\`\`
+c := Celsius(100)          // boiling point in Celsius
+f := c.ToFahrenheit()      // 212°F — type-safe conversion
+\`\`\`
+
+**Your task:** create \`Celsius\` and \`Fahrenheit\` types with conversion methods.`,
   code: `package main
 
 // TODO: Define a Celsius type based on float64

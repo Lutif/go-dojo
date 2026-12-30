@@ -24,7 +24,8 @@ export default function EditorPanel({ code, onChange, editorRef }: Props) {
   const lineCount = code.split('\n').length
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    // Configure Monaco environment for Electron; src/web/monaco.ts does it for the web
+    if (window.api.platform === 'desktop') {
       (window as any).MonacoEnvironment = {
         getWorkerUrl: function(moduleId: string, label: string) {
           return 'data:text/javascript;charset=utf-8,' + encodeURIComponent('self.MonacoEnvironment={};')
@@ -128,9 +129,11 @@ export default function EditorPanel({ code, onChange, editorRef }: Props) {
           <span>
             <kbd>Cmd+Enter</kbd> run
           </span>
-          <span>
-            <kbd>Cmd+R</kbd> reset
-          </span>
+          {window.api.platform === 'desktop' && (
+            <span>
+              <kbd>Cmd+R</kbd> reset
+            </span>
+          )}
         </div>
       </div>
       <div className={`flex-1 min-h-0 transition-all duration-300 ${editorFocused ? 'editor-focused' : ''}`}

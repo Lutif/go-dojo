@@ -7,19 +7,39 @@ const exercise: Exercise = {
   subcategory: 'Generics',
   difficulty: 'intermediate',
   order: 13,
-  description: `Constraints are interfaces that restrict which types can be used as type parameters. You can define your own:
+  description: `### Restrict what types a generic accepts
+
+\`any\` lets anything through, but often you need to limit type parameters — e.g. only numeric types for \`Sum\`, only ordered types for \`Max\`. **Constraints** are interfaces that define allowed types:
 
 \`\`\`
 type Number interface {
     int | int8 | int16 | int32 | int64 | float32 | float64
 }
 
-func Sum[T Number](items []T) T { ... }
+func Sum[T Number](items []T) T {
+    var total T
+    for _, v := range items {
+        total += v
+    }
+    return total
+}
 \`\`\`
 
-The \`|\` operator creates a **type union** — T must be one of the listed types.
+### The \`|\` operator — type unions
 
-Your task: define constraints and use them in generic functions.`,
+The \`|\` in a constraint means "T must be **one of** these types":
+
+\`\`\`
+int | float64   // T can be int OR float64, nothing else
+\`\`\`
+
+\`Sum([]int{1,2,3})\` works. \`Sum([]string{"a"})\` does not compile.
+
+### Why constraints matter
+
+Without them, the compiler can't know that \`+\` or \`>\` is valid on \`T\`. Constraints tell the compiler which operations are allowed.
+
+**Your task:** define a \`Number\` constraint and use it in generic functions.`,
   code: `package main
 
 // TODO: Define a Number constraint that includes:

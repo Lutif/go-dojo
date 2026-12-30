@@ -280,7 +280,7 @@ export default function Sidebar({
   }
 
   return (
-    <div className="w-72 bg-go-darker border-r border-go-border/60 flex flex-col shrink-0">
+    <div className="max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:shadow-xl w-72 bg-go-darker border-r border-go-border/60 flex flex-col shrink-0">
       {/* Header */}
       <div className="p-4 border-b border-go-border/60">
         <div className="flex items-center justify-between mb-3">

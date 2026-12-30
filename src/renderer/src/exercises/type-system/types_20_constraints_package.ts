@@ -7,7 +7,9 @@ const exercise: Exercise = {
   subcategory: 'Generics',
   difficulty: 'advanced',
   order: 20,
-  description: `Go 1.21+ includes the \`cmp\` package with useful generic functions. You can also define your own reusable constraints:
+  description: `### Reusable constraints
+
+Instead of repeating constraint definitions, extract them into named interfaces you can reuse across functions:
 
 \`\`\`
 type Ordered interface {
@@ -15,17 +17,31 @@ type Ordered interface {
     ~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64 |
     ~float32 | ~float64 | ~string
 }
+
+func Min[T Ordered](a, b T) T { ... }
+func Max[T Ordered](a, b T) T { ... }
+func Sort[T Ordered](items []T) { ... }
 \`\`\`
 
-Combining methods with type unions creates powerful constraints:
+Note the \`~\` prefix — allows custom types like \`type Score int\` to satisfy \`Ordered\`.
+
+### Combining constraints
+
+Constraints can mix **type unions** with **interface requirements**:
+
 \`\`\`
 type Stringer interface {
     comparable
     String() string
 }
+// T must be comparable AND have a String() method
 \`\`\`
 
-Your task: build and use reusable constraints.`,
+### Standard library: \`cmp\` package (Go 1.21+)
+
+Go ships \`cmp.Compare[T cmp.Ordered](a, b T) int\` and similar helpers — built on the same constraint patterns you'll write here.
+
+**Your task:** build and use reusable constraints like \`Ordered\`.`,
   code: `package main
 
 import "fmt"

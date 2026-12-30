@@ -243,13 +243,15 @@ export default function WorkspaceEditor({
               +
             </button>
           )}
-          <button
-            onClick={onOpenInFinder}
-            className="px-1.5 py-0.5 text-go-muted hover:text-go-text hover:bg-go-surface2/60 rounded transition-colors text-[10px]"
-            title="Open workspace folder"
-          >
-            ...
-          </button>
+          {window.api.platform === 'desktop' && (
+            <button
+              onClick={onOpenInFinder}
+              className="px-1.5 py-0.5 text-go-muted hover:text-go-text hover:bg-go-surface2/60 rounded transition-colors text-[10px]"
+              title="Open workspace folder"
+            >
+              ...
+            </button>
+          )}
         </div>
       </div>
 

@@ -7,22 +7,38 @@ const exercise: Exercise = {
   subcategory: 'Interfaces',
   difficulty: 'advanced',
   order: 18,
-  description: `The **method set** determines which interfaces a type satisfies:
+  description: `### Which methods count for interface satisfaction?
 
-- **Value type** \`T\`: only value receiver methods \`func (t T)\`
-- **Pointer type** \`*T\`: both value AND pointer receiver methods
+A type's **method set** determines which interfaces it satisfies. The rules depend on whether you're using a value or pointer:
 
-This means:
+### Value type \`T\`
+
+Only methods with a **value receiver** \`func (t T)\` are in the method set.
+
+### Pointer type \`*T\`
+
+Methods with **both** value and pointer receivers are in the method set.
+
+### Why this matters
+
 \`\`\`
 type Incrementer interface { Increment() }
-type Counter struct { N int }
-func (c *Counter) Increment() { c.N++ }  // pointer receiver
 
-var i Incrementer = Counter{}    // COMPILE ERROR
-var i Incrementer = &Counter{}   // OK — *Counter has Increment()
+type Counter struct { N int }
+func (c *Counter) Increment() { c.N++ }  // pointer receiver only
+
+var i Incrementer
+
+i = Counter{}     // COMPILE ERROR — Counter lacks Increment in its method set
+i = &Counter{}    // OK — *Counter includes pointer-receiver methods
 \`\`\`
 
-Your task: understand which types satisfy interfaces based on receiver types.`,
+### Rule of thumb
+
+- Method **mutates** the receiver → pointer receiver → only \`*T\` satisfies interfaces
+- Method **reads** the receiver → value receiver → both \`T\` and \`*T\` satisfy interfaces
+
+**Your task:** understand which types satisfy interfaces based on receiver types.`,
   code: `package main
 
 import "fmt"

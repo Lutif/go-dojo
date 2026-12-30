@@ -7,23 +7,37 @@ const exercise: Exercise = {
   subcategory: 'Embedding',
   difficulty: 'intermediate',
   order: 15,
-  description: `Go doesn't have inheritance, but uses **embedding** for composition. Embed a struct by including it without a field name:
+  description: `### Composition without inheritance
+
+Go has no class inheritance. Instead, **embedding** lets one struct include another's fields and methods:
 
 \`\`\`
 type Animal struct { Name string }
 func (a Animal) Speak() string { return a.Name + " speaks" }
 
 type Dog struct {
-    Animal    // embedded — Dog gets Animal's fields and methods
+    Animal          // embedded — no field name
     Breed string
 }
-
-d := Dog{Animal: Animal{Name: "Rex"}, Breed: "Lab"}
-d.Name    // "Rex" — promoted from Animal
-d.Speak() // "Rex speaks" — promoted method
 \`\`\`
 
-Your task: use struct embedding for composition.`,
+### Promotion — use embedded fields directly
+
+Embedded fields and methods are **promoted** to the outer struct:
+
+\`\`\`
+d := Dog{Animal: Animal{Name: "Rex"}, Breed: "Lab"}
+
+d.Name       // "Rex" — promoted from Animal.Name
+d.Speak()    // "Rex speaks" — promoted from Animal.Speak()
+d.Breed      // "Lab" — Dog's own field
+\`\`\`
+
+### When to embed
+
+Use embedding to share common fields (\`ID\`, \`Name\`, \`CreatedAt\`) across multiple structs without duplicating code or using inheritance.
+
+**Your task:** use struct embedding to compose types with shared behavior.`,
   code: `package main
 
 import "fmt"

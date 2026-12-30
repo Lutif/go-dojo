@@ -3,10 +3,10 @@ import { Exercise } from '../../types'
 const exercise: Exercise = {
   id: 'stdlib_02_strings',
   title: 'strings Package',
-  category: 'Standard Library',
-  subcategory: 'Text Processing',
+  category: 'Basics',
+  subcategory: 'Core Library',
   difficulty: 'beginner',
-  order: 2,
+  order: 102,
   description: `You're building a log processor. Raw logs come in messy: \`"  ERROR | user@example.com  |  Session timeout  "\`. You need to parse, normalize, and extract structured data. That's where \`strings\` shines — split, trim, replace, check patterns.
 
 The \`strings\` package is your text toolkit:

@@ -7,16 +7,37 @@ const exercise: Exercise = {
   subcategory: 'Generics',
   difficulty: 'intermediate',
   order: 17,
-  description: `The built-in \`comparable\` constraint allows types that support \`==\` and \`!=\`. This includes:
-- All basic types (int, string, bool, float64, etc.)
-- Arrays and structs (if their elements are comparable)
+  description: `### Only compare types that support \`==\`
+
+The built-in \`comparable\` constraint restricts type parameters to types that work with \`==\` and \`!=\`:
+
+\`\`\`
+func IndexOf[T comparable](items []T, target T) int { ... }
+\`\`\`
+
+### What IS comparable
+
+- Basic types: \`int\`, \`string\`, \`bool\`, \`float64\`, etc.
+- Arrays (if elements are comparable): \`[3]int\`
+- Structs (if all fields are comparable)
 - Pointers
 
-**Not comparable**: slices, maps, functions.
+### What is NOT comparable
 
-\`comparable\` is essential for generic map keys and equality checks.
+- Slices: \`[]int\`
+- Maps: \`map[string]int\`
+- Functions: \`func()\`
 
-Your task: use the comparable constraint in generic functions.`,
+These will **not compile** with \`comparable\`:
+
+\`\`\`
+IndexOf([][]int{{1}}, []int{1})   // compile error — slice not comparable
+IndexOf([]int{1, 2, 3}, 2)       // ok
+\`\`\`
+
+Use \`comparable\` whenever your generic function searches, deduplicates, or uses values as map keys.
+
+**Your task:** use the \`comparable\` constraint in generic functions.`,
   code: `package main
 
 // IndexOf returns the index of target in items, or -1 if not found.

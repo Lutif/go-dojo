@@ -1,5 +1,6 @@
 import React from 'react'
 import { Exercise, Category, ProgressData, ExerciseStatus } from '../types'
+import BackupFooter from './BackupFooter'
 import SkillTreeFlow from './SkillTreeFlow'
 
 interface Props {
@@ -302,7 +303,7 @@ export default function ProgressDashboard({
             </div>
 
             {/* Right: stats grid */}
-            <div className="flex gap-5 shrink-0 animate-slide-up" style={{ animationDelay: '100ms', animationFillMode: 'backwards' }}>
+            <div className="flex flex-wrap gap-5 shrink-0 animate-slide-up" style={{ animationDelay: '100ms', animationFillMode: 'backwards' }}>
               {[
                 { value: pct, label: 'Complete', suffix: '%', color: 'text-go-text' },
                 { value: completedCount, label: 'Solved', color: 'text-go-success' },
@@ -322,7 +323,7 @@ export default function ProgressDashboard({
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-8 py-6 space-y-8">
+      <div className="max-w-6xl mx-auto px-4 md:px-8 py-6 space-y-8">
         {/* ── Bookmarks ────────────────────────────────────── */}
         {bookmarkedExercises.length > 0 && (
           <section className="animate-slide-up" style={{ animationDelay: '150ms', animationFillMode: 'backwards' }}>
@@ -372,7 +373,7 @@ export default function ProgressDashboard({
         {/* ── Category Progress Grid ──────────────────────── */}
         <section>
           <h2 className="text-xs font-semibold text-go-muted uppercase tracking-widest mb-3">Category Progress</h2>
-          <div className="grid grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
             {CATEGORIES.map((cat, i) => (
               <CategoryCard
                 key={cat}
@@ -458,6 +459,7 @@ export default function ProgressDashboard({
         <div className="text-center text-go-muted/40 text-[11px] pb-4 space-y-1">
           <p><kbd>Cmd+Enter</kbd> run &middot; <kbd>Cmd+R</kbd> reset</p>
         </div>
+        {window.api.backup && <BackupFooter backup={window.api.backup} />}
       </div>
     </div>
   )

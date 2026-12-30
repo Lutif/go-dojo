@@ -7,17 +7,36 @@ const exercise: Exercise = {
   subcategory: 'Interfaces',
   difficulty: 'beginner',
   order: 6,
-  description: `The empty interface \`interface{}\` (or \`any\` since Go 1.18) has no methods, so every type satisfies it. It's Go's version of "accept anything":
+  description: `### Accept any type
+
+The empty interface \`interface{}\` (alias: \`any\` since Go 1.18) has **zero methods**. Every type satisfies it, so you can store anything:
 
 \`\`\`
-var x interface{} = 42
-x = "hello"    // ok — any type works
-x = true       // ok
+var x any
+x = 42
+x = "hello"
+x = true
+x = []int{1, 2, 3}   // all valid
 \`\`\`
 
-This is useful for generic containers, but you lose type safety — you need type assertions to use the values. Prefer generics when possible.
+### The trade-off
 
-Your task: work with empty interface values.`,
+You gain flexibility but **lose type safety**. The compiler can't check what you're doing — you must recover the concrete type with a type assertion or type switch before using the value:
+
+\`\`\`
+var x any = 42
+n := x.(int)   // ok
+s := x.(string) // panic at runtime!
+\`\`\`
+
+### When to use it
+
+- Legacy APIs (\`fmt.Println\`, \`json.Unmarshal\`)
+- Truly dynamic data (parsing unknown JSON)
+
+For new code, **generics** (\`func First[T any](...)\`) are usually safer — the compiler checks types for you.
+
+**Your task:** work with empty interface (\`any\`) values and extract their concrete types.`,
   code: `package main
 
 import "fmt"

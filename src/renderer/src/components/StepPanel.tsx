@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react'
 import { ProjectStep, ProgressData, RunResult } from '../types'
+import { getExerciseById } from '../exercises'
 
 interface Props {
   steps: ProjectStep[]
@@ -48,7 +49,7 @@ export default function StepPanel({
   }, [activeStepId])
 
   return (
-    <div className="h-full flex flex-col bg-go-darker/50 border-r border-go-border/50 overflow-hidden w-[380px] shrink-0">
+    <div className="h-full flex flex-col bg-go-darker/50 border-r border-go-border/50 overflow-hidden w-full md:w-[380px] shrink-0">
       {/* Progress header */}
       <div className="h-9 flex items-center justify-between px-3 bg-go-surface/30 text-xs shrink-0 border-b border-go-border/50">
         <span className="font-semibold text-go-text">Guide</span>
@@ -79,7 +80,7 @@ export default function StepPanel({
                   ref={active ? activeRef : undefined}
                   onClick={() => { if (!locked) onSelectStep(step) }}
                   disabled={locked}
-                  title={locked ? `Locked — needs: ${step.requires.map(r => steps.find(s => s.id === r)?.title ?? r).join(', ')}` : step.title}
+                  title={locked ? `Locked — needs: ${step.requires.map(r => steps.find(s => s.id === r)?.title ?? getExerciseById(r)?.title ?? r).join(', ')}` : step.title}
                   className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold transition-all ${
                     active
                       ? 'bg-go-blue text-white ring-2 ring-go-blue/40 ring-offset-1 ring-offset-go-darker'

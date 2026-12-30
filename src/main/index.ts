@@ -387,7 +387,10 @@ ipcMain.handle(
   'workspace:runTests',
   async (_event, workspaceId: string, testPattern?: string) => {
     const dir = workspaceDir(workspaceId)
-    const runFlag = testPattern ? ` -run ${testPattern}` : ''
+    // Project steps name their test file here. -run only matches test names, so a file name would
+    // select nothing and pass. workspace:init keeps only the current step's test files, so run them all.
+    const isTestFile = testPattern?.endsWith('_test.go')
+    const runFlag = testPattern && !isTestFile ? ` -run ${testPattern}` : ''
     const cmd = `go test -v -count=1 -timeout 30s${runFlag} ./...`
 
     return new Promise((resolve) => {

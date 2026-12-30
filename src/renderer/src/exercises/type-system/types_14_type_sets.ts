@@ -7,23 +7,43 @@ const exercise: Exercise = {
   subcategory: 'Generics',
   difficulty: 'advanced',
   order: 14,
-  description: `Type sets define which types satisfy a constraint. Advanced features:
+  description: `### Type sets — which types satisfy a constraint?
 
-**The \`~\` operator** matches the underlying type:
-\`\`\`
-type Integer interface { ~int | ~int64 }
-\`\`\`
-This allows custom types like \`type UserID int\` to satisfy \`Integer\`.
+A constraint's allowed types form its **type set**. Two advanced features expand what can match:
 
-**Combining methods and type unions**:
+### The \`~\` operator — match underlying types
+
+By default, \`int\` in a constraint only matches \`int\` itself — not custom types based on \`int\`:
+
+\`\`\`
+type Integer interface { int }   // only int, not UserID
+
+type UserID int
+// UserID does NOT satisfy Integer
+\`\`\`
+
+Add \`~\` to match any type whose **underlying type** is \`int\`:
+
+\`\`\`
+type Integer interface { ~int }
+
+type UserID int
+// UserID DOES satisfy Integer — underlying type is int
+\`\`\`
+
+### Combining methods and type unions
+
+A constraint can require both a type union **and** specific methods:
+
 \`\`\`
 type Stringish interface {
     ~string
     Len() int
 }
+// Matches string and custom string-based types that have Len()
 \`\`\`
 
-Your task: use type sets with \`~\` to build flexible constraints.`,
+**Your task:** use type sets with \`~\` to build flexible constraints.`,
   code: `package main
 
 import "fmt"

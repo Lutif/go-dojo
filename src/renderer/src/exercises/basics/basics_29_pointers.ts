@@ -6,16 +6,45 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Structs & Pointers',
   difficulty: 'beginner',
-  order: 29,
-  description: `A \`*T\` (pointer to T) stores the address of a \`T\` in memory, not a copy of the \`T\` itself. The \`&\` (address of) operator takes a value and returns a pointer to it. \`*\` in a type (for example \`*int\`) means pointer; the unary \`*\` in front of a pointer **value** reads or writes **through** the pointer. This is how a function can change a variable **owned by the caller**: pass a \`*int\` to \`Double\` and the function updates the same int the caller has. A nil pointer cannot be read or written. \`new(T)\` allocates a zero \`T\` and returns \`*T\` — another common pattern, alongside taking the address of a local.
+  order: 35,
+  description: `### What is a pointer?
+
+A pointer stores a **memory address**, not a copy of the value. The type \`*int\` means "pointer to int".
+
+- \`&x\` — **address of** \`x\` (turn a value into a pointer)
+- \`*p\` — **dereference** \`p\` (read or write the value at that address)
+
+### Example: change a variable from a function
+
+Without a pointer, a function only gets a **copy** — changes stay inside the function:
 
 \`\`\`
-x := 42
-p := &x
-*p = 100
+func Double(n int) {
+    n = n * 2   // only changes the copy
+}
+x := 21
+Double(x)
+// x is still 21
 \`\`\`
 
-**Your task:** use pointers in \`Double\`, \`SwapValues\`, and \`NewInt\` as the tests require.`,
+With a pointer, the function can update the **caller's** variable:
+
+\`\`\`
+func Double(p *int) {
+    *p = *p * 2   // writes through the pointer
+}
+x := 21
+Double(&x)        // pass address of x
+// x is now 42
+\`\`\`
+
+### Other patterns
+
+- \`new(T)\` allocates a zero \`T\` and returns \`*T\`
+- A **nil** pointer cannot be read or written — check before use
+- \`&val\` is common when you need a pointer to a local or literal
+
+**Your task:** implement \`Double\`, \`SwapValues\`, and \`NewInt\` using pointers as the tests require.`,
   code: `package main
 
 // Double takes a pointer to an int and doubles the value it points to.

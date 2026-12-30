@@ -54,7 +54,12 @@ npm run dev
 npm run dev       # Start Electron dev server with hot reload
 npm run build     # Build production binaries (outputs to out/)
 npm run preview   # Preview the production build
+npm run dev:web     # Run the web version at http://localhost:1213 (needs Go on this machine to build the toolchain)
+npm run build:web   # Build the static web version into dist/web
+npm run preview:web # Serve dist/web at http://localhost:1214
 ```
+
+The web version is described in [docs/web-version.md](docs/web-version.md).
 
 ## Architecture
 

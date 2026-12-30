@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Structs & Pointers',
   difficulty: 'beginner',
-  order: 27,
+  order: 33,
   description: `A **struct** is a user-defined type made of a fixed set of **fields**, each with a name and a type. It is how you model records (a rectangle with width/height, a person with a name) without classes or inheritance. You create a value with a struct literal, optionally using field names for clarity, and you read and write with dot notation. Fields whose names **start with an upper-case letter** are **exported** (visible in other packages); unexported field names are package-private, like many languages’ access rules, but the rule is a naming convention, not a keyword.
 
 \`\`\`

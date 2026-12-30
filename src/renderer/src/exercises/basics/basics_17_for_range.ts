@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Loops',
   difficulty: 'beginner',
-  order: 17,
+  order: 19,
   description: `The \`for range\` form walks a **sequence** and runs the body once per item. For slices and arrays you get the **index** and the **value**; for strings you get the index and a **rune** (Unicode code point) when the source is valid UTF-8. For maps you get key and value; map iteration order is **not** guaranteed to match insertion order. If you only need the value, write \`for _, v := range\`; if you only need the index, \`for i := range\` is enough. Ranging over a \`nil\` slice or map simply runs zero times, which is safe.
 
 \`\`\`

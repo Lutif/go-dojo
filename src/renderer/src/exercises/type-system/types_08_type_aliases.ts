@@ -7,20 +7,42 @@ const exercise: Exercise = {
   subcategory: 'Types',
   difficulty: 'intermediate',
   order: 8,
-  description: `Type **aliases** use \`=\` and are interchangeable with the original:
+  description: `### Two ways to name a type
+
+Go has **type definitions** and **type aliases** — they look similar but behave differently.
+
+### Type definition — new distinct type
+
 \`\`\`
-type Byte = uint8     // byte and uint8 are the same type
-type Rune = int32     // rune and int32 are the same type
+type UserID int   // UserID is NOT int
 \`\`\`
 
-Type **definitions** (without \`=\`) create distinct types:
+- Creates a **separate type** with its own identity
+- Cannot assign \`int\` to \`UserID\` without explicit conversion
+- Starts with a clean method set — no inherited methods
+
+### Type alias — same type, new name
+
 \`\`\`
-type UserID int       // UserID is NOT int — different type
+type Byte = uint8   // Byte IS uint8 — identical
 \`\`\`
 
-The key difference: aliases can use the original type's methods. Definitions start with a clean slate.
+- Just another name for the **exact same type**
+- Fully interchangeable — no conversion needed
+- Built-in examples: \`byte\` is an alias for \`uint8\`, \`rune\` for \`int32\`
 
-Your task: understand the difference between type definitions and type aliases.`,
+### Quick comparison
+
+\`\`\`
+type Def int
+type Alias = int
+
+var a int = 5
+// Def(a)   — need conversion
+// Alias(a) — works directly, same type
+\`\`\`
+
+**Your task:** understand the difference between type definitions and type aliases in the starter code.`,
   code: `package main
 
 import "fmt"

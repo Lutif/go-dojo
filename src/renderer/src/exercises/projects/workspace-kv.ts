@@ -2143,7 +2143,7 @@ func main() {}
     {
       id: 'proj-kv-08',
       title: 'Benchmarking & Metrics',
-      difficulty: 'expert',
+      difficulty: 'advanced',
       description: `Add benchmarking and operation metrics to the store.
 
 Implement a BenchStore that wraps a SafeStore and counts operations:
