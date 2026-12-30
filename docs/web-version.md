@@ -70,15 +70,15 @@ To repeat the browser half: `npm run dev:web`, then open http://localhost:1213/c
 | Safari on iPhone (iOS 26.5 simulator) | all exercises and project steps; editor, tests and export used by hand |
 | Safari on Mac, Firefox, Android | not tested |
 
-## Before a public launch
+## Deployment
 
-1. Choose a static host and deploy `dist/web`. Cloudflare allows 25 MiB per file (the largest here is 8.7 MB)
-   and does not charge for static requests.
-2. Check that the host applies `dist/web/_headers` (Cloudflare and Netlify do). On another host, set the
-   same long cache headers yourself, and let `index.html` and `go/manifest.json` revalidate.
-3. Test Firefox and Safari on a Mac.
+`.github/workflows/web.yml` builds the site on every pull request and every push to the main branch, and
+keeps it as the `go-dojo-web` artifact. On `master` it also deploys to https://lutif.github.io/go-dojo/.
 
-`.github/workflows/web.yml` builds the site on every push to the main branch and every pull request, and
-keeps it as the `go-dojo-web` artifact. It does not deploy.
+1. Before the first deploy, set Settings > Pages > Source to "GitHub Actions". Without it the deploy job fails.
+2. GitHub Pages has a soft limit of 100 GB a month, about 4,000 first visits. It ignores `dist/web/_headers`;
+   the app keeps the Go files in its own browser cache, so they are not downloaded again.
+3. To outgrow Pages, move `dist/web` to Cloudflare or Netlify, which read `_headers`.
+4. Still to test: Firefox and Safari on a Mac.
 
 `licenses.txt`, linked from the dashboard, holds the licences of Go and the bundled packages.
