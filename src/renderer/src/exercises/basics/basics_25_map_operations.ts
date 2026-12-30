@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Collections',
   difficulty: 'beginner',
-  order: 25,
+  order: 30,
   description: `Because a missing key still yields a value (the type’s **zero**), a single \`m[k]\` cannot tell you whether the key was stored or "just absent." The **comma-ok** form, \`v, ok := m[k]\`, returns both the value and a \`bool\` that is \`true\` when the key is present, \`false\` when it is not. Use that whenever zero is a legitimate stored value. The built-in \`delete(m, k)\` removes a key; it is safe to call on a missing key. Iteration is \`for k, v := range m\`; order is **not** defined, so to work with the keys, copy them into a slice (as in this exercise’s \`Keys\` function); they arrive in random order.
 
 \`\`\`

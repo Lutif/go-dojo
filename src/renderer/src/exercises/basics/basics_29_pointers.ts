@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Structs & Pointers',
   difficulty: 'beginner',
-  order: 29,
+  order: 35,
   description: `### What is a pointer?
 
 A pointer stores a **memory address**, not a copy of the value. The type \`*int\` means "pointer to int".

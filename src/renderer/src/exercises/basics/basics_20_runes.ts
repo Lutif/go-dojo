@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Strings',
   difficulty: 'beginner',
-  order: 22,
+  order: 27,
   description: `Text in Go is often UTF-8, so **one user-visible character** is not always **one byte**. The type \`rune\` is an alias for \`int32\` and means "one Unicode code point." The built-in \`len\` on a \`string\` counts **bytes**; a string of two Chinese characters might have \`len\` 6 in UTF-8, while \`len([]rune(s))\` (or ranging with \`for range\`) counts **code points** — usually what you want for "length in letters." For reversing or slicing "by character," work with \`[]rune\` first, then convert back to \`string\`.
 
 - \`len("Hello")\` = 5 bytes, 5 runes

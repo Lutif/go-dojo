@@ -28,6 +28,13 @@ import _basics_27_structs from './basics_27_structs'
 import _basics_28_struct_methods from './basics_28_struct_methods'
 import _basics_29_pointers from './basics_29_pointers'
 import _basics_30_pointers_and_structs from './basics_30_pointers_and_structs'
+import _basics_31_function_values from './basics_31_function_values'
+import _basics_32_closures from './basics_32_closures'
+import _basics_33_packages_exports from './basics_33_packages_exports'
+import _basics_34_shadowing from './basics_34_shadowing'
+import _basics_35_labelled_loops from './basics_35_labelled_loops'
+import _basics_36_nil_gotchas from './basics_36_nil_gotchas'
+import _basics_37_method_values from './basics_37_method_values'
 
 export const exercises = [
   _basics_01_hello,
@@ -41,6 +48,7 @@ export const exercises = [
   _basics_09_functions,
   _basics_10_multiple_returns,
   _basics_13_if_else,
+  _basics_34_shadowing,
   _basics_14_switch,
   _basics_15_switch_no_condition,
   _basics_16_for_loop,
@@ -48,16 +56,22 @@ export const exercises = [
   _basics_22_arrays,
   _basics_23_slices,
   _basics_17_for_range,
+  _basics_35_labelled_loops,
   _basics_11_named_returns,
   _basics_12_variadic,
+  _basics_31_function_values,
+  _basics_32_closures,
+  _basics_33_packages_exports,
   _basics_19_strings,
   _basics_20_runes,
   _basics_21_string_builder,
   _basics_24_maps,
   _basics_25_map_operations,
   _basics_26_slice_operations,
+  _basics_36_nil_gotchas,
   _basics_27_structs,
   _basics_28_struct_methods,
   _basics_29_pointers,
   _basics_30_pointers_and_structs,
+  _basics_37_method_values,
 ]

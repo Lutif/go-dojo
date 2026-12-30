@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Collections',
   difficulty: 'beginner',
-  order: 16,
+  order: 17,
   description: `An **array** has a length fixed at compile time, and the length is **part of the type**: \`[3]int\` and \`[5]int\` are not interchangeable. You can initialize with a literal, or use \`[...]T{a,b,c}\` to let the compiler count the size. When you pass an array to a function, Go **copies the whole value** (every element) unless you pass a pointer. That makes arrays best for small, fixed things like a row of a fixed width; most lists are built with **slices**, which the next exercise covers, but those slices are implemented with arrays under the skin.
 
 \`\`\`

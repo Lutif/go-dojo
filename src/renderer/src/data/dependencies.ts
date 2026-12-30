@@ -267,6 +267,16 @@ export const REQUIRES: Record<string, string[]> = {
   'proj-sub-01': ['basics_29_pointers', 'stdlib_04_sort', 'errors_01_basics'],
   'proj-test-01': ['stdlib_20_time_basics', 'stdlib_08_os_read'],
   'proj-watcher-01': ['stdlib_20_time_basics', 'conc_11_rwmutex', 'conc_14_context_basic', 'stdlib_08_os_read'],
+
+  // ── Fundamentals additions (function values, closures, gotchas) ──────────
+  'basics_31_function_values':   ['basics_09_functions'],
+  'basics_32_closures':          ['basics_31_function_values'],
+  'basics_33_packages_exports':  ['basics_05_constants', 'basics_09_functions'],
+  'basics_34_shadowing':         ['basics_10_multiple_returns', 'basics_13_if_else'],
+  'basics_35_labelled_loops':    ['basics_10_multiple_returns', 'basics_14_switch', 'basics_16_for_loop'],
+  'basics_36_nil_gotchas':       ['basics_17_for_range', 'basics_24_maps'],
+  'basics_37_method_values':     ['basics_28_struct_methods', 'basics_29_pointers', 'basics_31_function_values'],
+  'types_21_typed_nil':          ['types_10_error_interface', 'types_04_type_assertions', 'basics_29_pointers'],
 }
 
 // ── Exercise titles (verified against actual files) ───────────────────────
@@ -444,6 +454,11 @@ const EXERCISE_TITLES: Record<string, string> = {
   'proj-monkey-20': 'Evaluator — Environment & Variables',
   'proj-monkey-21': 'Evaluator — Functions & Closures',
   'proj-monkey-22': 'Evaluator — Capstone (Full Interpreter)',
+  // Fundamentals additions
+  'basics_31_function_values': 'Function Values', 'basics_32_closures': 'Closures',
+  'basics_33_packages_exports': 'Packages and Exported Names', 'basics_34_shadowing': 'Variable Shadowing',
+  'basics_35_labelled_loops': 'Labelled Break and Continue', 'basics_36_nil_gotchas': 'Nil Maps and Nil Slices',
+  'basics_37_method_values': 'Method Values and Function Types', 'types_21_typed_nil': 'The Typed Nil Trap',
 }
 
 // ── Prereq hints ─────────────────────────────────────────────────────────────

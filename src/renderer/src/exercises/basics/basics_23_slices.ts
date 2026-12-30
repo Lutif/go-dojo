@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Collections',
   difficulty: 'beginner',
-  order: 17,
+  order: 18,
   description: `A **slice** is a **descriptor** (pointer, length, and capacity) over a backing array, so the length can change as you \`append\` without fixing the type at \`[N]T\`. A slice literal \`[]int{1,2,3}\` or \`make([]int, 5)\` (length 5) or \`make([]int, 0, 10)\` (len 0, cap 10) is how you start. \`len\` is how many elements you may read; \`cap\` is how much room exists before a grow might reallocate. \`append\` can return a new slice header if the array needed to grow; you should always assign the result of \`append\` back. Copying a slice value copies the **header**, not every element, so two slices can share the same array until you \`append\` past capacity in a way that causes a reallocation. That sharing is the main "gotcha" to learn next.
 
 \`\`\`

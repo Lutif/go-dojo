@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Structs & Pointers',
   difficulty: 'beginner',
-  order: 30,
+  order: 36,
   description: `### Value receiver = copy
 
 When the receiver is a **value** (\`func (c Counter) ...\`), Go passes a **copy** of the struct. Changes inside the method do **not** affect the original:

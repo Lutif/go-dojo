@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Strings',
   difficulty: 'beginner',
-  order: 23,
+  order: 28,
   description: `Each time you do \`s = s + t\` or \`s += t\` in a tight loop, Go may allocate a new backing array for the growing result — fine for a few appends, expensive for thousands. \`strings.Builder\` holds a **growable buffer** of bytes: you \`WriteString\`, \`WriteByte\`, or \`WriteRune\` in place, and call \`String()\` once at the end. The implementation minimizes copies; it is the standard way to build large or loop-built strings. For tiny joins you might not bother, but this exercise is about the pattern.
 
 \`\`\`
