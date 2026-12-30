@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Goroutines',
   difficulty: 'beginner',
-  order: 3,
+  order: 6,
   description: `Pop quiz — what does this print?
 
 \`\`\`go
@@ -45,7 +45,6 @@ Note: Go 1.22+ changed loop variable semantics so each iteration gets its own co
 
 import (
 	"sync"
-	"sync/atomic"
 )
 
 // CollectNames launches one goroutine per name. Each goroutine sends
@@ -106,26 +105,31 @@ func IndexSquares(n int) map[int]int {
 }
 
 // SafeAccumulate sums all values concurrently. Each goroutine captures
-// one value correctly and adds it to a shared sum using sync/atomic.
+// one value correctly and sends it on a channel; the values are then summed.
 // FIX the closure trap so each goroutine adds the correct value.
 func SafeAccumulate(values []int) int {
-	var sum int64
+	ch := make(chan int, len(values))
 	var wg sync.WaitGroup
 
 	for _, v := range values {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			atomic.AddInt64(&sum, int64(v)) // BUG: captures loop variable by reference
+			ch <- v // BUG: captures loop variable by reference
 		}()
 	}
 
 	wg.Wait()
-	return int(sum)
+	close(ch)
+
+	sum := 0
+	for v := range ch {
+		sum += v
+	}
+	return sum
 }
 
 var _ = sync.WaitGroup{}
-var _ = atomic.AddInt64
 `,
   testCode: `package main
 
@@ -227,7 +231,6 @@ func TestSafeAccumulateLarge(t *testing.T) {
 
 import (
 	"sync"
-	"sync/atomic"
 )
 
 func CollectNames(names []string) []string {
@@ -279,25 +282,31 @@ func IndexSquares(n int) map[int]int {
 }
 
 func SafeAccumulate(values []int) int {
-	var sum int64
+	ch := make(chan int, len(values))
 	var wg sync.WaitGroup
 
 	for _, v := range values {
 		wg.Add(1)
 		go func(val int) {
 			defer wg.Done()
-			atomic.AddInt64(&sum, int64(val))
+			ch <- val
 		}(v)
 	}
 
 	wg.Wait()
-	return int(sum)
+	close(ch)
+
+	sum := 0
+	for v := range ch {
+		sum += v
+	}
+	return sum
 }
 `,
   hints: [
     'The fix for CollectNames: pass name as a parameter to the goroutine function. Change go func() { ch <- name }() to go func(n string) { ch <- n }(name). The parameter creates a copy of the value at the moment of the call.',
     'For IndexSquares: same pattern — change go func() { ... i ... }() to go func(idx int) { ... idx ... }(i). Each goroutine gets its own copy of the loop index.',
-    'For SafeAccumulate: change go func() { atomic.AddInt64(&sum, int64(v)) }() to go func(val int) { atomic.AddInt64(&sum, int64(val)) }(v). The alternative fix is to add v := v inside the loop before the go statement.',
+    'For SafeAccumulate: change go func() { ch <- v }() to go func(val int) { ch <- val }(v). The alternative fix is to add v := v inside the loop before the go statement.',
   ],
 }
 

@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Control Flow',
   difficulty: 'beginner',
-  order: 15,
+  order: 13,
   description: `You may write \`switch\` with no value after the keyword. That is the same as \`switch true\` and is read as: **evaluate each case in order, run the first whose condition is true**. The first match wins, like \`if / else if / else\` but in a form that is easy to extend with new ranges. Stylistically, many Gophers use this for comparisons that do not all come from a single value (e.g. checking a number in bands).
 
 \`\`\`

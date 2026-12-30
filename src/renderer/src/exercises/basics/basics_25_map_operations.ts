@@ -7,7 +7,7 @@ const exercise: Exercise = {
   subcategory: 'Collections',
   difficulty: 'beginner',
   order: 25,
-  description: `Because a missing key still yields a value (the type’s **zero**), a single \`m[k]\` cannot tell you whether the key was stored or "just absent." The **comma-ok** form, \`v, ok := m[k]\`, returns both the value and a \`bool\` that is \`true\` when the key is present, \`false\` when it is not. Use that whenever zero is a legitimate stored value. The built-in \`delete(m, k)\` removes a key; it is safe to call on a missing key. Iteration is \`for k, v := range m\`; order is **not** defined, so if you need sorted order, copy keys to a slice and sort (as in this exercise’s \`Keys\` function).
+  description: `Because a missing key still yields a value (the type’s **zero**), a single \`m[k]\` cannot tell you whether the key was stored or "just absent." The **comma-ok** form, \`v, ok := m[k]\`, returns both the value and a \`bool\` that is \`true\` when the key is present, \`false\` when it is not. Use that whenever zero is a legitimate stored value. The built-in \`delete(m, k)\` removes a key; it is safe to call on a missing key. Iteration is \`for k, v := range m\`; order is **not** defined, so to work with the keys, copy them into a slice (as in this exercise’s \`Keys\` function); they arrive in random order.
 
 \`\`\`
 val, ok := m["key"]
@@ -24,10 +24,10 @@ func GetOrDefault(m map[string]int, key string, defaultVal int) int {
 	return 0
 }
 
-// Keys returns all keys from the map as a sorted slice.
-// Example: Keys(map[string]int{"b":2, "a":1}) → ["a", "b"]
+// Keys returns all keys from the map as a slice, in any order.
+// Example: Keys(map[string]int{"b":2, "a":1}) → ["a", "b"] or ["b", "a"]
 func Keys(m map[string]int) []string {
-	// TODO: Collect keys, then sort them
+	// TODO: Collect the keys into a slice
 	return nil
 }
 
@@ -41,6 +41,7 @@ func RemoveZeros(m map[string]int) map[string]int {
 
 import (
 	"reflect"
+	"sort"
 	"testing"
 )
 
@@ -61,6 +62,7 @@ func TestGetOrDefault(t *testing.T) {
 
 func TestKeys(t *testing.T) {
 	got := Keys(map[string]int{"c": 3, "a": 1, "b": 2})
+	sort.Strings(got) // map order is random
 	want := []string{"a", "b", "c"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("Keys = %v, want %v", got, want)
@@ -81,8 +83,6 @@ func TestRemoveZeros(t *testing.T) {
 }`,
   solution: `package main
 
-import "sort"
-
 func GetOrDefault(m map[string]int, key string, defaultVal int) int {
 	val, ok := m[key]
 	if ok {
@@ -96,7 +96,6 @@ func Keys(m map[string]int) []string {
 	for k := range m {
 		keys = append(keys, k)
 	}
-	sort.Strings(keys)
 	return keys
 }
 
@@ -110,7 +109,7 @@ func RemoveZeros(m map[string]int) map[string]int {
 }`,
   hints: [
     'The comma ok pattern: val, ok := m[key] — ok is true if the key exists, false otherwise.',
-    'for k := range m iterates over keys only. Use sort.Strings() to sort (import "sort").',
+    'for k := range m iterates over keys only. Append each one to a slice.',
     'delete(m, key) removes a key from the map. It\'s safe to call even if the key doesn\'t exist.'
   ],
 }

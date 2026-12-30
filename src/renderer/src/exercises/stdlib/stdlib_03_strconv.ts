@@ -3,10 +3,10 @@ import { Exercise } from '../../types'
 const exercise: Exercise = {
   id: 'stdlib_03_strconv',
   title: 'strconv Conversions',
-  category: 'Standard Library',
-  subcategory: 'Type Conversion',
+  category: 'Basics',
+  subcategory: 'Core Library',
   difficulty: 'beginner',
-  order: 3,
+  order: 103,
   description: `You're processing user input: "8080", "true", "3.14". Strings from the web, config files, or command-line arguments. But your code needs real numbers and booleans, not strings. That's where \`strconv\` comes in — it bridges the gap between strings and types.
 
 The key challenge: **strings can fail to convert**. "8080" parses fine, but "not-a-number" doesn't. So every conversion returns an error you must handle.

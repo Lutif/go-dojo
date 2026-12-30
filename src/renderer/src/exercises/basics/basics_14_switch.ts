@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Control Flow',
   difficulty: 'beginner',
-  order: 14,
+  order: 12,
   description: `A \`switch\` compares one expression against a list of \`case\` values. In Go, when a case body finishes, **execution does not fall through** to the next case: there is an implicit "break" after each case, so you rarely write \`break\`. You can list several values in one case, separated by commas, if they should share the same code. A \`default\` case runs if nothing matches. If you really need the old C-style fall-through, add the \`fallthrough\` keyword explicitly. This usually leads to flatter, easier-to-read code than a long \`if/else\` chain when you compare the same value many ways.
 
 \`\`\`

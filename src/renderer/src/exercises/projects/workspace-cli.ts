@@ -6,7 +6,7 @@ const project: WorkspaceProject = {
   "category": "Projects",
   "subcategory": "CLI Parser",
   "order": 10,
-  "difficulty": "expert",
+  "difficulty": "advanced",
   "workspaceScaffold": {
     "goMod": "module cli-parser\n\ngo 1.21\n",
     "files": [
@@ -129,7 +129,7 @@ const project: WorkspaceProject = {
     {
       "id": "proj-cli-06",
       "title": "Flag Validation & Defaults",
-      "difficulty": "expert",
+      "difficulty": "advanced",
       "description": "Add flag validation, required flags, and default values. This is the capstone step for the CLI parser.\n\n**Requirements:**\n- FlagSpec struct: Name, Required (bool), Default, Validate func(string) error\n- ValidateFlags(specs []FlagSpec, provided map[string]string) (map[string]string, error)\n- Apply defaults for missing non-required flags\n- Return error if a required flag is missing\n- Run the Validate function if provided; return its error on failure\n- Return the final merged map of flag values",
       "testFiles": [
         {

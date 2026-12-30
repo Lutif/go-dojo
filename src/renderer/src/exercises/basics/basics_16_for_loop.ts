@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Loops',
   difficulty: 'beginner',
-  order: 16,
+  order: 14,
   description: `There is no separate \`while\` or \`do\` keyword in Go: **every** loop is written with \`for\`. The familiar three-part form (init; condition; post) works like in C — the init runs once, the condition is checked before each iteration, the post runs at the end of each iteration. No parentheses are required (or expected) around the three parts, and the body is always in braces. You will use other \`for\` shapes in the next lessons; this one is what you use for indexed counting, accumulators, and "repeat N times" patterns.
 
 \`\`\`

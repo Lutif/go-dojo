@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Channels',
   difficulty: 'intermediate',
-  order: 8,
+  order: 12,
   description: `You've launched a background goroutine that runs forever -- maybe it's polling for updates, watching a file, or processing an infinite stream. How do you tell it to stop?
 
 You could use a shared boolean flag, but that has race conditions. You could use a mutex around the flag, but that's clunky. The Go way is elegantly simple: create a "done" channel. The goroutine uses \`select\` to check both its work channel and the done channel on every iteration. When you \`close(done)\`, ALL goroutines listening on it wake up simultaneously.

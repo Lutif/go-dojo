@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Select',
   difficulty: 'intermediate',
-  order: 12,
+  order: 10,
   description: `Waiting forever is a bug. If you're calling an API that might never respond, or reading from a channel that might never receive data, you need a deadline. \`time.After(duration)\` returns a channel that receives a value after the specified duration. Combine it with \`select\` and you get a timeout:
 
 \`\`\`go

@@ -33,19 +33,19 @@ export const exercises = [
   // Goroutines
   _conc_01_goroutines,
   _conc_02_waitgroup,
-  _conc_26_closure_trap,
   // Channels
   _conc_03_channels_basic,
   _conc_04_buffered_channels,
   _conc_05_channel_direction,
   _conc_06_range_channel,
-  _conc_27_done_channel,
-  _conc_28_generator,
+  _conc_26_closure_trap,
   // Select
   _conc_07_select_basic,
   _conc_08_select_default,
   _conc_09_select_timeout,
   _conc_29_ticker,
+  _conc_27_done_channel,
+  _conc_28_generator,
   // Sync Primitives
   _conc_30_data_race,
   _conc_10_mutex,

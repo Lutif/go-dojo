@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Collections',
   difficulty: 'beginner',
-  order: 22,
+  order: 16,
   description: `An **array** has a length fixed at compile time, and the length is **part of the type**: \`[3]int\` and \`[5]int\` are not interchangeable. You can initialize with a literal, or use \`[...]T{a,b,c}\` to let the compiler count the size. When you pass an array to a function, Go **copies the whole value** (every element) unless you pass a pointer. That makes arrays best for small, fixed things like a row of a fixed width; most lists are built with **slices**, which the next exercise covers, but those slices are implemented with arrays under the skin.
 
 \`\`\`
@@ -77,8 +77,8 @@ func TestArraysAreValues(t *testing.T) {
 
 func SumArray(arr [5]int) int {
 	sum := 0
-	for _, v := range arr {
-		sum += v
+	for i := 0; i < len(arr); i++ {
+		sum += arr[i]
 	}
 	return sum
 }
@@ -98,7 +98,7 @@ func ArraysAreValues() bool {
 	return original[0] == 1
 }`,
   hints: [
-    'Use for _, v := range arr to iterate over array elements.',
+    'Loop over the indices: for i := 0; i < len(arr); i++ { ... }',
     'Array elements are accessed by index: arr[i]. Indices start at 0.',
     'copy := original creates a full copy for arrays. Changing copy won\'t affect original.'
   ],
