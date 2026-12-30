@@ -36,6 +36,7 @@ Every reference solution was run natively (Go 1.25.5, macOS arm64) and in the br
 | Pass in the browser | 172 | 84 |
 
 The same 35 solutions fail in both, so those failures are content problems.
+`conc_14_context_basic` fails at random on both (120 of 200 native runs), so a run may show one more failure.
 To repeat the browser half: `npm run dev:web`, then open http://localhost:1213/compat.html.
 
 ## Alternatives considered
@@ -53,15 +54,30 @@ To repeat the browser half: `npm run dev:web`, then open http://localhost:1213/c
 - **Data races stay hidden.** WebAssembly runs on one thread. The mutex exercise with its locks
   removed failed 4 of 5 native runs and passed 5 of 5 in the browser. `-race` is not available.
 - Projects with sub-packages, and third-party modules, are not supported. No current project uses sub-packages.
-- Progress lives in one browser. There is no sync, export, or import from the desktop app.
+- Progress lives in one browser; there is no sync. The dashboard exports it to a file and imports it in
+  another browser. Import also accepts the desktop app's `~/.go-dojo-progress.json`, without project files.
+  Import replaces the progress and the projects that are in the file; it does not merge.
 - The toolchain is 44 MB compressed in total. A first run downloads about 24 MB, then it is cached.
-- The editor (jsDelivr) and fonts (Google) still load from the network.
+- On a phone the guide and the editor are separate tabs, and the skill tree is too small to read without zooming.
+- The web version serves its own editor and fonts. The desktop app still loads the editor from jsDelivr.
+
+## Browsers tested
+
+| Browser | Result |
+| --- | --- |
+| Chromium | all exercises and project steps, desktop and phone width |
+| Safari on iPhone (iOS 26.5 simulator) | all exercises and project steps; editor, tests and export used by hand |
+| Safari on Mac, Firefox, Android | not tested |
 
 ## Before a public launch
 
-1. Choose a static host. Cloudflare allows 25 MiB per file (the largest here is 8.7 MB) and does not charge for static requests.
-2. Build in CI with Go installed, and set long cache headers for `go/` files. `go/manifest.json` must always revalidate.
-3. Self-host Monaco and the fonts, and add a download progress indicator.
-4. Include Go's BSD license text, since the site distributes Go binaries.
-5. Test Safari, Firefox and phones. Only Chromium was tested.
-6. Add progress export/import, or accounts and sync, which would need a backend.
+1. Choose a static host and deploy `dist/web`. Cloudflare allows 25 MiB per file (the largest here is 8.7 MB)
+   and does not charge for static requests.
+2. Check that the host applies `dist/web/_headers` (Cloudflare and Netlify do). On another host, set the
+   same long cache headers yourself, and let `index.html` and `go/manifest.json` revalidate.
+3. Test Firefox and Safari on a Mac.
+
+`.github/workflows/web.yml` builds the site on every push to the main branch and every pull request, and
+keeps it as the `go-dojo-web` artifact. It does not deploy.
+
+`licenses.txt`, linked from the dashboard, holds the licences of Go and the bundled packages.
