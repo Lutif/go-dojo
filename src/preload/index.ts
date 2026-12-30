@@ -13,6 +13,8 @@ interface WorkspaceScaffold {
 }
 
 const api = {
+  platform: 'desktop' as const,
+
   runExercise: (code: string, testCode: string, goMod?: string): Promise<RunResult> =>
     ipcRenderer.invoke('run-exercise', code, testCode, goMod),
 

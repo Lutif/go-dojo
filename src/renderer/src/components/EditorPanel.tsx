@@ -119,7 +119,7 @@ export default function EditorPanel({ code, onChange, editorRef }: Props) {
       <div className="h-8 flex items-center px-4 bg-go-surface/50 border-b border-go-border text-xs text-go-muted shrink-0">
         <span className="text-go-blue font-mono mr-2">&#9679;</span>
         exercise.go
-        <span className="ml-auto opacity-50">Cmd+Enter to run &middot; Cmd+R to reset</span>
+        <span className="ml-auto opacity-50">Cmd+Enter to run{window.api.platform === 'desktop' && <> &middot; Cmd+R to reset</>}</span>
       </div>
       <div className="flex-1 min-h-0">
         <Editor

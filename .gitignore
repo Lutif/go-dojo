@@ -48,6 +48,7 @@ temp/
 .cache/
 .yarn/
 # Go Dojo specific
+/src/web/public/go/
 /tmp/go-dojo-*
 ~/.go-dojo-progress.json
 .go-dojo-progress.json

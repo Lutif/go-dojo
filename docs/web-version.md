@@ -1,0 +1,67 @@
+# Web version
+
+The same React app runs in Electron and in the browser. In the browser, the real
+Go 1.25.5 compiler, vet and linker run as WebAssembly in a Web Worker, so learner
+code never leaves the page and hosting is static files only.
+
+## Run it
+
+- `npm run dev:web`: http://localhost:1213
+- `npm run build:web`, then `npm run preview:web`: http://localhost:1214, served from `dist/web`
+
+The first run builds the Go toolchain into `src/web/public/go/` (not committed).
+It needs Go on the build machine and downloads Go 1.25.5 if that is another version.
+Learners need nothing installed.
+
+## How it fits together
+
+| Part | Desktop | Web |
+| --- | --- | --- |
+| `PlatformApi` (`src/renderer/src/types.ts`) | `src/preload` over IPC to `src/main` | `src/web/api.ts` |
+| Run tests | `go test` in a temp folder | compile, vet, link in `src/web/toolchain/compiler.worker.ts`, run in `run.worker.ts` |
+| Progress | `~/.go-dojo-progress.json` | IndexedDB `go-dojo`, key `progress` |
+| Project files | `~/.go-dojo/workspaces/<id>` | IndexedDB, key `workspace:<id>` |
+| Open folder, Cmd+R to reset | yes | hidden; Cmd+R reloads the page |
+
+`scripts/build-go-web.mjs` builds the toolchain and precompiled standard library.
+It adds `os.Pipe`, which Go's js port lacks and which tests use to capture output.
+
+## Compatibility
+
+Every reference solution was run natively (Go 1.25.5, macOS arm64) and in the browser:
+
+| | Exercises (195) | Project steps (96) |
+| --- | --- | --- |
+| Pass on native Go | 172 | 84 |
+| Pass in the browser | 172 | 84 |
+
+The same 35 solutions fail in both, so those failures are content problems.
+To repeat the browser half: `npm run dev:web`, then open http://localhost:1213/compat.html.
+
+## Alternatives considered
+
+| Option | Runs, of what passes natively | Why not |
+| --- | --- | --- |
+| Yaegi interpreter | 140/172 exercises, 75/84 steps | fails on generics, `errors.As`, `context`, iterators and more |
+| TinyGo | not measured | no documented in-browser compiler; `recover` unsupported on WebAssembly; `encoding/json` and `reflect` incomplete |
+| Own server running `go test` | not measured; real Go | must sandbox strangers' code; ongoing cost and operations |
+| Go Playground | not measured | third-party use needs the Go team's agreement |
+| Judge0 cloud | not measured | from €27/month for 2,000 runs a day |
+
+## Limits
+
+- **Data races stay hidden.** WebAssembly runs on one thread. The mutex exercise with its locks
+  removed failed 4 of 5 native runs and passed 5 of 5 in the browser. `-race` is not available.
+- Projects with sub-packages, and third-party modules, are not supported. No current project uses sub-packages.
+- Progress lives in one browser. There is no sync, export, or import from the desktop app.
+- The toolchain is 44 MB compressed in total. A first run downloads about 24 MB, then it is cached.
+- The editor (jsDelivr) and fonts (Google) still load from the network.
+
+## Before a public launch
+
+1. Choose a static host. Cloudflare allows 25 MiB per file (the largest here is 8.7 MB) and does not charge for static requests.
+2. Build in CI with Go installed, and set long cache headers for `go/` files. `go/manifest.json` must always revalidate.
+3. Self-host Monaco and the fonts, and add a download progress indicator.
+4. Include Go's BSD license text, since the site distributes Go binaries.
+5. Test Safari, Firefox and phones. Only Chromium was tested.
+6. Add progress export/import, or accounts and sync, which would need a backend.

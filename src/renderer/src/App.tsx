@@ -496,7 +496,8 @@ export default function App() {
         e.preventDefault()
         runCode()
       }
-      if ((e.metaKey || e.ctrlKey) && e.key === 'r') {
+      // In a browser this shortcut must keep reloading the page.
+      if (window.api.platform === 'desktop' && (e.metaKey || e.ctrlKey) && e.key === 'r') {
         e.preventDefault()
         resetExercise()
       }
@@ -638,7 +639,7 @@ export default function App() {
                 </span>
                 <span
                   className="text-[10px] px-1.5 py-0.5 rounded bg-go-blue/15 text-go-blue/80 border border-go-blue/25"
-                  title="Multi-file workspace — files saved to disk automatically"
+                  title="Multi-file workspace — files are saved automatically"
                 >
                   Workspace
                 </span>
@@ -682,13 +683,15 @@ export default function App() {
                 >
                   Build
                 </button>
-                <button
-                  onClick={ws.openInFinder}
-                  className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
-                  title="Open workspace folder"
-                >
-                  Folder
-                </button>
+                {window.api.platform === 'desktop' && (
+                  <button
+                    onClick={ws.openInFinder}
+                    className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
+                    title="Open workspace folder"
+                  >
+                    Folder
+                  </button>
+                )}
                 <button
                   onClick={runCode}
                   disabled={ws.running}
@@ -836,7 +839,7 @@ export default function App() {
                 <button
                   onClick={resetExercise}
                   className="px-3 py-1.5 text-xs bg-go-surface hover:bg-go-surface2 border border-go-border rounded-md text-go-muted hover:text-go-text transition-all"
-                  title="Reset (Cmd+R)"
+                  title={window.api.platform === 'desktop' ? 'Reset (Cmd+R)' : 'Reset'}
                 >
                   Reset
                 </button>
