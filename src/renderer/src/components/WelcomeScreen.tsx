@@ -126,8 +126,8 @@ export default function WelcomeScreen({
 
         {/* Info */}
         <div className="mt-12 text-center text-go-muted/50 text-xs space-y-1">
-          <p>Keyboard shortcuts: Cmd+Enter (run){window.api.platform === 'desktop' && <> &middot; Cmd+R (reset)</>}</p>
-          <p>{window.api.platform === 'desktop' ? 'Requires Go installed on your system' : 'Go runs in your browser, nothing to install'}</p>
+          <p>Keyboard shortcuts: Cmd+Enter (run) &middot; Cmd+R (reset)</p>
+          <p>Requires Go installed on your system</p>
         </div>
       </div>
     </div>
