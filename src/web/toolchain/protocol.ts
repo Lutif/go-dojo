@@ -22,6 +22,14 @@ export interface BuildResponse {
   timings: Record<string, number>
 }
 
+/** Bytes fetched so far, and in total, for the downloads now under way */
+export interface DownloadProgress {
+  loaded: number
+  total: number
+}
+
+export type CompilerMessage = { type: 'built'; response: BuildResponse } | { type: 'download'; progress: DownloadProgress }
+
 export interface RunRequest {
   wasmExecUrl: string
   binary: ArrayBuffer

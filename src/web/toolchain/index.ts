@@ -1,5 +1,5 @@
 import type { RunResult } from '../../renderer/src/types'
-import type { BuildRequest, BuildResponse, RunMessage, RunRequest, SourceFile } from './protocol'
+import type { BuildRequest, BuildResponse, CompilerMessage, DownloadProgress, RunMessage, RunRequest, SourceFile } from './protocol'
 
 // Extra time after Go's own -timeout before the worker is killed. Go cannot fire
 // its timeout while a loop never yields, because js/wasm has a single thread.
@@ -21,19 +21,24 @@ export class GoToolchain {
   /** Step durations of the last build, in ms */
   lastTimings: Record<string, number> = {}
 
-  constructor(private baseUrl: string) {}
+  constructor(private baseUrl: string, private onDownload: (p: DownloadProgress) => void = () => {}) {}
 
   private compiler(): Worker {
     if (this.worker) return this.worker
     const worker = new Worker(new URL('./compiler.worker.ts', import.meta.url), { type: 'module' })
-    worker.onmessage = ({ data }: MessageEvent<BuildResponse>) => {
-      this.pending.get(data.id)?.resolve(data)
-      this.pending.delete(data.id)
+    worker.onmessage = ({ data }: MessageEvent<CompilerMessage>) => {
+      if (data.type === 'download') {
+        this.onDownload(data.progress)
+        return
+      }
+      this.pending.get(data.response.id)?.resolve(data.response)
+      this.pending.delete(data.response.id)
     }
     worker.onerror = (event) => {
       // Start over with a fresh worker next time (for example after running out of memory).
       worker.terminate()
       this.worker = null
+      this.onDownload({ loaded: 0, total: 0 })
       for (const p of this.pending.values()) p.reject(new Error(event.message || 'The Go compiler stopped unexpectedly'))
       this.pending.clear()
     }

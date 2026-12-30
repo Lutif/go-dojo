@@ -59,12 +59,14 @@ const go = (args, opts = {}) =>
 // .bin, not .gz: some servers add "Content-Encoding: gzip" to .gz files, which
 // would make the browser decompress them before our code does.
 const contents = createHash('sha256')
+const sizes = {}
 const emit = (name, data) => {
   const file = join(outDir, name)
   mkdirSync(dirname(file), { recursive: true })
   const packed = gzipSync(data, { level: 9 })
   writeFileSync(file, packed)
   contents.update(name).update(data)
+  sizes[name] = packed.length
   return packed.length
 }
 
@@ -112,9 +114,13 @@ try {
   }
 
   writeFileSync(join(outDir, 'wasm_exec.js'), readFileSync(join(goroot, 'lib/wasm/wasm_exec.js')))
+  // Homebrew keeps the license one level above GOROOT.
+  const license = [goroot, dirname(goroot)].map((dir) => join(dir, 'LICENSE')).find(existsSync)
+  if (!license) throw new Error(`No Go LICENSE file found near ${goroot}; the site must include it`)
+  writeFileSync(join(outDir, 'LICENSE.txt'), readFileSync(license))
   // Browsers cache the files under this name, so it changes whenever they do.
   const version = `${GO_VERSION}-${contents.digest('hex').slice(0, 12)}`
-  writeFileSync(manifestPath, JSON.stringify({ version, scriptHash, godebug, packages }))
+  writeFileSync(manifestPath, JSON.stringify({ version, scriptHash, godebug, packages, sizes }))
   console.log(`${Object.keys(packages).length} packages, ${(total / 1e6).toFixed(1)} MB in total → ${outDir}`)
 } finally {
   rmSync(work, { recursive: true, force: true })

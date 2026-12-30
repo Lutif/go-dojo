@@ -2,13 +2,15 @@
 // files into a js/wasm binary, following the steps `go test` / `go build` take.
 import { MemFS } from './memfs'
 import { runGo } from './gohost'
-import type { BuildRequest, BuildResponse, SourceFile } from './protocol'
+import type { BuildRequest, BuildResponse, CompilerMessage, DownloadProgress, SourceFile } from './protocol'
 import { generateTestMain, importsOf, packageName } from './testmain'
 
 interface Manifest {
   version: string
   godebug: Record<string, string>
   packages: Record<string, string[]>
+  /** Download size of each file in bytes */
+  sizes: Record<string, number>
 }
 
 const TESTMAIN_IMPORTS = ['os', 'testing', 'testing/internal/testdeps']
@@ -31,16 +33,56 @@ function once<T>(cache: Map<string, Promise<T>>, key: string, load: () => Promis
   return entry
 }
 
-async function fetchCached(name: string, version: string): Promise<Response> {
+const post = (msg: CompilerMessage, transfer: Transferable[] = []) =>
+  (self as unknown as Worker).postMessage(msg, transfer)
+
+const REPORT_EVERY_MS = 100
+let progress: DownloadProgress = { loaded: 0, total: 0 }
+let active = 0
+let lastReport = 0
+
+function report(force = false): void {
+  if (!force && performance.now() - lastReport < REPORT_EVERY_MS) return
+  lastReport = performance.now()
+  post({ type: 'download', progress })
+}
+
+/** Runs one download and includes it in the reported progress until all are done. */
+async function tracked<T>(size: number, download: (onBytes: (n: number) => void) => Promise<T>): Promise<T> {
+  active++
+  progress.total += size
+  try {
+    return await download((n) => {
+      progress.loaded += n
+      report()
+    })
+  } finally {
+    if (--active === 0) {
+      progress = { loaded: 0, total: 0 }
+      report(true)
+    }
+  }
+}
+
+async function fetchCached(name: string, { version, sizes }: Manifest): Promise<Response> {
   const url = `${baseUrl}${name}?v=${version}`
   // Cache Storage needs a secure context; without it the HTTP cache still applies.
   const cache = 'caches' in self ? await caches.open(`go-dojo-${version}`).catch(() => null) : null
   const hit = await cache?.match(url)
   if (hit) return hit
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`Could not download ${name} (HTTP ${res.status})`)
-  await cache?.put(url, res.clone()).catch(() => {}) // storage full: keep going uncached
-  return res
+  const data = await tracked(sizes[name], async (onBytes) => {
+    const res = await fetch(url)
+    if (!res.ok) throw new Error(`Could not download ${name} (HTTP ${res.status})`)
+    const count = new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, out) {
+        onBytes(chunk.length)
+        out.enqueue(chunk)
+      }
+    })
+    return new Response(res.body!.pipeThrough(count)).blob()
+  })
+  await cache?.put(url, new Response(data)).catch(() => {}) // storage full: keep going uncached
+  return new Response(data)
 }
 
 async function gunzip(res: Response, type: string): Promise<Response> {
@@ -65,13 +107,13 @@ function manifest(): Promise<Manifest> {
 
 const tool = (name: string) =>
   once(tools, name, async () => {
-    const res = await fetchCached(`${name}.wasm.bin`, (await manifest()).version)
+    const res = await fetchCached(`${name}.wasm.bin`, await manifest())
     return WebAssembly.compileStreaming(gunzip(res, 'application/wasm'))
   })
 
 const archive = (pkg: string) =>
   once(archives, pkg, async () => {
-    const res = await fetchCached(`pkg/${pkg}.a.bin`, (await manifest()).version)
+    const res = await fetchCached(`pkg/${pkg}.a.bin`, await manifest())
     return new Uint8Array(await (await gunzip(res, 'application/octet-stream')).arrayBuffer())
   })
 
@@ -198,6 +240,6 @@ self.onmessage = ({ data: req }: MessageEvent<BuildRequest>) => {
     } catch (err) {
       res = { id: req.id, ok: false, pkg: '', output: `Go toolchain error: ${(err as Error).message}`, binary: null, timings: {} }
     }
-    ;(self as unknown as Worker).postMessage(res, res.binary ? [res.binary] : [])
+    post({ type: 'built', response: res }, res.binary ? [res.binary] : [])
   })
 }

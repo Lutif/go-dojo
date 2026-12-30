@@ -1,5 +1,6 @@
 import type { PlatformApi, WorkspaceState } from '../renderer/src/types'
 import * as store from './store'
+import { showDownload } from './download-status'
 import { GoToolchain } from './toolchain'
 
 const DEFAULT_GO_MOD = 'module exercise\n\ngo 1.21\n'
@@ -49,7 +50,7 @@ const sourceFiles = (files: Record<string, string>) =>
   Object.entries(files).map(([name, content]) => ({ name, content }))
 
 export function createWebApi(): PlatformApi {
-  const go = new GoToolchain(new URL('./go/', document.baseURI).href)
+  const go = new GoToolchain(new URL('./go/', document.baseURI).href, showDownload)
 
   // Ask the browser not to evict progress when it runs low on disk space.
   void navigator.storage?.persist?.()
