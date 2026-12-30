@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Structs',
   difficulty: 'beginner',
-  order: 30.5,
+  order: 37.5,
   description: `You can give a function signature a name with a **function type**:
 
 \`\`\`

@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Functions',
   difficulty: 'beginner',
-  order: 12.4,
+  order: 24.4,
   description: `A **closure** is a function value that uses variables declared outside its own body. It does not copy them: it keeps a reference to the variable itself, and that variable stays alive as long as the closure does.
 
 \`\`\`

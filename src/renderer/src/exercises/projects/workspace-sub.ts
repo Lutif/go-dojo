@@ -6,7 +6,7 @@ const project: WorkspaceProject = {
   "category": "Projects",
   "subcategory": "Subcommands",
   "order": 34,
-  "difficulty": "expert",
+  "difficulty": "advanced",
   "workspaceScaffold": {
     "goMod": "module proj-sub\n\ngo 1.21\n",
     "files": [],
@@ -102,7 +102,7 @@ const project: WorkspaceProject = {
     {
       "id": "proj-sub-05",
       "title": "Todo CLI Capstone",
-      "difficulty": "expert",
+      "difficulty": "advanced",
       "description": "This is the capstone for the subcommands project. You'll tie together argument parsing, flag handling, dispatch, and state management to build a complete **todo CLI**.\n\n**Target UX:**\n\n```\ntodo add --title \"buy milk\"        -> \"added #1: buy milk\"\ntodo add --title \"write post\"      -> \"added #2: write post\"\ntodo list                          -> \"#1 [ ] buy milk\\n#2 [ ] write post\"\ntodo done --id 1                   -> \"done #1\"\ntodo list                          -> \"#1 [x] buy milk\\n#2 [ ] write post\"\ntodo delete --id 2                 -> \"deleted #2\"\ntodo list                          -> \"#1 [x] buy milk\"\ntodo list                          -> (empty store prints \"no todos\")\n```\n\n**Requirements:**\n\nDefine a `Todo` struct with `ID int`, `Title string`, and `Done bool`.\n\nImplement a `Store` type with these methods (IDs are assigned sequentially starting at 1; deleted IDs are **not** reused):\n\n- `Add(title string) Todo`\n- `List() []Todo` — returned slice must be sorted by ID ascending\n- `MarkDone(id int) error` — error if id does not exist\n- `Delete(id int) error` — error if id does not exist\n\nImplement `Run(store *Store, args []string) (string, error)` that dispatches the first arg to the right subcommand:\n\n- `add --title \"...\"` → adds; returns `\"added #N: <title>\"`. Error if `--title` is missing or empty.\n- `list` → returns each todo on its own line: `\"#<id> [x] <title>\"` if done, `\"#<id> [ ] <title>\"` otherwise. If the store is empty return `\"no todos\"`.\n- `done --id N` → marks that id done; returns `\"done #N\"`. Error if `--id` missing, not a number, or unknown.\n- `delete --id N` → removes that id; returns `\"deleted #N\"`. Error if `--id` missing, not a number, or unknown.\n- Any other first arg → error mentioning the unknown command.\n- Empty args → error `\"no command given\"`.\n\nYou have freedom in how you structure helpers, but keep `Run` the single entry point tested.",
       "testFiles": [
         {

@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Select',
   difficulty: 'intermediate',
-  order: 10,
+  order: 8,
   description: `Imagine you ordered food from two different delivery apps -- you'll eat whichever arrives first. That's \`select\`. It listens on multiple channels simultaneously and runs whichever case becomes ready first. If both arrive at the same time? Go picks one at random (fair coin flip).
 
 \`select\` is like a \`switch\` for channels. Without it, you'd be stuck reading from one channel at a time, unable to respond to whichever event happens first. It's the key to building responsive concurrent programs.

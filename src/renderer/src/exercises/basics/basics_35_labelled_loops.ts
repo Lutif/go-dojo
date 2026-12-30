@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Loops',
   difficulty: 'beginner',
-  order: 18.5,
+  order: 20.5,
   description: `Inside nested loops, a plain \`break\` or \`continue\` affects only the **innermost** loop. To act on an outer loop, put a **label** before it and name it:
 
 \`\`\`

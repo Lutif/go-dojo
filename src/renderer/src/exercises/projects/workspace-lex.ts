@@ -6,7 +6,7 @@ const project: WorkspaceProject = {
   "category": "Projects",
   "subcategory": "Lexer",
   "order": 16,
-  "difficulty": "expert",
+  "difficulty": "advanced",
   "workspaceScaffold": {
     "goMod": "module proj-lex\n\ngo 1.21\n",
     "files": [],
@@ -124,7 +124,7 @@ const project: WorkspaceProject = {
     {
       "id": "proj-lex-06",
       "title": "Tokenize() Capstone",
-      "difficulty": "expert",
+      "difficulty": "advanced",
       "description": "Capstone for the lexer series. You have all the pieces; now wire them into a single convenience API and prove the lexer handles a realistic Monkey program end-to-end.\n\n**Requirements:**\n- Keep all previous behavior: numbers, identifiers, keywords, strings, operators, whitespace skipping, line comments, line tracking.\n- Add a package-level `Tokenize(input string) []Token` helper that drains the lexer until (and including) the `EOF` token and returns the full slice.\n- Add a `Position` field to `Token` (struct with `Line` and `Col`, both 1-indexed) and populate it when each token is produced. `Col` is the column of the first byte of the token's literal.\n- `ILLEGAL` tokens must still be emitted (error recovery) so the lexer keeps going past unknown bytes.\n\nTokenizing a full Monkey snippet such as `let add = fn(x, y) { x + y };` should produce the expected token stream with correct positions.",
       "testFiles": [
         {

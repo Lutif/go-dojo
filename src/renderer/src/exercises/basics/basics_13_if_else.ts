@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Control Flow',
   difficulty: 'beginner',
-  order: 13,
+  order: 11,
   description: `Branching in Go uses \`if\`, optional \`else if\`, and \`else\` much like in C, Java, or JavaScript, with a few style rules: the condition does **not** go in parentheses (unusual at first, but the norm in Go), and the body must always be in **braces** even for a single line — that avoids mistakes when someone adds a second line later. An \`if\` may start with a short **init** statement: \`if x := f(); x > 0\` where \`x\` only exists in that \`if\` / \`else\` block, which keeps temporary values narrow in scope.
 
 **Your task:** use \`if/else\` to implement \`Classify\` and \`FizzBuzz\` to match the comments in the file.`,

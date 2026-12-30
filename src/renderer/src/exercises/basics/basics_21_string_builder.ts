@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Strings',
   difficulty: 'beginner',
-  order: 21,
+  order: 28,
   description: `Each time you do \`s = s + t\` or \`s += t\` in a tight loop, Go may allocate a new backing array for the growing result — fine for a few appends, expensive for thousands. \`strings.Builder\` holds a **growable buffer** of bytes: you \`WriteString\`, \`WriteByte\`, or \`WriteRune\` in place, and call \`String()\` once at the end. The implementation minimizes copies; it is the standard way to build large or loop-built strings. For tiny joins you might not bother, but this exercise is about the pattern.
 
 \`\`\`
@@ -35,12 +35,12 @@ func RepeatString(s string, n int) string {
 // BuildCSV joins a slice of integers as a comma-separated string.
 // Example: BuildCSV([]int{1, 2, 3}) → "1,2,3"
 func BuildCSV(nums []int) string {
-	// TODO: Use strings.Builder with fmt.Fprintf or WriteString
+	// TODO: Use strings.Builder with fmt.Sprint and WriteString
 	return ""
 }
 
 // ensure imports are used
-var _ = fmt.Sprintf
+var _ = fmt.Sprint
 var _ = strings.NewReader`,
   testCode: `package main
 
@@ -103,14 +103,14 @@ func BuildCSV(nums []int) string {
 		if i > 0 {
 			b.WriteByte(',')
 		}
-		fmt.Fprintf(&b, "%d", n)
+		b.WriteString(fmt.Sprint(n))
 	}
 	return b.String()
 }`,
   hints: [
     'Declare with var b strings.Builder (zero value is ready to use, no need for initialization).',
     'Use b.WriteString(s) in a loop, then b.String() to get the final result.',
-    'fmt.Fprintf(&b, "%d", n) writes a formatted int directly into the builder — note the & to pass a pointer.'
+    'fmt.Sprint(n) turns an int into a string that you can pass to b.WriteString.'
   ],
 }
 

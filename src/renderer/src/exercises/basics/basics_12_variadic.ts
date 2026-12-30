@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Functions',
   difficulty: 'beginner',
-  order: 12,
+  order: 22,
   description: `A **variadic** parameter is written as the last parameter with \`...Type\` — callers may pass **zero, one, or many** arguments, and the function body sees a **slice** of that element type (for example \`...int\` becomes \`[]int\` inside the function). That is how you write helpers like "sum or join any number of things" without a separate overload for every arity. You can also unpack an existing slice at the call site with the same three dots: \`Sum(list...)\` if \`list\` is a \`[]int\` and \`Sum\` takes \`...int\`.
 
 \`\`\`

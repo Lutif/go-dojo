@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Concurrency',
   subcategory: 'Channels',
   difficulty: 'intermediate',
-  order: 9,
+  order: 13,
   description: `In Python, generators use \`yield\` to lazily produce values one at a time. Go doesn't have \`yield\`, but channels give you the same power -- and arguably more, because the producer runs concurrently with the consumer.
 
 The generator pattern is beautifully simple: a function creates a channel, launches a goroutine that produces values on it, and returns the channel. The caller ranges over it or pulls values one at a time. The goroutine runs on-demand -- it blocks on each send until the consumer reads, making this true lazy evaluation via concurrency.

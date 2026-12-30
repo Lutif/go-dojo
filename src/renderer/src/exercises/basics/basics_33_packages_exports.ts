@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Packages',
   difficulty: 'beginner',
-  order: 12.6,
+  order: 25.6,
   description: `Every Go file belongs to a **package**. A program starts in \`package main\`; other code is grouped into packages that you \`import\`.
 
 Go has no \`public\` or \`private\` keyword. **Capitalisation** decides: a name starting with an upper-case letter is **exported** (visible to other packages), a lower-case one is **unexported** (visible only inside its own package). That is why you write \`fmt.Println\`, not \`fmt.println\`. The rule covers functions, types, variables, constants, and struct fields.

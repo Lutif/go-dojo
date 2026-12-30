@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Control Flow',
   difficulty: 'beginner',
-  order: 13.5,
+  order: 12.5,
   description: `\`:=\` **declares** a new variable; \`=\` **assigns** to an existing one. Inside a new block (\`{ }\` of an \`if\`, for example), \`:=\` can declare a variable with the same name as an outer one. The inner variable **shadows** the outer one until the block ends, and the outer one never changes. The compiler does not complain.
 
 \`\`\`

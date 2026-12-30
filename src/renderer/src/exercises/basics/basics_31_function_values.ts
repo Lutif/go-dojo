@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Functions',
   difficulty: 'beginner',
-  order: 12.2,
+  order: 23.2,
   description: `In Go, a function is a **value**, just like an \`int\` or a \`string\`. You can store it in a variable, pass it to another function, and call it later. Its type is written from its signature: \`func(int) int\` means "a function that takes an int and returns an int".
 
 An **anonymous function** (function literal) is a function without a name, written right where you need it:

@@ -3,10 +3,10 @@ import { Exercise } from '../../types'
 const exercise: Exercise = {
   id: 'stdlib_01_fmt',
   title: 'fmt Formatting',
-  category: 'Standard Library',
-  subcategory: 'Formatting',
+  category: 'Basics',
+  subcategory: 'Core Library',
   difficulty: 'beginner',
-  order: 1,
+  order: 101,
   description: `Imagine you're building a dashboard. A user's age displays as \`30\`, a price as \`$9.5\`, a timestamp as \`1234567890\`. It's technically correct but looks unprofessional. $9.50 is clearer. A 4-digit year is better than a Unix timestamp. Aligned columns make tables readable.
 
 This is what \`fmt\` solves: turning raw values into **readable, consistent output**. It's not decoration — it's clarity.

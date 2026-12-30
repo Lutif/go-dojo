@@ -6,7 +6,7 @@ const exercise: Exercise = {
   category: 'Basics',
   subcategory: 'Collections',
   difficulty: 'beginner',
-  order: 26.5,
+  order: 32.5,
   description: `The zero value of a slice or a map is \`nil\`, but the two behave differently.
 
 A **nil slice** is fully usable: \`len\` is 0, ranging runs zero times, and \`append\` allocates an array for you.
