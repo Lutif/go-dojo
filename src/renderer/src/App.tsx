@@ -691,6 +691,21 @@ export default function App() {
     return () => window.removeEventListener('keydown', handler)
   }, [runCode, resetExercise])
 
+  // Option/Alt+Enter: next exercise. Captured before the editor sees it, so it never types into the code.
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.key !== 'Enter') return
+      if (mode !== 'learning' || activeProject || !selectedExercise) return
+      e.preventDefault()
+      e.stopPropagation()
+      if (e.repeat) return
+      if (testMode) nextRandomTest()
+      else nextExercise()
+    }
+    window.addEventListener('keydown', handler, true)
+    return () => window.removeEventListener('keydown', handler, true)
+  }, [mode, activeProject, selectedExercise, testMode, nextRandomTest, nextExercise])
+
   // Handle problem selection in challenges mode
   const handleSelectProblem = useCallback(
     (problem: any) => {
@@ -1236,6 +1251,7 @@ export default function App() {
                 </div>
                 <button
                   onClick={nextExercise}
+                  title="Next exercise (Option/Alt+Enter)"
                   className="text-go-muted hover:text-go-text transition-colors text-sm"
                 >
                   Next &#8594;
@@ -1307,7 +1323,7 @@ export default function App() {
                     <button
                       onClick={nextRandomTest}
                       className="px-3 py-1.5 text-xs bg-go-blue/20 border border-go-blue/40 text-go-blue hover:bg-go-blue/30 rounded-md transition-all"
-                      title="Skip to another random bookmarked exercise"
+                      title="Skip to another random bookmarked exercise (Option/Alt+Enter)"
                     >
                       🎯 Next
                     </button>
